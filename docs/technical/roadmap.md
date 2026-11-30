@@ -35,7 +35,7 @@ flowchart TD
     P1["Phase 1, about 2 months<br/>Ready to build (#128)<br/>independent test trees, polytomy comparison,<br/>case-study samples, rights, pipeline fixes"]
     G0{{"Gate 0: framing chosen, test trees fixed,<br/>rights settled or fallback chosen"}}
     P2["Phase 2, about 3 to 4 months<br/>Tree sets (#129) and sequence handling (#130)<br/>on Iberia and an eDentity subset;<br/>per-class thresholds and backbone dating (#131)"]
-    G1{{"Gate 1: freeze; settings tagged before anything is scored"}}
+    G1{{"Gate 1: freeze; settings tagged before whole-database<br/>trees are built or scored"}}
     P3["Phase 3, about 4 to 6 months<br/>BOLD tree set (#131), scored against<br/>independent trees (#132); first tools (#133)"]
     G2{{"Gates 2 and 3: accuracy, intervals and grafting hold up"}}
     P4["Phase 4, about 3 to 4 months<br/>UNITE tree set (#131), scored (#132)"]
@@ -167,7 +167,7 @@ What could change the plan comes first: whether independent test trees exist, wh
 
 ## Part 7: the paper
 
-A consortium paper with the groups behind TimeTree, the Open Tree of Life, BOLD, UNITE and the case studies. It is organised outside the issue tracker. Roles, authorship and whether it is one paper or a resource paper plus a methods paper are agreed early, in phase 1. The pitch: tree sets for whole reference databases, honest intervals, grafting of new sequences, and accuracy within genera rich in congeners; not alpha PD alone, since a polytomy tree ranks samples much the same for Faith's PD ([#135](https://github.com/naturalis/timegraft/issues/135)).
+A consortium paper with the groups behind TimeTree, the Open Tree of Life, BOLD, UNITE and the case studies. It is organised outside the issue tracker. Roles, authorship and whether it is one paper or a resource paper plus a methods paper are agreed early, in phase 1. The pitch: tree sets for whole reference databases, honest intervals, grafting of new sequences, and accuracy within genera rich in congeners; not alpha PD alone, since a polytomy tree may well rank samples much the same for Faith's PD. That is an expectation from the review, not a result: [#135](https://github.com/naturalis/timegraft/issues/135) tests it, and its outcome chooses the framing at Gate 0.
 
 The [draft preprint](../manuscript/manuscript.md) describes the method and the first application; it is brought in line with `main` by [#138](https://github.com/naturalis/timegraft/issues/138) ([status](../manuscript/README.md#status)).
 
