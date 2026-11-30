@@ -15,7 +15,7 @@ Inputs and outputs of the timegraft runs on genera of western Iberia, described 
 | `rooting-diagnostics.tar.gz` | `diagnostics/rooting/` of the strict run: `per_genus.tsv`, `random_pairs.tsv` (20 random outgroup pairs per genus) and `report.md` (#19) |
 | `consistency/` | Evidence for the consistency layer (#46) and its follow-ups (#89): a section per issue, each measured on the state of its own stage, and `benchmark/`, the release gate with the full runs of legacy and of the current pipeline and their comparison |
 | `outgroup-benchmark/` | Scripts and per-genus results of the comparison of outgroup choices and rooting rules (#19) |
-| `allgenus_nocf_13nov26.txt` | List of genera from Jorge Moutinho's checklist. Currently unused but may be input for later Iberian runs after refactoring |
+| `allgenus_nocf_13nov26.txt` | List of genera observed in Jorge Moutinho's metabarcoding samples (CBMA). Input for the CBMA case study once curated against the Catalogue of Life ([#139](https://github.com/naturalis/timegraft/issues/139), [#169](https://github.com/naturalis/timegraft/issues/169)) |
 
 The output folders leave out `units/records.tsv` and `units/filtered.tsv`, which the workflow rebuilds from the records.
 

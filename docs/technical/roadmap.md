@@ -1,6 +1,58 @@
 # Roadmap
 
-Where timegraft stands and what comes next. Each item links to its issue, where the details and discussion live.
+Where timegraft stands, where it is going, and how we will know it has got there. Each item links to its issue, where the details and discussion live; each epic links to its child issues.
+
+## Where this is going
+
+timegraft started as a way to date the barcode reference library of one region. The aim now is the **standard dated reference tree for metabarcoding of animals and fungi**:
+
+1. **Tree sets, not a point estimate.** About 100 dated trees per release, as Jetz et al. (2012) did for birds, each one draw from the uncertainty in TimeTree's ages, the Open Tree of Life's topology, the genus trees and the interpolations.
+2. **Whole databases.** Tree sets for all of BOLD (COI, about a million BINs) and all of UNITE (ITS), released alongside those databases.
+3. **Sequence handling that adapts to the data.** Alignments and maximum-likelihood trees under the best-fit model where sequences allow it, alignment-free k-mer distances otherwise, including ITS.
+4. **Validation against fresh, independent trees.** Published trees newer than the latest TimeTree and Open Tree releases, built on other markers and other calibrations, used to score topologies, ages and the honesty of the intervals.
+5. **Tools.** Subtrees for a list of taxa, grafting of new sequences into them, and PD metrics with intervals, in Bioconda and Galaxy first, then QIIME 2 and R.
+6. **Two case studies.** COI metabarcoding of coastal and aquatic meiofauna (UMinho, CBMA) and soil fungal ITS (eDentity), looking for clusters of samples in UniFrac space that taxonomy alone and a polytomy tree do not show.
+7. **A consortium paper** with the groups behind TimeTree, the Open Tree of Life, BOLD, UNITE and the case studies.
+
+### How we will know we are there
+
+An adversarial review on 21 November 2026 rated the pipeline about 6 out of 10 as a methods paper: strong engineering and provenance, but validated only against its own sources, one tree per run, and shown only on regional data. The steps beyond that:
+
+| Score | What a referee or user sees | Requires |
+| --- | --- | --- |
+| 8 | A sound BOLD tree set with honest validation | Gates 0 to 2 pass for COI; tree sets released with quality reports; the polytomy comparison reported, whatever it shows; tools usable in Bioconda and Galaxy |
+| 9 | Intervals that hold up and grafting that works | Intervals contain about 95% of independent ages; grafting accuracy stated and useful (Gate 3); genus-level subtrees beat polytomies within congener-rich genera; one case study shows a changed conclusion |
+| 10 | The default dated tree for metabarcoding of animals and fungi | All of 9, plus the UNITE tree set, trees shipped with BOLD and UNITE releases, a funded rebuild per release, the consortium paper, and use by groups beyond the authors |
+
+The step from 8 to 9 is in the results; the step from 9 to 10 is in distribution, upkeep and the consortium. The review's twelve findings, and where each is dealt with, are listed at the end of this page.
+
+## The plan at a glance
+
+Seven epics carry the plan, one per phase or part. Each ends in a gate written down in a committed file before its results exist, as for the consistency layer ([#56](https://github.com/naturalis/timegraft/issues/56)). Durations are rough, assume current staffing, and are revisited at Gate 0; about 14 to 18 months to the first BOLD and UNITE releases.
+
+```mermaid
+flowchart TD
+    P1["Phase 1, about 2 months<br/>Ready to build (#128)<br/>independent test trees, polytomy comparison,<br/>case-study samples, rights, pipeline fixes"]
+    G0{{"Gate 0: framing chosen, test trees fixed,<br/>rights settled or fallback chosen"}}
+    P2["Phase 2, about 3 to 4 months<br/>Tree sets (#129) and sequence handling (#130)<br/>on Iberia and an eDentity subset;<br/>per-class thresholds and backbone dating (#131)"]
+    G1{{"Gate 1: freeze; settings tagged before whole-database<br/>trees are built or scored"}}
+    P3["Phase 3, about 4 to 6 months<br/>BOLD tree set (#131), scored against<br/>independent trees (#132); first tools (#133)"]
+    G2{{"Gates 2 and 3: accuracy, intervals and grafting hold up"}}
+    P4["Phase 4, about 3 to 4 months<br/>UNITE tree set (#131), scored (#132)"]
+    G4{{"Gate 4: ITS scored and released"}}
+    P5["Phase 5, from the first BOLD release<br/>releases with BOLD and UNITE, tools in QIIME 2 and R,<br/>case studies (#134), consortium paper"]
+    P1 --> G0 --> P2 --> G1 --> P3 --> G2 --> P4 --> G4 --> P5
+```
+
+| Epic | Plan part | Gate | Work goes |
+| --- | --- | --- | --- |
+| [#128](https://github.com/naturalis/timegraft/issues/128) Ready to build | phase 1 | Gate 0 ([#141](https://github.com/naturalis/timegraft/issues/141)) | own branches from `main` |
+| [#129](https://github.com/naturalis/timegraft/issues/129) Tree sets | part 1 | Gate 1 ([#147](https://github.com/naturalis/timegraft/issues/147)), shared with [#130](https://github.com/naturalis/timegraft/issues/130) | epic branch, merged after the gate |
+| [#130](https://github.com/naturalis/timegraft/issues/130) Sequence handling that adapts to the data | part 3 | Gate 1 | epic branch, merged after the gate |
+| [#131](https://github.com/naturalis/timegraft/issues/131) Whole databases | part 2 | first BOLD and UNITE releases | gated route for issues that change trees, own branches otherwise |
+| [#132](https://github.com/naturalis/timegraft/issues/132) Validation | part 4 | Gate 2 ([#161](https://github.com/naturalis/timegraft/issues/161)), Gate 4 ([#162](https://github.com/naturalis/timegraft/issues/162)) | own branches from `main` |
+| [#133](https://github.com/naturalis/timegraft/issues/133) Tools | part 5 | Gate 3 ([#168](https://github.com/naturalis/timegraft/issues/168)) | own branches from `main` |
+| [#134](https://github.com/naturalis/timegraft/issues/134) Case studies | part 6 | results for the paper | own branches from `main` |
 
 ## Done
 
@@ -25,45 +77,129 @@ Where timegraft stands and what comes next. Each item links to its issue, where 
   - Rooting and screening: the rooting effect of the screening fix measured, the long-branch figures redone, and long branches set aside by default ([#75](https://github.com/naturalis/timegraft/issues/75), [#76](https://github.com/naturalis/timegraft/issues/76), [#73](https://github.com/naturalis/timegraft/issues/73)); the second screening search made cheaper ([#85](https://github.com/naturalis/timegraft/issues/85)).
   - Traceability: what changed each node age is recorded ([#84](https://github.com/naturalis/timegraft/issues/84)); the TimeTree cache of the benchmark is kept for offline reruns ([#87](https://github.com/naturalis/timegraft/issues/87)).
   - Re-querying of conflicting nodes kept as a diagnostic only ([#86](https://github.com/naturalis/timegraft/issues/86)); a midpoint crown age is bounded by the barcodes where only the stem bounds it ([#79](https://github.com/naturalis/timegraft/issues/79)).
-  - Backbone calibrations use TimeTree's adjusted time where it contradicts the raw one, and a TimeTree answer only if it dates the intended node ([#108](https://github.com/naturalis/timegraft/issues/108), steps 1 and 2).
-  - The release gate, tightened in version 2 and with the PD metrics on paired samples in version 3 ([#74](https://github.com/naturalis/timegraft/issues/74), [#104](https://github.com/naturalis/timegraft/issues/104)). Reruns after the follow-ups pass 27 of 28 *must* metrics; 1g (how far the stems of other genera move around a corrected error) still fails ([report](../../data/iberia/consistency/benchmark/REPORT.md)).
+  - Backbone calibrations use TimeTree's adjusted time where it contradicts the raw one, and record whether a TimeTree answer dates the intended node; the check reports by default and does not reject, since rejecting made ages depend on which genera are sampled ([#108](https://github.com/naturalis/timegraft/issues/108), steps 1 and 2, [#124](https://github.com/naturalis/timegraft/pull/124)).
+  - The release gate, tightened in version 2 and with the PD metrics on paired samples in version 3 ([#74](https://github.com/naturalis/timegraft/issues/74), [#104](https://github.com/naturalis/timegraft/issues/104)). The latest gate run, on the pipeline of #108, passes every *must* metric it ran (`data/iberia/consistency/benchmark/results_108/gate/`; the first gate's [report](../../data/iberia/consistency/benchmark/REPORT.md) explains the metrics).
+  - A fresh Iberian reference run from `main`, archived as `data/iberia/iberia-reference.tar.gz`, with the manuscript marked as describing the older run ([#77](https://github.com/naturalis/timegraft/issues/77)); the robustness gain of the layer attributed to the weighted age fit ([#80](https://github.com/naturalis/timegraft/issues/80)); the *Onchidella* case closed, its remaining tasks taken over by the quality report of [#153](https://github.com/naturalis/timegraft/issues/153) ([#20](https://github.com/naturalis/timegraft/issues/20)). The epic was closed on 30 November 2026; its open issues moved to the epics below.
   - Representative selection sped up with a vectorised k-mer distance matrix, bit for bit the same ([#112](https://github.com/naturalis/timegraft/issues/112)).
 - Decided against: embeddings as a distance method ([#25](https://github.com/naturalis/timegraft/issues/25)). They separate species but are no better than alignment-based or k-mer distances beyond short distances, and need a GPU.
 
-## Next: finishing the consistency layer
+## Phase 1: ready to build ([#128](https://github.com/naturalis/timegraft/issues/128))
 
-What remains of [epic #89](https://github.com/naturalis/timegraft/issues/89):
-
-| Issue | Topic |
-| --- | --- |
-| [#118](https://github.com/naturalis/timegraft/issues/118) | Date the backbone by matching TimeTree's tree (step 3 of [#108](https://github.com/naturalis/timegraft/issues/108)), once TimeTree's answers come; whether TimeTree caches may stay in this public repository |
-| [#77](https://github.com/naturalis/timegraft/issues/77) | A fresh Iberian reference run from `main` |
-| [#80](https://github.com/naturalis/timegraft/issues/80) | Which part of the layer gives the robustness gain |
-| [#83](https://github.com/naturalis/timegraft/issues/83) | Revisit the judgement-set thresholds; needs the second data set of [#113](https://github.com/naturalis/timegraft/issues/113) |
-
-A first release follows once there is a minimum viable product; separate release notes for the layer were not needed ([#88](https://github.com/naturalis/timegraft/issues/88)).
-
-## Next: the coastal marine invertebrate application (CBMA PhD project)
+What could change the plan comes first: whether independent test trees exist, what barcodes add over polytomies, and whether the trees may be redistributed. Starts now.
 
 | Issue | Topic |
 | --- | --- |
-| [#23](https://github.com/naturalis/timegraft/issues/23) | Build the tree from the genera found in the samples |
-| [#65](https://github.com/naturalis/timegraft/issues/65) | Diversity metrics for the project |
-| [#24](https://github.com/naturalis/timegraft/issues/24) | Validation against independent reference trees: how deep does COI carry signal, per phylum |
-| [#21](https://github.com/naturalis/timegraft/issues/21) | Calibrate placement thresholds; compare with EPA-ng |
-| [#20](https://github.com/naturalis/timegraft/issues/20) | Errors in the OToL backbone: the mechanism is in place (#49, #50); remaining cases and curated overrides |
+| [#24](https://github.com/naturalis/timegraft/issues/24) | E0.1 Select fresh, independent reference trees and declare the test set; the step most likely to fail, above all for fungi |
+| [#135](https://github.com/naturalis/timegraft/issues/135) | E0.2 Polytomy comparison on the Iberian reference run: what genus-level subtrees add |
+| [#136](https://github.com/naturalis/timegraft/issues/136) | E0.3 Keep the plausibility test and the barcode cap on past a root-to-tip of 0.15 |
+| [#137](https://github.com/naturalis/timegraft/issues/137) | E0.4 Constants register: every threshold, its value and its origin |
+| [#138](https://github.com/naturalis/timegraft/issues/138) | E0.5 Manuscript: methods and numbers of the current pipeline |
+| [#139](https://github.com/naturalis/timegraft/issues/139) | E0.6 Case-study samples: CBMA and eDentity (replaces [#23](https://github.com/naturalis/timegraft/issues/23)) |
+| [#140](https://github.com/naturalis/timegraft/issues/140) | E0.7 Rights and licences for released trees; decision by 31 January 2027 |
+| [#141](https://github.com/naturalis/timegraft/issues/141) | E0.8 Gate 0 |
 
-## Then: fungal ITS (eDentity), and a second data set for the gate
+## Part 1: tree sets, not a point estimate ([#129](https://github.com/naturalis/timegraft/issues/129))
 
-[#113](https://github.com/naturalis/timegraft/issues/113) makes ITS a working, tested and benchmarked marker, and uses it to test whether the consistency layer generalises beyond the Iberian COI run. It merges the earlier issues on extending to ITS and on benchmarking a second data set ([#15](https://github.com/naturalis/timegraft/issues/15), [#82](https://github.com/naturalis/timegraft/issues/82)). In six parts:
+| Issue | Topic |
+| --- | --- |
+| [#142](https://github.com/naturalis/timegraft/issues/142) | E1.1 Replicate dimension: seeds, draws in provenance, storage by parts |
+| [#143](https://github.com/naturalis/timegraft/issues/143) | E1.2 Backbone draws: TimeTree times, interpolation and polytomies |
+| [#144](https://github.com/naturalis/timegraft/issues/144) | E1.3 Genus draws: crown ages, roots, topologies and stems |
+| [#145](https://github.com/naturalis/timegraft/issues/145) | E1.4 Calibrate the uncertainty constants from held-out and noise experiments |
+| [#146](https://github.com/naturalis/timegraft/issues/146) | E1.5 Diversity with intervals across a tree set |
+| [#147](https://github.com/naturalis/timegraft/issues/147) | E1.6 Gate 1: freeze before whole databases are built |
 
-1. Reference data: a UNITE reader with species hypotheses as units, ITSx extraction, a chimera check, and fungal test data with an end-to-end test.
-2. Distances and rooting: the k-mer size chosen by validation against a reference tree, and a check of outgroups without signal.
-3. Backbone, crown ages and placement: coverage of a fungal backbone, how often crown ages come from TimeTree, and coarse placement via 5.8S.
-4. Calibration of ITS screening, which is off until then ([configuration](configuration.md#screening-its)).
-5. The release gate on the ITS data and, if available, a second COI data set, with the harness freed of its Iberian assumptions.
-6. Documentation, including what comparing PD across markers means.
+## Part 3: sequence handling that adapts to the data ([#130](https://github.com/naturalis/timegraft/issues/130))
 
-## Writing it up
+| Issue | Topic |
+| --- | --- |
+| [#148](https://github.com/naturalis/timegraft/issues/148) | E2.1 A rule that chooses the tree-building method per genus |
+| [#149](https://github.com/naturalis/timegraft/issues/149) | E2.2 Maximum-likelihood genus trees with model selection and bootstrap trees |
+| [#150](https://github.com/naturalis/timegraft/issues/150) | E2.3 Cost per 10,000 BINs and a compute plan for the bare-metal nodes |
+| [#151](https://github.com/naturalis/timegraft/issues/151) | E2.4 Graft units for genera that are not natural groups |
+| [#113](https://github.com/naturalis/timegraft/issues/113) | E2.5 Fungal ITS: reference data, k-mer path and screening on the eDentity subset. It merged the earlier issues on extending to ITS and benchmarking a second data set ([#15](https://github.com/naturalis/timegraft/issues/15), [#82](https://github.com/naturalis/timegraft/issues/82)); generalisation is now tested on held-out taxa instead ([#132](https://github.com/naturalis/timegraft/issues/132)) |
 
-A [preprint](../manuscript/manuscript.md) describing the method and the first application is being drafted alongside the code. Its methods and numbers predate the consistency layer ([status](../manuscript/README.md#status)).
+## Part 2: whole databases ([#131](https://github.com/naturalis/timegraft/issues/131))
+
+| Issue | Topic |
+| --- | --- |
+| [#83](https://github.com/naturalis/timegraft/issues/83) | E3.6 Per-class thresholds, calibrated on groups set aside for calibration |
+| [#118](https://github.com/naturalis/timegraft/issues/118) | E3.7 Date the backbone by matching TimeTree's tree (step 3 of [#108](https://github.com/naturalis/timegraft/issues/108)) |
+| [#123](https://github.com/naturalis/timegraft/issues/123) | E3.8 Node check: use TimeTree answers that date another node without making ages depend on the sample |
+| [#152](https://github.com/naturalis/timegraft/issues/152) | E3.1 BOLD at scale: ingest, filtering and a sharded build on the bare-metal nodes |
+| [#153](https://github.com/naturalis/timegraft/issues/153) | E3.2 A quality report with every release, and feedback to the sources |
+| [#154](https://github.com/naturalis/timegraft/issues/154) | E3.3 Release packaging: versions, DOIs, stable identifiers, metadata |
+| [#155](https://github.com/naturalis/timegraft/issues/155) | E3.4 UNITE at scale: an ITS backbone with honest intervals |
+| [#156](https://github.com/naturalis/timegraft/issues/156) | E3.5 Upkeep: a rebuild for every BOLD and UNITE release |
+
+[#83](https://github.com/naturalis/timegraft/issues/83), [#118](https://github.com/naturalis/timegraft/issues/118) and [#123](https://github.com/naturalis/timegraft/issues/123) change how trees are built and are settled before Gate 1.
+
+## Part 4: validation against fresh, independent trees ([#132](https://github.com/naturalis/timegraft/issues/132))
+
+| Issue | Topic |
+| --- | --- |
+| [#157](https://github.com/naturalis/timegraft/issues/157) | E4.1 Scoring against independent trees: topology and ages |
+| [#158](https://github.com/naturalis/timegraft/issues/158) | E4.2 Coverage of the tree-set intervals, per source of age |
+| [#159](https://github.com/naturalis/timegraft/issues/159) | E4.3 Genus-level subtrees against polytomies and random trees, within genera |
+| [#160](https://github.com/naturalis/timegraft/issues/160) | E4.4 The informative window of COI per clade (the scientific question of [#24](https://github.com/naturalis/timegraft/issues/24)) |
+| [#161](https://github.com/naturalis/timegraft/issues/161) | E4.5 Gate 2: accuracy and intervals on the BOLD tree set |
+| [#162](https://github.com/naturalis/timegraft/issues/162) | E4.6 Gate 4: the UNITE tree set |
+
+## Part 5: tools ([#133](https://github.com/naturalis/timegraft/issues/133))
+
+| Issue | Topic |
+| --- | --- |
+| [#163](https://github.com/naturalis/timegraft/issues/163) | E5.1 Subtrees for a list of taxa, pruned from a tree set |
+| [#21](https://github.com/naturalis/timegraft/issues/21) | E5.7 Grafting within genera on the tree's own time scale; calibration and comparison with EPA-ng |
+| [#164](https://github.com/naturalis/timegraft/issues/164) | E5.2 Grafting above genus level |
+| [#65](https://github.com/naturalis/timegraft/issues/65) | E5.8 PD metrics with intervals, handed to existing packages where possible |
+| [#165](https://github.com/naturalis/timegraft/issues/165) | E5.3 Packaging: Bioconda, Galaxy tools and standard outputs |
+| [#166](https://github.com/naturalis/timegraft/issues/166) | E5.4 A QIIME 2 plugin and an R package |
+| [#167](https://github.com/naturalis/timegraft/issues/167) | E5.5 User documentation, tutorials and training |
+| [#168](https://github.com/naturalis/timegraft/issues/168) | E5.6 Gate 3: grafting accuracy before it is advertised |
+
+## Part 6: case studies ([#134](https://github.com/naturalis/timegraft/issues/134))
+
+| Issue | Topic |
+| --- | --- |
+| [#169](https://github.com/naturalis/timegraft/issues/169) | E6.1 CBMA case study: coastal and aquatic meiofauna, COI |
+| [#170](https://github.com/naturalis/timegraft/issues/170) | E6.2 eDentity case study: soil fungi, ITS |
+
+## Part 7: the paper
+
+A consortium paper with the groups behind TimeTree, the Open Tree of Life, BOLD, UNITE and the case studies. It is organised outside the issue tracker. Roles, authorship and whether it is one paper or a resource paper plus a methods paper are agreed early, in phase 1. The pitch: tree sets for whole reference databases, honest intervals, grafting of new sequences, and accuracy within genera rich in congeners; not alpha PD alone, since a polytomy tree may well rank samples much the same for Faith's PD. That is an expectation from the review, not a result: [#135](https://github.com/naturalis/timegraft/issues/135) tests it, and its outcome chooses the framing at Gate 0.
+
+The [draft preprint](../manuscript/manuscript.md) describes the method and the first application; it is brought in line with `main` by [#138](https://github.com/naturalis/timegraft/issues/138) ([status](../manuscript/README.md#status)).
+
+## What else it needs
+
+Conditions that are not paper results, but any one of which can stop or stall a release:
+
+| Condition | What it takes | Where |
+| --- | --- | --- |
+| Names and quality at scale | Every identifier resolved through the Catalogue of Life; placement checks, re-anchoring, screening and the plausibility test run automatically, with a quality report per release; overrides only for documented exceptions | [#153](https://github.com/naturalis/timegraft/issues/153), [#83](https://github.com/naturalis/timegraft/issues/83) |
+| Feedback to the sources | Errors the checks find in BOLD, UNITE, the Open Tree of Life and TimeTree reported back in a form each can act on | [#153](https://github.com/naturalis/timegraft/issues/153) |
+| Rights | Permission to redistribute ages derived from TimeTree; BOLD's and UNITE's terms for derived trees; the licence of released trees; decision by 31 January 2027 | [#140](https://github.com/naturalis/timegraft/issues/140) |
+| Compute | Builds run on Naturalis's bare-metal nodes; node time and storage per release estimated from the cost per 10,000 BINs | [#150](https://github.com/naturalis/timegraft/issues/150), [#152](https://github.com/naturalis/timegraft/issues/152) |
+| Upkeep | A rebuild for every BOLD and UNITE release, stable identifiers, a DOI per release, a named owner (a BGE+ deliverable and the planned additional data steward) | [#154](https://github.com/naturalis/timegraft/issues/154), [#156](https://github.com/naturalis/timegraft/issues/156) |
+| Documentation and training | What the intervals mean, tutorials, workshops through iBOL Europe and BGE+ | [#167](https://github.com/naturalis/timegraft/issues/167) |
+| People and funding | Who builds what, and which funding line pays for each part | outside the tracker |
+
+## Towards the end state: the review's findings
+
+The review of 21 November 2026 (commit 0c47d9d) listed twelve points a referee would raise. Where each stands and where it is dealt with:
+
+| # | Finding | Status | Dealt with in |
+| --- | --- | --- | --- |
+| 1 | No external ground truth; tuned and tested on the same Iberian data | Open | [#24](https://github.com/naturalis/timegraft/issues/24), [#132](https://github.com/naturalis/timegraft/issues/132) |
+| 2 | Unclear what barcodes add: genus crowns hold 10 to 37% of Faith's PD (1 to 20 units per genus) in an uncommitted analysis of the run before the consistency layer | Open; to be regenerated with a committed script | [#135](https://github.com/naturalis/timegraft/issues/135), [#159](https://github.com/naturalis/timegraft/issues/159) |
+| 3 | Crown-age validation partly circular: the midpoint is scored against TimeTree crowns, about half of them teleosts (128 of 262) | Open | [#157](https://github.com/naturalis/timegraft/issues/157), [#158](https://github.com/naturalis/timegraft/issues/158) |
+| 4 | The saturation factor becomes infinite at a root-to-tip of 0.15, switching off the "too old" check and the barcode cap for 50 of 1,039 genera; 21 TimeTree crowns sit below the barcode minimum, as the code documents | Open | [#136](https://github.com/naturalis/timegraft/issues/136), [#83](https://github.com/naturalis/timegraft/issues/83) |
+| 5 | K2P without rate variation, BioNJ without support | Open | [#149](https://github.com/naturalis/timegraft/issues/149), [#148](https://github.com/naturalis/timegraft/issues/148) |
+| 6 | Grafted sequences dated on another time scale than the reference units | Open | [#21](https://github.com/naturalis/timegraft/issues/21) |
+| 7 | The backbone fit improves consistency, not accuracy (held-out error 1.32 either way) | Partly: the fit gives all of the robustness to noisy ages ([#80](https://github.com/naturalis/timegraft/issues/80)); whether TimeTree dated the intended node is recorded ([#108](https://github.com/naturalis/timegraft/issues/108)) | [#145](https://github.com/naturalis/timegraft/issues/145), [#118](https://github.com/naturalis/timegraft/issues/118), [#123](https://github.com/naturalis/timegraft/issues/123) |
+| 8 | Uncertainty is reported (crown bounds, PD at both ends, rooting dependence) but not propagated into a tree set | Open | [#129](https://github.com/naturalis/timegraft/issues/129) |
+| 9 | Genera forced to be monophyletic | Open | [#151](https://github.com/naturalis/timegraft/issues/151) |
+| 10 | ITS ages within genera are conventions | Open | [#113](https://github.com/naturalis/timegraft/issues/113), [#155](https://github.com/naturalis/timegraft/issues/155), [#164](https://github.com/naturalis/timegraft/issues/164) |
+| 11 | Manuscript stale and self-contradictory | Partly: it now says its numbers describe the run of 12 November ([#77](https://github.com/naturalis/timegraft/issues/77)) | [#138](https://github.com/naturalis/timegraft/issues/138) |
+| 12 | Thresholds set after looking at the Iberian results | Open; grown with [#79](https://github.com/naturalis/timegraft/issues/79) and [#108](https://github.com/naturalis/timegraft/issues/108) | [#137](https://github.com/naturalis/timegraft/issues/137), [#83](https://github.com/naturalis/timegraft/issues/83), [#145](https://github.com/naturalis/timegraft/issues/145) |

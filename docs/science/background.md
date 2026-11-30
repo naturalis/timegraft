@@ -54,4 +54,4 @@ The collaboration with Microsoft has ended. The repository is public domain and 
 4. **Keep it alignment-free where needed** (ITS) and parallel by construction (every genus independently).
 5. **Embeddings are useful for search and coarse placement**, but not as distances: they were later decided against for timegraft, because beyond short distances they do no better than alignment-based or k-mer distances and they need a GPU ([#25](https://github.com/naturalis/timegraft/issues/25)).
 
-This is the design timegraft implements; see [how it works](how-it-works.md). Work elsewhere on the same problem is discussed under [prior art](prior-art.md).
+This is the design timegraft implements; see [how it works](how-it-works.md). Where it is going, from regional runs to dated tree sets for all of BOLD and UNITE, is in the [roadmap](../technical/roadmap.md). Work elsewhere on the same problem is discussed under [prior art](prior-art.md).

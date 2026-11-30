@@ -11,7 +11,7 @@ The documentation has three parts.
 | [Running and outputs](technical/running.md) | Running the workflow, the Snakemake DAG, output files, run times |
 | [Evidence and provenance](technical/provenance.md) | The evidence kept with the backbone, the TimeTree cache format, and a migration note for code that reads the outputs |
 | [Development](technical/development.md) | Code layout, modules, plug-in points, extending, testing, conventions |
-| [Roadmap](technical/roadmap.md) | Where the project is going, linked to the open issues |
+| [Roadmap](technical/roadmap.md) | Where the project is going (dated tree sets for all of BOLD and UNITE), the epics and gates that get it there, and where each known weakness is dealt with |
 
 ## Scientific: what timegraft does and why
 
@@ -28,6 +28,15 @@ The documentation has three parts.
 | [Benchmark of the consistency layer](../data/iberia/consistency/benchmark/REPORT.md) | The release gate of the checks and corrections of epic #46: two full runs compared, injected errors and noise, and what each part contributes |
 
 The results pages record what was found at the time; each says where later work changed its numbers. The current numbers are those of the benchmark. `data/iberia/consistency/README.md` records, per issue of the consistency layer, what it did on the Iberian data.
+
+## From here to the end state
+
+The documentation describes the pipeline as it runs now. To follow it to where it is going, read in this order:
+
+1. [How it works](science/how-it-works.md), ending with "What changes next", step by step.
+2. [Assumptions and limitations](science/limitations.md), where each weakness points to the issue that deals with it next.
+3. The [roadmap](technical/roadmap.md): the end state, how we will know we are there (the steps from 8 to 10 out of 10), the seven epics with their gates, and the twelve findings of the review of 21 November 2026 with where each stands.
+4. For contributors, [development](technical/development.md#how-work-is-organised): how epics, gates and branches work.
 
 ## Manuscript
 
