@@ -27,6 +27,10 @@
 - Validation of barcode distances against a reference tree, per taxonomic stratum
 - Every age and placement traceable to its source in output tables
 
+## Where this is going
+
+timegraft runs today on regional reference libraries, producing one dated tree per run. The aim is the standard dated reference tree for metabarcoding of animals and fungi: **tree sets for all of BOLD and all of UNITE**, released alongside those databases, validated against fresh, independent published trees, with tools to extract subtrees, graft new sequences and compute PD with intervals. The [roadmap](docs/technical/roadmap.md) sets out the plan, its seven epics ([#128](https://github.com/naturalis/timegraft/issues/128) to [#134](https://github.com/naturalis/timegraft/issues/134)) and how we will know it has worked.
+
 ## Quick start
 
 ```bash

@@ -131,3 +131,19 @@ The method relies on barcodes being informative within genera. That can be check
 ## What comes out
 
 A dated tree with a BIN (or species hypothesis) at every tip, diversity values per sample and per pair of samples, and tables that record, for every genus and every branching point, where its age came from: TimeTree, a family-level stand-in, interpolation, the barcodes with the rate that was used and any limit that was applied, or a literature value. That record matters, because the ages are only as good as their sources; see [assumptions and limitations](limitations.md).
+
+## What changes next
+
+The steps above describe the pipeline as it runs now, on one region and one tree per run. The [roadmap](../technical/roadmap.md) takes it to dated tree sets for all of BOLD and UNITE. Step by step, what changes and where it is tracked:
+
+| Step | What changes | Where |
+| --- | --- | --- |
+| 1. Reference units | All of BOLD (about a million BINs) and all of UNITE, with a quality report per release and feedback of errors to the sources | [#152](https://github.com/naturalis/timegraft/issues/152), [#155](https://github.com/naturalis/timegraft/issues/155), [#153](https://github.com/naturalis/timegraft/issues/153) |
+| 2. Dated backbone | TimeTree's own tree matched node by node instead of queried; per-class thresholds from groups set aside for calibration; every age drawn from its uncertainty in a tree set | [#118](https://github.com/naturalis/timegraft/issues/118), [#123](https://github.com/naturalis/timegraft/issues/123), [#83](https://github.com/naturalis/timegraft/issues/83), [#143](https://github.com/naturalis/timegraft/issues/143) |
+| 3. A small tree per genus | Maximum-likelihood trees under the best-fit model where sequences align, k-mers otherwise, chosen per genus; bootstrap trees, roots and crown ages sampled; genera that are not natural groups split | [#148](https://github.com/naturalis/timegraft/issues/148), [#149](https://github.com/naturalis/timegraft/issues/149), [#144](https://github.com/naturalis/timegraft/issues/144), [#151](https://github.com/naturalis/timegraft/issues/151) |
+| 4. Grafting | About 100 trees per release instead of one, stored by parts and assembled on request | [#142](https://github.com/naturalis/timegraft/issues/142) |
+| 5. Samples | Sequences grafted on the tree's own time scale, and above genus level when no genus matches; PD with intervals; subtrees for a list of taxa | [#21](https://github.com/naturalis/timegraft/issues/21), [#164](https://github.com/naturalis/timegraft/issues/164), [#146](https://github.com/naturalis/timegraft/issues/146), [#163](https://github.com/naturalis/timegraft/issues/163) |
+| 6. Checking | Scores against fresh, independent published trees, including whether the intervals contain their ages, and against a tree with BINs as polytomies | [#132](https://github.com/naturalis/timegraft/issues/132) |
+
+How we will know the method is good enough is set out under "How we will know we are there" in the [roadmap](../technical/roadmap.md#how-we-will-know-we-are-there).
+

@@ -30,7 +30,8 @@ A journal style can be added with `--csl` and a CSL file from the [Zotero style 
   - *Methods, Dated backbone*: COL as identifier hub; majority-clade anchoring instead of the MRCA; placement checks and re-anchoring; a weighted fit of ages instead of the precedence rule; re-queries.
   - *Methods, Genus subtrees*: TimeTree crowns of the sampled species, the plausibility test; long branches listed.
   - *Results*: the counts of set-aside units, backbone node sources, crown sources and rooting, and the *Onchidella* paragraph (now corrected by the pipeline).
-  - A new reference run (#77) should be the source of the revised numbers; the benchmark ([report](../../data/iberia/consistency/benchmark/REPORT.md)) could become an evaluation section.
+  - The reference run of [#77](https://github.com/naturalis/timegraft/issues/77) (`data/iberia/iberia-reference.tar.gz`) is the source of the revised numbers; the benchmark ([report](../../data/iberia/consistency/benchmark/REPORT.md)) could become an evaluation section. Bringing the manuscript in line with `main` is [#138](https://github.com/naturalis/timegraft/issues/138).
+- **Where it is going**: the manuscript will become part of a consortium paper on dated tree sets for all of BOLD and UNITE ([roadmap](../technical/roadmap.md), part 7).
 
 Open points are marked `[TODO]` in the text.
 

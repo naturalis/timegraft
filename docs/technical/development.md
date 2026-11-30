@@ -96,6 +96,15 @@ Unit tests do not show what a change does to a real tree. Changes that can move 
 - Technical documentation in `docs/technical`, scientific in `docs/science`, the manuscript in `docs/manuscript`.
 - Diagrams are Mermaid code blocks, which GitHub renders. Regenerate the workflow graph with `snakemake --rulegraph mermaid-js` after changing rules, and update `running.md`.
 
+## How work is organised
+
+Work is planned in epics, each a GitHub issue with child issues, listed in the [roadmap](roadmap.md). Each epic ends in a **gate**: metrics written down in a committed file before the results they judge exist, then a report (the model is the release gate of the consistency layer, [#56](https://github.com/naturalis/timegraft/issues/56), and `data/iberia/consistency/benchmark/GATE.md`).
+
+- **Work that changes the trees** (tree sets [#129](https://github.com/naturalis/timegraft/issues/129), sequence handling [#130](https://github.com/naturalis/timegraft/issues/130), and the issues of [#131](https://github.com/naturalis/timegraft/issues/131) that change how trees are built) goes on an epic branch. Each child issue is merged onto it by its own PR, and the branch is merged into `main` only after its gate passes.
+- **Work that adds scripts, tools or documentation** goes on its own branch from `main`, with its own PR, and can be merged in any order once reviewed.
+- Each PR states what it changes in the outputs of the Iberian reference run (`data/iberia/iberia-reference.tar.gz`).
+- Issue descriptions are self-contained: context, problem, proposed change, acceptance criteria, dependencies and references, so that a reviewer can judge a PR from the issue alone.
+
 ## Conventions
 
 - All logic in `src/timegraft`, tested there; rule scripts stay thin.
