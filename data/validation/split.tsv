@@ -21,3 +21,28 @@ cand22	B	COI	Arthropoda	Insecta	Systellognatha	calibration	pending	dating not co
 cand25	P	ITS	Basidiomycota	Agaricomycetes	Phaeolus	test	pending	tier P: test only
 cand26	P	ITS	Basidiomycota	Agaricomycetes	Amanita sect. Amanita	test	pending	tier P: test only
 cand28	B	ITS	Basidiomycota	Agaricomycetes	Thelephora	calibration	pending	fungi, 11 genomes; too small to score
+cand29	B	COI	Arthropoda	Insecta	Cicadidae	test	pending	only Cicadidae tree; Hemiptera has three trees
+cand30	B	COI	Arthropoda	Insecta	Paraneoptera	test	pending	only tree for Thysanoptera and Psocodea
+cand31	B	COI	Arthropoda	Malacostraca	Atyidae: Caridella group	test	pending	only decapod and malacostracan tree
+cand32	B	COI	Arthropoda	Ostracoda	Cypridinidae	test	pending	only ostracod tree
+cand33	A	COI	Arthropoda	Insecta	Odonata	test	pending	tier A; first Odonata tree
+cand34	B	COI	Arthropoda	Insecta	Libellulidae: Orthetrum	calibration	pending	second Odonata tree
+cand35	B	COI	Annelida	Clitellata	earthworms	test	pending	only annelid tree
+cand36	B	COI	Cnidaria	Anthozoa	Anthozoa	test	pending	only cnidarian tree
+cand37	A	COI	Echinodermata	Ophiuroidea	Ophiuroidea	test	pending	tier A; only brittle-star tree
+cand38	B	COI	Echinodermata	Echinoidea	Echinoidea	test	pending	only sea urchin tree
+cand39	B	COI	Arthropoda	Arachnida	Scorpiones	test	pending	only scorpion tree
+cand40	B	COI	Arthropoda	Insecta	Orthoptera	test	pending	only Orthoptera tree
+cand41	B	COI	Arthropoda	Insecta	Phasmatodea	test	pending	only Phasmatodea tree
+cand42	B	COI	Arthropoda	Insecta	Mantodea	test	pending	only Mantodea tree
+cand43	B	COI	Arthropoda	Insecta	Nerioidea	calibration	pending	Diptera has four trees; few ingroup tips
+cand44	B	COI	Arthropoda	Insecta	Bibionomorpha	test	pending	Diptera has four trees
+cand45	B	COI	Arthropoda	Insecta	Sphingidae	calibration	pending	Lepidoptera has three trees; cand11 is its test tree
+cand46	B	COI	Arthropoda	Insecta	Heliozelidae	calibration	pending	Lepidoptera has three trees; partly secondary calibrations
+cand47	B	COI	Arthropoda	Insecta	Formicidae: Crematogastrini	test	pending	first ant tree; Hymenoptera test set had one tree
+cand48	B	COI	Arthropoda	Insecta	Lucanidae	test	pending	Coleoptera has five trees
+cand49	B	COI	Arthropoda	Insecta	Cucujiformia	calibration	pending	Coleoptera has five trees; deep nodes overlap cand01
+cand50	B	COI	Chordata	Squamata	Agamidae	test	pending	only squamate tree
+cand52	B	ITS	Fungi		Fungi (kingdom)	calibration	pending	second kingdom-level fungal tree after cand21
+cand53	B	ITS	Basidiomycota	Agaricomycetes	Agaricomycetes	test	pending	largest Agaricomycetes tree
+cand54	B	ITS	Basidiomycota	Agaricomycetes	Boletaceae	calibration	pending	Agaricomycetes has two trees in tiers A and B

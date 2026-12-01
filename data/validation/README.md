@@ -2,7 +2,7 @@
 
 This directory holds the candidate trees that timegraft will be scored against (#132), and the record of why each one is independent of timegraft's own sources. It is the first deliverable of #24 (E0.1, epic #128) and feeds Gate 0 (#141).
 
-**State on 1 December 2026.** 28 candidates found (24 in the first search, 4 more fungal ones in a second), freshness checked by script, tiers assigned. Seven dated trees are in `trees/`, their tips mapped (lower bounds, see below), the calibrations of five trees compared with TimeTree, and a calibration/test split proposed in `split.tsv`. Not yet done: the remaining tree files, BIN mapping against a BOLD data package, the calibrations of trees that do not deposit them, and approval of the split. Fields marked `unverified` could not be read from the publisher's page and still need checking against the paper.
+**State on 1 December 2026.** 54 candidates: 28 from two literature searches and 26 from a scan of the data repositories (see Repository scan). Freshness is checked by script and tiers are assigned. Seven dated trees are in `trees/`, their tips mapped (lower bounds), the calibrations of five compared with TimeTree, and the calibration and test sets approved and fixed in the Gate 0 file. Not yet done: the tree files of the other candidates, BIN mapping against a BOLD data package, and the calibrations of trees that do not deposit them. Fields marked `unverified` still need checking against the paper or the deposit.
 
 ## Files
 
@@ -20,6 +20,7 @@ This directory holds the candidate trees that timegraft will be scored against (
 | `mappings/<id>.tsv`, `mappings/summary.tsv` | Per-tip mappings and mapping rates per tree |
 | `scripts/calibration_overlap.py` | Compares each tree's calibrated nodes with TimeTree's age for the same split |
 | `calibrations/<id>.tsv`, `calibrations/summary.tsv` | Per-node results of that comparison |
+| `scan/` | Scripts and results of the repository scan: every deposit found, its freshness and what was decided |
 | `split.tsv` | Calibration and test sets, with the reason per tree (approved 1 December 2026; fixed in the Gate 0 file) |
 
 ## What "fresh" means here
@@ -31,9 +32,9 @@ This directory holds the candidate trees that timegraft will be scored against (
 
 The criterion is that a tree is not among timegraft's sources: it is absent from the inputs of synthesis 16.1 and from TimeTree's study list. Searching recent publications is only how candidates were found; "fresh" in this directory means meeting that criterion, whatever the publication date. Presence in OpenTree's phylesystem alone does not count against it: timegraft reads the synthesis, not the phylesystem, so a study uploaded after 16.1 was built cannot have fed it. The check still looks every candidate up among all 5,769 phylesystem studies and reports what it finds, because such a study will be in the next release. A study counts as a match on the same DOI, or when the titles share at least 70% of the candidate's content words and the first author or the year (within one) agrees as well. Weaker evidence is reported as `possible` for a look by hand: the title test without author or year, or the same first author and year with at least 40% title overlap, as after a retitling. The matcher finds known positives in both lists (Espeland et al. 2018, Portik et al. 2023, Skojec et al. 2024), flags a lookalike title with the wrong author and year as `possible`, and was run on 1 December 2026.
 
-Freshness is decided by absence from the lists, not by publication date: a paper from before the synthesis build that the synthesis did not use is as independent of it as a later one. Four candidates were published before 20 December 2025 (cand04, cand06, cand07, cand21; column `before_synthesis`). They get a closer look for one reason: the database version TimeTree serves (`20260820`) can be newer than its published study list, so a 2025 study could be behind TimeTree's ages without being on the list. For these four, the TimeTree ages at their nodes should be compared with the tree's before scoring.
+Freshness is decided by absence from the lists, not by publication date: a paper from before the synthesis build that the synthesis did not use is as independent of it as a later one. Candidates published before 20 December 2025 are marked in the column `before_synthesis`: four from the literature searches (cand04, cand06, cand07, cand21) and most of the repository scan. They get a closer look for one reason: the database version TimeTree serves (`20260820`) can be newer than its published study list, so a 2025 study could be behind TimeTree's ages without being on the list. For these, the TimeTree ages at their nodes are compared with the tree's before scoring.
 
-Result: all 28 candidates are fresh. One, the fungal timetree of Szánthó et al. (2025), is in the phylesystem (`ot_3138`) but not among the inputs of 16.1. It is fresh for this release and will not be for the next one.
+Result: all 28 candidates of the literature searches are fresh. One, the fungal timetree of Szánthó et al. (2025), is in the phylesystem (`ot_3138`) but not among the inputs of 16.1. It is fresh for this release and will not be for the next one. Of the 26 candidates of the repository scan, one fails (cand51, through its preprint) and four others are in the phylesystem only (see Repository scan).
 
 As #24 says, this makes the trees independent of the synthesis, not fully independent. They may still share fossil calibrations or GenBank sequences with TimeTree's sources, and that is recorded per tree.
 
@@ -41,10 +42,10 @@ As #24 says, this makes the trees independent of the synthesis, not fully indepe
 
 | Tier | Meaning | Count |
 | --- | --- | --- |
-| A | Fresh; dated matrix without the test marker; fossil calibrations; dated tree deposited | 2 |
-| B | Fresh and independent as far as checked, but something is unconfirmed (calibrations, deposit, dating itself), or the tree is a preprint or has few tips. cand04, cand11 and cand15 meet every other A criterion and move to A once a dated tree is in hand | 17 |
+| A | Fresh; dated matrix without the test marker; fossil calibrations; dated tree deposited | 4 |
+| B | Fresh and independent as far as checked, but something is unconfirmed (calibrations, deposit, dating itself), or the tree is a preprint or has few tips. cand04, cand11 and cand15 meet every other A criterion and move to A once a dated tree is in hand, and several trees from the repository scan once their calibrations are read | 40 |
 | P | Fungi only: fresh, fossil-calibrated multi-locus tree with ITS as one of the loci in the dated matrix. Admitted for the ITS test, but scored and reported apart from tiers A and B (partial dependence) | 3 |
-| C | Fails a criterion: COI in the dated matrix (mitogenomes or Sanger sets), most calibrations are secondary, or the dated tree is not available. Kept as a record, not used | 6 |
+| C | Fails a criterion: COI in the dated matrix (mitogenomes or Sanger sets), most calibrations are secondary, the dated tree is not available, or an earlier version of the study is a synthesis input. Kept as a record, not used | 7 |
 
 Tier is a working label for this pass. The final call per tree is made when the independence record below is complete.
 
@@ -74,7 +75,30 @@ Freshness is "absent" from both lists for every tree below unless stated. "Calib
 | cand16 | Gobiiformes | UCEs | 9 fossils; root prior from earlier studies | Check separately against McCraney et al. 2025 |
 | cand17 | Alestidae (Characiformes) | UCEs (dated alone) | 3 fossils and a root constraint | 38 tips; 2025 SSRN preprint also absent from both lists |
 | cand22 | Systellognatha (Plecoptera) | nuclear genomes and transcriptomes | unverified | Dating not confirmed |
+| cand29 | Cicadidae (Hemiptera) | 490 AHE loci; mitogenomes also deposited | 44 fossil taxa (FBD) | Preprint; check that the dated matrix has no mitochondrial data |
+| cand30 | Paraneoptera (Hemiptera, Thysanoptera, Psocodea) | 2,395 nuclear genes from transcriptomes | 23 fossils | Deep nodes only; in the phylesystem (ot_2611), not in 16.1 |
+| cand31 | Atyidae: Caridella group (Decapoda) | genome-scale data | unverified | In the phylesystem (ot_3238), not in 16.1 |
+| cand32 | Cypridinidae (Ostracoda) | transcriptomes | unverified | |
+| cand33 | Odonata | target enrichment, c. 940 loci | fossils, in the deposited MCMCTree input | All families, 67% of genera; in the phylesystem (ot_3289) |
+| cand34 | *Orthetrum* (Libellulidae) | AHE | unverified | 50 of 67 species; in the phylesystem (ot_3288) |
+| cand35 | Crassiclitellata (Annelida) | transcriptomes | unverified | Earthworms |
+| cand36 | Anthozoa (Cnidaria) | UCEs and exons | unverified | 234 species; dated tree not deposited |
+| cand37 | Ophiuroidea | exon capture, 273 kbp | fossils | 79 taxa dated in BEAST |
+| cand38 | Echinoidea | transcriptomes, Sanger loci, morphology | fossil tips (FBD) | Sanger loci still to be identified; prune fossil tips |
+| cand39 | Scorpiones | transcriptomes | unverified | 100 scorpions |
+| cand40 | Orthoptera | phylogenomic data | unverified | |
+| cand41 | Phasmatodea | transcriptomes, c. 2,274 genes | unverified | 38 Phasmatodea |
+| cand42 | Mantodea | transcriptomes (1KITE) | unverified | 51 Mantodea |
+| cand43 | Nerioidea (Diptera) | 3,216 single-copy orthologs | unverified | Article not yet identified |
+| cand44 | Bibionomorpha (Diptera) | transcriptomes, genomes, AHE | fossils | |
+| cand45 | Sphingidae (Lepidoptera) | 537 AHE loci | unverified | 168 of 205 genera; MCMCTree tree deposited |
+| cand46 | Heliozelidae (Lepidoptera) | up to 1,049 nuclear genes | fossil and secondary | |
+| cand47 | Crematogastrini (Formicidae) | c. 1,800 UCEs | unverified | 153 species |
+| cand48 | Lucanidae (Coleoptera) | phylogenomic | unverified | Article not yet identified |
+| cand49 | Cucujiformia (Coleoptera) | 810 single-copy loci | unverified | Article not yet identified |
+| cand50 | Agamidae (Squamata) | exons and UCEs | unverified | Online 13 December 2025 |
 | cand05, 06, 23, 24 | Luciliinae, Chloropidae, Lygaeoidea, Triozidae | COI in the dated matrix | | Tier C |
+| cand51 | Tinamidae (Aves) | whole genomes | | Tier C: its 2024 preprint is an input of synthesis 16.1 (ot_2384) |
 
 ### ITS test (fungi)
 
@@ -82,6 +106,9 @@ Freshness is "absent" from both lists for every tree below unless stated. "Calib
 | --- | --- | --- | --- | --- |
 | cand19 | Agaricaceae s.l. | genome-scale backbone; ITS in the multi-locus set | unverified | Online 23 December 2025, three days after 16.1 was built; usable only if the dated tree is the genome-scale one |
 | cand21 | Fungi | genomes | 27 fossils and 17 relative constraints from gene transfers | Class and order depths; in the phylesystem, not in 16.1 |
+| cand52 | Fungi | multigene; ITS among the loci unverified | unverified | Tier P if ITS is among the dated loci |
+| cand53 | Agaricomycetes | genome-scale tree, and a 5,284-species multigene tree | unverified | Score the genome-scale tree; the multigene tree is tier P if it holds ITS |
+| cand54 | Boletaceae | 1,764 single-copy genes, 418 genomes | unverified | Genome-scale and within genera: the first ITS-free tree below family level; dated tree file not yet seen |
 | cand18 | Basidiomycota | 1,123 BUSCO genes, 353 genomes | 3 fixed ages in r8s, no maxima | Tier C: the dated tree is only a figure |
 | cand28 | *Thelephora* | single-copy orthologs, 11 genomes | 3 fossil-based node ranges | Only one split within the genus |
 | cand20 | Russulales | ITS one of 4 loci (ITS, LSU, *rpb2*, *tef1*) | fossils | Tier P; family and genus depths |
@@ -91,11 +118,20 @@ Freshness is "absent" from both lists for every tree below unless stated. "Calib
 
 ## Coverage and gaps
 
-**COI.** The A and B trees cover 10 orders across 4 phyla: Coleoptera, Diptera, Hymenoptera, Lepidoptera, Plecoptera and Araneae (Arthropoda); Bivalvia (Mollusca); Crinoidea (Echinodermata); Gobiiformes and Characiformes (Chordata). On paper that meets the threshold proposed for Gate 0 (#141: at least 10 orders or families across phyla). It will not hold if tip mapping or the unverified fields remove trees, so the count must be redone after both.
+**COI.** With the repository scan, the A and B trees cover 25 orders, or classes where a tree spans several orders, in 6 phyla:
 
-Groups searched without a fresh, usable candidate: Hemiptera (only mitogenome trees), Trichoptera, Ephemeroptera, Odonata, Orthoptera, Collembola, Acari, Myriapoda, Crustacea (a peracarid and a copepod phylogenomic study were found, but dating is not confirmed), Annelida, Cnidaria, Platyhelminthes, Nematoda, amphibians. Hemiptera and Crustacea matter most for BOLD and marine invertebrates.
+- Arthropoda: Coleoptera, Diptera, Hymenoptera, Lepidoptera, Plecoptera, Hemiptera, Thysanoptera, Psocodea, Odonata, Orthoptera, Phasmatodea, Mantodea, Araneae, Scorpiones, Decapoda, Myodocopida (Ostracoda);
+- Annelida: Crassiclitellata;
+- Cnidaria: Anthozoa;
+- Mollusca: Bivalvia;
+- Echinodermata: Crinoidea, Ophiuroidea, Echinoidea;
+- Chordata: Gobiiformes, Characiformes, Squamata.
 
-**ITS.** Three usable candidates (cand19, cand21, cand28). Two are dated at family depth or deeper; the third (*Thelephora*) adds a single split within a genus. A second, targeted search for genus-level fungal trees (ectomycorrhizal genera, *Aspergillus*, *Penicillium*, *Fusarium*, *Trichoderma*, lichens, early-diverging lineages) found the same pattern each time:
+This is on paper: only seven of these trees are in hand, and a tree counts at Gate 0 only once its tree file, independence record and BIN mapping are complete.
+
+Still without a usable candidate: Trichoptera, Ephemeroptera, Collembola, Acari, Myriapoda, peracarid crustaceans (amphipods and isopods), Gastropoda, Porifera, Bryozoa, Platyhelminthes and Nemertea. For Hemiptera, Odonata and Crustacea, the gaps of the first search, the scan found fresh trees.
+
+**ITS.** The repository scan added three (see below). From the first two searches, three usable candidates (cand19, cand21, cand28). Two are dated at family depth or deeper; the third (*Thelephora*) adds a single split within a genus. A second, targeted search for genus-level fungal trees (ectomycorrhizal genera, *Aspergillus*, *Penicillium*, *Fusarium*, *Trichoderma*, lichens, early-diverging lineages) found the same pattern each time:
 
 - trees dated within a genus or section put ITS in the dated matrix, usually with LSU, *rpb2* and *tef1* (*Phaeolus*, *Amanita*, Russulales, Hymenochaetales);
 - trees dated on genomes, without ITS, have few tips per genus (*Thelephora*, a 17-genome *Butyriboletus* study), or borrow their calibrations from TimeTree (*Trichoderma*).
@@ -111,10 +147,11 @@ Under the original rule, the ITS test could only be scored at family depth and a
 
 1. **Rerun the BIN mapping against a BOLD data package** (`map_tips.py --bcdm`); the current COI rates are lower bounds from GBIF's subset of BOLD.
 2. **Calibrations from the papers** for the trees that do not deposit them (cand02, cand10, cand21, and every tree still to be downloaded), with the shared-fossil check that TimeTree cannot answer.
-3. **Get the remaining dated trees**: publisher supplements by hand, author requests (cand07, cand11, cand15 and the trees without a deposit), or a rerun of the crinoid dating from its deposited inputs.
-4. **Fill the unverified fields** from the papers' full texts, and add the vespid article's DOI once it is out.
-5. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them.
-6. **Search again** for the gaps above, above all Hemiptera and Crustacea.
+3. **Download the trees of the repository scan** (most are on Dryad and Zenodo, so `fetch_trees.py` can fetch them), read their calibrations from the papers, and confirm what went into each dated matrix.
+4. **Get the remaining dated trees** of the first searches: publisher supplements by hand, author requests (cand07, cand11, cand15 and the trees without a deposit), or a rerun of the crinoid dating from its deposited inputs.
+5. **Fill the unverified fields** from the papers' full texts, and add the vespid article's DOI once it is out.
+6. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them.
+7. **Search again** for the gaps above, above all Trichoptera, Ephemeroptera, peracarid crustaceans and Gastropoda.
 
 ## Tree files
 
@@ -138,6 +175,23 @@ Deposits were found by searching DataCite for datasets that cite each article's 
 ```bash
 python3 -I data/validation/scripts/fetch_trees.py data/validation/trees/manifest.tsv /tmp/treecache
 ```
+
+## Repository scan
+
+The first two searches went through the literature and favoured recent papers. Once the criterion became absence from timegraft's sources rather than a publication date (#24, 1 December 2026), older trees qualified too. These are found most easily from the other side, through the data repositories, which also tells at once whether a dated tree was deposited. Scripts and results are in `scan/`:
+
+1. **Harvest** (`harvest.py`): 2,820 queries to Dryad, Zenodo and figshare, each a group name crossed with a dating term ("divergence time", "chronogram", "MCMCTree", "fossil calibration" and six more). The 94 groups are the gaps of the first search, the other animal orders and classes in BOLD, and fungal groups. Result: 1,554 deposits.
+2. **Screen** (`screen.py`): kept the deposits whose title, keywords or description mention dating, and dropped duplicates, population-level studies and the candidates already listed. Result: 407 studies.
+3. **Article metadata** (`crossref.py`): title, first author and date of the linked article from Crossref, so that the freshness check matches articles, not deposit titles.
+4. **Freshness**: `scripts/check_fresh.py` against the same source lists as before. 285 studies are absent from synthesis 16.1 and from TimeTree's list.
+5. **Triage by hand**, of 65 of the 285 chosen for groups that add orders or phyla, and for fungi: data in the dated matrix, calibrations, number of tips, and whether a dated tree is in the deposit. 26 were added as cand29 to cand54. Every decision is in `scan/results.tsv`.
+
+What the scan showed:
+
+- **TimeTree's curation has gaps.** Several well-known phylogenomic studies are not on its list: Johnson et al. 2018 on hemipteroid insects, Song et al. 2020 on Orthoptera, Lutzoni et al. 2018 and Varga et al. 2019 on fungi. A search of the list by topic confirmed each absence.
+- **Preprints count.** The tinamou study (cand51) is absent under its published title, but its 2024 preprint, under another title, is an input of synthesis 16.1; the check flagged it as possible by author and year. It fails the criterion and is tier C. A preprint under the same title as its article is caught by the title match; one under another title is caught only if the first author and year match, so the remaining risk is a preprint retitled and from an earlier year.
+- **Older trees get the extra check.** 15 of the new candidates in tiers A, B and P were published before synthesis 16.1 was built, and their ages are compared with TimeTree's before scoring, as for the earlier ones.
+- **Most new candidates are tier B.** Their dated matrices are known from the deposits, but calibrations and tip counts still have to be read from the papers. Two are tier A already (cand33 Odonata, cand37 Ophiuroidea).
 
 ## Tip mappings
 
@@ -188,7 +242,7 @@ The tiger beetle, vespid and fungal deposits do not include their calibrations, 
 
 ## Calibration and test sets
 
-**Approved on 1 December 2026** (Rutger Vos) and fixed in the Gate 0 file, `data/gates/gate-0/GATE.md` (#141, PR #173). `split.tsv` assigns all 22 tier A, B and P candidates, including the 15 not yet in hand, so that no tree is assigned after its ages are known. Rules:
+**Approved on 1 December 2026** (Rutger Vos) and fixed in the Gate 0 file, `data/gates/gate-0/GATE.md` (#141, PR #173). The approval covered the 22 tier A, B and P candidates of the literature searches, including the 15 not yet in hand, so that no tree is assigned after its ages are known. Rules:
 
 1. Tier P trees go to the test set only: calibrating on them would feed ITS-based ages back into timegraft.
 2. Within each class, tier A trees go to the test set first.
@@ -204,6 +258,15 @@ For the trees in hand:
 | Calibration | cand02 Manticorini, cand10 Vespidae (seven leave-one-out runs), cand17 Alestidae |
 
 Trees found later are assigned by the same rules and added to the Gate 0 file in a commit of their own before any score of them is computed. A tree may be dropped from a set, with the reason recorded there, but not moved to the other.
+
+**The trees of the repository scan** (cand29 to cand54, except cand51 in tier C) are assigned by the same rules, proposed on 1 December 2026 and to be added to the Gate 0 file in a commit of their own:
+
+| Set | Trees |
+| --- | --- |
+| Test | cand29, cand30, cand31, cand32, cand33, cand35, cand36, cand37, cand38, cand39, cand40, cand41, cand42, cand44, cand47, cand48, cand50, cand53 |
+| Calibration | cand34, cand43, cand45, cand46, cand49, cand52, cand54 |
+
+Within Insecta, which already has trees in both sets, the rules say nothing about individual trees. There the rules are applied per order: an order with a single tree puts it in the test set (rules 2 and 5), and an order with several trees gets at least one in each set (rule 3), the largest or tier A tree going to the test set. Kingdom-level and class-level fungal trees are treated alike: cand52 joins the calibration set because cand21 is already a test tree at the same depth, and cand54 because Agaricomycetes already has cand19 and cand53 as test trees. This reading of the rules within a class is a proposal and needs approval.
 
 ## Citing the trees
 
