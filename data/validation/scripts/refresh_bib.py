@@ -4,7 +4,8 @@ Usage: python3 -I refresh_bib.py references.bib [--all]
 
 For every entry with a doi field (by default only those with
 x-check = {incomplete}), asks doi.org for BibTeX through content negotiation
-and replaces the entry's fields with it. The citation key and the fields
+and replaces the entry's fields with it, but only if the record has an
+author, title and year; otherwise the old entry is kept and reported. The citation key and the fields
 keywords, x-check and x-todo are kept; x-check becomes {complete} and x-todo
 is dropped once a record came back. Entries without a DOI are left alone and
 listed at the end, so their DOI can be added by hand first.
@@ -18,6 +19,8 @@ import time
 import urllib.request
 
 KEEP = ('keywords',)
+# an entry is only marked complete when the fetched record has all of these
+REQUIRED = ('author', 'title', 'year')
 
 
 def split_entries(text):
@@ -61,7 +64,22 @@ def fields(body):
                 j += 1
             out[name], i = body[i + 1:j], j + 1
         elif i < n and body[i] == '"':
-            j = body.index('"', i + 1)
+            # a quoted value ends at the first unescaped " outside braces
+            depth, j = 0, i + 1
+            while j < n:
+                c = body[j]
+                if c == '\\':
+                    j += 2
+                    continue
+                if c == '{':
+                    depth += 1
+                elif c == '}':
+                    depth -= 1
+                elif c == '"' and depth == 0:
+                    break
+                j += 1
+            if j >= n:
+                raise ValueError(f'unterminated quoted value for {name}')
             out[name], i = body[i + 1:j], j + 1
         else:
             m2 = re.compile(r'[^,}\s]+').match(body, i)
@@ -103,8 +121,9 @@ def main():
             got = fetch(f['doi'])
             gm = re.match(r'\s*@(\w+)\{[^,]*,(.*)\}\s*$', got, flags=re.S)
             new = fields(gm.group(2))
-            if not new:
-                raise ValueError('empty record')
+            missing = [k for k in REQUIRED if not new.get(k, '').strip()]
+            if missing:
+                raise ValueError('record lacks ' + ', '.join(missing))
             new['doi'] = f['doi']
             for k in KEEP:
                 if k in f:

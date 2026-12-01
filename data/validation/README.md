@@ -21,7 +21,7 @@ This directory holds the candidate trees that timegraft will be scored against (
 - **Open Tree of Life synthesis 16.1**, the release in `config/config.yaml`. Its `about` call reports it was built on 20 December 2025 from 1,931 studies (2,064 trees). The newest inputs are from 2025.
 - **TimeTree**, as queried by the pipeline. The cache of the Iberian run records database version `20260820`. TimeTree's published list of studies has 5,072 entries, the newest from 2025.
 
-The check is stricter than the synthesis alone: a candidate is looked up among all 5,769 studies in OpenTree's phylesystem, so a study uploaded since 16.1 is flagged as well. Matching is by DOI first, then by title (at least 70% of the title's content words). The matcher finds known positives in both lists (Espeland et al. 2018, Portik et al. 2023, Skojec et al. 2024) and was run on 1 December 2026.
+The check is stricter than the synthesis alone: a candidate is looked up among all 5,769 studies in OpenTree's phylesystem, so a study uploaded since 16.1 is flagged as well. A study counts as a match on the same DOI, or when the titles share at least 70% of the candidate's content words and the first author or the year (within one) agrees as well. Weaker evidence is reported as `possible` for a look by hand: the title test without author or year, or the same first author and year with at least 40% title overlap, as after a retitling. The matcher finds known positives in both lists (Espeland et al. 2018, Portik et al. 2023, Skojec et al. 2024), flags a lookalike title with the wrong author and year as `possible`, and was run on 1 December 2026.
 
 Result: 23 of 24 candidates are in neither list. The exception is the fungal timetree of Szánthó et al. (2025), which is in the phylesystem (`ot_3138`) but not among the inputs of 16.1. It is fresh for this release and will not be for the next one.
 
@@ -111,4 +111,4 @@ python3 -I data/validation/scripts/check_fresh.py \
   /tmp/sources/timetree_refs.json data/validation/candidates.tsv
 ```
 
-The output gives, per candidate, the phylesystem study id (or `absent`), whether it is in synthesis 16.1, and the matching TimeTree study (or `absent`).
+The output gives, per candidate, the phylesystem study id (or `possible: <id>`, or `absent`), whether it is in synthesis 16.1, and the matching TimeTree study (likewise). A candidate is fresh only if both say `absent`. Both scripts stop with an error if a download fails or a list comes back empty, so a failed fetch cannot pass as "absent everywhere".
