@@ -115,15 +115,14 @@ Under the original rule, the ITS test could only be scored at family depth and a
 
 | Status | Trees |
 | --- | --- |
-| Committed | cand02 (Manticorini, Zenodo) |
+| Committed | cand02 (Manticorini, Zenodo), cand03 (*Lathrobium*, figshare), cand21 (Fungi, figshare) |
 | Deposit found, on Dryad | cand08, cand10, cand11, cand15, cand16, cand17 |
-| Deposit found, on figshare | cand03, cand21 |
 | No deposit found yet | cand01, cand04, cand09, cand12, cand13, cand14, cand19, cand20, cand22, cand25, cand26 |
 | No usable deposit | cand07 (Zenodo record restricted), cand28 (figshare record has no tree) |
 
 Deposits were found by searching DataCite for datasets that cite each article's DOI, and Zenodo and figshare by title. What blocks the rest:
 
-- **Dryad** serves files only to authenticated API clients, and refuses its web download route to scripts. `fetch_trees.py` uses an API account if `DRYAD_CLIENT_ID` and `DRYAD_CLIENT_SECRET` are set; otherwise the files must be downloaded by hand from the DOI pages into the cache.
+- **Dryad** serves files only to authenticated API clients, and refuses its web download route to scripts. `fetch_trees.py` uses an API account if `DRYAD_CLIENT_ID` and `DRYAD_CLIENT_SECRET` are set (never commit them); otherwise the files must be downloaded by hand from the DOI pages into the cache. Downloads are handed over to `dryad-assetstore-merritt-west.s3.us-west-2.amazonaws.com`, which must be reachable.
 - **figshare** hands downloads over to Cloudflare R2 storage (`*.r2.cloudflarestorage.com`), which must be reachable from where the script runs.
 - **Publisher supplements** (Wiley, Oxford, Elsevier, Royal Society, MDPI, bioRxiv) refuse scripted access. For trees with no deposit, the supplement has to be checked by hand, or the authors asked.
 
