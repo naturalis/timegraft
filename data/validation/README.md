@@ -20,7 +20,7 @@ This directory holds the candidate trees that timegraft will be scored against (
 | `mappings/<id>.tsv`, `mappings/summary.tsv` | Per-tip mappings and mapping rates per tree |
 | `scripts/calibration_overlap.py` | Compares each tree's calibrated nodes with TimeTree's age for the same split |
 | `calibrations/<id>.tsv`, `calibrations/summary.tsv` | Per-node results of that comparison |
-| `split.tsv` | Proposed calibration and test sets, with the reason per tree (awaiting approval) |
+| `split.tsv` | Calibration and test sets, with the reason per tree (approved 1 December 2026; fixed in the Gate 0 file) |
 
 ## What "fresh" means here
 
@@ -109,13 +109,12 @@ Under the original rule, the ITS test could only be scored at family depth and a
 
 ## Next steps
 
-1. **Approve or change the split** in `split.tsv` (see Proposed calibration and test sets), then fix the test set in the Gate 0 file (#141) before any score is computed.
-2. **Rerun the BIN mapping against a BOLD data package** (`map_tips.py --bcdm`); the current COI rates are lower bounds from GBIF's subset of BOLD.
-3. **Calibrations from the papers** for the trees that do not deposit them (cand02, cand10, cand21, and every tree still to be downloaded), with the shared-fossil check that TimeTree cannot answer.
-4. **Get the remaining dated trees**: publisher supplements by hand, author requests (cand07, cand11, cand15 and the trees without a deposit), or a rerun of the crinoid dating from its deposited inputs.
-5. **Fill the unverified fields** from the papers' full texts, and add the vespid article's DOI once it is out.
-6. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them.
-7. **Search again** for the gaps above, above all Hemiptera and Crustacea.
+1. **Rerun the BIN mapping against a BOLD data package** (`map_tips.py --bcdm`); the current COI rates are lower bounds from GBIF's subset of BOLD.
+2. **Calibrations from the papers** for the trees that do not deposit them (cand02, cand10, cand21, and every tree still to be downloaded), with the shared-fossil check that TimeTree cannot answer.
+3. **Get the remaining dated trees**: publisher supplements by hand, author requests (cand07, cand11, cand15 and the trees without a deposit), or a rerun of the crinoid dating from its deposited inputs.
+4. **Fill the unverified fields** from the papers' full texts, and add the vespid article's DOI once it is out.
+5. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them.
+6. **Search again** for the gaps above, above all Hemiptera and Crustacea.
 
 ## Tree files
 
@@ -187,9 +186,9 @@ What it shows:
 
 The tiger beetle, vespid and fungal deposits do not include their calibrations, so those three need the papers.
 
-## Proposed calibration and test sets
+## Calibration and test sets
 
-**Proposal, awaiting approval.** `split.tsv` assigns all 22 tier A, B and P candidates: the seven trees in hand definitively, the others provisionally. Rules:
+**Approved on 1 December 2026** (Rutger Vos) and fixed in the Gate 0 file, `data/gates/gate-0/GATE.md` (#141, PR #173). `split.tsv` assigns all 22 tier A, B and P candidates, including the 15 not yet in hand, so that no tree is assigned after its ages are known. Rules:
 
 1. Tier P trees go to the test set only: calibrating on them would feed ITS-based ages back into timegraft.
 2. Within each class, tier A trees go to the test set first.
@@ -204,7 +203,7 @@ For the trees in hand:
 | Test | cand03 *Lathrobium* (A), cand08 Epeolini, cand16 Gobiiformes (A), cand21 Fungi |
 | Calibration | cand02 Manticorini, cand10 Vespidae (seven leave-one-out runs), cand17 Alestidae |
 
-Once approved, the test set goes into the Gate 0 file (#141), which has to be committed before #24 reports any score. Trees that arrive later are assigned by the same rules before any score of them is computed.
+Trees found later are assigned by the same rules and added to the Gate 0 file in a commit of their own before any score of them is computed. A tree may be dropped from a set, with the reason recorded there, but not moved to the other.
 
 ## Citing the trees
 
