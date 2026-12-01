@@ -33,9 +33,12 @@ As #24 says, this makes the trees independent of the synthesis, not fully indepe
 | --- | --- | --- |
 | A | Fresh; dated matrix without the test marker; fossil calibrations; dated tree deposited | 5 |
 | B | Fresh and independent as far as checked, but something is unconfirmed (calibrations, deposit, dating itself), or the tree is a preprint or has few tips | 14 |
-| C | Fails a criterion: the test marker is in the dated matrix (COI in mitogenomes or Sanger sets, ITS in fungal multi-locus sets), most calibrations are secondary, or the dated tree is not available. Kept as a record, not used | 9 |
+| P | Fungi only: fresh, fossil-calibrated multi-locus tree with ITS as one of the loci in the dated matrix. Admitted for the ITS test, but scored and reported apart from tiers A and B (partial dependence) | 3 |
+| C | Fails a criterion: COI in the dated matrix (mitogenomes or Sanger sets), most calibrations are secondary, or the dated tree is not available. Kept as a record, not used | 6 |
 
 Tier is a working label for this pass. The final call per tree is made when the independence record below is complete.
+
+Tier P was added on 1 December 2026 (decision by Rutger Vos, option 2 below) because fungal trees dated within genera nearly always include ITS. It applies to fungi only: animal trees with COI in the dated matrix stay in tier C, since fresh COI-free trees exist for most animal groups. Agreement between timegraft and a tier P tree is weaker evidence than agreement with an A or B tree, because both share ITS signal, and #132 must report the two separately.
 
 ## Independence record
 
@@ -71,9 +74,9 @@ Freshness is "absent" from both lists for every tree below unless stated. "Calib
 | cand21 | Fungi | genomes | 27 fossils and 17 relative constraints from gene transfers | Class and order depths; in the phylesystem, not in 16.1 |
 | cand18 | Basidiomycota | 1,123 BUSCO genes, 353 genomes | 3 fixed ages in r8s, no maxima | Tier C: the dated tree is only a figure |
 | cand28 | *Thelephora* | single-copy orthologs, 11 genomes | 3 fossil-based node ranges | Only one split within the genus |
-| cand20 | Russulales | ITS in the dated matrix | fossils | Tier C |
-| cand25 | *Phaeolus* | ITS and nLSU | unverified | Tier C; genus level |
-| cand26 | *Amanita* sect. *Amanita* | ITS, LSU, RPB2, TEF1 in the dated matrix; the 467-gene tree is undated | unverified | Tier C; section level |
+| cand20 | Russulales | ITS one of 4 loci (ITS, LSU, *rpb2*, *tef1*) | fossils | Tier P; family and genus depths |
+| cand25 | *Phaeolus* | ITS one of 2 loci (ITS, nLSU) | unverified | Tier P; genus level; strongest dependence |
+| cand26 | *Amanita* sect. *Amanita* | ITS one of 4 loci (ITS, LSU, RPB2, TEF1); the 467-gene tree is undated | unverified | Tier P; section level |
 | cand27 | *Trichoderma* | 436 orthogroups from genomes | root fixed at 394 Ma from TimeTree | Tier C: calibrated on TimeTree |
 
 ## Coverage and gaps
@@ -87,21 +90,21 @@ Groups searched without a fresh, usable candidate: Hemiptera (only mitogenome tr
 - trees dated within a genus or section put ITS in the dated matrix, usually with LSU, *rpb2* and *tef1* (*Phaeolus*, *Amanita*, Russulales, Hymenochaetales);
 - trees dated on genomes, without ITS, have few tips per genus (*Thelephora*, a 17-genome *Butyriboletus* study), or borrow their calibrations from TimeTree (*Trichoderma*).
 
-Under the current rule, then, the ITS test can only be scored at family depth and above. There are two ways forward:
+Under the original rule, the ITS test could only be scored at family depth and above. Two ways forward were considered:
 
 1. **Keep the rule** and release ITS without an accuracy claim below family level, as the Gate 0 proposal allows.
 2. **Admit multi-locus trees that include ITS** for fungi, as a separate tier that is reported apart from the independent ones. That would bring in cand20, cand25 and cand26 and give genus-level tests. The price is partial dependence: ITS is one of two to five loci in those matrices, so agreement with timegraft is weaker evidence than for an ITS-free tree.
 
-This choice is open and should be made before the split into calibration and test sets.
+**Decision (1 December 2026): option 2.** cand20, cand25 and cand26 form tier P. The ITS test is now scored at two levels: family depth and above on the independent trees (cand19, cand21, cand28), and down to genus and section level on tier P, reported separately. Tier P trees still need their calibrations checked: a tree calibrated on TimeTree or on ITS-based secondary ages would drop to C.
 
 ## Next steps
 
 1. **Fill the unverified fields** from the papers' full texts (calibrations, deposit, tip counts), and add the vespid article's DOI once it is out.
 2. **Download the dated trees** and map tips to BINs (COI) or UNITE species hypotheses (ITS) through the Catalogue of Life (COL XR), recording the mapping rate. The repositories (Dryad, figshare, Zenodo, bioRxiv) were not reachable from the environment used for this pass.
 3. **Calibration overlap**: for each tree, compare its calibrated nodes with TimeTree's answers for the same node and list shared fossils.
-4. **Split** into a calibration set (#83, #145) and a test set (#132). Proposed rule, to be agreed: the test set takes the tier A trees and the largest tier B tree per phylum; the calibration set takes the rest. The split is then fixed in the Gate 0 file (#141) before any score is computed.
+4. **Split** into a calibration set (#83, #145) and a test set (#132). Proposed rule, to be agreed: the test set takes the tier A trees and the largest tier B tree per phylum; the calibration set takes the rest. Tier P trees go to the test set only, since calibrating on them would feed ITS-based ages back into timegraft. The split is then fixed in the Gate 0 file (#141) before any score is computed.
 5. **Search again** for the gaps above, above all Hemiptera and Crustacea.
-6. **Decide** whether fungal trees that include ITS in a multi-locus matrix are admitted as a separate tier (see Coverage and gaps).
+6. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them, since genus-level fungal trees with ITS among other loci are common.
 
 ## Citing the trees
 
