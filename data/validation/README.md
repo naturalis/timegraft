@@ -115,10 +115,12 @@ Under the original rule, the ITS test could only be scored at family depth and a
 
 | Status | Trees |
 | --- | --- |
-| Committed | cand02 (Manticorini, Zenodo), cand03 (*Lathrobium*, figshare), cand21 (Fungi, figshare) |
-| Deposit found, on Dryad | cand08, cand10, cand11, cand15, cand16, cand17 |
+| Committed | cand02 (Manticorini), cand03 (*Lathrobium*), cand08 (*Triepeolus*), cand10 (Vespidae), cand16 (Gobiiformes), cand17 (Alestidae), cand21 (Fungi) |
+| Deposit without the dated tree | cand11 (Saturniidae: alignments only), cand15 (Crinoidea: MCMCTree inputs only, committed for their calibrations) |
 | No deposit found yet | cand01, cand04, cand09, cand12, cand13, cand14, cand19, cand20, cand22, cand25, cand26 |
 | No usable deposit | cand07 (Zenodo record restricted), cand28 (figshare record has no tree) |
+
+Time units differ: cand03 and cand10 (MCMCTree) are in units of 100 million years, the others in Ma. Each `SOURCE.md` states the unit, the root age and what must be pruned.
 
 Deposits were found by searching DataCite for datasets that cite each article's DOI, and Zenodo and figshare by title. What blocks the rest:
 

@@ -21,6 +21,7 @@ import hashlib
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -72,8 +73,22 @@ def dryad(doi, name):
     files = json.load(get('https://datadryad.org' + ds['_links']['stash:version']['href'] + '/files?per_page=100', auth))
     for f in files['_embedded']['stash:files']:
         if f['path'] == name:
-            return get('https://datadryad.org' + f['_links']['stash:download']['href'], auth)
+            # Dryad answers with a redirect to a presigned S3 link; S3 rejects a
+            # request that also carries the bearer token, so follow it bare
+            req = urllib.request.Request('https://datadryad.org' + f['_links']['stash:download']['href'],
+                                         headers={**UA, **auth})
+            try:
+                return urllib.request.build_opener(_NoRedirect).open(req, timeout=600)
+            except urllib.error.HTTPError as e:
+                if e.code in (301, 302, 303, 307, 308) and e.headers.get('Location'):
+                    return get(e.headers['Location'])
+                raise
     raise FileNotFoundError(name)
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
 
 
 def main():

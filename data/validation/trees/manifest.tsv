@@ -5,16 +5,18 @@ cand03	figshare	33140054	lathrobium_dating.mcmctree-r1.out	CC-BY-4.0	committed	M
 cand03	figshare	33140054	lathrobium_dating.mcmctree-r2.out	CC-BY-4.0	committed	MCMCTree output, run 2; dated tree extracted to lathrobium_dated_r*.nwk
 cand03	figshare	33140054	lathrobium_dating.mcmctree.ctl	CC-BY-4.0	committed	MCMCTree control file (priors, calibrations)
 cand03	figshare	33140054	lathrobium_dating.rooted.nwk	CC-BY-4.0	committed	input tree with calibration bounds
-cand08	dryad	10.5061/dryad.qv9s4mwtj	Tree_files.zip	CC0-1.0	blocked-dryad-storage	9.5 kB; tree files
-cand08	dryad	10.5061/dryad.qv9s4mwtj	README.md	CC0-1.0	blocked-dryad-storage	
-cand10	dryad	10.5061/dryad.ns1rn8q7w	README.md	CC0-1.0	blocked-dryad-storage	
-cand10	dryad	10.5061/dryad.ns1rn8q7w	Supplementary.zip	CC0-1.0	blocked-dryad-storage	283 MB; extract the chronograms only
-cand11	dryad	10.5061/dryad.tb2rbp0gj	README.md	CC0-1.0	blocked-dryad-storage	
-cand11	dryad	10.5061/dryad.tb2rbp0gj	Archive.zip	CC0-1.0	blocked-dryad-storage	102 MB; extract the dated trees only
-cand15	dryad	10.5061/dryad.xksn02vvq	README.md	CC0-1.0	blocked-dryad-storage	
-cand15	dryad	10.5061/dryad.xksn02vvq	dating.zip	CC0-1.0	blocked-dryad-storage	307 kB
-cand16	dryad	10.5061/dryad.c59zw3rq8	README.md	CC0-1.0	blocked-dryad-storage	
-cand16	dryad	10.5061/dryad.c59zw3rq8	BEAST.zip	CC0-1.0	blocked-dryad-storage	1.1 MB
-cand17	dryad	10.5061/dryad.vx0k6dk4n	alestidae-MCC.tre	CC0-1.0	blocked-dryad-storage	52 kB; MCC chronogram
-cand17	dryad	10.5061/dryad.vx0k6dk4n	README.md	CC0-1.0	blocked-dryad-storage	
+cand08	dryad	10.5061/dryad.qv9s4mwtj	Tree_files.zip	CC0-1.0	downloaded, not committed	undated IQ-TREE and ASTRAL trees only
+cand08	dryad	10.5061/dryad.qv9s4mwtj	README.md	CC0-1.0	downloaded, not committed	
+cand10	dryad	10.5061/dryad.ns1rn8q7w	README.md	CC0-1.0	downloaded, not committed	
+cand10	dryad	10.5061/dryad.ns1rn8q7w	Supplementary.zip	CC0-1.0	committed (extracted)	283 MB; MCMCTree chronograms and name tables extracted to trees/cand10
+cand11	dryad	10.5061/dryad.tb2rbp0gj	README.md	CC0-1.0	downloaded, not committed	
+cand11	dryad	10.5061/dryad.tb2rbp0gj	Archive.zip	CC0-1.0	no tree in deposit	102 MB; UCE alignments only, no dated tree
+cand15	dryad	10.5061/dryad.xksn02vvq	README.md	CC0-1.0	downloaded, not committed	
+cand15	dryad	10.5061/dryad.xksn02vvq	dating.zip	CC0-1.0	committed (extracted)	MCMCTree inputs only (calibrated input trees, control file); no dated tree in deposit
+cand16	dryad	10.5061/dryad.c59zw3rq8	README.md	CC0-1.0	downloaded, not committed	
+cand16	dryad	10.5061/dryad.c59zw3rq8	BEAST.zip	CC0-1.0	committed (extracted)	combined BEAST chronogram extracted to trees/cand16
+cand17	dryad	10.5061/dryad.vx0k6dk4n	alestidae-MCC.tre	CC0-1.0	committed	MCC chronogram
+cand17	dryad	10.5061/dryad.vx0k6dk4n	README.md	CC0-1.0	downloaded, not committed	
 cand21	figshare	28046594	Data.zip	CC-BY-4.0	committed (extracted)	57 MB; chronogram sets extracted to trees/cand21
+cand08	dryad	10.5061/dryad.qv9s4mwtj	BEAST_2_analysis_files.zip	CC0-1.0	not needed	121 MB; holds the BEAST input, log and matrix, not the dated tree the README places here
+cand08	dryad	10.5061/dryad.qv9s4mwtj	Files_for_BioGeoBEARS_analysis.zip	CC0-1.0	committed (extracted)	dated BEAST 2 tree extracted to trees/cand08
