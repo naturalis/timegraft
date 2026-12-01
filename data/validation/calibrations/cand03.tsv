@@ -1,0 +1,7 @@
+calibration	prior	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
+B(1.50,1.65,0.025,0.025)	B(1.5,1.65,0.025,0.025)	150.00	165.00	162.70	85	Biocrypta;Domene;Homaeotarsus;Hyperomma;Lathrobium;Lithocharis;Lobrathium;Medon;Notobium;Paederidus;Paederus;Pseudocrypt		species								no NCBI ids for one side of the node
+B(0.943,0.997,0.025,0.025)	B(0.943,0.997,0.025,0.025)	94.30	99.70	96.47	2	Biocrypta	Homaeotarsus	genus								TimeTree has no age for this split
+B(0.137,0.204,0.025,0.025)	B(0.137,0.204,0.025,0.025)	13.70	20.40	17.30	2	Lobrathium	Lobrathium	species								no NCBI ids for one side of the node
+B(0.413,0.478,0.025,0.025)	B(0.413,0.478,0.025,0.025)	41.30	47.80	44.26	69	Lathrobium	Lathrobium	species								no NCBI ids for one side of the node
+B(0.413,0.478,0.025,0.025)	B(0.413,0.478,0.025,0.025)	41.30	47.80	44.75	2	Notobium	Pseudolathra	genus								TimeTree has no age for this split
+B(0.943,0.997,0.025,0.025)	B(0.943,0.997,0.025,0.025)	94.30	99.70	96.58	2	Lithocharis	Medon	genus								TimeTree has no age for this split

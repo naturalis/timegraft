@@ -1,0 +1,23 @@
+id	tier	marker_test	phylum	class	clade	set	status	reason
+cand01	B	COI	Arthropoda	Insecta	Elateriformia	test	pending	provisional: preprint; Coleoptera deep nodes, complements cand03
+cand02	B	COI	Arthropoda	Insecta	Cicindelidae: Manticorini	calibration	in hand	lowest ingroup mapping rate (0.31); calibrations not deposited
+cand03	A	COI	Arthropoda	Insecta	Staphylinidae: Lathrobium	test	in hand	tier A; Insecta
+cand04	A	COI	Arthropoda	Insecta	Calliphoridae	test	pending	provisional: tier A, Diptera; no Diptera tree in hand
+cand07	B	COI	Arthropoda	Insecta	Ephydroidea (Drosophilidae)	calibration	pending	provisional: few tips (33); Zenodo record restricted
+cand08	B	COI	Arthropoda	Insecta	Apidae: Epeolini	test	in hand	largest tier B insect tree with its calibrations checked; TimeTree outside its one calibration window
+cand09	B	COI	Arthropoda	Insecta	Megachilidae: Megachilini	calibration	pending	provisional: second bee tree after cand08
+cand10	B	COI	Arthropoda	Insecta	Vespidae	calibration	in hand	seven leave-one-out calibration runs and two replicate runs: direct input for the uncertainty constants (#145)
+cand11	A	COI	Arthropoda	Insecta	Saturniidae	test	pending	provisional: tier A, Lepidoptera; dated tree not deposited
+cand12	B	COI	Arthropoda	Arachnida	Salticidae: Euophryini	test	pending	provisional: largest arachnid tree
+cand13	B	COI	Arthropoda	Arachnida	Miturgidae, Systariidae	calibration	pending	provisional: second arachnid tree
+cand14	B	COI	Mollusca	Bivalvia	Heteroconchia	test	pending	provisional: only mollusc
+cand15	A	COI	Echinodermata	Crinoidea	Articulata	test	pending	provisional: tier A, only echinoderm; dated tree not deposited
+cand16	A	COI	Chordata	Actinopteri	Gobiiformes	test	in hand	tier A; only goby-scale fish tree; nodes where calibration and TimeTree agree (root, Paralates) to be reported apart
+cand17	B	COI	Chordata	Actinopteri	Alestidae	calibration	in hand	second fish tree; small (37 ingroup tips); its root constraint agrees with TimeTree
+cand19	B	ITS	Basidiomycota	Agaricomycetes	Agaricaceae s.l.	test	pending	provisional: fungi, family depth
+cand20	P	ITS	Basidiomycota	Agaricomycetes	Russulales (wood-inhabiting)	test	pending	tier P: test only
+cand21	B	ITS	Fungi		Fungi (kingdom)	test	in hand	only fungal tree in hand; class and order depths (ITS test)
+cand22	B	COI	Arthropoda	Insecta	Systellognatha	calibration	pending	provisional: dating not confirmed
+cand25	P	ITS	Basidiomycota	Agaricomycetes	Phaeolus	test	pending	tier P: test only
+cand26	P	ITS	Basidiomycota	Agaricomycetes	Amanita sect. Amanita	test	pending	tier P: test only
+cand28	B	ITS	Basidiomycota	Agaricomycetes	Thelephora	calibration	pending	provisional: fungi, 11 genomes; too small to score

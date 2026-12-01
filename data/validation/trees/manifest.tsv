@@ -14,9 +14,10 @@ cand11	dryad	10.5061/dryad.tb2rbp0gj	Archive.zip	CC0-1.0	no tree in deposit	102 
 cand15	dryad	10.5061/dryad.xksn02vvq	README.md	CC0-1.0	downloaded, not committed	
 cand15	dryad	10.5061/dryad.xksn02vvq	dating.zip	CC0-1.0	committed (extracted)	MCMCTree inputs only (calibrated input trees, control file); no dated tree in deposit
 cand16	dryad	10.5061/dryad.c59zw3rq8	README.md	CC0-1.0	downloaded, not committed	
-cand16	dryad	10.5061/dryad.c59zw3rq8	BEAST.zip	CC0-1.0	committed (extracted)	combined BEAST chronogram extracted to trees/cand16
+cand16	dryad	10.5061/dryad.c59zw3rq8	BEAST.zip	CC0-1.0	committed (extracted)	combined BEAST chronogram extracted to trees/cand16; its BEAST XML (not committed) is read by calibration_overlap.py
 cand17	dryad	10.5061/dryad.vx0k6dk4n	alestidae-MCC.tre	CC0-1.0	committed	MCC chronogram
 cand17	dryad	10.5061/dryad.vx0k6dk4n	README.md	CC0-1.0	downloaded, not committed	
 cand21	figshare	28046594	Data.zip	CC-BY-4.0	committed (extracted)	57 MB; chronogram sets extracted to trees/cand21
-cand08	dryad	10.5061/dryad.qv9s4mwtj	BEAST_2_analysis_files.zip	CC0-1.0	not needed	121 MB; holds the BEAST input, log and matrix, not the dated tree the README places here
+cand08	dryad	10.5061/dryad.qv9s4mwtj	BEAST_2_analysis_files.zip	CC0-1.0	downloaded, not committed	121 MB; holds the BEAST input, log and matrix, not the dated tree the README places here; its BEAST XML is read by calibration_overlap.py
 cand08	dryad	10.5061/dryad.qv9s4mwtj	Files_for_BioGeoBEARS_analysis.zip	CC0-1.0	committed (extracted)	dated BEAST 2 tree extracted to trees/cand08
+cand17	dryad	10.5061/dryad.vx0k6dk4n	alestidae-100.xml	CC0-1.0	downloaded, not committed	BEAST 2 input with calibration priors; read by calibration_overlap.py

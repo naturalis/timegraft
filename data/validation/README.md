@@ -2,7 +2,7 @@
 
 This directory holds the candidate trees that timegraft will be scored against (#132), and the record of why each one is independent of timegraft's own sources. It is the first deliverable of #24 (E0.1, epic #128) and feeds Gate 0 (#141).
 
-**State on 1 December 2026: first pass.** 28 candidates found (24 in the first search, 4 more fungal ones in a second), freshness checked by script, tiers assigned. Not yet done: tip mapping, the calibration-overlap check, and the split into a calibration set and a test set. Fields marked `unverified` could not be read from the publisher's page and still need checking against the paper.
+**State on 1 December 2026.** 28 candidates found (24 in the first search, 4 more fungal ones in a second), freshness checked by script, tiers assigned. Seven dated trees are in `trees/`, their tips mapped (lower bounds, see below), the calibrations of five trees compared with TimeTree, and a calibration/test split proposed in `split.tsv`. Not yet done: the remaining tree files, BIN mapping against a BOLD data package, the calibrations of trees that do not deposit them, and approval of the split. Fields marked `unverified` could not be read from the publisher's page and still need checking against the paper.
 
 ## Files
 
@@ -16,6 +16,11 @@ This directory holds the candidate trees that timegraft will be scored against (
 | `trees/manifest.tsv` | Every known deposited file for the reference trees: source, record, licence and download status |
 | `trees/<id>/` | Downloaded dated trees, with a `SOURCE.md` giving the record, licence, download date and SHA-256 per file |
 | `scripts/fetch_trees.py` | Downloads the files in the manifest from Zenodo, figshare and Dryad into a local cache |
+| `scripts/map_tips.py` | Maps tree tips to species, COL XR, and BINs (COI) or UNITE species hypotheses (ITS) |
+| `mappings/<id>.tsv`, `mappings/summary.tsv` | Per-tip mappings and mapping rates per tree |
+| `scripts/calibration_overlap.py` | Compares each tree's calibrated nodes with TimeTree's age for the same split |
+| `calibrations/<id>.tsv`, `calibrations/summary.tsv` | Per-node results of that comparison |
+| `split.tsv` | Proposed calibration and test sets, with the reason per tree (awaiting approval) |
 
 ## What "fresh" means here
 
@@ -102,12 +107,13 @@ Under the original rule, the ITS test could only be scored at family depth and a
 
 ## Next steps
 
-1. **Fill the unverified fields** from the papers' full texts (calibrations, deposit, tip counts), and add the vespid article's DOI once it is out.
-2. **Download the remaining dated trees** (see Tree files) and map tips to BINs (COI) or UNITE species hypotheses (ITS) through the Catalogue of Life (COL XR), recording the mapping rate.
-3. **Calibration overlap**: for each tree, compare its calibrated nodes with TimeTree's answers for the same node and list shared fossils.
-4. **Split** into a calibration set (#83, #145) and a test set (#132). Proposed rule, to be agreed: the test set takes the tier A trees and the largest tier B tree per phylum; the calibration set takes the rest. Tier P trees go to the test set only, since calibrating on them would feed ITS-based ages back into timegraft. The split is then fixed in the Gate 0 file (#141) before any score is computed.
-5. **Search again** for the gaps above, above all Hemiptera and Crustacea.
-6. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them, since genus-level fungal trees with ITS among other loci are common.
+1. **Approve or change the split** in `split.tsv` (see Proposed calibration and test sets), then fix the test set in the Gate 0 file (#141) before any score is computed.
+2. **Rerun the BIN mapping against a BOLD data package** (`map_tips.py --bcdm`); the current COI rates are lower bounds from GBIF's subset of BOLD.
+3. **Calibrations from the papers** for the trees that do not deposit them (cand02, cand10, cand21, and every tree still to be downloaded), with the shared-fossil check that TimeTree cannot answer.
+4. **Get the remaining dated trees**: publisher supplements by hand, author requests (cand07, cand11, cand15 and the trees without a deposit), or a rerun of the crinoid dating from its deposited inputs.
+5. **Fill the unverified fields** from the papers' full texts, and add the vespid article's DOI once it is out.
+6. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them.
+7. **Search again** for the gaps above, above all Hemiptera and Crustacea.
 
 ## Tree files
 
@@ -131,6 +137,72 @@ Deposits were found by searching DataCite for datasets that cite each article's 
 ```bash
 python3 -I data/validation/scripts/fetch_trees.py data/validation/trees/manifest.tsv /tmp/treecache
 ```
+
+## Tip mappings
+
+`scripts/map_tips.py` maps every tip of the seven trees in hand, in three steps:
+
+1. **Label to name**, by each tree's own rule: voucher and specimen codes dropped, abbreviated genera expanded (`l_` is *Lathrobium*), code tables applied (cand10, cand21). Tips named only to genus, and labels whose abbreviation the deposit does not explain (`l_mbe_sibiricum`, `synl_lobrathiforme`, `o_lapidicola`), are not mapped further.
+2. **Name to COL XR**, with `timegraft.col.resolve_name` against the release the pipeline uses (316691, COL26.10 XR), with the tree's family, order or class as context.
+3. **COL name to units.** For COI, the BINs of BOLD records identified as the tip name or COL's accepted name. For ITS, the UNITE species hypotheses under the species in UNITE's checklist.
+
+| Tree | Ingroup tips | Mapped to a BIN or SH | Rate | Exactly one unit (all tips) |
+| --- | --- | --- | --- | --- |
+| cand02 Manticorini (Cicindelinae) | 36 | 11 | 0.31 | 17 |
+| cand03 *Lathrobium* | 68 | 32 | 0.47 | 25 |
+| cand08 Epeolini | 84 | 48 | 0.57 | 44 |
+| cand10 Vespidae | 81 | 48 | 0.59 | 23 |
+| cand16 Gobiiformes | 268 | 197 | 0.74 | 102 |
+| cand17 Alestidae | 37 | 26 | 0.70 | 16 |
+| cand21 Fungi (ITS) | 114 | 80 | 0.70 | 30 |
+
+Ingroups are defined in the script, per tree: the tiger beetles without the 13 ground beetle genera, `l_` tips for *Lathrobium*, the genera of Epeolini, Vespidae without the bee outgroups, Gobiiformes without the two beryciform and holocentriform outgroups, Alestidae without *Hepsetus*, and for the fungi the smallest clade holding every tip COL places in a fungal phylum (which takes in one aphelid, *Paraphelidium*).
+
+**The COI rates are lower bounds.** BOLD's portal refuses scripted queries, so BINs come from GBIF's copy of the BOLD public records (dataset iBOL), which is a subset: common North American species such as *Triepeolus cameroni* have no records there at all. GBIF also files these records under their BIN and keeps BOLD's species identification only in `verbatimIdentification`, which cannot be filtered on; the script therefore reads all records of each genus once. The proper source is the BOLD data package the pipeline reads: `map_tips.py --bcdm BOLD_Public.tsv` (or `.parquet`) uses it instead, and should be run before the rates are used for anything.
+
+Several units per species are kept and counted (`units`, `n_units`): split BINs are common, and UNITE species carry SHs at several distance thresholds. Which BIN or SH stands for a tip is a decision for the scoring (#132).
+
+## Calibration overlap
+
+`scripts/calibration_overlap.py` takes each calibrated node of a tree, finds the split at that node in the reference tree, and asks TimeTree for the age of the same split. The two sides go to TimeTree as NCBI ids of their genera, or of their species when both sides fall in one genus, found through COL XR. A COL match whose lineage contradicts the tree (a spider genus *Meta* for a crinoid code `META`) is rejected.
+
+Five trees deposit their calibrations: *Lathrobium* and the crinoids as MCMCTree bounds in the input tree, *Triepeolus*, the gobies and Alestidae as BEAST priors (central 95% given below).
+
+| Tree | Calibrated nodes | TimeTree dates the split | TimeTree inside the window |
+| --- | --- | --- | --- |
+| cand03 *Lathrobium* | 6 | 0 | 0 |
+| cand15 Crinoidea | 13 | 1 | 0 |
+| cand08 Epeolini | 1 | 1 | 0 |
+| cand16 Gobiiformes | 10 | 6 | 2 |
+| cand17 Alestidae | 4 | 3 | 1 |
+
+What it shows:
+
+- **Little overlap.** TimeTree has an age for 11 of the 34 calibrated nodes, and only 3 of those fall inside the calibration window. At the other nodes, the calibrations put the reference ages where TimeTree does not. Often the reference tree is much younger: the goby *Simpsonigobius* calibration (16.9 to 19.8 Ma) against TimeTree's 36.7 Ma from 17 studies.
+- **The three nodes where they agree** are the goby root (TimeTree 95.6 Ma, prior 94.3 to 106.0 Ma, a secondary prior from earlier phylogenomic studies), the goby *Paralates* node (35.9 against 33.9 to 38.2 Ma) and the Alestidae root constraint against *Hepsetus* (79.7 against 60.5 to 107.5 Ma). Agreement between timegraft and the reference tree at these nodes is weak evidence, and #132 should report them apart.
+- ***Lathrobium* and the crinoids** sit almost entirely outside TimeTree: none of *Lathrobium*'s calibrated nodes and one of the crinoids' are dated there. Their ages cannot echo TimeTree's at those nodes.
+- **What it cannot show** is a shared fossil: TimeTree does not report which fossils its studies used. That part of the independence criterion stays with the papers.
+
+The tiger beetle, vespid and fungal deposits do not include their calibrations, so those three need the papers.
+
+## Proposed calibration and test sets
+
+**Proposal, awaiting approval.** `split.tsv` assigns all 22 tier A, B and P candidates: the seven trees in hand definitively, the others provisionally. Rules:
+
+1. Tier P trees go to the test set only: calibrating on them would feed ITS-based ages back into timegraft.
+2. Within each class, tier A trees go to the test set first.
+3. Where a class has two or more trees, both sets get at least one, so that the per-class thresholds (#83) can be set and tested in the same class.
+4. Trees with replicate or leave-one-out calibration runs go to the calibration set, because they measure the spread that the uncertainty constants (#145) need.
+5. A class with a single tree puts it in the test set, so the accuracy claim covers the class.
+
+For the trees in hand:
+
+| Set | Trees |
+| --- | --- |
+| Test | cand03 *Lathrobium* (A), cand08 Epeolini, cand16 Gobiiformes (A), cand21 Fungi |
+| Calibration | cand02 Manticorini, cand10 Vespidae (seven leave-one-out runs), cand17 Alestidae |
+
+Once approved, the test set goes into the Gate 0 file (#141), which has to be committed before #24 reports any score. Trees that arrive later are assigned by the same rules before any score of them is computed.
 
 ## Citing the trees
 
@@ -156,3 +228,12 @@ python3 -I data/validation/scripts/check_fresh.py \
 ```
 
 The output gives, per candidate, the phylesystem study id (or `possible: <id>`, or `absent`), whether it is in synthesis 16.1, and the matching TimeTree study (likewise). A candidate is fresh only if both say `absent`. Both scripts stop with an error if a download fails or a list comes back empty, so a failed fetch cannot pass as "absent everywhere".
+
+To rerun the mappings and the calibration check (both cache their web queries in a JSON file outside the repository):
+
+```
+python3 -I data/validation/scripts/map_tips.py data/validation CACHE.json [--bcdm BOLD_Public.tsv]
+python3 -I data/validation/scripts/calibration_overlap.py data/validation CACHE.json BEAST_XML_DIR
+```
+
+`BEAST_XML_DIR` holds the BEAST 2 input files of cand08, cand16 and cand17 as `<id>.xml`, taken from their Dryad deposits (see `trees/manifest.tsv`); they are 14 MB together and not committed.

@@ -1,0 +1,8 @@
+id	marker	tips	species_tips	col_resolved	mapped	single_unit	mapping_rate	ingroup_tips	ingroup_mapped	ingroup_rate	col_release	unit_source
+cand02	COI	50	49	48	23	17	0.46	36	11	0.31	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
+cand03	COI	85	62	62	33	25	0.39	68	32	0.47	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
+cand08	COI	86	80	80	48	44	0.56	84	48	0.57	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
+cand10	COI	85	85	80	52	23	0.61	81	48	0.59	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
+cand16	COI	270	268	259	199	102	0.74	268	197	0.74	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
+cand17	COI	38	38	37	27	16	0.71	37	26	0.70	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
+cand21	ITS	153	146	131	93	30	0.61	114	80	0.70	316691	GBIF UNITE checklist (UNITE 10 SHs)
