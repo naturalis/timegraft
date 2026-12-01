@@ -1,0 +1,20 @@
+id	source	record	file	licence	status	note
+cand02	zenodo	19239119	Manticorini_time_tree.tre	CC-BY-4.0	committed	MCC chronogram (lognormal calibration priors)
+cand02	zenodo	19239119	Manticorini_8PartsPF2mss5000MF_8URLC_BD_6FCExp_MCC_Resampled.tre	CC-BY-4.0	committed	exponential calibration priors
+cand03	figshare	33140054	lathrobium_dating.mcmctree-r1.out	CC-BY-4.0	blocked-figshare	MCMCTree output with dated tree, run 1
+cand03	figshare	33140054	lathrobium_dating.mcmctree-r2.out	CC-BY-4.0	blocked-figshare	MCMCTree output, run 2
+cand03	figshare	33140054	lathrobium_dating.mcmctree.ctl	CC-BY-4.0	blocked-figshare	MCMCTree control file (priors, calibrations)
+cand03	figshare	33140054	lathrobium_dating.rooted.nwk	CC-BY-4.0	blocked-figshare	input tree with calibration bounds
+cand08	dryad	10.5061/dryad.qv9s4mwtj	Tree_files.zip	CC0-1.0	blocked-dryad	9.5 kB; tree files
+cand08	dryad	10.5061/dryad.qv9s4mwtj	README.md	CC0-1.0	blocked-dryad	
+cand10	dryad	10.5061/dryad.ns1rn8q7w	README.md	CC0-1.0	blocked-dryad	
+cand10	dryad	10.5061/dryad.ns1rn8q7w	Supplementary.zip	CC0-1.0	blocked-dryad	283 MB; extract the chronograms only
+cand11	dryad	10.5061/dryad.tb2rbp0gj	README.md	CC0-1.0	blocked-dryad	
+cand11	dryad	10.5061/dryad.tb2rbp0gj	Archive.zip	CC0-1.0	blocked-dryad	102 MB; extract the dated trees only
+cand15	dryad	10.5061/dryad.xksn02vvq	README.md	CC0-1.0	blocked-dryad	
+cand15	dryad	10.5061/dryad.xksn02vvq	dating.zip	CC0-1.0	blocked-dryad	307 kB
+cand16	dryad	10.5061/dryad.c59zw3rq8	README.md	CC0-1.0	blocked-dryad	
+cand16	dryad	10.5061/dryad.c59zw3rq8	BEAST.zip	CC0-1.0	blocked-dryad	1.1 MB
+cand17	dryad	10.5061/dryad.vx0k6dk4n	alestidae-MCC.tre	CC0-1.0	blocked-dryad	52 kB; MCC chronogram
+cand17	dryad	10.5061/dryad.vx0k6dk4n	README.md	CC0-1.0	blocked-dryad	
+cand21	figshare	28046594	Data.zip	CC-BY-4.0	blocked-figshare	57 MB; extract the dated trees only

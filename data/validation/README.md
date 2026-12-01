@@ -13,6 +13,9 @@ This directory holds the candidate trees that timegraft will be scored against (
 | `scripts/fetch_source_lists.sh` | Downloads OpenTree's study list, the synthesis source list and TimeTree's study list (not committed: TimeTree's terms do not allow redistribution) |
 | `scripts/check_fresh.py` | Looks up every candidate in those lists, by DOI and by title |
 | `scripts/refresh_bib.py` | Replaces incomplete library entries with the publishers' records, fetched by DOI from doi.org |
+| `trees/manifest.tsv` | Every known deposited file for the reference trees: source, record, licence and download status |
+| `trees/<id>/` | Downloaded dated trees, with a `SOURCE.md` giving the record, licence, download date and SHA-256 per file |
+| `scripts/fetch_trees.py` | Downloads the files in the manifest from Zenodo, figshare and Dryad into a local cache |
 
 ## What "fresh" means here
 
@@ -100,17 +103,39 @@ Under the original rule, the ITS test could only be scored at family depth and a
 ## Next steps
 
 1. **Fill the unverified fields** from the papers' full texts (calibrations, deposit, tip counts), and add the vespid article's DOI once it is out.
-2. **Download the dated trees** and map tips to BINs (COI) or UNITE species hypotheses (ITS) through the Catalogue of Life (COL XR), recording the mapping rate. The repositories (Dryad, figshare, Zenodo, bioRxiv) were not reachable from the environment used for this pass.
+2. **Download the remaining dated trees** (see Tree files) and map tips to BINs (COI) or UNITE species hypotheses (ITS) through the Catalogue of Life (COL XR), recording the mapping rate.
 3. **Calibration overlap**: for each tree, compare its calibrated nodes with TimeTree's answers for the same node and list shared fossils.
 4. **Split** into a calibration set (#83, #145) and a test set (#132). Proposed rule, to be agreed: the test set takes the tier A trees and the largest tier B tree per phylum; the calibration set takes the rest. Tier P trees go to the test set only, since calibrating on them would feed ITS-based ages back into timegraft. The split is then fixed in the Gate 0 file (#141) before any score is computed.
 5. **Search again** for the gaps above, above all Hemiptera and Crustacea.
 6. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them, since genus-level fungal trees with ITS among other loci are common.
 
+## Tree files
+
+`trees/manifest.tsv` lists every deposited file found so far, `trees/<id>/` holds the files committed. Only openly licensed deposits (CC0, CC BY) are committed; publisher supplements under other terms are not. State on 1 December 2026:
+
+| Status | Trees |
+| --- | --- |
+| Committed | cand02 (Manticorini, Zenodo) |
+| Deposit found, on Dryad | cand08, cand10, cand11, cand15, cand16, cand17 |
+| Deposit found, on figshare | cand03, cand21 |
+| No deposit found yet | cand01, cand04, cand09, cand12, cand13, cand14, cand19, cand20, cand22, cand25, cand26 |
+| No usable deposit | cand07 (Zenodo record restricted), cand28 (figshare record has no tree) |
+
+Deposits were found by searching DataCite for datasets that cite each article's DOI, and Zenodo and figshare by title. What blocks the rest:
+
+- **Dryad** serves files only to authenticated API clients, and refuses its web download route to scripts. `fetch_trees.py` uses an API account if `DRYAD_CLIENT_ID` and `DRYAD_CLIENT_SECRET` are set; otherwise the files must be downloaded by hand from the DOI pages into the cache.
+- **figshare** hands downloads over to Cloudflare R2 storage (`*.r2.cloudflarestorage.com`), which must be reachable from where the script runs.
+- **Publisher supplements** (Wiley, Oxford, Elsevier, Royal Society, MDPI, bioRxiv) refuse scripted access. For trees with no deposit, the supplement has to be checked by hand, or the authors asked.
+
+```bash
+python3 -I data/validation/scripts/fetch_trees.py data/validation/trees/manifest.tsv /tmp/treecache
+```
+
 ## Citing the trees
 
-`references.bib` has one entry per candidate (34 entries in all), keyed as in the `bibkey` column, separate `@misc` entries for the Dryad deposits of cand10, cand11 and cand15 (keys ending in `_data`), the preprints of cand11 and cand17, and TimeTree 5. Bibliographic data come from Crossref (1 December 2026), except the Dryad records and the vespid article.
+`references.bib` has one entry per candidate (38 entries in all), keyed as in the `bibkey` column, separate `@misc` entries for the data deposits of cand02, cand08, cand10, cand11, cand15, cand16 and cand17 (keys ending in `_data`), the preprints of cand11 and cand17, and TimeTree 5. Article data come from Crossref and deposit data from the Dryad and Zenodo records (1 December 2026). Deposit titles are kept as the repository gives them, including "Phylogenomic of extant Crinoidea".
 
-Each entry has `x-check`: `complete` (26 entries) or `incomplete` (8), with what is missing in `x-todo`. Four of the incomplete ones are articles published online and not yet in an issue (cand11, cand12, cand14, cand16), which only lack volume and issue. The others are the vespid article, which is not yet in Crossref, the *Trichoderma* article, whose record could not be read, and the two Dryad deposits, whose author lists are cut short ("and others"). The extra fields are ignored by BibTeX and biblatex.
+Each entry has `x-check`: `complete` (32 entries) or `incomplete` (6), with what is missing in `x-todo`. Four of the incomplete ones are articles published online and not yet in an issue (cand11, cand12, cand14, cand16), which only lack volume and issue. The others are the vespid article, which is not yet in Crossref, and the *Trichoderma* article, whose record could not be read. The extra fields are ignored by BibTeX and biblatex.
 
 To fill the gaps from the publishers' metadata:
 
