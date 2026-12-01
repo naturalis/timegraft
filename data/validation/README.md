@@ -8,9 +8,11 @@ This directory holds the candidate trees that timegraft will be scored against (
 
 | File | Content |
 | --- | --- |
-| `candidates.tsv` | One row per candidate tree, with the fields #24 asks for (reference, group, markers, calibrations, date, tip mapping rate, independence checks) |
+| `candidates.tsv` | One row per candidate tree, with the fields #24 asks for (reference, group, markers, calibrations, date, tip mapping rate, independence checks); column `bibkey` links to the library |
+| `references.bib` | BibTeX library: every candidate, the data deposits of the trees where known, and TimeTree 5 |
 | `scripts/fetch_source_lists.sh` | Downloads OpenTree's study list, the synthesis source list and TimeTree's study list (not committed: TimeTree's terms do not allow redistribution) |
 | `scripts/check_fresh.py` | Looks up every candidate in those lists, by DOI and by title |
+| `scripts/refresh_bib.py` | Replaces incomplete library entries with the publishers' records, fetched by DOI from doi.org |
 
 ## What "fresh" means here
 
@@ -80,11 +82,23 @@ Groups searched without a fresh, usable candidate: Hemiptera (only mitogenome tr
 
 ## Next steps
 
-1. **Fill the unverified fields** from the papers' full texts (calibrations, deposit, tip counts, DOIs of cand02, cand10, cand11, cand17, cand18).
+1. **Fill the unverified fields** from the papers' full texts (calibrations, deposit, tip counts, DOIs of cand02, cand10, cand11, cand17, cand18), then run `refresh_bib.py` to complete the library.
 2. **Download the dated trees** and map tips to BINs (COI) or UNITE species hypotheses (ITS) through the Catalogue of Life (COL XR), recording the mapping rate. The repositories (Dryad, figshare, Zenodo, bioRxiv) were not reachable from the environment used for this pass.
 3. **Calibration overlap**: for each tree, compare its calibrated nodes with TimeTree's answers for the same node and list shared fossils.
 4. **Split** into a calibration set (#83, #145) and a test set (#132). Proposed rule, to be agreed: the test set takes the tier A trees and the largest tier B tree per phylum; the calibration set takes the rest. The split is then fixed in the Gate 0 file (#141) before any score is computed.
 5. **Search again** for the gaps above, above all Hemiptera, Crustacea and genus-level fungi.
+
+## Citing the trees
+
+`references.bib` has one entry per candidate, keyed as in the `bibkey` column, and separate `@misc` entries for the Dryad deposits of cand10, cand11 and cand15 (keys ending in `_data`), plus the 2022 preprint of cand11. Each entry has `x-check`: `complete` (6 entries, from the article or its repository record) or `incomplete` (23), with what is missing in `x-todo`. Author lists ending in "and others" are cut short. The extra fields are ignored by BibTeX and biblatex.
+
+To fill the gaps from the publishers' metadata:
+
+```bash
+python3 -I data/validation/scripts/refresh_bib.py data/validation/references.bib
+```
+
+This fetches BibTeX from doi.org for every incomplete entry with a DOI, keeps the citation keys and `keywords`, and marks the entry complete; the old file is kept as `references.bib.bak`. Five entries have no DOI yet (cand02, cand10, cand11, cand17, cand18) and are left alone until one is added by hand. doi.org was not reachable from the environment used for this pass, so the refresh still has to be run once from a normal connection, and the diff reviewed.
 
 ## Rerunning the freshness check
 
