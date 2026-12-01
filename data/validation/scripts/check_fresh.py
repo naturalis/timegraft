@@ -15,9 +15,20 @@ and each list, reports one of:
                                  content words (at least 3), as after a retitling
   absent                        neither of the above
 
-A candidate is fresh only if both lists say "absent". The script exits with
-status 1 if any source list is empty, so a failed download cannot pass as
-"absent everywhere".
+A candidate is fresh when it is not among the inputs of the synthesis
+(otol_synthesis_16_1 is "no") and TimeTree says "absent"; the column `fresh`
+gives the result. Presence in the phylesystem alone is reported but does not
+make a tree stale: timegraft reads the synthesis, not the phylesystem, so a
+study uploaded after the synthesis was built cannot have fed it (it will
+for the next release). A "possible" in either source makes `fresh` "check".
+
+Freshness is decided by absence, not by publication date. Candidates
+published before the synthesis was built are flagged in `before_synthesis`
+for a closer look, because TimeTree's database version can be newer than its
+published study list.
+
+The script exits with status 1 if any source list is empty, so a failed
+download cannot pass as "absent everywhere".
 """
 import csv
 import json
@@ -27,6 +38,22 @@ import unicodedata
 
 STOP = {'the', 'of', 'and', 'a', 'an', 'in', 'on', 'for', 'from', 'with', 'to', 'by',
         'reveals', 'using', 'based', 'insights', 'into'}
+
+
+def published_before(published, built):
+    """'yes', 'no' or 'unknown': was a candidate published (YYYY, YYYY-MM or
+    YYYY-MM-DD) before the synthesis build date (YYYY-MM-DD)? 'unknown' when
+    the date is missing or too coarse to tell (2025-12 against 2025-12-20)."""
+    m = re.match(r'\d{4}(-\d{2}(-\d{2})?)?', published or '')
+    if not built or not m:
+        return 'unknown'
+    pub = m.group(0)
+    ref = built[:len(pub)]
+    if pub < ref:
+        return 'yes'
+    if pub > ref:
+        return 'no'
+    return 'no' if len(pub) == 10 else 'unknown'
 
 
 def fold(s):
@@ -81,7 +108,8 @@ def best(cand, studies):
 
 def main():
     studies = json.load(open(sys.argv[1]))['matched_studies']
-    synth = json.load(open(sys.argv[2]))['source_id_map']
+    about = json.load(open(sys.argv[2]))
+    synth = about['source_id_map']
     tt = json.load(open(sys.argv[3]))
     if not studies or not synth or not tt:
         sys.exit('empty source list: refetch with fetch_source_lists.sh')
@@ -107,7 +135,9 @@ def main():
         tt_studies.append((f'{author} {year or ""} PMID {pmid}'.strip(), title, author, year))
 
     w = csv.writer(sys.stdout, delimiter='\t', lineterminator='\n')
-    w.writerow(['id', 'otol_phylesystem', 'otol_synthesis_16_1', 'timetree_studies'])
+    built = about.get('date_created', '')[:10]
+    w.writerow(['id', 'otol_phylesystem', 'otol_synthesis_16_1', 'timetree_studies',
+                'fresh', 'before_synthesis'])
     for r in csv.DictReader(open(sys.argv[4]), delimiter='\t'):
         cand = {'kw': key_words(r['title']),
                 'author': '' if r.get('first_author', '').startswith('unverified') else surname(r.get('first_author')),
@@ -118,7 +148,16 @@ def main():
         syn = 'yes' if sid in in_synth and ot != 'absent' else 'no'
         if ot.startswith('possible') and syn == 'yes':
             syn = 'possible'
-        w.writerow([r['id'], ot, syn, best(cand, tt_studies)])
+        tts = best(cand, tt_studies)
+        if syn == 'yes' or tts not in ('absent',) and not tts.startswith('possible'):
+            fresh = 'no'
+        elif syn == 'possible' or tts.startswith('possible'):
+            fresh = 'check'
+        else:
+            fresh = 'yes'
+        pub = r.get('published', '')
+        before = published_before(pub, built)
+        w.writerow([r['id'], ot, syn, tts, fresh, before])
 
 
 if __name__ == '__main__':

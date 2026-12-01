@@ -13,7 +13,7 @@ All from `Supplementary/` in `Supplementary.zip`, unchanged apart from the two r
 
 | File | SHA-256 | Content |
 | --- | --- | --- |
-| `Figtree_run1.tre` | `935bb3538322f106a69143ec368de5ad3d6cea8392b53c0580bfeafb53fc6942` | MCMCTree chronogram, run 1 (the dated tree to score against). 85 tips coded `G01` to `G85`; branch lengths are posterior mean times, nodes carry `[&95%HPD={lower, upper}]` |
+| `Figtree_run1.tre` | `935bb3538322f106a69143ec368de5ad3d6cea8392b53c0580bfeafb53fc6942` | MCMCTree chronogram, run 1 (the dated tree to score against). 85 tips coded between `G01` and `G89`, with `G10`, `G46`, `G60` and `G74` unused (the USCO name table has the same 85 codes; the UCE table has 64, up to `G66`); the outgroups are `G63` to `G66`; branch lengths are posterior mean times, nodes carry `[&95%HPD={lower, upper}]` |
 | `Figtree_run2.tre` | `369694b0186fdc96ab39a2fffa0fe77685d0eb5922370b3b71e34da3c6f33bab` | Run 2, for convergence; same root age (1.673) as run 1 |
 | `FigTree_excluding_node1.tre` | `898088b770374f0a14f45ed489383aff3e57d254a03c4bb373e6e214454985f7` | Leave-one-out sensitivity run without calibration 1 |
 | `FigTree_excluding_node2.tre` | `efd63cf996797eff419b0136bb81801b8e5a1be16b04583a13ac57d4ee4f17dd` | Leave-one-out sensitivity run without calibration 2 |
@@ -25,7 +25,7 @@ All from `Supplementary/` in `Supplementary.zip`, unchanged apart from the two r
 | `species_names_USCOs.txt` | `a03114fe79b9eabf1076d3e38b14e0066cab111ce0ebfc225ff90f3cd471c496` | Key from tip codes to species for the USCO data set (85 rows); the dated trees use these codes. Renamed from `Species names corresponding to USCOs.txt` |
 | `species_names_UCEs.txt` | `d3aee376025f6cc50cf66ab321a83c24f8ac5c32ded9c771a262778e3d4f3474` | The same for the UCE data set (64 rows), for reference. Renamed from `Species names corresponding to UCEs.txt` |
 
-**Time unit: 100 million years** (root 1.673, about 167 Ma with the four apid outgroups). Multiply by 100 for Ma.
+**Time unit: 100 million years** (root 1.673, about 167 Ma with the four bee outgroups). Multiply by 100 for Ma.
 
 Not committed: the alignments, undated ML and ASTRAL trees, and concordance factors in the same archive.
 
@@ -33,4 +33,4 @@ Not committed: the alignments, undated ML and ASTRAL trees, and concordance fact
 
 - The name table writes codes without zero padding (`G1`), the trees with it (`G01`); normalise before matching.
 - The seven sensitivity runs show how far ages move with each calibration left out, which is the spread to expect when timegraft's own calibrations differ.
-- The four Apidae outgroups must be pruned.
+- The four bee outgroups must be pruned: `G63` *Andrena bicolor*, `G64` *Apis mellifera*, `G65` *Andrena camellia* and `G66` *Megachile ligniseca* (Andrenidae, Apidae, Megachilidae). Match on the codes the tree contains rather than assuming a contiguous range.

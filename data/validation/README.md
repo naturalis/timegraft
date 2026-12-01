@@ -29,9 +29,11 @@ This directory holds the candidate trees that timegraft will be scored against (
 - **Open Tree of Life synthesis 16.1**, the release in `config/config.yaml`. Its `about` call reports it was built on 20 December 2025 from 1,931 studies (2,064 trees). The newest inputs are from 2025.
 - **TimeTree**, as queried by the pipeline. The cache of the Iberian run records database version `20260820`. TimeTree's published list of studies has 5,072 entries, the newest from 2025.
 
-The check is stricter than the synthesis alone: a candidate is looked up among all 5,769 studies in OpenTree's phylesystem, so a study uploaded since 16.1 is flagged as well. A study counts as a match on the same DOI, or when the titles share at least 70% of the candidate's content words and the first author or the year (within one) agrees as well. Weaker evidence is reported as `possible` for a look by hand: the title test without author or year, or the same first author and year with at least 40% title overlap, as after a retitling. The matcher finds known positives in both lists (Espeland et al. 2018, Portik et al. 2023, Skojec et al. 2024), flags a lookalike title with the wrong author and year as `possible`, and was run on 1 December 2026.
+A candidate is **fresh** when it is not among the inputs of synthesis 16.1 and not in TimeTree's study list. Presence in OpenTree's phylesystem alone does not count against it: timegraft reads the synthesis, not the phylesystem, so a study uploaded after 16.1 was built cannot have fed it. The check still looks every candidate up among all 5,769 phylesystem studies and reports what it finds, because such a study will be in the next release. A study counts as a match on the same DOI, or when the titles share at least 70% of the candidate's content words and the first author or the year (within one) agrees as well. Weaker evidence is reported as `possible` for a look by hand: the title test without author or year, or the same first author and year with at least 40% title overlap, as after a retitling. The matcher finds known positives in both lists (Espeland et al. 2018, Portik et al. 2023, Skojec et al. 2024), flags a lookalike title with the wrong author and year as `possible`, and was run on 1 December 2026.
 
-Result: 27 of 28 candidates are in neither list. The exception is the fungal timetree of Szánthó et al. (2025), which is in the phylesystem (`ot_3138`) but not among the inputs of 16.1. It is fresh for this release and will not be for the next one.
+Freshness is decided by absence from the lists, not by publication date: a paper from before the synthesis build that the synthesis did not use is as independent of it as a later one. Four candidates were published before 20 December 2025 (cand04, cand06, cand07, cand21; column `before_synthesis`). They get a closer look for one reason: the database version TimeTree serves (`20260820`) can be newer than its published study list, so a 2025 study could be behind TimeTree's ages without being on the list. For these four, the TimeTree ages at their nodes should be compared with the tree's before scoring.
+
+Result: all 28 candidates are fresh. One, the fungal timetree of Szánthó et al. (2025), is in the phylesystem (`ot_3138`) but not among the inputs of 16.1. It is fresh for this release and will not be for the next one.
 
 As #24 says, this makes the trees independent of the synthesis, not fully independent. They may still share fossil calibrations or GenBank sequences with TimeTree's sources, and that is recorded per tree.
 
@@ -39,8 +41,8 @@ As #24 says, this makes the trees independent of the synthesis, not fully indepe
 
 | Tier | Meaning | Count |
 | --- | --- | --- |
-| A | Fresh; dated matrix without the test marker; fossil calibrations; dated tree deposited | 5 |
-| B | Fresh and independent as far as checked, but something is unconfirmed (calibrations, deposit, dating itself), or the tree is a preprint or has few tips | 14 |
+| A | Fresh; dated matrix without the test marker; fossil calibrations; dated tree deposited | 2 |
+| B | Fresh and independent as far as checked, but something is unconfirmed (calibrations, deposit, dating itself), or the tree is a preprint or has few tips. cand04, cand11 and cand15 meet every other A criterion and move to A once a dated tree is in hand | 17 |
 | P | Fungi only: fresh, fossil-calibrated multi-locus tree with ITS as one of the loci in the dated matrix. Admitted for the ITS test, but scored and reported apart from tiers A and B (partial dependence) | 3 |
 | C | Fails a criterion: COI in the dated matrix (mitogenomes or Sanger sets), most calibrations are secondary, or the dated tree is not available. Kept as a record, not used | 6 |
 
@@ -50,7 +52,7 @@ Tier P was added on 1 December 2026 (decision by Rutger Vos, option 2 below) bec
 
 ## Independence record
 
-Freshness is "absent" from both lists for every tree below unless stated. "Calibration overlap" is the check that the tree's calibrations differ from those behind TimeTree's ages for the same nodes; it has not been done for any tree yet.
+Freshness is "absent" from both lists for every tree below unless stated. "Calibration overlap" is the check that the tree's calibrations differ from those behind TimeTree's ages for the same nodes; see Calibration overlap below for the five trees that deposit their calibrations.
 
 ### COI test (animals)
 
@@ -227,7 +229,7 @@ python3 -I data/validation/scripts/check_fresh.py \
   /tmp/sources/timetree_refs.json data/validation/candidates.tsv
 ```
 
-The output gives, per candidate, the phylesystem study id (or `possible: <id>`, or `absent`), whether it is in synthesis 16.1, and the matching TimeTree study (likewise). A candidate is fresh only if both say `absent`. Both scripts stop with an error if a download fails or a list comes back empty, so a failed fetch cannot pass as "absent everywhere".
+The output gives, per candidate, the phylesystem study id (or `possible: <id>`, or `absent`), whether it is in synthesis 16.1, the matching TimeTree study (likewise), `fresh` (`yes`, `no`, or `check` when a `possible` needs a look by hand) and `before_synthesis`. Both scripts stop with an error if a download fails or a list comes back empty, so a failed fetch cannot pass as "absent everywhere".
 
 To rerun the mappings and the calibration check (both cache their web queries in a JSON file outside the repository):
 

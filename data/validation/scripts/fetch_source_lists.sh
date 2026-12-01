@@ -21,10 +21,17 @@ rows = []
 for r in re.findall(r'<tr.*?</tr>', t, flags=re.S):
     tds = [html.unescape(re.sub('<[^>]+>', '', x)).strip()
            for x in re.findall(r'<td[^>]*>(.*?)</td>', r, flags=re.S)]
-    if len(tds) >= 4:
+    # a study record: a year in the fourth cell, and an author or a title
+    # (some records lack the author; some titles are a single word)
+    if (len(tds) >= 4 and (tds[0] or tds[1])
+            and re.fullmatch(r'(19|20)\d\d', tds[3].strip())):
         rows.append(tds[:6])
-if not rows:
-    sys.exit('no studies parsed from the TimeTree page: its layout may have changed')
+# TimeTree lists thousands of studies; far fewer means a header-only,
+# status or truncated page, which must not pass as "absent everywhere"
+MIN_STUDIES = 1000
+if len(rows) < MIN_STUDIES:
+    sys.exit(f'only {len(rows)} study records parsed from the TimeTree page '
+             f'(expected at least {MIN_STUDIES}): its layout may have changed')
 json.dump(rows, open(sys.argv[2], 'w'))
 print(f'{len(rows)} TimeTree studies', file=sys.stderr)
 PY
