@@ -159,8 +159,7 @@ Under the original rule, the ITS test could only be scored at family depth and a
 
 | Status | Trees |
 | --- | --- |
-| Committed | cand02 (Manticorini), cand03 (*Lathrobium*), cand08 (*Triepeolus*), cand10 (Vespidae), cand16 (Gobiiformes), cand17 (Alestidae), cand21 (Fungi); from the repository scan: cand30, cand31, cand33, cand35, cand37 to cand40, cand42 to cand50, cand52, cand53 |
-| Downloading | cand29 (Cicadidae: dated trees inside a 3.4 GB analysis archive), cand41 (Phasmatodea: second supplementary archive) |
+| Committed | cand02 (Manticorini), cand03 (*Lathrobium*), cand08 (*Triepeolus*), cand10 (Vespidae), cand16 (Gobiiformes), cand17 (Alestidae), cand21 (Fungi); from the repository scan: cand29 to cand31, cand33, cand35, cand37 to cand50, cand52, cand53 |
 | Deposit without the dated tree | cand11 (Saturniidae: alignments only), cand15 (Crinoidea: MCMCTree inputs only, committed for their calibrations), cand32 (Cypridinidae: scripts and figures only), cand36 (Anthozoa: figures and tables only), cand54 (Boletaceae: genome assemblies only) |
 | No deposit found yet | cand01, cand04, cand09, cand12, cand13, cand14, cand19, cand20, cand22, cand25, cand26 |
 | No usable deposit | cand07 (Zenodo record restricted), cand28 (figshare record has no tree) |
