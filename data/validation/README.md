@@ -259,14 +259,14 @@ For the trees in hand:
 
 Trees found later are assigned by the same rules and added to the Gate 0 file in a commit of their own before any score of them is computed. A tree may be dropped from a set, with the reason recorded there, but not moved to the other.
 
-**The trees of the repository scan** (cand29 to cand54, except cand51 in tier C) are assigned by the same rules, proposed on 1 December 2026 and to be added to the Gate 0 file in a commit of their own:
+**The trees of the repository scan** (cand29 to cand54, except cand51 in tier C) are assigned by the same rules and fixed in the Gate 0 file in a commit of their own (amendment of 2 December 2026):
 
 | Set | Trees |
 | --- | --- |
 | Test | cand29, cand30, cand31, cand32, cand33, cand35, cand36, cand37, cand38, cand39, cand40, cand41, cand42, cand44, cand47, cand48, cand50, cand53 |
 | Calibration | cand34, cand43, cand45, cand46, cand49, cand52, cand54 |
 
-Within Insecta, which already has trees in both sets, the rules say nothing about individual trees. There the rules are applied per order: an order with a single tree puts it in the test set (rules 2 and 5), and an order with several trees gets at least one in each set (rule 3), the largest or tier A tree going to the test set. Kingdom-level and class-level fungal trees are treated alike: cand52 joins the calibration set because cand21 is already a test tree at the same depth, and cand54 because Agaricomycetes already has cand19 and cand53 as test trees. This reading of the rules within a class is a proposal and needs approval.
+Within Insecta, which already has trees in both sets, the rules say nothing about individual trees. There the rules are applied per order: an order with a single tree puts it in the test set (rules 2 and 5), and an order with several trees gets at least one in each set (rule 3), the largest or tier A tree going to the test set. Kingdom-level and class-level fungal trees are treated alike: cand52 joins the calibration set because cand21 is already a test tree at the same depth, and cand54 because Agaricomycetes already has cand19 and cand53 as test trees. This reading of the rules within a class was approved on 2 December 2026.
 
 ## Citing the trees
 
