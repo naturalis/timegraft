@@ -42,10 +42,10 @@ As #24 says, this makes the trees independent of the synthesis, not fully indepe
 
 | Tier | Meaning | Count |
 | --- | --- | --- |
-| A | Fresh; dated matrix without the test marker; fossil calibrations; dated tree deposited | 4 |
-| B | Fresh and independent as far as checked, but something is unconfirmed (calibrations, deposit, dating itself), or the tree is a preprint or has few tips. cand04, cand11 and cand15 meet every other A criterion and move to A once a dated tree is in hand, and several trees from the repository scan once their calibrations are read | 40 |
+| A | Fresh; dated matrix without the test marker; fossil calibrations; dated tree deposited | 5 |
+| B | Fresh and independent as far as checked, but something is unconfirmed (calibrations, deposit, dating itself), or the tree is a preprint or has few tips. cand04, cand11 and cand15 meet every other A criterion and move to A once a dated tree is in hand, and several trees from the repository scan once their calibrations are read | 38 |
 | P | Fungi only: fresh, fossil-calibrated multi-locus tree with ITS as one of the loci in the dated matrix. Admitted for the ITS test, but scored and reported apart from tiers A and B (partial dependence) | 3 |
-| C | Fails a criterion: COI in the dated matrix (mitogenomes or Sanger sets), most calibrations are secondary, the dated tree is not available, or an earlier version of the study is a synthesis input. Kept as a record, not used | 7 |
+| C | Fails a criterion: COI in the dated matrix (mitogenomes or Sanger sets), most calibrations are secondary, the dated tree is not available, or an earlier version of the study is a synthesis input. Kept as a record, not used | 8 |
 
 Tier is a working label for this pass. The final call per tree is made when the independence record below is complete.
 
@@ -76,11 +76,11 @@ Freshness is "absent" from both lists for every tree below unless stated. "Calib
 | cand17 | Alestidae (Characiformes) | UCEs (dated alone) | 3 fossils and a root constraint | 38 tips; 2025 SSRN preprint also absent from both lists |
 | cand22 | Systellognatha (Plecoptera) | nuclear genomes and transcriptomes | unverified | Dating not confirmed |
 | cand29 | Cicadidae (Hemiptera) | 490 AHE loci; mitogenomes also deposited | 44 fossil taxa (FBD) | Preprint; check that the dated matrix has no mitochondrial data |
-| cand30 | Paraneoptera (Hemiptera, Thysanoptera, Psocodea) | 2,395 nuclear genes from transcriptomes | 23 fossils | Deep nodes only; in the phylesystem (ot_2611), not in 16.1 |
+| cand30 | Paraneoptera (Hemiptera, Thysanoptera, Psocodea) | 2,395 nuclear genes from transcriptomes | 23 fossils | Tier A; deep nodes only; in the phylesystem (ot_2611), not in 16.1 |
 | cand31 | Atyidae: Caridella group (Decapoda) | genome-scale data | unverified | In the phylesystem (ot_3238), not in 16.1 |
 | cand32 | Cypridinidae (Ostracoda) | transcriptomes | unverified | |
 | cand33 | Odonata | target enrichment, c. 940 loci | fossils, in the deposited MCMCTree input | All families, 67% of genera; in the phylesystem (ot_3289) |
-| cand34 | *Orthetrum* (Libellulidae) | AHE | unverified | 50 of 67 species; in the phylesystem (ot_3288) |
+| cand34 | *Orthetrum* (Libellulidae) | AHE | secondary only, from cand33 | Tier C: calibrated on a test tree's ages; dropped from the calibration set |
 | cand35 | Crassiclitellata (Annelida) | transcriptomes | unverified | Earthworms |
 | cand36 | Anthozoa (Cnidaria) | UCEs and exons | unverified | 234 species; dated tree not deposited |
 | cand37 | Ophiuroidea | exon capture, 273 kbp | fossils | 79 taxa dated in BEAST |
@@ -159,12 +159,13 @@ Under the original rule, the ITS test could only be scored at family depth and a
 
 | Status | Trees |
 | --- | --- |
-| Committed | cand02 (Manticorini), cand03 (*Lathrobium*), cand08 (*Triepeolus*), cand10 (Vespidae), cand16 (Gobiiformes), cand17 (Alestidae), cand21 (Fungi) |
-| Deposit without the dated tree | cand11 (Saturniidae: alignments only), cand15 (Crinoidea: MCMCTree inputs only, committed for their calibrations) |
+| Committed | cand02 (Manticorini), cand03 (*Lathrobium*), cand08 (*Triepeolus*), cand10 (Vespidae), cand16 (Gobiiformes), cand17 (Alestidae), cand21 (Fungi); from the repository scan: cand30, cand31, cand33, cand35, cand37 to cand40, cand42 to cand50, cand52, cand53 |
+| Downloading | cand29 (Cicadidae: dated trees inside a 3.4 GB analysis archive), cand41 (Phasmatodea: second supplementary archive) |
+| Deposit without the dated tree | cand11 (Saturniidae: alignments only), cand15 (Crinoidea: MCMCTree inputs only, committed for their calibrations), cand32 (Cypridinidae: scripts and figures only), cand36 (Anthozoa: figures and tables only), cand54 (Boletaceae: genome assemblies only) |
 | No deposit found yet | cand01, cand04, cand09, cand12, cand13, cand14, cand19, cand20, cand22, cand25, cand26 |
 | No usable deposit | cand07 (Zenodo record restricted), cand28 (figshare record has no tree) |
 
-Time units differ: cand03 and cand10 (MCMCTree) are in units of 100 million years, the others in Ma. Each `SOURCE.md` states the unit, the root age and what must be pruned.
+Time units differ: most MCMCTree outputs (cand03, cand10, cand30, cand33, cand39, cand40, cand42, cand43, cand46, cand48, the cand49 FigTree files and the cand53 genome tree) are in units of 100 million years, the others in Ma. Each `SOURCE.md` states the unit, the root age and what must be pruned.
 
 Deposits were found by searching DataCite for datasets that cite each article's DOI, and Zenodo and figshare by title. What blocks the rest:
 
@@ -191,7 +192,7 @@ What the scan showed:
 - **TimeTree's curation has gaps.** Several well-known phylogenomic studies are not on its list: Johnson et al. 2018 on hemipteroid insects, Song et al. 2020 on Orthoptera, Lutzoni et al. 2018 and Varga et al. 2019 on fungi. A search of the list by topic confirmed each absence.
 - **Preprints count.** The tinamou study (cand51) is absent under its published title, but its 2024 preprint, under another title, is an input of synthesis 16.1; the check flagged it as possible by author and year. It fails the criterion and is tier C. A preprint under the same title as its article is caught by the title match; one under another title is caught only if the first author and year match, so the remaining risk is a preprint retitled and from an earlier year.
 - **Older trees get the extra check.** 15 of the new candidates in tiers A, B and P were published before synthesis 16.1 was built, and their ages are compared with TimeTree's before scoring, as for the earlier ones.
-- **Most new candidates are tier B.** Their dated matrices are known from the deposits, but calibrations and tip counts still have to be read from the papers. Two are tier A already (cand33 Odonata, cand37 Ophiuroidea).
+- **Most new candidates are tier B.** Their dated matrices are known from the deposits, but calibrations and tip counts still have to be read from the papers. Three are tier A (cand30 hemipteroids, cand33 Odonata, cand37 Ophiuroidea). One, cand34, turned out to be calibrated only on cand33's ages and is tier C.
 
 ## Tip mappings
 

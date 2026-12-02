@@ -1,0 +1,169 @@
+#NEXUS
+begin taxa;
+	dimensions ntax=67;
+	taxlabels
+	Acanthops_sp
+	Acontista_multicolor
+	Acromantis_sp
+	Ameles_decolor
+	Amorphoscelis_pulchra
+	Antipaluria_urichi
+	Brunneria_borealis
+	Chaeteessa_sp
+	Cheddikulama_straminea
+	Choeradodis_rhombicollis
+	Creobroter_pictipennis
+	Cryptocercus_sp
+	Danuria_thunbergi
+	Deroplatys_lobata
+	Empusa_pennata
+	Ephestiasula_pictipes
+	Eremiaphila_braueri
+	Euchomenella_sp
+	Galloisiana_yuasai
+	Gonatista_grisea
+	Gratidia_madagassa
+	Grylloblatta_bifratrilecta
+	Hagiotata_hofmanni
+	Haploembia_palaui
+	Harpagomantis_tricolor
+	Heterochaeta_occidentalis
+	Hierodula_patellifera
+	Humbertiella_sp
+	Hymenopus_coronatus
+	Idolomantis_diabolica
+	Liturgusa_sp
+	Mantis_religiosa
+	Mantoida_sp_
+	Mantophasma_sp
+	Mastotermes_darwiniensis
+	Metallyticus_splendidus
+	Miomantis_binotata
+	Nilomantis_floweri
+	Omomantis_zebrata
+	Orestes_mouhotii
+	Orthodera_novaezealandiae
+	Orthoderella_ornata
+	Oxyopsis_gracilis
+	Oxyothespis_dumonti
+	Paraoxypilus_sp
+	Parasphendale_sp
+	Periplaneta_americana
+	Phasmomantis_sumichrasti
+	Phyllocrania_paradoxa
+	Phyllothelys_werneri
+	Popa_spurca
+	Pseudempusa_pinnapavonis
+	Pseudogalepsus_nigricoxa
+	Rhombodera_basalis
+	Schultesia_lampyridiformis
+	Sibylla_pretiosa
+	Sphodromantis_lineola
+	Stagmatoptera_biocellata
+	Sundablatta_sexpunctata
+	Symploce_sp
+	Tanzaniophasma_sp
+	Telomantis_lamperti
+	Theopropus_elegans
+	Thesprotia_graminis
+	Timema_christinae
+	Tropidomantis_tenera
+	Zootermopsis_nevadis
+;
+end;
+
+begin trees;
+	tree _1 = [&U] ((((Orestes_mouhotii:1.019472,Gratidia_madagassa:1.019472)[&95%={0.716217,1.39264}]:1.946533,Timema_christinae:2.966005)[&95%={2.45396,3.46479}]:0.613532,(Haploembia_palaui:1.644674,Antipaluria_urichi:1.644674)[&95%={1.13545,2.19371}]:1.934864)[&95%={3.07036,4.00481}]:0.383424,(((((Schultesia_lampyridiformis:0.97925,Symploce_sp:0.97925)[&95%={0.683109,1.45045}]:0.209643,Sundablatta_sexpunctata:1.188893)[&95%={0.876674,1.64976}]:0.751307,((Cryptocercus_sp:1.285401,(Mastotermes_darwiniensis:1.036584,Zootermopsis_nevadis:1.036584)[&95%={0.897751,1.22013}]:0.248817)[&95%={1.12878,1.4694}]:0.336687,Periplaneta_americana:1.622088)[&95%={1.40603,1.87776}]:0.318112)[&95%={1.66398,2.26007}]:0.797616,(((((((((((((Orthodera_novaezealandiae:0.364966,Choeradodis_rhombicollis:0.364966)[&95%={0.293986,0.440172}]:0.094855,(((((Phasmomantis_sumichrasti:0.254135,((Oxyopsis_gracilis:0.130185,Stagmatoptera_biocellata:0.130185)[&95%={0.0962624,0.169472}]:0.032609,Hagiotata_hofmanni:0.162794)[&95%={0.126219,0.204913}]:0.091342)[&95%={0.20772,0.306661}]:0.043026,Sphodromantis_lineola:0.297161)[&95%={0.246931,0.353754}]:0.028853,(Hierodula_patellifera:0.149834,Rhombodera_basalis:0.149834)[&95%={0.104367,0.204587}]:0.176181)[&95%={0.273271,0.385298}]:0.053116,Omomantis_zebrata:0.379131)[&95%={0.32039,0.445291}]:0.051261,Mantis_religiosa:0.430392)[&95%={0.366265,0.502538}]:0.029429)[&95%={0.392737,0.535104}]:0.055915,(Popa_spurca:0.370241,Danuria_thunbergi:0.370241)[&95%={0.277584,0.462814}]:0.145494)[&95%={0.443131,0.598179}]:0.020221,((Pseudempusa_pinnapavonis:0.307391,Euchomenella_sp:0.307391)[&95%={0.224555,0.397267}]:0.075514,Deroplatys_lobata:0.382904)[&95%={0.296384,0.474767}]:0.153052)[&95%={0.46113,0.620877}]:0.019747,((Idolomantis_diabolica:0.304287,Empusa_pennata:0.304287)[&95%={0.22381,0.391709}]:0.183942,(((Creobroter_pictipennis:0.298331,(Theopropus_elegans:0.161115,Hymenopus_coronatus:0.161115)[&95%={0.114357,0.218219}]:0.137216)[&95%={0.235999,0.370163}]:0.127255,((Ephestiasula_pictipes:0.329804,Acromantis_sp:0.329804)[&95%={0.263269,0.402509}]:0.058481,Phyllothelys_werneri:0.388286)[&95%={0.322404,0.462095}]:0.037301)[&95%={0.358159,0.501661}]:0.038534,(Phyllocrania_paradoxa:0.412447,Sibylla_pretiosa:0.412447)[&95%={0.342048,0.491103}]:0.051673)[&95%={0.39394,0.543329}]:0.024109)[&95%={0.415834,0.569776}]:0.067474)[&95%={0.478629,0.642933}]:0.050458,Harpagomantis_tricolor:0.606162)[&95%={0.521943,0.70088}]:0.075836,((Parasphendale_sp:0.258473,Miomantis_binotata:0.258473)[&95%={0.17002,0.374897}]:0.377332,((((Cheddikulama_straminea:0.20347,Oxyothespis_dumonti:0.20347)[&95%={0.143383,0.276561}]:0.15569,Ameles_decolor:0.35916)[&95%={0.288024,0.445275}]:0.041374,(Heterochaeta_occidentalis:0.3718,Pseudogalepsus_nigricoxa:0.3718)[&95%={0.299043,0.459266}]:0.028734)[&95%={0.327099,0.489749}]:0.065602,Eremiaphila_braueri:0.466137)[&95%={0.385182,0.5625}]:0.169669)[&95%={0.54386,0.739515}]:0.046192)[&95%={0.586991,0.788823}]:0.116869,(Gonatista_grisea:0.741396,Humbertiella_sp:0.741396)[&95%={0.628826,0.86582}]:0.057471)[&95%={0.68487,0.926088}]:0.112068,(Telomantis_lamperti:0.783746,(((Amorphoscelis_pulchra:0.398592,Nilomantis_floweri:0.398592)[&95%={0.303728,0.505215}]:0.073545,Tropidomantis_tenera:0.472137)[&95%={0.373629,0.583234}]:0.067153,Paraoxypilus_sp:0.53929)[&95%={0.435179,0.655927}]:0.244456)[&95%={0.661435,0.917397}]:0.127188)[&95%={0.781706,1.05389}]:0.149572,(Thesprotia_graminis:0.931737,((((Acontista_multicolor:0.435509,Acanthops_sp:0.435509)[&95%={0.324723,0.560484}]:0.137811,Orthoderella_ornata:0.57332)[&95%={0.454607,0.707527}]:0.038214,Liturgusa_sp:0.611534)[&95%={0.489825,0.74898}]:0.045532,Brunneria_borealis:0.657067)[&95%={0.531107,0.799147}]:0.27467)[&95%={0.785378,1.09919}]:0.128769)[&95%={0.907781,1.23445}]:0.205513,Metallyticus_splendidus:1.26602)[&95%={1.07497,1.48872}]:0.141058,Mantoida_sp_:1.407077)[&95%={1.192,1.65161}]:0.444942,Chaeteessa_sp:1.852019)[&95%={1.56025,2.17862}]:0.885797)[&95%={2.37366,3.12115},!rotate=true]:0.852121,((Mantophasma_sp:0.285952,Tanzaniophasma_sp:0.285952)[&95%={0.190582,0.413878}]:2.650516,(Grylloblatta_bifratrilecta:0.65932,Galloisiana_yuasai:0.65932)[&95%={0.450437,0.914843}]:2.277147)[&95%={2.47118,3.37568}]:0.653471)[&95%={3.1711,3.98343}]:0.373024)[&95%={3.59951,4.11555}];
+end;
+
+begin figtree;
+	set appearance.backgroundColorAttribute="Default";
+	set appearance.backgroundColour=#ffffff;
+	set appearance.branchColorAttribute="User selection";
+	set appearance.branchColorGradient=false;
+	set appearance.branchLineWidth=1.0;
+	set appearance.branchMinLineWidth=0.0;
+	set appearance.branchWidthAttribute="Fixed";
+	set appearance.foregroundColour=#000000;
+	set appearance.hilightingGradient=false;
+	set appearance.selectionColour=#2d3680;
+	set branchLabels.colorAttribute="User selection";
+	set branchLabels.displayAttribute="Branch times";
+	set branchLabels.fontName="sansserif";
+	set branchLabels.fontSize=8;
+	set branchLabels.fontStyle=0;
+	set branchLabels.isShown=false;
+	set branchLabels.significantDigits=4;
+	set layout.expansion=902;
+	set layout.layoutType="RECTILINEAR";
+	set layout.zoom=57;
+	set legend.attribute=null;
+	set legend.fontSize=10.0;
+	set legend.isShown=false;
+	set legend.significantDigits=4;
+	set nodeBars.barWidth=4.0;
+	set nodeBars.displayAttribute=null;
+	set nodeBars.isShown=false;
+	set nodeLabels.colorAttribute="User selection";
+	set nodeLabels.displayAttribute="95%";
+	set nodeLabels.fontName="sansserif";
+	set nodeLabels.fontSize=8;
+	set nodeLabels.fontStyle=0;
+	set nodeLabels.isShown=true;
+	set nodeLabels.significantDigits=4;
+	set nodeShapeExternal.colourAttribute=null;
+	set nodeShapeExternal.isShown=false;
+	set nodeShapeExternal.minSize=10.0;
+	set nodeShapeExternal.scaleType=Width;
+	set nodeShapeExternal.shapeType=Circle;
+	set nodeShapeExternal.size=4.0;
+	set nodeShapeExternal.sizeAttribute=null;
+	set nodeShapeInternal.colourAttribute=null;
+	set nodeShapeInternal.isShown=false;
+	set nodeShapeInternal.minSize=10.0;
+	set nodeShapeInternal.scaleType=Width;
+	set nodeShapeInternal.shapeType=Circle;
+	set nodeShapeInternal.size=4.0;
+	set nodeShapeInternal.sizeAttribute=null;
+	set polarLayout.alignTipLabels=false;
+	set polarLayout.angularRange=0;
+	set polarLayout.rootAngle=0;
+	set polarLayout.rootLength=100;
+	set polarLayout.showRoot=true;
+	set radialLayout.spread=0.0;
+	set rectilinearLayout.alignTipLabels=false;
+	set rectilinearLayout.curvature=0;
+	set rectilinearLayout.rootLength=100;
+	set scale.offsetAge=0.0;
+	set scale.rootAge=1.0;
+	set scale.scaleFactor=1.0;
+	set scale.scaleRoot=false;
+	set scaleAxis.automaticScale=true;
+	set scaleAxis.fontSize=8.0;
+	set scaleAxis.isShown=false;
+	set scaleAxis.lineWidth=1.0;
+	set scaleAxis.majorTicks=1.0;
+	set scaleAxis.minorTicks=0.5;
+	set scaleAxis.origin=0.0;
+	set scaleAxis.reverseAxis=false;
+	set scaleAxis.showGrid=true;
+	set scaleBar.automaticScale=true;
+	set scaleBar.fontSize=10.0;
+	set scaleBar.isShown=true;
+	set scaleBar.lineWidth=1.0;
+	set scaleBar.scaleRange=0.0;
+	set tipLabels.colorAttribute="User selection";
+	set tipLabels.displayAttribute="Names";
+	set tipLabels.fontName="sansserif";
+	set tipLabels.fontSize=8;
+	set tipLabels.fontStyle=0;
+	set tipLabels.isShown=true;
+	set tipLabels.significantDigits=4;
+	set trees.order=false;
+	set trees.orderType="increasing";
+	set trees.rooting=true;
+	set trees.rootingType="User Selection";
+	set trees.transform=false;
+	set trees.transformType="cladogram";
+end;
+

@@ -22,11 +22,10 @@ cand25	P	ITS	Basidiomycota	Agaricomycetes	Phaeolus	test	pending	tier P: test onl
 cand26	P	ITS	Basidiomycota	Agaricomycetes	Amanita sect. Amanita	test	pending	tier P: test only
 cand28	B	ITS	Basidiomycota	Agaricomycetes	Thelephora	calibration	pending	fungi, 11 genomes; too small to score
 cand29	B	COI	Arthropoda	Insecta	Cicadidae	test	pending	only Cicadidae tree; Hemiptera has three trees
-cand30	B	COI	Arthropoda	Insecta	Paraneoptera	test	pending	only tree for Thysanoptera and Psocodea
+cand30	A	COI	Arthropoda	Insecta	Paraneoptera	test	pending	only tree for Thysanoptera and Psocodea
 cand31	B	COI	Arthropoda	Malacostraca	Atyidae: Caridella group	test	pending	only decapod and malacostracan tree
 cand32	B	COI	Arthropoda	Ostracoda	Cypridinidae	test	pending	only ostracod tree
 cand33	A	COI	Arthropoda	Insecta	Odonata	test	pending	tier A; first Odonata tree
-cand34	B	COI	Arthropoda	Insecta	Libellulidae: Orthetrum	calibration	pending	second Odonata tree
 cand35	B	COI	Annelida	Clitellata	earthworms	test	pending	only annelid tree
 cand36	B	COI	Cnidaria	Anthozoa	Anthozoa	test	pending	only cnidarian tree
 cand37	A	COI	Echinodermata	Ophiuroidea	Ophiuroidea	test	pending	tier A; only brittle-star tree

@@ -21,3 +21,73 @@ cand21	figshare	28046594	Data.zip	CC-BY-4.0	committed (extracted)	57 MB; chronog
 cand08	dryad	10.5061/dryad.qv9s4mwtj	BEAST_2_analysis_files.zip	CC0-1.0	downloaded, not committed	121 MB; holds the BEAST input, log and matrix, not the dated tree the README places here; its BEAST XML is read by calibration_overlap.py
 cand08	dryad	10.5061/dryad.qv9s4mwtj	Files_for_BioGeoBEARS_analysis.zip	CC0-1.0	committed (extracted)	dated BEAST 2 tree extracted to trees/cand08
 cand17	dryad	10.5061/dryad.vx0k6dk4n	alestidae-100.xml	CC0-1.0	downloaded, not committed	BEAST 2 input with calibration priors; read by calibration_overlap.py
+cand29	dryad	10.5061/dryad.d51c5b0hf	README.md	CC0-1.0	downloaded, not committed	repository scan
+cand29	dryad	10.5061/dryad.d51c5b0hf	data.zip	CC0-1.0	downloaded, not committed	repository scan
+cand30	dryad	10.5061/dryad.t4f4g85	Johnson_et_al_2018_DRYAD_README.pdf	CC0-1.0	downloaded, not committed	repository scan
+cand30	dryad	10.5061/dryad.t4f4g85	Supplementary_Archive_7_divgergence_date_analyses.tar.gz	CC0-1.0	committed (extracted)	repository scan
+cand31	dryad	10.5061/dryad.5hqbzkhjr	README.md	CC0-1.0	downloaded, not committed	repository scan
+cand31	dryad	10.5061/dryad.5hqbzkhjr	BI_reduced90.tre	CC0-1.0	committed	repository scan
+cand32	dryad	10.6076/D1PC7K	README	CC0-1.0	downloaded, not committed	repository scan
+cand32	dryad	10.6076/D1PC7K	timetree_stochastic.zip	CC0-1.0	downloaded, not committed	repository scan
+cand33	dryad	10.5061/dryad.f7m0cfz7p	README.md	CC0-1.0	downloaded, not committed	repository scan
+cand33	dryad	10.5061/dryad.f7m0cfz7p	FigTree_DivergenceTimes.tre	CC0-1.0	committed	repository scan
+cand33	dryad	10.5061/dryad.f7m0cfz7p	MCMCinput_withFossilCalibrations.newick	CC0-1.0	committed	repository scan
+cand34	dryad	10.5061/dryad.4f4qrfjtf	README.md	CC0-1.0	downloaded, not committed	repository scan
+cand34	dryad	10.5061/dryad.4f4qrfjtf	Supplemental_Material_.zip	CC0-1.0	downloaded, not committed	repository scan
+cand35	dryad	10.5061/dryad.n7n71	README_for_dating.txt	CC0-1.0	downloaded, not committed	repository scan
+cand35	dryad	10.5061/dryad.n7n71	README_for_tree_files.txt	CC0-1.0	downloaded, not committed	repository scan
+cand35	dryad	10.5061/dryad.n7n71	dating.zip	CC0-1.0	committed (extracted)	repository scan
+cand35	dryad	10.5061/dryad.n7n71	tree_files.zip	CC0-1.0	downloaded, not committed	repository scan
+cand35	dryad	10.5061/dryad.n7n71	DetailedMethods.docx	CC0-1.0	downloaded, not committed	repository scan
+cand37	dryad	10.5061/dryad.18931zcx3	Ophiojura_CT_Files_readme.txt	CC0-1.0	downloaded, not committed	repository scan
+cand37	dryad	10.5061/dryad.18931zcx3	Ophiojura_79taxa_BEAST_MCCtree.tre	CC0-1.0	committed	repository scan
+cand37	dryad	10.5061/dryad.18931zcx3	Ophiojura_79taxa.xml	CC0-1.0	downloaded, not committed	repository scan
+cand38	dryad	10.5061/dryad.xgxd254s5	README.md	CC0-1.0	downloaded, not committed	repository scan
+cand38	dryad	10.5061/dryad.xgxd254s5	Trees.zip	CC0-1.0	committed (extracted)	repository scan
+cand38	dryad	10.5061/dryad.xgxd254s5	Final_matrices.zip	CC0-1.0	downloaded, not committed	repository scan
+cand39	dryad	10.5061/dryad.m0cfxpp25	README	CC0-1.0	downloaded, not committed	repository scan
+cand39	dryad	10.5061/dryad.m0cfxpp25	Datasets_Santibanez_et_al_2022.zip	CC0-1.0	committed (extracted)	repository scan
+cand40	dryad	10.5061/dryad.qjq2bvqc6	ReadMe.pdf	CC0-1.0	downloaded, not committed	repository scan
+cand40	dryad	10.5061/dryad.qjq2bvqc6	Supplementary_Archive_1.zip	CC0-1.0	downloaded, not committed	repository scan
+cand40	dryad	10.5061/dryad.qjq2bvqc6	Supplementary_Archive_3.zip	CC0-1.0	committed (extracted)	repository scan
+cand40	dryad	10.5061/dryad.qjq2bvqc6	Supplementary_Archive_4.zip	CC0-1.0	downloaded, not committed	repository scan
+cand41	dryad	10.5061/dryad.65492qt	README_for_Supplementary_Archive_1.pdf	CC0-1.0	downloaded, not committed	repository scan
+cand41	dryad	10.5061/dryad.65492qt	README_for_Supplementary_Archive_2.pdf	CC0-1.0	downloaded, not committed	repository scan
+cand41	dryad	10.5061/dryad.65492qt	Supplementary_Archive_1.zip	CC0-1.0	downloaded, not committed	repository scan
+cand42	dryad	10.5061/dryad.hqbzkh1zd	README.md	CC0-1.0	downloaded, not committed	repository scan
+cand42	dryad	10.5061/dryad.hqbzkh1zd	Supplementary_file_1_-_dating_analyses_1.tre	CC0-1.0	committed	repository scan
+cand42	dryad	10.5061/dryad.hqbzkh1zd	Supplementary_file_2_-_dating_analyses_2.tre	CC0-1.0	committed	repository scan
+cand42	dryad	10.5061/dryad.hqbzkh1zd	Supplementary_file_3_-_dating_analyses_3.tre	CC0-1.0	committed	repository scan
+cand42	dryad	10.5061/dryad.hqbzkh1zd	Supplementary_file_4_-_dating_analyses_4.tre	CC0-1.0	committed	repository scan
+cand42	dryad	10.5061/dryad.hqbzkh1zd	Supplementary_table_1_-_Taxon_sampling.csv	CC0-1.0	downloaded, not committed	repository scan
+cand43	dryad	10.5061/dryad.zw3r228p4	README.md	CC0-1.0	downloaded, not committed	repository scan
+cand43	dryad	10.5061/dryad.zw3r228p4	NER_TIME_input.tre	CC0-1.0	committed	repository scan
+cand43	dryad	10.5061/dryad.zw3r228p4	NER_TIME_output.tre	CC0-1.0	committed	repository scan
+cand44	dryad	10.5061/dryad.vq83bk472	README.md	CC0-1.0	downloaded, not committed	repository scan
+cand44	dryad	10.5061/dryad.vq83bk472	Analysis_n_scripts.zip	CC0-1.0	committed (extracted)	repository scan
+cand45	dryad	10.5061/dryad.m37pvmdg3	README.md	CC0-1.0	downloaded, not committed	repository scan
+cand45	dryad	10.5061/dryad.m37pvmdg3	mcmctree_dated_tree.tre	CC0-1.0	committed	repository scan
+cand45	dryad	10.5061/dryad.m37pvmdg3	mcmctree_dated_tree_tips_renamed.tre	CC0-1.0	committed	repository scan
+cand45	dryad	10.5061/dryad.m37pvmdg3	mcmctree_calibrated_tree.tre	CC0-1.0	committed	repository scan
+cand45	dryad	10.5061/dryad.m37pvmdg3	mcmctree_config_step1.ctl	CC0-1.0	downloaded, not committed	repository scan
+cand45	dryad	10.5061/dryad.m37pvmdg3	mcmctree_config_step2.ctl	CC0-1.0	committed	repository scan
+cand46	dryad	10.5061/dryad.c0pv774	DryadREADME.txt	CC0-1.0	downloaded, not committed	repository scan
+cand46	dryad	10.5061/dryad.c0pv774	mcmctree.tar.gz	CC0-1.0	committed (extracted)	repository scan
+cand46	dryad	10.5061/dryad.c0pv774	trees.tar.gz	CC0-1.0	committed (extracted)	repository scan
+cand47	dryad	10.5061/dryad.121b453	Treefiles.zip	CC0-1.0	committed (extracted)	repository scan
+cand50	dryad	10.5061/dryad.ngf1vhj62	README.md	CC0-1.0	downloaded, not committed	repository scan
+cand50	dryad	10.5061/dryad.ngf1vhj62	Supplemental_File_13_treePL.tar.gz	CC0-1.0	downloaded, not committed	repository scan
+cand50	dryad	10.5061/dryad.ngf1vhj62	Supplemental_File_9_Trees.tar.gz	CC0-1.0	committed (extracted)	repository scan
+cand50	dryad	10.5061/dryad.ngf1vhj62	Supplemental_File_15_50RELEC_50UCE_BEAST2_HOut.xml	CC0-1.0	downloaded, not committed	repository scan
+cand52	dryad	10.5061/dryad.7bn4001	Lutzoni_fungi_timetree.nex	CC0-1.0	committed	repository scan
+cand52	dryad	10.5061/dryad.7bn4001	Lutzoni_fungi_alignment.nex	CC0-1.0	downloaded, not committed	repository scan
+cand53	dryad	10.5061/dryad.gc2k9r9	Species_name_match.csv	CC0-1.0	committed	repository scan
+cand53	dryad	10.5061/dryad.gc2k9r9	Varga_2019_NEE_Genome_MolecularClock.zip	CC0-1.0	committed (extracted)	repository scan
+cand53	dryad	10.5061/dryad.gc2k9r9	Varga_2019_NEE_PhyloBayes_FastDate.zip	CC0-1.0	committed (extracted)	repository scan
+cand54	dryad	10.5061/dryad.dv41ns25n	README.md	CC0-1.0	not downloaded	README only; the deposit holds no tree
+cand48	zenodo	20053825	ReadMe.txt	CC-BY-4.0	downloaded, not committed	repository scan
+cand48	zenodo	20053825	Supplementary_Material.zip	CC-BY-4.0	committed (extracted)	repository scan
+cand49	zenodo	24530241	Cucujiformia_Zenodo_data.zip	CC-BY-4.0	committed (extracted)	repository scan
+cand36	dryad	10.5061/dryad.d51c5b00j			no tree in deposit	supplementary figures and tables only
+cand29	dryad	10.5061/dryad.d51c5b0hf	output.zip	CC0-1.0	downloading	repository scan; dated trees are in the analysis output
+cand41	dryad	10.5061/dryad.65492qt	Supplementary_Archive_2.zip	CC0-1.0	downloading	repository scan
