@@ -1,0 +1,544 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+Guehomyces_pullulans	Guehomyces pullulans	species				higherrank						Guehomyces pullulans			0		no	no
+Trichosporon_multisporum	Trichosporon multisporum	species				higherrank						Trichosporon multisporum			0		no	no
+Trichosporon_loubieri	Trichosporon loubieri	species	7CT85	Trichosporon loubieri	synonym	variant	medium	Trichosporonaceae	Trichosporonales	Tremellomycetes	Basidiomycota	Trichosporon loubieri			0		no	no
+Trichosporon_japonicum	Trichosporon japonicum	species	58KDZ	Trichosporon japonicum	accepted	variant	high	Trichosporonaceae	Trichosporonales	Tremellomycetes	Basidiomycota	Trichosporon japonicum			0		no	no
+Trichosporon_inkin	Trichosporon inkin	species	58KDW	Trichosporon inkin	accepted	variant	high	Trichosporonaceae	Trichosporonales	Tremellomycetes	Basidiomycota	Trichosporon inkin			0		no	no
+Trimorphomyces_nebularis	Trimorphomyces nebularis	species	58VC2	Trimorphomyces nebularis	synonym	variant	medium	Bulleribasidiaceae	Tremellales	Tremellomycetes	Basidiomycota	Trimorphomyces nebularis			0		no	no
+Tremella_ramalinae	Tremella ramalinae	species	7CQ2F	Tremella ramalinae	accepted	variant	high	Tremellaceae	Tremellales	Tremellomycetes	Basidiomycota	Tremella ramalinae		SH0202091.10FU	1		yes	no
+Tremella_everniae	Tremella everniae	species	583KM	Tremella everniae	accepted	variant	high	Tremellaceae	Tremellales	Tremellomycetes	Basidiomycota	Tremella everniae		SH0214228.10FU	1		yes	no
+Sirobasidium_magnum	Sirobasidium magnum	species	4XR8J	Sirobasidium magnum	accepted	variant	high	Sirobasidiaceae	Tremellales	Tremellomycetes	Basidiomycota	Sirobasidium magnum		SH0153559.10FU	1		yes	no
+Sirobasidium_brefeldianum	Sirobasidium brefeldianum	species	4XR8D	Sirobasidium brefeldianum	accepted	variant	high	Sirobasidiaceae	Tremellales	Tremellomycetes	Basidiomycota	Sirobasidium brefeldianum		SH0007310.10FU	1		yes	no
+Derxomyces_waltii	Derxomyces waltii	species	34YYX	Derxomyces waltii	accepted	variant	high	Bulleribasidiaceae	Tremellales	Tremellomycetes	Basidiomycota	Derxomyces waltii		SH0098016.10FU	1		yes	no
+Derxomyces_schimicola	Derxomyces schimicola	species	34YYV	Derxomyces schimicola	accepted	variant	high	Bulleribasidiaceae	Tremellales	Tremellomycetes	Basidiomycota	Derxomyces schimicola		SH0076013.10FU	1		yes	no
+Cryptococcus_magnus	Cryptococcus magnus	species	ZWQB	Cryptococcus magnus	synonym	variant	medium	Filobasidiaceae	Filobasidiales	Tremellomycetes	Basidiomycota	Cryptococcus magnus			0		no	no
+Femsjonia_peziziformis	Femsjonia peziziformis	species	3DY55	Femsjonia peziziformis	synonym	variant	medium	Dacrymycetaceae	Dacrymycetales	Dacrymycetes	Basidiomycota	Femsjonia peziziformis		SH0171445.10FU;SH0987044.10FU	2		yes	no
+Dacrymyces_variisporus	Dacrymyces variisporus	species	33TF6	Dacrymyces variisporus	accepted	variant	high	Dacrymycetaceae	Dacrymycetales	Dacrymycetes	Basidiomycota	Dacrymyces variisporus		SH0073236.10FU;SH0073237.10FU;SH0073238.10FU	3		yes	no
+Dacrymyces_spFPL8953	Dacrymyces	genus															no	no
+Calocera_viscosa	Calocera viscosa	species	697CR	Calocera viscosa	accepted	variant	low	Dacrymycetaceae	Dacrymycetales	Dacrymycetes	Basidiomycota	Calocera viscosa		SH0093132.10FU;SH0093133.10FU;SH0093134.10FU	3		yes	no
+Calocera_cornea	Calocera cornea	species	PX52	Calocera cornea	accepted	variant	low	Dacrymycetaceae	Dacrymycetales	Dacrymycetes	Basidiomycota	Calocera cornea		SH0088071.10FU;SH0093131.10FU	2		yes	no
+Hydnum_rufescens	Hydnum rufescens	species	3N27F	Hydnum rufescens	accepted	variant	high	Hydnaceae	Cantharellales	Agaricomycetes	Basidiomycota	Hydnum rufescens		SH0072492.10FU;SH0076585.10FU;SH0849430.10FU	3		yes	yes
+Hydnum_albomagnum	Hydnum albomagnum	species	3MZVT	Hydnum albomagnum	accepted	variant	high	Hydnaceae	Cantharellales	Agaricomycetes	Basidiomycota	Hydnum albomagnum		SH0156021.10FU	1		yes	yes
+Hydnum_albidum	Hydnum albidum	species	3MZVR	Hydnum albidum	accepted	variant	high	Hydnaceae	Cantharellales	Agaricomycetes	Basidiomycota	Hydnum albidum		SH0156025.10FU;SH0156028.10FU	2		yes	yes
+Multiclavula_mucida	Multiclavula mucida	species	44K62	Multiclavula mucida	accepted	variant	high	Hydnaceae	Cantharellales	Agaricomycetes	Basidiomycota	Multiclavula mucida		SH0138512.10FU	1		yes	yes
+Clavulina_griseohumicola	Clavulina griseohumicola	species	VW7C	Clavulina griseohumicola	accepted	variant	high	Hydnaceae	Cantharellales	Agaricomycetes	Basidiomycota	Clavulina griseohumicola			0		no	yes
+Clavulina_dicymbetorum	Clavulina dicymbetorum	species	VW6S	Clavulina dicymbetorum	accepted	variant	high	Hydnaceae	Cantharellales	Agaricomycetes	Basidiomycota	Clavulina dicymbetorum		SH0082579.10FU	1		yes	yes
+Clavulina_sp2_TU102210	Clavulina	genus															no	yes
+Clavulina_craterelloides	Clavulina craterelloides	species	VW6L	Clavulina craterelloides	accepted	variant	high	Hydnaceae	Cantharellales	Agaricomycetes	Basidiomycota	Clavulina craterelloides		SH0088126.10FU;SH0131148.10FU	2		yes	yes
+Clavulina_cinerea	Clavulina cinerea	species	5Z998	Clavulina cinerea	accepted	variant	high	Hydnaceae	Cantharellales	Agaricomycetes	Basidiomycota	Clavulina cinerea		SH0082589.10FU;SH0082591.10FU	2		yes	yes
+Cantharellus_lilacinopruinatus	Cantharellus lilacinopruinatus	species	QMPD	Cantharellus lilacinopruinatus	synonym	variant	medium	Hydnaceae	Cantharellales	Agaricomycetes	Basidiomycota	Cantharellus lilacinopruinatus			0		no	yes
+Cantharellus_eucalyptorum	Cantharellus eucalyptorum	species	QMM9	Cantharellus eucalyptorum	accepted	variant	high	Hydnaceae	Cantharellales	Agaricomycetes	Basidiomycota	Cantharellus eucalyptorum		SH0208094.10FU	1		yes	yes
+Botryobasidium_vagum	Botryobasidium vagum	species	5X2LN	Botryobasidium vagum	accepted	variant	high	Botryobasidiaceae	Cantharellales	Agaricomycetes	Basidiomycota	Botryobasidium vagum		SH0023816.10FU;SH1207376.10FU;SH1303065.10FU;SH1336043.10FU	4		yes	yes
+Botryobasidium_simile	Botryobasidium simile	species	5WQKJ	Botryobasidium simile	accepted	variant	high	Botryobasidiaceae	Cantharellales	Agaricomycetes	Basidiomycota	Botryobasidium simile			0		no	yes
+Botryobasidium_candicans	Botryobasidium candicans	species	5WQKF	Botryobasidium candicans	accepted	variant	high	Botryobasidiaceae	Cantharellales	Agaricomycetes	Basidiomycota	Botryobasidium candicans		SH0138503.10FU	1		yes	yes
+Stypella_vermiformis	Stypella vermiformis	species	7B2F9	Stypella vermiformis	synonym	variant	medium		Auriculariales	Agaricomycetes	Basidiomycota	Stypella vermiformis			0		no	yes
+Exidia_uvapassa	Exidia uvapassa	species	3DL3Z	Exidia uvapassa	accepted	variant	high	Auriculariaceae	Auriculariales	Agaricomycetes	Basidiomycota	Exidia uvapassa		SH0018318.10FU;SH0144008.10FU	2		yes	yes
+Exidia_japonica	Exidia japonica	species	6HKXX	Exidia japonica	synonym	variant	medium	Auriculariaceae	Auriculariales	Agaricomycetes	Basidiomycota	Exidia japonica		SH0018320.10FU	1		yes	yes
+Exidia_crenata	Exidia crenata	species	VQJRR	Exidia crenata	accepted	variant	low	Auriculariaceae	Auriculariales	Agaricomycetes	Basidiomycota	Exidia crenata			0		no	yes
+Tubulicium_vermiferum	Tubulicium vermiferum	species	59K48	Tubulicium vermiferum	accepted	variant	high	Hydnodontaceae	Trechisporales	Agaricomycetes	Basidiomycota	Tubulicium vermiferum		SH0066276.10FU;SH0118755.10FU	2		yes	yes
+Trechispora_alnicola	Trechispora alnicola	species	57Z3S	Trechispora alnicola	synonym	variant	medium	Xenasmataceae	Russulales	Agaricomycetes	Basidiomycota	Trechispora alnicola			0		no	yes
+Scytinopogon_angulisporus_G1806_TENN066	Scytinopogon angulisporus	species	4W6JL	Scytinopogon angulisporus	synonym	variant	medium	Hydnaceae	Cantharellales	Agaricomycetes	Basidiomycota	Scytinopogon angulisporus			0		no	yes
+Turbinellus_fujisanensis	Turbinellus fujisanensis	species	59MTD	Turbinellus fujisanensis	accepted	variant	high	Gomphaceae	Gomphales	Agaricomycetes	Basidiomycota	Turbinellus fujisanensis			0		no	yes
+Gomphus_clavatus	Gomphus clavatus	species	3GTQ3	Gomphus clavatus	accepted	variant	high	Gomphaceae	Gomphales	Agaricomycetes	Basidiomycota	Gomphus clavatus		SH0134609.10FU	1		yes	yes
+Gautieria_crispa	Gautieria crispa	species	P4L65	Gautieria crispa	accepted	variant	low	Gomphaceae	Gomphales	Agaricomycetes	Basidiomycota	Gautieria crispa		SH0189959.10FU	1		yes	yes
+Hysterangium_occidentale	Hysterangium occidentale	species	3P5R7	Hysterangium occidentale	accepted	variant	high	Hysterangiaceae	Hysterangiales	Agaricomycetes	Basidiomycota	Hysterangium occidentale			0		no	yes
+Hysterangium_setchellii	Hysterangium setchellii	species	9Z9CB	Hysterangium setchellii	accepted	variant	high	Hysterangiaceae	Hysterangiales	Agaricomycetes	Basidiomycota	Hysterangium setchellii			0		no	yes
+Hysterangium_hallingii	Hysterangium hallingii	species	3P5QH	Hysterangium hallingii	accepted	variant	high	Hysterangiaceae	Hysterangiales	Agaricomycetes	Basidiomycota	Hysterangium hallingii			0		no	yes
+Nothocastoreum_cretaceum	Nothocastoreum cretaceum	species	47SQJ	Nothocastoreum cretaceum	accepted	variant	high	Mesophelliaceae	Hysterangiales	Agaricomycetes	Basidiomycota	Nothocastoreum cretaceum		SH0144475.10FU;SH0144476.10FU;SH0144477.10FU	3		yes	yes
+Hysterangium_aggregatum	Hysterangium aggregatum	species	3P5PJ	Hysterangium aggregatum	accepted	variant	high	Hysterangiaceae	Hysterangiales	Agaricomycetes	Basidiomycota	Hysterangium aggregatum			0		no	yes
+Gummiglobus_agglutinosporus	Gummiglobus agglutinosporus	species	3HM57	Gummiglobus agglutinosporus	accepted	variant	high	Mesophelliaceae	Hysterangiales	Agaricomycetes	Basidiomycota	Gummiglobus agglutinosporus			0		no	yes
+Gallacea_eburnea	Gallacea eburnea	species	3F6RV	Gallacea eburnea	accepted	variant	high	Gallaceaceae	Hysterangiales	Agaricomycetes	Basidiomycota	Gallacea eburnea		SH1239762.10FU;SH1239764.10FU	2		yes	yes
+Austrogautieria_chlorospora	Austrogautieria chlorospora	species	JWMH	Austrogautieria chlorospora	accepted	variant	high	Gallaceaceae	Hysterangiales	Agaricomycetes	Basidiomycota	Austrogautieria chlorospora		SH0181363.10FU	1		yes	yes
+Sclerogaster_xerophilus	Sclerogaster xerophilus	species	4VPSR	Sclerogaster xerophilus	accepted	variant	high	Sclerogastraceae	Boletales	Agaricomycetes	Basidiomycota	Sclerogaster xerophilus			0		no	yes
+Geastrum_striatum	Geastrum striatum	species	3FGBD	Geastrum striatum	accepted	variant	high	Geastraceae	Geastrales	Agaricomycetes	Basidiomycota	Geastrum striatum		SH0050334.10FU;SH0810905.10FU	2		yes	yes
+Geastrum_saccatum	Geastrum saccatum	species	6JZ7Q	Geastrum saccatum	accepted	variant	high	Geastraceae	Geastrales	Agaricomycetes	Basidiomycota	Geastrum saccatum		SH0050274.10FU;SH0050277.10FU;SH0050295.10FU;SH0050296.10FU;SH0050528.10FU;SH0050651.10FU;SH0050665.10FU;SH0810581.10FU;SH0810601.10FU;SH0810755.10FU	10		yes	yes
+Pseudocolus_fusiformis	Pseudocolus fusiformis	species	6WF9G	Pseudocolus fusiformis	accepted	variant	high	Phallaceae	Phallales	Agaricomycetes	Basidiomycota	Pseudocolus fusiformis			0		no	yes
+Ileodictyon_cibarium	Ileodictyon cibarium	species	3PF46	Ileodictyon cibarium	accepted	variant	high	Phallaceae	Phallales	Agaricomycetes	Basidiomycota	Ileodictyon cibarium		SH0012276.10FU	1		yes	yes
+Clathrus_chrysomycelinus	Clathrus chrysomycelinus	species	5YY32	Clathrus chrysomycelinus	accepted	variant	high	Phallaceae	Phallales	Agaricomycetes	Basidiomycota	Clathrus chrysomycelinus			0		no	yes
+Aseroe_arachnoidea	Aseroe arachnoidea	species	H9L5	Aseroe arachnoidea	synonym	variant	medium	Phallaceae	Phallales	Agaricomycetes	Basidiomycota	Aseroe arachnoidea			0		no	yes
+Resupinatus_sp._G1873_HCC98	Resupinatus	genus															no	yes
+Resinicium_meridionale	Resinicium meridionale	species	4RT3V	Resinicium meridionale	synonym	variant	medium	Rickenellaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Resinicium meridionale			0		no	yes
+Repetobasidium_mirificum	Repetobasidium mirificum	species	4RSKY	Repetobasidium mirificum	accepted	variant	high	Hydnaceae	Cantharellales	Agaricomycetes	Basidiomycota	Repetobasidium mirificum			0		no	yes
+Fuscoporia_rhabarbarina	Fuscoporia rhabarbarina	species	6K4LX	Fuscoporia rhabarbarina	accepted	variant	high	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Fuscoporia rhabarbarina			0		no	yes
+Fuscoporia_discipes	Fuscoporia discipes	species	6JSKR	Fuscoporia discipes	accepted	variant	high	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Fuscoporia discipes			0		no	yes
+Hymenochaete_nanospora	Hymenochaete nanospora	species	3NJF5	Hymenochaete nanospora	accepted	variant	high	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Hymenochaete nanospora		SH0194494.10FU	1		yes	yes
+Hydnochaete_japonica	Hydnochaete japonica	species	3MZM5	Hydnochaete japonica	synonym	variant	low	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Hydnochaete japonica			0		no	yes
+Hydnochaete_duportii	Hydnochaete duportii	species	3MZM3	Hydnochaete duportii	synonym	variant	medium	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Hydnochaete duportii			0		no	yes
+Phellinus_orienticus	Phellinus orienticus	species				higherrank						Phellinus orienticus			0		no	yes
+Inonotus_obliquus	Inonotus obliquus	species	3PS3N	Inonotus obliquus	accepted	variant	high	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Inonotus obliquus		SH0002048.10FU;SH0017902.10FU;SH0017903.10FU	3		yes	yes
+Inonotus_niduspici	Inonotus niduspici	species	3PS3J	Inonotus nidus-pici	accepted	variant	high	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Inonotus nidus-pici		SH0002049.10FU	1		yes	yes
+Inocutis_porrecta	Inocutis porrecta	species	3PQKT	Inocutis porrecta	accepted	variant	high	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Inocutis porrecta			0		no	yes
+Fulvifomes_robiniae	Fulvifomes robiniae	species	6JS9L	Fulvifomes robiniae	synonym	variant	medium	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Fulvifomes robiniae			0		no	yes
+Onnia_triquetra	Onnia triquetra	species	49KNL	Onnia triquetra	accepted	variant	high	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Onnia triquetra			0		no	yes
+Inonotus_leporinus	Inonotus leporinus	species	3PS2Q	Inonotus leporinus	accepted	variant	high	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Inonotus leporinus		SH0120524.10FU	1		yes	yes
+Fomitiporia_pseudopunctata	Fomitiporia pseudopunctata	species	6JCNJ	Fomitiporia pseudopunctata	accepted	variant	high	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Fomitiporia pseudopunctata			0		no	yes
+Fomitiporia_langloisii	Fomitiporia langloisii	species	6JCMC	Fomitiporia langloisii	synonym	variant	medium	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Fomitiporia langloisii			0		no	yes
+Fomitiporia_ivindoensis	Fomitiporia ivindoensis	species	6JCMM	Fomitiporia ivindoensis	accepted	variant	high	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Fomitiporia ivindoensis		SH0122497.10FU	1		yes	yes
+Hyphodontia_borealis	Hyphodontia borealis	species	3NSB6	Hyphodontia borealis	synonym	variant	medium	Schizoporaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Hyphodontia borealis			0		no	yes
+Coltriciella_sonorensis	Coltriciella sonorensis	species	5ZP5R	Coltriciella sonorensis	synonym	variant	medium	Hymenochaetaceae	Hymenochaetales	Agaricomycetes	Basidiomycota	Coltriciella sonorensis			0		no	yes
+Leucogyrophana_pulverulenta	Leucogyrophana pulverulenta	species	6PSZY	Leucogyrophana pulverulenta	synonym	variant	medium	Irpicaceae	Polyporales	Agaricomycetes	Basidiomycota	Leucogyrophana pulverulenta			0		no	yes
+Austropaxillus_infundibuliformis	Austropaxillus infundibuliformis	species	67XH4	Austropaxillus infundibuliformis	accepted	variant	high	Serpulaceae	Boletales	Agaricomycetes	Basidiomycota	Austropaxillus infundibuliformis		SH0099019.10FU;SH0099024.10FU;SH0099030.10FU;SH0099034.10FU	4		yes	yes
+Rhizopogon_semireticulatus	Rhizopogon semireticulatus	species	4SDBC	Rhizopogon semireticulatus	accepted	variant	high	Rhizopogonaceae	Boletales	Agaricomycetes	Basidiomycota	Rhizopogon semireticulatus			0		no	yes
+Suillus_viscidus	Suillus viscidus	species	53F9S	Suillus viscidus	accepted	variant	high	Suillaceae	Boletales	Agaricomycetes	Basidiomycota	Suillus viscidus		SH0946474.10FU;SH0946491.10FU	2		yes	yes
+Rhopalogaster_transversarium	Rhopalogaster transversarium	species	78VX4	Rhopalogaster transversarius	accepted	variant	high	Rhizopogonaceae	Boletales	Agaricomycetes	Basidiomycota	Rhopalogaster transversarius		SH0145059.10FU	1		yes	yes
+Rhizopogon_occidentalis	Rhizopogon occidentalis	species	4SD9T	Rhizopogon occidentalis	accepted	variant	high	Rhizopogonaceae	Boletales	Agaricomycetes	Basidiomycota	Rhizopogon occidentalis		SH0093826.10FU;SH0093835.10FU	2		yes	yes
+Rhizopogon_luteolus	Rhizopogon luteolus	species	4SD8Z	Rhizopogon luteolus	accepted	variant	high	Rhizopogonaceae	Boletales	Agaricomycetes	Basidiomycota	Rhizopogon luteolus		SH0154658.10FU;SH1332038.10FU	2		yes	yes
+Phlebopus_spongiosus	Phlebopus spongiosus	species	77B5B	Phlebopus spongiosus	accepted	variant	high	Boletinellaceae	Boletales	Agaricomycetes	Basidiomycota	Phlebopus spongiosus			0		no	yes
+Phlebopus_beniensis	Phlebopus beniensis	species	77B58	Phlebopus beniensis	accepted	variant	high	Boletinellaceae	Boletales	Agaricomycetes	Basidiomycota	Phlebopus beniensis		SH0017818.10FU	1		yes	yes
+Scleroderma_sinnamariense	Scleroderma sinnamariense	species	4VPND	Scleroderma sinnamariense	accepted	variant	high	Sclerodermataceae	Boletales	Agaricomycetes	Basidiomycota	Scleroderma sinnamariense		SH0165377.10FU;SH0165384.10FU;SH0977308.10FU	3		yes	yes
+Scleroderma_macalpinei	Scleroderma macalpinei	species				higherrank						Scleroderma macalpinei			0		no	yes
+Scleroderma_areolatum	Scleroderma areolatum	species	4VPLB	Scleroderma areolatum	accepted	variant	high	Sclerodermataceae	Boletales	Agaricomycetes	Basidiomycota	Scleroderma areolatum		SH0186932.10FU;SH0212697.10FU;SH0984842.10FU;SH0984859.10FU	4		yes	yes
+Gyroporus_castaneus	Gyroporus castaneus	species	3J32H	Gyroporus castaneus	accepted	variant	high	Gyroporaceae	Boletales	Agaricomycetes	Basidiomycota	Gyroporus castaneus		SH0096702.10FU;SH0096705.10FU;SH0098113.10FU;SH0098115.10FU;SH1234389.10FU	5		yes	yes
+Calostoma_junghuhnii	Calostoma junghuhnii	species	9Z2CP	Calostoma junghuhnii	accepted	variant	high	Calostomataceae	Boletales	Agaricomycetes	Basidiomycota	Calostoma junghuhnii			0		no	yes
+Melanogaster_tuberiformis	Melanogaster tuberiformis	species	3Z8HZ	Melanogaster tuberiformis	accepted	variant	high	Paxillaceae	Boletales	Agaricomycetes	Basidiomycota	Melanogaster tuberiformis		SH0955069.10FU	1		yes	yes
+Tylopilus_cartagoensis	Tylopilus cartagoensis	species	59TV5	Tylopilus cartagoensis	synonym	variant	medium	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Tylopilus cartagoensis			0		no	yes
+Neoboletus_luridiformis	Neoboletus luridiformis	species	46BNK	Neoboletus luridiformis	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Neoboletus luridiformis			0		no	yes
+Lanmaoa_pseudosensibilis	Lanmaoa pseudosensibilis	species	6NWM8	Lanmaoa pseudosensibilis	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Lanmaoa pseudosensibilis			0		no	yes
+Cyanoboletus_pulverulentus	Cyanoboletus pulverulentus	species	32NJ6	Cyanoboletus pulverulentus	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Cyanoboletus pulverulentus		SH0133434.10FU;SH0133438.10FU	2		yes	yes
+Boletus_oliveisporus	Boletus oliveisporus	species				higherrank						Boletus oliveisporus			0		no	yes
+Boletus_sp	Boletus	genus															no	yes
+Boletus_billieae	Boletus billieae	species	MCBV	Boletus billieae	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Boletus billieae		SH0762897.10FU	1		yes	yes
+Xerocomus_ferrugineus	Xerocomus ferrugineus	species	5CCNW	Xerocomus ferrugineus	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Xerocomus ferrugineus		SH0172474.10FU;SH0975445.10FU;SH1001482.10FU	3		yes	yes
+Xerocomellus_zelleri	Xerocomellus zelleri	species	5CCM3	Xerocomellus zelleri	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Xerocomellus zelleri		SH1072094.10FU	1		yes	yes
+Tylopilus_variobrunneus	Tylopilus variobrunneus	species	59TYZ	Tylopilus variobrunneus	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Tylopilus variobrunneus			0		no	yes
+Tylopilus_grayballoui	Tylopilus grayballoui	species				higherrank						Tylopilus grayballoui			0		no	yes
+Tylopilus_formosus	Tylopilus formosus	species	7CZXF	Tylopilus formosus	synonym	variant	medium	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Tylopilus formosus			0		no	yes
+Boletus_pallidus	Boletus pallidus	species	9YZK3	Boletus pallidus	synonym	variant	medium	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Boletus pallidus		SH1220958.10FU	1		yes	yes
+Tylopilus_rufonigricans	Tylopilus rufonigricans	species	59TY8	Tylopilus rufonigricans	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Tylopilus rufonigricans		SH0129248.10FU	1		yes	yes
+Hortiboletus_rubellus	Hortiboletus rubellus	species	3MQH3	Hortiboletus rubellus	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Hortiboletus rubellus		SH0100040.10FU;SH0923574.10FU;SH1325023.10FU	3		yes	yes
+Hortiboletus_bubalinus	Hortiboletus bubalinus	species	3MQGX	Hortiboletus bubalinus	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Hortiboletus bubalinus		SH0150886.10FU	1		yes	yes
+Boletus_nobilis	Boletus nobilis	species	MCTQ	Boletus nobilis	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Boletus nobilis		SH0159916.10FU	1		yes	yes
+Octaviania_durianelloides	Octaviania durianelloides	species	48JCP	Octaviania durianelloides	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Octaviania durianelloides		SH0078373.10FU;SH0078374.10FU	2		yes	yes
+Octaviania_decimae	Octaviania decimae	species	48JCL	Octaviania decimae	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Octaviania decimae		SH0073080.10FU	1		yes	yes
+Leccinum_variicolor	Leccinum variicolor	species	6P5HP	Leccinum variicolor	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Leccinum variicolor		SH0135326.10FU;SH0175607.10FU	2		yes	yes
+Boletus_rubropunctus	Boletus rubropunctus	species	MD3H	Boletus rubropunctus	synonym	variant	medium	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Boletus rubropunctus			0		no	yes
+Spongiforma_thailandica	Spongiforma thailandica	species	6ZDJ4	Spongiforma thailandica	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Spongiforma thailandica		SH0210274.10FU	1		yes	yes
+Boletellus_russellii	Boletellus russellii	species	MBWX	Boletellus russellii	synonym	variant	medium	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Boletellus russellii		SH1397814.10FU	1		yes	yes
+Xerocomus_subtomentosus	Xerocomus subtomentosus	species	5CCSG	Xerocomus subtomentosus	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Xerocomus subtomentosus		SH0164220.10FU	1		yes	yes
+Xerocomus_chrysonemus	Xerocomus chrysonemus	species	5CCN9	Xerocomus chrysonemus	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Xerocomus chrysonemus		SH0181051.10FU	1		yes	yes
+Heimioporus_betula	Heimioporus betula	species	3K3TG	Heimioporus betula	synonym	variant	medium	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Heimioporus betula		SH0015101.10FU	1		yes	yes
+Aureoboletus_auriporus	Aureoboletus auriporus	species	JTFZ	Aureoboletus auriporus	accepted	variant	high	Boletaceae	Boletales	Agaricomycetes	Basidiomycota	Aureoboletus auriporus		SH0124831.10FU;SH0124833.10FU;SH0124834.10FU	3		yes	yes
+Tylospora_fibrillosa	Tylospora fibrillosa	species	7CZDY	Tylospora fibrillosa	accepted	variant	high	Atheliaceae	Atheliales	Agaricomycetes	Basidiomycota	Tylospora fibrillosa		SH0061002.10FU	1		yes	yes
+Athelia_epiphylla	Athelia epiphylla	species	J9WX	Athelia epiphylla	accepted	variant	high	Atheliaceae	Atheliales	Agaricomycetes	Basidiomycota	Athelia epiphylla		SH0076180.10FU;SH0848936.10FU	2		yes	yes
+Ceraceomyces_subapiculatus	Ceraceomyces subapiculatus	species	SFY8	Ceraceomyces subapiculatus	synonym	variant	medium	Amylocorticiaceae	Amylocorticiales	Agaricomycetes	Basidiomycota	Ceraceomyces subapiculatus			0		no	yes
+Xenasmatella_vaga	Xenasmatella vaga	species	5C933	Xenasmatella vaga	accepted	variant	high	Xenasmataceae	Russulales	Agaricomycetes	Basidiomycota	Xenasmatella vaga		SH0963334.10FU;SH0963348.10FU;SH0963354.10FU;SH0963368.10FU;SH0963392.10FU;SH1336100.10FU	6		yes	yes
+Ceraceomyces_borealis	Ceraceomyces borealis	species	SFXR	Ceraceomyces borealis	accepted	variant	high	Amylocorticiaceae	Amylocorticiales	Agaricomycetes	Basidiomycota	Ceraceomyces borealis		SH0184116.10FU	1		yes	yes
+Amylocorticium_subincarnatum	Amylocorticium subincarnatum	species	66GZK	Amylocorticium subincarnatum	accepted	variant	high	Amylocorticiaceae	Amylocorticiales	Agaricomycetes	Basidiomycota	Amylocorticium subincarnatum		SH0171256.10FU	1		yes	yes
+Clavulinopsis_affaurantiocinnabarina	Clavulinopsis affaurantiocinnabarina	species				higherrank						Clavulinopsis affaurantiocinnabarina			0		no	yes
+Clavaria_rosea_G0820_BRACR13267	Clavaria rosea	species	5YXNH	Clavaria rosea	accepted	variant	high	Clavariaceae	Agaricales	Agaricomycetes	Basidiomycota	Clavaria rosea		SH0071332.10FU;SH0153702.10FU	2		yes	yes
+Clavaria_roseoviolacea_cf._G1815_BRACR1	Clavaria roseoviolacea	species	5YXNB	Clavaria roseoviolacea	accepted	variant	high	Clavariaceae	Agaricales	Agaricomycetes	Basidiomycota	Clavaria roseoviolacea		SH1409805.10FU;SH1409808.10FU	2		yes	yes
+Clavaria_australiana	Clavaria australiana	species	5YY8X	Clavaria australiana	synonym	variant	medium	Gomphaceae	Gomphales	Agaricomycetes	Basidiomycota	Clavaria australiana			0		no	yes
+Xeromphalina_cornui	Xeromphalina cornui	species	5CD38	Xeromphalina cornui	accepted	variant	high	Mycenaceae	Agaricales	Agaricomycetes	Basidiomycota	Xeromphalina cornui		SH1208590.10FU	1		yes	yes
+Chrysomphalina_chrysophylla	Chrysomphalina chrysophylla	species	5Z225	Chrysomphalina chrysophylla	accepted	variant	high	Hygrophoraceae	Agaricales	Agaricomycetes	Basidiomycota	Chrysomphalina chrysophylla		SH0010153.10FU	1		yes	yes
+Cuphophyllus_virgineus_KF291061	Cuphophyllus virgineus	species	32FLW	Cuphophyllus virgineus	accepted	variant	high	Hygrophoraceae	Agaricales	Agaricomycetes	Basidiomycota	Cuphophyllus virgineus		SH0149047.10FU;SH0149048.10FU;SH0149055.10FU;SH0149056.10FU;SH0149059.10FU;SH0149060.10FU;SH0149075.10FU;SH0173390.10FU;SH0952088.10FU	9		yes	yes
+Cuphophyllus_griseorufescens	Cuphophyllus griseorufescens	species	32FL7	Cuphophyllus griseorufescens	accepted	variant	high	Hygrophoraceae	Agaricales	Agaricomycetes	Basidiomycota	Cuphophyllus griseorufescens			0		no	yes
+Rectipilus_natalensis_AY571021	Rectipilus natalensis	species	4RNX7	Rectipilus natalensis	accepted	variant	high	Marasmiaceae	Agaricales	Agaricomycetes	Basidiomycota	Rectipilus natalensis		SH0091385.10FU	1		yes	yes
+Collybia_aurea	Collybia aurea	species	X4ZX	Collybia aurea	synonym	variant	medium	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Collybia aurea			0		no	yes
+Mucronella_sp._G2185_OMC1387	Mucronella	genus															no	yes
+Mucronella_calva	Mucronella calva	species	6RQX8	Mucronella calva	accepted	variant	high	Clavariaceae	Agaricales	Agaricomycetes	Basidiomycota	Mucronella calva		SH0124942.10FU;SH0173884.10FU	2		yes	yes
+Hygrocybe_substrangulATA_KF381554	Hygrocybe substrangulata	species	3NBG5	Hygrocybe substrangulata	accepted	variant	high	Hygrophoraceae	Agaricales	Agaricomycetes	Basidiomycota	Hygrocybe substrangulata		SH0082443.10FU;SH1207992.10FU	2		yes	yes
+Hygrocybe_quieta_G0317_NL5331	Hygrocybe quieta	species	3NBDV	Hygrocybe quieta	accepted	variant	high	Hygrophoraceae	Agaricales	Agaricomycetes	Basidiomycota	Hygrocybe quieta		SH0129294.10FU	1		yes	yes
+Hygrocybe_punicea	Hygrocybe punicea	species	3NBDQ	Hygrocybe punicea	accepted	variant	high	Hygrophoraceae	Agaricales	Agaricomycetes	Basidiomycota	Hygrocybe punicea		SH0183906.10FU;SH0183908.10FU;SH0183912.10FU;SH1005835.10FU;SH1005838.10FU	5		yes	yes
+Hygrocybe_glutinipes_G0153_NL3236	Hygrocybe glutinipes	species	3NB88	Hygrocybe glutinipes	accepted	variant	high	Hygrophoraceae	Agaricales	Agaricomycetes	Basidiomycota	Hygrocybe glutinipes		SH0004278.10FU;SH0018152.10FU;SH0098993.10FU;SH0098994.10FU;SH0098999.10FU	5		yes	yes
+Omphalina_discorosea_G1072_AL_10_08	Omphalina discorosea	species	6SL63	Omphalina discorosea	synonym	variant	medium	Hygrophoraceae	Agaricales	Agaricomycetes	Basidiomycota	Omphalina discorosea			0		no	yes
+Dictyonema_interruptum	Dictyonema interruptum	species	N7KJF	Dictyonema interruptum	accepted	variant	low	Hygrophoraceae	Agaricales	Agaricomycetes	Basidiomycota	Dictyonema interruptum			0		no	yes
+Dictyonema_glabratum_G1017_NY01102499_Bu	Dictyonema glabratum	species	6CT5S	Dictyonema glabratum	synonym	variant	medium	Hygrophoraceae	Agaricales	Agaricomycetes	Basidiomycota	Dictyonema glabratum			0		no	yes
+Cantharellula_umbonata_G0068_NL5017	Cantharellula umbonata	species	QMJ7	Cantharellula umbonata	accepted	variant	high	Hygrophoraceae	Agaricales	Agaricomycetes	Basidiomycota	Cantharellula umbonata		SH0071799.10FU;SH0124655.10FU	2		yes	yes
+Radulomyces_rickii_G1066_DK_5435	Radulomyces rickii	species	4R9X2	Radulomyces rickii	accepted	variant	high	Radulomycetaceae	Agaricales	Agaricomycetes	Basidiomycota	Radulomyces rickii			0		no	yes
+Pterula_multifida_G1869_HCC49	Pterula multifida	species	VN3LW	Pterula multifida	accepted	variant	high	Pterulaceae	Agaricales	Agaricomycetes	Basidiomycota	Pterula multifida		SH0166949.10FU;SH1263019.10FU	2		yes	yes
+Pterula_moniliformis	Pterula moniliformis	species	4Q725	Pterula moniliformis	synonym	variant	medium	Pterulaceae	Agaricales	Agaricomycetes	Basidiomycota	Pterula moniliformis			0		no	yes
+Pterula_epiphylla	Pterula epiphylla	species	4Q6YY	Pterula epiphylla	synonym	variant	medium	Pterulaceae	Agaricales	Agaricomycetes	Basidiomycota	Pterula epiphylla			0		no	yes
+Pleurotus_rattenburyi	Pleurotus rattenburyi	species	4KF7X	Pleurotus rattenburyi	synonym	variant	medium	Pleurotaceae	Agaricales	Agaricomycetes	Basidiomycota	Pleurotus rattenburyi			0		no	yes
+Pleurotus_plACentodes_KR827695	Pleurotus placentodes	species	4KF6Z	Pleurotus placentodes	synonym	variant	medium	Pleurotaceae	Agaricales	Agaricomycetes	Basidiomycota	Pleurotus placentodes			0		no	yes
+Pleurotus_eryngii	Pleurotus eryngii	species	77RJL	Pleurotus eryngii	accepted	variant	high	Pleurotaceae	Agaricales	Agaricomycetes	Basidiomycota	Pleurotus eryngii		SH0058398.10FU;SH0058409.10FU;SH0058413.10FU;SH0058415.10FU;SH0058419.10FU;SH0209787.10FU;SH0822614.10FU;SH0822648.10FU;SH0822659.10FU;SH1165267.10FU;SH1165316.10FU;SH1165355.10FU	12		yes	yes
+Porodisculus_pendulus	Porodisculus pendulus	species	4LY4F	Porodisculus pendulus	accepted	variant	high	Schizophyllaceae	Agaricales	Agaricomycetes	Basidiomycota	Porodisculus pendulus		SH0184188.10FU	1		yes	yes
+Mycena_affpura	Mycena affpura	species				higherrank						Mycena affpura			0		no	yes
+Mycena_rorida_G0007_NL5008	Mycena rorida	species	44TSB	Mycena rorida	synonym	variant	medium	Mycenaceae	Agaricales	Agaricomycetes	Basidiomycota	Mycena rorida			0		no	yes
+Mycena_crocata	Mycena crocata	species	44SY6	Mycena crocata	accepted	variant	high	Mycenaceae	Agaricales	Agaricomycetes	Basidiomycota	Mycena crocata		SH0146320.10FU	1		yes	yes
+Mycena_flavoalba	Mycena flavoalba	species	44T4W	Mycena flavoalba	synonym	variant	medium	Mycenaceae	Agaricales	Agaricomycetes	Basidiomycota	Mycena flavoalba		SH0131937.10FU;SH0142906.10FU;SH0142916.10FU	3		yes	yes
+Mycena_tintinnabulum	Mycena tintinnabulum	species	44TZV	Mycena tintinnabulum	accepted	variant	high	Mycenaceae	Agaricales	Agaricomycetes	Basidiomycota	Mycena tintinnabulum			0		no	yes
+Mycena_epipterygia	Mycena epipterygia	species	44T39	Mycena epipterygia	accepted	variant	high	Mycenaceae	Agaricales	Agaricomycetes	Basidiomycota	Mycena epipterygia		SH0072346.10FU;SH0146247.10FU;SH0210658.10FU;SH1317233.10FU;SH1317414.10FU	5		yes	yes
+Mycena_aurantiomarginata	Mycena aurantiomarginata	species	44SRN	Mycena aurantiomarginata	accepted	variant	high	Mycenaceae	Agaricales	Agaricomycetes	Basidiomycota	Mycena aurantiomarginata		SH0013570.10FU;SH0013588.10FU	2		yes	yes
+Poromycena_manipularis	Poromycena manipularis	species	4LYB3	Poromycena manipularis	synonym	variant	medium	Mycenaceae	Agaricales	Agaricomycetes	Basidiomycota	Poromycena manipularis			0		no	yes
+Favolaschia_andina_HM246679	Favolaschia andina	species	3DWQB	Favolaschia andina	accepted	variant	high	Mycenaceae	Agaricales	Agaricomycetes	Basidiomycota	Favolaschia andina		SH0098334.10FU	1		yes	yes
+Resupinatus_applicatus_G1879_HCC43	Resupinatus applicatus	species	6WSBV	Resupinatus applicatus	accepted	variant	high	Pleurotaceae	Agaricales	Agaricomycetes	Basidiomycota	Resupinatus applicatus		SH0132093.10FU;SH0132100.10FU;SH0142801.10FU;SH0881402.10FU	4		yes	yes
+Resupinatus_violaceogriseus_G1202_KSTB1	Resupinatus violaceogriseus	species	6X4C9	Resupinatus violaceogriseus	synonym	variant	medium	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Resupinatus violaceogriseus			0		no	yes
+Resupinatus_hinnuleus_G1812_TENN054000	Resupinatus hinnuleus	species				higherrank						Resupinatus hinnuleus			0		no	yes
+Resupinatus_alboniger_G1810_TENN061436	Resupinatus alboniger	species	4RTS7	Resupinatus alboniger	accepted	variant	high	Pleurotaceae	Agaricales	Agaricomycetes	Basidiomycota	Resupinatus alboniger		SH0132094.10FU;SH1236218.10FU;SH1236220.10FU;SH1292096.10FU	4		yes	yes
+Mycenella_bryophila_G0203_NL3570	Mycenella bryophila	species	6RQF4	Mycenella bryophila	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Mycenella bryophila		SH0155093.10FU	1		yes	yes
+Hemimycena_sp._G0054_NL5023	Hemimycena	genus															no	yes
+Henningsomyces_sp._agereri_G1062_DK_930	Henningsomyces	genus															no	yes
+Clitocybula_familia_cf._G0003_NL5009	Clitocybula familia	species	W95V	Clitocybula familia	accepted	variant	high	Marasmiaceae	Agaricales	Agaricomycetes	Basidiomycota	Clitocybula familia		SH0134021.10FU	1		yes	yes
+Gloeostereum_incarnatum_1905	Gloeostereum incarnatum	species	3GC8N	Gloeostereum incarnatum	accepted	variant	high	Cyphellaceae	Agaricales	Agaricomycetes	Basidiomycota	Gloeostereum incarnatum		SH0072326.10FU;SH0072330.10FU;SH0165625.10FU	3		yes	yes
+Chondrostereum_purpureum	Chondrostereum purpureum	species	69ZDF	Chondrostereum purpureum	accepted	variant	high	Cyphellaceae	Agaricales	Agaricomycetes	Basidiomycota	Chondrostereum purpureum		SH0072328.10FU;SH0072331.10FU	2		yes	yes
+Paraxerula_hongoi_KF530565	Paraxerula hongoi	species	4DJ3F	Paraxerula hongoi	accepted	variant	high	Physalacriaceae	Agaricales	Agaricomycetes	Basidiomycota	Paraxerula hongoi		SH0082175.10FU	1		yes	yes
+Protoxerula_flavoolivacea_1729	Protoxerula flavoolivacea	species	4N7LF	Protoxerula flavo-olivacea	accepted	variant	high	Physalacriaceae	Agaricales	Agaricomycetes	Basidiomycota	Protoxerula flavo-olivacea		SH0055439.10FU	1		yes	yes
+Hymenopellis_eradicata	Hymenopellis eradicata	species	3NK4V	Hymenopellis eradicata	accepted	variant	high	Physalacriaceae	Agaricales	Agaricomycetes	Basidiomycota	Hymenopellis eradicata			0		no	yes
+Rhizomarasmius_setosus_KM588688	Rhizomarasmius setosus	species	6X75P	Rhizomarasmius setosus	accepted	variant	high	Physalacriaceae	Agaricales	Agaricomycetes	Basidiomycota	Rhizomarasmius setosus		SH0102922.10FU	1		yes	yes
+Cyptotrama_fagiphila_KM588686	Cyptotrama fagiphila	species	33JFB	Cyptotrama fagiphila	accepted	variant	high	Physalacriaceae	Agaricales	Agaricomycetes	Basidiomycota	Cyptotrama fagiphila		SH0104343.10FU	1		yes	yes
+Cyptotrama_asprata_G0001_NL5000	Cyptotrama asprata	species	33JF5	Cyptotrama asprata	accepted	variant	high	Physalacriaceae	Agaricales	Agaricomycetes	Basidiomycota	Cyptotrama asprata		SH0158556.10FU;SH0158557.10FU;SH0158558.10FU;SH0158559.10FU	4		yes	yes
+Cylindrobasidium_laeve	Cylindrobasidium laeve	species	332R2	Cylindrobasidium laeve	accepted	variant	high	Physalacriaceae	Agaricales	Agaricomycetes	Basidiomycota	Cylindrobasidium laeve		SH0879109.10FU	1		yes	yes
+Armillaria_novaezelandiae	Armillaria novaezelandiae	species	GSN9	Armillaria novae-zelandiae	accepted	variant	high	Physalacriaceae	Agaricales	Agaricomycetes	Basidiomycota	Armillaria novae-zelandiae		SH0099839.10FU;SH0099840.10FU;SH0135459.10FU;SH0163650.10FU;SH0163651.10FU;SH0163653.10FU;SH0163654.10FU	7		yes	yes
+Armillaria_lutea	Armillaria lutea	species	LGDMT	Armillaria lutea	accepted	variant	low	Physalacriaceae	Agaricales	Agaricomycetes	Basidiomycota	Armillaria lutea			0		no	yes
+Armillaria_calvescens	Armillaria calvescens	species	GSKS	Armillaria calvescens	accepted	variant	high	Physalacriaceae	Agaricales	Agaricomycetes	Basidiomycota	Armillaria calvescens			0		no	yes
+Marasmius_haematocephalus	Marasmius haematocephalus	species	735VP	Marasmius haematocephalus	accepted	variant	high	Marasmiaceae	Agaricales	Agaricomycetes	Basidiomycota	Marasmius haematocephalus		SH0097723.10FU;SH0097793.10FU;SH0210021.10FU;SH0879285.10FU;SH0879293.10FU;SH0879301.10FU;SH0879371.10FU;SH0879396.10FU;SH1233771.10FU;SH1401540.10FU	10		yes	yes
+Marasmius_conchiformis_var._lenipileatus	Marasmius conchiformis	species	3XZ8Z	Marasmius conchiformis	accepted	variant	high	Marasmiaceae	Agaricales	Agaricomycetes	Basidiomycota	Marasmius conchiformis		SH0097770.10FU	1		yes	yes
+Marasmius_rotula	Marasmius rotula	species	3XZY4	Marasmius rotula	accepted	variant	high	Marasmiaceae	Agaricales	Agaricomycetes	Basidiomycota	Marasmius rotula		SH0120465.10FU	1		yes	yes
+Marasmius_capillaris	Marasmius capillaris	species	QNJQ4	Marasmius capillaris	accepted	variant	low	Marasmiaceae	Agaricales	Agaricomycetes	Basidiomycota	Marasmius capillaris		SH0120464.10FU;SH0910939.10FU	2		yes	yes
+Marasmiellus_palmivorus	Marasmiellus palmivorus	species				higherrank						Marasmiellus palmivorus			0		no	yes
+Crinipellis_maxima	Crinipellis maxima	species	ZGFZ	Crinipellis maxima	accepted	variant	high	Marasmiaceae	Agaricales	Agaricomycetes	Basidiomycota	Crinipellis maxima			0		no	yes
+Crinipellis_rhizomaticola_G1328_BRNM_71	Crinipellis rhizomaticola	species	ZGH6	Crinipellis rhizomaticola	accepted	variant	high	Marasmiaceae	Agaricales	Agaricomycetes	Basidiomycota	Crinipellis rhizomaticola		SH0122311.10FU	1		yes	yes
+Crinipellis_glaucospora_G0868_B97.112	Crinipellis glaucospora	species	ZGFL	Crinipellis glaucospora	accepted	variant	high	Marasmiaceae	Agaricales	Agaricomycetes	Basidiomycota	Crinipellis glaucospora			0		no	yes
+Tetrapyrgos_longicystidiata_G1081_DEWVF	Tetrapyrgos longicystidiata	species	55RYR	Tetrapyrgos longicystidiata	accepted	variant	high	Marasmiaceae	Agaricales	Agaricomycetes	Basidiomycota	Tetrapyrgos longicystidiata			0		no	yes
+Marasmius_tricolor	Marasmius tricolor	species	3Y26R	Marasmius tricolor	synonym	variant	medium	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Marasmius tricolor			0		no	yes
+Rhodocollybia_prolixa_var._distorta_G06	Rhodocollybia prolixa	species	4SF5G	Rhodocollybia prolixa	accepted	variant	high	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Rhodocollybia prolixa		SH0141577.10FU	1		yes	yes
+Gymnopus_peronatus_G0564_NL3904	Gymnopus peronatus	species	P3X6D	Gymnopus peronatus	synonym	variant	medium	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Gymnopus peronatus		SH0137386.10FU;SH0935214.10FU;SH1301308.10FU	3		yes	yes
+Gymnopus_subpruinosus	Gymnopus subpruinosus	species	6L7RY	Gymnopus subpruinosus	synonym	variant	medium	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Gymnopus subpruinosus		SH0183563.10FU;SH0183596.10FU	2		yes	yes
+Gymnopus_nonnullus_var._ATTenuATus_AY63	Gymnopus nonnullus	species	6L82V	Gymnopus nonnullus	synonym	variant	medium	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Gymnopus nonnullus		SH0183587.10FU	1		yes	yes
+Gymnopus_menehune	Gymnopus menehune	species	6KW2Z	Gymnopus menehune	synonym	variant	medium	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Gymnopus menehune			0		no	yes
+Gymnopus_indoctus	Gymnopus indoctus	species	6L7RG	Gymnopus indoctus	synonym	variant	medium	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Gymnopus indoctus		SH0084433.10FU;SH0860590.10FU	2		yes	yes
+Gymnopus_B2144_NL1799	Gymnopus	genus															no	yes
+Gymnopus_subsupinus_KM975375	Gymnopus subsupinus	species	6L7RZ	Gymnopus subsupinus	accepted	variant	high	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Gymnopus subsupinus		SH0830071.10FU	1		yes	yes
+Gymnopus_terginus_G0298_NL5265	Gymnopus terginus	species	6KW3V	Gymnopus terginus	accepted	variant	high	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Gymnopus terginus			0		no	yes
+Gymnopus_aurantipes	Gymnopus aurantipes	species	6L7ZB	Gymnopus aurantiipes	accepted	variant	high	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Gymnopus aurantiipes		SH0148956.10FU	1		yes	yes
+Gymnopus_CATAlonicus_JN247556	Gymnopus	genus															no	yes
+Caripia_montagnei_G0464_BZ2991	Caripia montagnei	species	RDWP	Caripia montagnei	synonym	variant	medium	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Caripia montagnei		SH0929010.10FU	1		yes	yes
+Anthracophyllum_lateritium	Anthracophyllum lateritium	species	5VH69	Anthracophyllum lateritium	accepted	variant	high	Omphalotaceae	Agaricales	Agaricomycetes	Basidiomycota	Anthracophyllum lateritium		SH0164435.10FU	1		yes	yes
+Infundibulicybe_geotropa	Infundibulicybe geotropa	species	3PP8G	Infundibulicybe geotropa	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Infundibulicybe geotropa		SH0080980.10FU	1		yes	yes
+Melanoleuca_decembris_G0997_M141	Melanoleuca decembris	species	3Z8RW	Melanoleuca decembris	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Melanoleuca decembris			0		no	yes
+Giacomia_mirabilis_JQ639154	Giacomia mirabilis	species	3FYQF	Giacomia mirabilis	accepted	variant	high		Agaricales	Agaricomycetes	Basidiomycota	Giacomia mirabilis			0		no	yes
+Tricholoma_atroviolaceum	Tricholoma atroviolaceum	species	58DH3	Tricholoma atroviolaceum	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Tricholoma atroviolaceum		SH0098972.10FU;SH0164199.10FU	2		yes	yes
+Tricholoma_scalpturatum_G0189_NL2415	Tricholoma scalpturatum	species	58DYL	Tricholoma scalpturatum	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Tricholoma scalpturatum		SH0749960.10FU;SH0749992.10FU;SH1073008.10FU	3		yes	yes
+Tricholoma_muricatum_G1981_UC1859460	Tricholoma muricatum	species	58DTL	Tricholoma muricatum	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Tricholoma muricatum		SH0188693.10FU;SH1343027.10FU	2		yes	yes
+Tricholoma_imbricatum	Tricholoma imbricatum	species	58DQJ	Tricholoma imbricatum	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Tricholoma imbricatum		SH0014276.10FU;SH0198891.10FU	2		yes	yes
+Tricholoma_sulphurescens_G0243_DB1992	Tricholoma sulphurescens	species	7CRFT	Tricholoma sulphurescens	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Tricholoma sulphurescens		SH0167060.10FU;SH0167062.10FU;SH0167065.10FU	3		yes	yes
+Tricholoma_aestuans	Tricholoma aestuans	species	58DFS	Tricholoma aestuans	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Tricholoma aestuans		SH0063781.10FU	1		yes	yes
+Leucopaxillus_cerealis_KJ417198	Leucopaxillus cerealis	species	72545	Leucopaxillus cerealis	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Leucopaxillus cerealis		SH0151302.10FU	1		yes	yes
+Lepista_luscina_G0177_NL4189	Lepista luscina	species	3TFSH	Lepista luscina	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Lepista luscina			0		no	yes
+Collybia_tuberosa	Collybia tuberosa	species	5ZMYL	Collybia tuberosa	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Collybia tuberosa		SH0206874.10FU;SH1351968.10FU	2		yes	yes
+Lepista_glaucocana_cf._G0300_NL5304	Lepista glaucocana	species	3TFRX	Lepista glaucocana	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Lepista glaucocana		SH0164675.10FU	1		yes	yes
+Clitocybe_metachroa	Clitocybe metachroa	species	W8QQ	Clitocybe metachroa	accepted	variant	high	Tricholomataceae	Agaricales	Agaricomycetes	Basidiomycota	Clitocybe metachroa		SH0975963.10FU	1		yes	yes
+Entoloma_zuccherellii	Entoloma zuccherellii	species	6FFPN	Entoloma zuccherellii	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma zuccherellii		SH0004946.10FU	1		yes	yes
+Entoloma_sordidulum	Entoloma sordidulum	species	6FDPT	Entoloma sordidulum	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma sordidulum		SH0083776.10FU;SH0859702.10FU	2		yes	yes
+Entoloma_sp._6_G0017_NL5048	Entoloma	genus															no	yes
+Entoloma_procerum	Entoloma procerum	species	6FD3S	Entoloma procerum	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma procerum		SH0129161.10FU	1		yes	yes
+Entoloma_murrayi_GU384620	Entoloma murrayi	species	6FCZ6	Entoloma murrayi	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma murrayi			0		no	yes
+Entoloma_gasteromycetoides	Entoloma gasteromycetoides	species	39ZNH	Entoloma gasteromycetoides	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma gasteromycetoides			0		no	yes
+Entoloma_sp._23_G0105_NL5043	Entoloma	genus															no	yes
+Entoloma_sp._5_G0087_NL5081	Entoloma	genus															no	yes
+Entoloma_poliopus_var._parvisporigerum_G	Entoloma poliopus	species	6FD2D	Entoloma poliopus	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma poliopus		SH0081370.10FU;SH0104850.10FU;SH0160602.10FU	3		yes	yes
+Nolanea_conica	Nolanea conica	species	47MLY	Nolanea conica	synonym	variant	medium	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Nolanea conica			0		no	yes
+Entoloma_strictiusvarisabellinus	Entoloma strictiusvarisabellinus	species				higherrank						Entoloma strictiusvarisabellinus			0		no	yes
+Entoloma_maldea_G1584_M._E._Noordeloos_p	Entoloma maldea	species	39ZYM	Entoloma maldea	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma maldea			0		no	yes
+Entoloma_uliginicola_G1615_NLN999302482	Entoloma uliginicola	species	6FFLS	Entoloma uliginicola	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma uliginicola			0		no	yes
+Entoloma_undatum	Entoloma undatum	species	6FFLK	Entoloma undatum	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma undatum		SH1175398.10FU	1		yes	yes
+Entoloma_sericeonitidum	Entoloma sericeonitidum	species	6FDNR	Entoloma sericeonitidum	synonym	variant	medium	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma sericeonitidum			0		no	yes
+Entoloma_plACidum_KC898514	Entoloma placidum	species	6FD2T	Entoloma placidum	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma placidum		SH0196121.10FU	1		yes	yes
+Entoloma_dichroum_KC898528	Entoloma dichroum	species	39ZFX	Entoloma dichroum	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma dichroum		SH0122966.10FU	1		yes	yes
+Entoloma_excentricum	Entoloma excentricum	species	39ZJC	Entoloma excentricum	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma excentricum		SH0187009.10FU;SH0187010.10FU;SH0187013.10FU	3		yes	yes
+Entoloma_austroprunicolor_G1624_NLN9993	Entoloma austroprunicolor	species	39Z54	Entoloma austroprunicolor	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma austroprunicolor			0		no	yes
+Entoloma_prismATicum_gene_for_AB692006	Entoloma prismaticum	species	6FCS5	Entoloma prismaticum	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma prismaticum		SH0102066.10FU	1		yes	yes
+Entoloma_araneosum_var._judithae_G1666_T	Entoloma araneosum	species	39Z3B	Entoloma araneosum	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma araneosum		SH0131001.10FU	1		yes	yes
+Entoloma_olivACeocolorATum_KT339287	Entoloma olivaceocoloratum	species	6FCMR	Entoloma olivaceocoloratum	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma olivaceocoloratum		SH0020497.10FU	1		yes	yes
+Entoloma_griseolazulinum	Entoloma griseolazulinum	species	6FD98	Entoloma griseolazulinum	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma griseolazulinum			0		no	yes
+Entoloma_frAGilum_KT339286	Entoloma fragilum	species	39ZLK	Entoloma fragile	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entoloma fragile			0		no	yes
+Entocybe_vinacea	Entocybe vinacea	species	39YPZ	Entocybe vinacea	accepted	variant	high	Entolomataceae	Agaricales	Agaricomycetes	Basidiomycota	Entocybe vinacea			0		no	yes
+Rhodocybe_sp._G0093_NL5175	Rhodocybe	genus															no	yes
+Clitopilus_scyphoidesvarintermedius	Clitopilus scyphoidesvarintermedius	species				higherrank						Clitopilus scyphoidesvarintermedius			0		no	yes
+Catathelasma_ventricosum	Catathelasma ventricosum	species	RTB9	Catathelasma ventricosum	accepted	variant	high	Biannulariaceae	Agaricales	Agaricomycetes	Basidiomycota	Catathelasma ventricosum		SH0165473.10FU;SH0165474.10FU;SH0165475.10FU;SH1353913.10FU	4		yes	yes
+Tephrocybe_ambusta_G0279_WU0009462	Tephrocybe ambusta	species	55CFD	Tephrocybe ambusta	accepted	variant	high	Lyophyllaceae	Agaricales	Agaricomycetes	Basidiomycota	Tephrocybe ambusta		SH0170347.10FU	1		yes	yes
+Lyophyllum_decastes	Lyophyllum decastes	species	3WSZ5	Lyophyllum decastes	accepted	variant	high	Lyophyllaceae	Agaricales	Agaricomycetes	Basidiomycota	Lyophyllum decastes		SH0170294.10FU;SH0204194.10FU;SH0985126.10FU;SH0985140.10FU;SH0985190.10FU	5		yes	yes
+Lyophyllum_sykosporum	Lyophyllum sykosporum	species	3WT5D	Lyophyllum sykosporum	accepted	variant	high	Lyophyllaceae	Agaricales	Agaricomycetes	Basidiomycota	Lyophyllum sykosporum		SH1363704.10FU;SH1363802.10FU	2		yes	yes
+Lyophyllum_paelochroum_G0637_WU0021267	Lyophyllum paelochroum	species	3WT3Z	Lyophyllum paelochroum	accepted	variant	high	Lyophyllaceae	Agaricales	Agaricomycetes	Basidiomycota	Lyophyllum paelochroum			0		no	yes
+Lyophyllum_caerulescens	Lyophyllum caerulescens	species	3WSYH	Lyophyllum caerulescens	accepted	variant	high	Lyophyllaceae	Agaricales	Agaricomycetes	Basidiomycota	Lyophyllum caerulescens		SH0985173.10FU;SH0985246.10FU	2		yes	yes
+Tephrocybe_putida_G0642_WU0018797	Tephrocybe putida	species	55CGJ	Tephrocybe putida	accepted	variant	high	Lyophyllaceae	Agaricales	Agaricomycetes	Basidiomycota	Tephrocybe putida			0		no	yes
+Termitomyces_heimii	Termitomyces heimii	species	7C3KF	Termitomyces heimii	accepted	variant	high	Lyophyllaceae	Agaricales	Agaricomycetes	Basidiomycota	Termitomyces heimii		SH0081133.10FU;SH0204185.10FU;SH0855692.10FU;SH0855707.10FU;SH0855710.10FU	5		yes	yes
+Termitomyces_aurantiacus	Termitomyces aurantiacus	species	55GSD	Termitomyces aurantiacus	accepted	variant	high	Lyophyllaceae	Agaricales	Agaricomycetes	Basidiomycota	Termitomyces aurantiacus		SH0855702.10FU;SH0855716.10FU	2		yes	yes
+Calocybe_obscurissima	Calocybe obscurissima	species	5X7FF	Calocybe obscurissima	accepted	variant	high	Lyophyllaceae	Agaricales	Agaricomycetes	Basidiomycota	Calocybe obscurissima			0		no	yes
+Volvopluteus_gloiocephalus_PL77_AJ239	Volvopluteus gloiocephalus	species	7G53L	Volvopluteus gloiocephalus	accepted	variant	high	Pluteaceae	Agaricales	Agaricomycetes	Basidiomycota	Volvopluteus gloiocephalus		SH0120409.10FU	1		yes	yes
+Volvopluteus_earlei_PL78_Mamet7	Volvopluteus earlei	species	5BQRD	Volvopluteus earlei	accepted	variant	high	Pluteaceae	Agaricales	Agaricomycetes	Basidiomycota	Volvopluteus earlei		SH0123101.10FU;SH0123105.10FU	2		yes	yes
+Volvariella_surrecta_G0848_DB4370	Volvariella surrecta	species	5BQBR	Volvariella surrecta	accepted	variant	high	Pluteaceae	Agaricales	Agaricomycetes	Basidiomycota	Volvariella surrecta		SH0096635.10FU	1		yes	yes
+Pluteus_cyanopus_G1958_MINF0890532_MI7	Pluteus cyanopus	species	4KK56	Pluteus cyanopus	synonym	variant	medium	Pluteaceae	Agaricales	Agaricomycetes	Basidiomycota	Pluteus cyanopus			0		no	yes
+Pluteus_crenulatus_PL30_AJ353	Pluteus crenulatus	species	4KK4Y	Pluteus crenulatus	accepted	variant	high	Pluteaceae	Agaricales	Agaricomycetes	Basidiomycota	Pluteus crenulatus		SH0076216.10FU	1		yes	yes
+Pluteus_eludens_PL45_SF15	Pluteus eludens	species	4KK5S	Pluteus eludens	accepted	variant	high	Pluteaceae	Agaricales	Agaricomycetes	Basidiomycota	Pluteus eludens		SH1063196.10FU	1		yes	yes
+Pluteus_cinereofuscus_PL33_AJ229	Pluteus cinereofuscus	species	4KK4M	Pluteus cinereofuscus	accepted	variant	high	Pluteaceae	Agaricales	Agaricomycetes	Basidiomycota	Pluteus cinereofuscus		SH0008754.10FU;SH1063101.10FU;SH1063165.10FU	3		yes	yes
+Pluteus_aurantiorugosus_G0780_DB4722	Pluteus aurantiorugosus	species	4KK35	Pluteus aurantiorugosus	accepted	variant	high	Pluteaceae	Agaricales	Agaricomycetes	Basidiomycota	Pluteus aurantiorugosus		SH0008740.10FU;SH0115102.10FU	2		yes	yes
+Pluteus_aff._pouzarianus_PL5_REG13683	Pluteus	genus															no	yes
+Limacella_glioderma	Limacella glioderma	species	6PZXF	Limacella glioderma	synonym	variant	medium	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Limacella glioderma			0		no	yes
+Amanita_pruittii_G1450_5216	Amanita pruittii	species	65YQM	Amanita pruittii	accepted	variant	high	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Amanita pruittii			0		no	yes
+Amanita_wellsi_G0008_NL5019	Amanita wellsi	species	5TYRG	Amanita wellsii	accepted	variant	high	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Amanita wellsii		SH0024075.10FU	1		yes	yes
+Amanita_muscaria	Amanita muscaria	species	5TYZ9	Amanita muscaria	accepted	variant	high	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Amanita muscaria		SH0156900.10FU;SH0156909.10FU;SH0156932.10FU;SH0206057.10FU	4		yes	yes
+Amanita_regalis_G0656_DB2708	Amanita regalis	species	5TYQV	Amanita regalis	accepted	variant	high	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Amanita regalis		SH0963959.10FU	1		yes	yes
+Amanita_apriCA_KF561977	Amanita aprica	species	669MT	Amanita aprica	accepted	variant	high	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Amanita aprica		SH0963938.10FU	1		yes	yes
+Amanita_sp._G1307_4798	Amanita	genus															no	yes
+Amanita_humboldtii	Amanita humboldtii	species	5TZGW	Amanita humboldtii	accepted	variant	high	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Amanita humboldtii			0		no	yes
+Amanita_sp._G1346_4237	Amanita	genus															no	yes
+Amanita_aff._vAGinATA_TRTC150325_KF8773	Amanita	genus															no	yes
+Torrendia_arenaria_2081	Torrendia arenaria	species	57GJS	Torrendia arenaria	synonym	variant	medium	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Torrendia arenaria			0		no	yes
+Amanita_aff._murrilliana_RET2514_KF8772	Amanita	genus															no	yes
+Amanita_chepangiana_KF877220	Amanita chepangiana	species	65ZDG	Amanita chepangiana	accepted	variant	high	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Amanita chepangiana		SH0029045.10FU	1		yes	yes
+Amanita_belizeana_B2243_RET_0945	Amanita belizeana	species				higherrank						Amanita belizeana			0		no	yes
+Amanita_masasiensis_KF877264	Amanita masasiensis	species	65YYR	Amanita masasiensis	accepted	variant	high	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Amanita masasiensis		SH0094246.10FU;SH0179426.10FU	2		yes	yes
+Amanita_aff._hemibapha_TRTC161134_KF877	Amanita	genus															no	yes
+Amanita_pelioma_G1448_4765	Amanita pelioma	species	5TZBB	Amanita pelioma	accepted	variant	high	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Amanita pelioma		SH0101063.10FU	1		yes	yes
+Amanita_whetstoneae_B2195_RET_5036	Amanita whetstoneae	species				higherrank						Amanita whetstoneae			0		no	yes
+Amanita_peckiana_B2205_CLO4764	Amanita peckiana	species	5TZB8	Amanita peckiana	accepted	variant	high	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Amanita peckiana		SH0106544.10FU	1		yes	yes
+Amanita_fuligineoides_JX998047	Amanita fuligineoides	species	65ZFP	Amanita fuligineoides	accepted	variant	high	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Amanita fuligineoides		SH0176835.10FU	1		yes	yes
+Amanita_asteropus_cf._G0108_NL5005	Amanita asteropus	species	5TXMY	Amanita asteropus	accepted	variant	high	Amanitaceae	Agaricales	Agaricomycetes	Basidiomycota	Amanita asteropus			0		no	yes
+Amanita_sp._54_B2163_RET_4876	Amanita	genus															no	yes
+Amanita_aff._fritillaria_ZLY2014_KJ4664	Amanita	genus															no	yes
+Cystoderma_niveum	Cystoderma niveum	species	33PRL	Cystoderma niveum	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Cystoderma niveum			0		no	yes
+Cystoderma_lilacipes	Cystoderma lilacipes	species	C9LF5	Cystoderma lilacipes	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Cystoderma lilacipes		SH1163630.10FU	1		yes	yes
+Nidula_niveotomentosa	Nidula niveotomentosa	species	749SK	Nidula niveotomentosa	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Nidula niveotomentosa		SH0164612.10FU;SH0965149.10FU	2		yes	yes
+Nidularia_deformans_G0891_WTUF019599	Nidularia deformans	species				higherrank						Nidularia deformans			0		no	yes
+Cyathus_annulatus	Cyathus annulatus	species	32R8C	Cyathus annulatus	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Cyathus annulatus		SH0877677.10FU	1		yes	yes
+CyAThus_olla_DQ463327		unparsed															no	yes
+Laccaria_vulcanica	Laccaria vulcanica	species	3RLGD	Laccaria vulcanica	accepted	variant	high	Hydnangiaceae	Agaricales	Agaricomycetes	Basidiomycota	Laccaria vulcanica			0		no	yes
+Laccaria_salmonicolor_JX504218	Laccaria salmonicolor	species	3RLFQ	Laccaria salmonicolor	accepted	variant	high	Hydnangiaceae	Agaricales	Agaricomycetes	Basidiomycota	Laccaria salmonicolor		SH0164699.10FU	1		yes	yes
+Laccaria_pumila_JX504229	Laccaria pumila	species	3RLFL	Laccaria pumila	accepted	variant	high	Hydnangiaceae	Agaricales	Agaricomycetes	Basidiomycota	Laccaria pumila		SH0164627.10FU	1		yes	yes
+Laccaria_alba_type_JX504232	Laccaria alba	species	3RLDH	Laccaria alba	accepted	variant	high	Hydnangiaceae	Agaricales	Agaricomycetes	Basidiomycota	Laccaria alba		SH1352051.10FU;SH1352226.10FU	2		yes	yes
+Laccaria_acanthospora_type_JX504186	Laccaria acanthospora	species	3RLDF	Laccaria acanthospora	accepted	variant	high	Hydnangiaceae	Agaricales	Agaricomycetes	Basidiomycota	Laccaria acanthospora		SH0976086.10FU	1		yes	yes
+Cystodermella_papallACTAe_AM946439	Cystodermella papallactae	species	33PSM	Cystodermella papallactae	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Cystodermella papallactae		SH0120021.10FU	1		yes	yes
+Stagnicola_perplexa	Stagnicola perplexa	species	6ZH7X	Stagnicola perplexa	accepted	variant	high	Mythicomycetaceae	Agaricales	Agaricomycetes	Basidiomycota	Stagnicola perplexa		SH0124076.10FU	1		yes	yes
+Parasola_plicatilis	Parasola plicatilis	species	4DCG6	Parasola plicatilis	accepted	variant	high	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Parasola plicatilis		SH0049435.10FU;SH0809121.10FU	2		yes	yes
+Psathyrella_variata	Psathyrella variata	species	78BC2	Psathyrella variata	accepted	variant	high	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Psathyrella variata			0		no	yes
+Coprinus_sp._G1934_HCC73	Coprinus	genus															no	yes
+Coprinopsis_melanthina	Coprinopsis melanthina	species	Y58V	Coprinopsis melanthina	accepted	variant	high	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Coprinopsis melanthina		SH0137675.10FU	1		yes	yes
+Coprinopsis_echinospora	Coprinopsis echinospora	species	Y57J	Coprinopsis echinospora	accepted	variant	high	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Coprinopsis echinospora		SH0137591.10FU	1		yes	yes
+Coprinopsis_brunneistragulata_JX118820	Coprinopsis brunneistragulata	species	5ZZ4Z	Coprinopsis brunneistragulata	accepted	variant	high	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Coprinopsis brunneistragulata			0		no	yes
+Coprinopsis_friesii	Coprinopsis friesii	species	5ZYSD	Coprinopsis friesii	accepted	variant	high	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Coprinopsis friesii			0		no	yes
+Coprinopsis_argentea	Coprinopsis argentea	species	Y56L	Coprinopsis argentea	accepted	variant	high	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Coprinopsis argentea		SH0137691.10FU	1		yes	yes
+Psathyrella_subtruncatispora	Psathyrella subtruncatispora	species	78BD6	Psathyrella subtruncatispora	accepted	variant	high	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Psathyrella subtruncatispora			0		no	yes
+Psathyrella_candolleana	Psathyrella candolleana	species	4NDVN	Psathyrella candolleana	synonym	variant	medium	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Psathyrella candolleana			0		no	yes
+Psathyrella_spintrigeroides_DQ389696	Psathyrella spintrigeroides	species	6WBMD	Psathyrella spintrigeroides	accepted	variant	high	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Psathyrella spintrigeroides		SH0158087.10FU	1		yes	yes
+Psathyrella_fimiseda_DQ389690	Psathyrella fimiseda	species	4NDZ8	Psathyrella fimiseda	accepted	variant	high	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Psathyrella fimiseda		SH0182617.10FU	1		yes	yes
+Psathyrella_bipellis	Psathyrella bipellis	species	4NDV2	Psathyrella bipellis	accepted	variant	high	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Psathyrella bipellis		SH0182575.10FU;SH1004146.10FU	2		yes	yes
+Coprinellus_verrucispermus	Coprinellus verrucispermus	species	Y567	Coprinellus verrucispermus	accepted	variant	high	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Coprinellus verrucispermus			0		no	yes
+Coprinellus_sp._HQ847057	Coprinellus	genus															no	yes
+Coprinellus_marculentus	Coprinellus marculentus	species	Y556	Coprinellus marculentus	synonym	variant	medium	Psathyrellaceae	Agaricales	Agaricomycetes	Basidiomycota	Coprinellus marculentus			0		no	yes
+Coprinellus_diversicystis_HQ847085	Coprinellus diversicystis	species				higherrank						Coprinellus diversicystis			0		no	yes
+Descomyces_angustisporus_G1705_PERTH_83	Descomyces angustisporus	species	6CN93	Descomyces angustisporus	synonym	variant	medium	Bolbitiaceae	Agaricales	Agaricomycetes	Basidiomycota	Descomyces angustisporus		SH0134560.10FU	1		yes	yes
+Descolea_maculata	Descolea maculata	species	6CN78	Descolea maculata	accepted	variant	high	Bolbitiaceae	Agaricales	Agaricomycetes	Basidiomycota	Descolea maculata		SH0134563.10FU;SH0134575.10FU	2		yes	yes
+Conocybe_juniana_var._sordescens_JX9683	Conocybe juniana	species	XQTT	Conocybe juniana	accepted	variant	high	Bolbitiaceae	Agaricales	Agaricomycetes	Basidiomycota	Conocybe juniana		SH0910182.10FU	1		yes	yes
+Conocybe_papillata_JX968333	Conocybe papillata	species	XQW2	Conocybe papillata	accepted	variant	high	Bolbitiaceae	Agaricales	Agaricomycetes	Basidiomycota	Conocybe papillata		SH0184089.10FU	1		yes	yes
+Conocybe_lactea	Conocybe lactea	species	XQTZ	Conocybe lactea	synonym	variant	medium	Bolbitiaceae	Agaricales	Agaricomycetes	Basidiomycota	Conocybe lactea			0		no	yes
+Conocybe_intrusa	Conocybe intrusa	species	XQTP	Conocybe intrusa	accepted	variant	high	Bolbitiaceae	Agaricales	Agaricomycetes	Basidiomycota	Conocybe intrusa		SH0082901.10FU	1		yes	yes
+Conocybe_bispora_JX968320	Conocybe bispora	species	XQR5	Conocybe bispora	accepted	variant	high	Bolbitiaceae	Agaricales	Agaricomycetes	Basidiomycota	Conocybe bispora		SH0080901.10FU	1		yes	yes
+Bolbitius_reticulatus_JX968366	Bolbitius reticulatus	species	MB4H	Bolbitius reticulatus	accepted	variant	high	Bolbitiaceae	Agaricales	Agaricomycetes	Basidiomycota	Bolbitius reticulatus		SH0096325.10FU;SH0877357.10FU	2		yes	yes
+Cortinarius_rhipiduranus_G1097_KSCO1645	Cortinarius rhipiduranus	species	YM97	Cortinarius rhipiduranus	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius rhipiduranus			0		no	yes
+Cortinarius_porphyropus_KC842523	Cortinarius porphyropus	species	6B5KQ	Cortinarius porphyropus	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius porphyropus			0		no	yes
+Cortinarius_limonius_KC842526	Cortinarius limonius	species	YLCZ	Cortinarius limonius	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius limonius			0		no	yes
+Cortinarius_caryotis	Cortinarius caryotis	species	YKCK	Cortinarius caryotis	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius caryotis			0		no	yes
+Cortinarius_Phlegmacium_sp._G1173_KSCO1	Cortinarius	genus															no	yes
+Cortinarius_cremeolina_cf._G1188_KSCO18	Cortinarius cremeolina	species	YKKJ	Cortinarius cremeolinus	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius cremeolinus			0		no	yes
+Cortinarius_viridocoeruleus	Cortinarius viridocoeruleus	species	YN2H	Cortinarius viridocoeruleus	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius viridocoeruleus			0		no	yes
+Cortinarius_argenteolilacinus_G0689_NL5262	Cortinarius argenteolilacinus	species	YJZ2	Cortinarius argenteolilacinus	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius argenteolilacinus			0		no	yes
+Cortinarius_allutus	Cortinarius allutus	species	YJW6	Cortinarius allutus	accepted	variant	high	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius allutus		SH0191711.10FU	1		yes	yes
+Cortinarius_naphthalinus	Cortinarius naphthalinus	species	YLLP	Cortinarius naphthalinus	accepted	variant	high	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius naphthalinus		SH0191789.10FU	1		yes	yes
+Cortinarius_pinguis	Cortinarius pinguis	species	YLYW	Cortinarius pinguis	accepted	variant	high	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius pinguis			0		no	yes
+Cortinarius_holojanthinus	Cortinarius holojanthinus	species	YL54	Cortinarius holojanthinus	accepted	variant	high	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius holojanthinus		SH0075821.10FU	1		yes	yes
+Cortinarius_Phl._glaucopus_G0783_DB4307	Cortinarius	genus															no	yes
+Cortinarius_renidens_KC842529	Cortinarius renidens	species	6B5M4	Cortinarius renidens	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius renidens			0		no	yes
+Cortinarius_lilacinomarginatus_nom._prov._G0270_DB4795	Cortinarius lilacinomarginatus	species				higherrank						Cortinarius lilacinomarginatus			0		no	yes
+Cortinarius_rapaceoides	Cortinarius rapaceoides	species	6B5M5	Cortinarius rapaceoides	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius rapaceoides			0		no	yes
+Cortinarius_humolens	Cortinarius humolens	species	YL5J	Cortinarius humolens	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius humolens			0		no	yes
+Cortinarius_elegantissimus	Cortinarius elegantissimus	species	VJMN7	Cortinarius elegantissimus	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius elegantissimus			0		no	yes
+Cortinarius_Phl._arcuatorum_G0841_DB488	Cortinarius	genus															no	yes
+Hymenogaster_remyi	Hymenogaster remyi	species	6MP7T	Hymenogaster remyi	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Hymenogaster remyi			0		no	yes
+Cortinarius_ignotus_G1122_KSCO2039	Cortinarius ignotus	species	6B689	Cortinarius ignotus	accepted	variant	high	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius ignotus		SH0191759.10FU	1		yes	yes
+Cortinarius_vernicifer_G1100_KSCO1654	Cortinarius vernicifer	species	6B62V	Cortinarius vernicifer	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius vernicifer			0		no	yes
+Cortinarius_rattinus	Cortinarius rattinus	species	YM8L	Cortinarius rattinus	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius rattinus			0		no	yes
+Cortinarius_exlugubris	Cortinarius exlugubris	species	YKT3	Cortinarius exlugubris	synonym	variant	medium	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius exlugubris			0		no	yes
+Cortinarius_Phl._papulosus_G0592_DB4429	Cortinarius	genus															no	yes
+Cortinarius_Telamonia_sp._G1193_KSCO131	Cortinarius	genus															no	yes
+Cortinarius_promethenus_G1110_KSCO1815	Cortinarius promethenus	species	YM36	Cortinarius promethenus	accepted	variant	high	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius promethenus		SH0192484.10FU;SH1017804.10FU	2		yes	yes
+Cortinarius_cramesinus	Cortinarius cramesinus	species	YKK7	Cortinarius cramesinus	accepted	variant	high	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius cramesinus		SH1018383.10FU	1		yes	yes
+Cortinarius_uliginosus_KC842482	Cortinarius uliginosus	species	YMWK	Cortinarius uliginosus	accepted	variant	high	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius uliginosus		SH1405390.10FU	1		yes	yes
+Cortinarius_paraoniti_cf._G1233_KSCO163	Cortinarius paraoniti	species	6B5ZR	Cortinarius paraoniti	accepted	variant	high	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius paraoniti		SH0191705.10FU	1		yes	yes
+Cortinarius_Tel._sp._Fulvescentes_big_G	Cortinarius	genus															no	yes
+Cortinarius_Cort._leproleptopus_G0897_DB	Cortinarius	genus															no	yes
+Cortinarius_scotoides_KC842465	Cortinarius scotoides	species	6B5NG	Cortinarius scotoides	accepted	variant	high	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius scotoides		SH1365394.10FU	1		yes	yes
+Cortinarius_Tel._helvelloides_G0428_NL3	Cortinarius	genus															no	yes
+Cortinarius_Tel._cagei_G0390_DB4373	Cortinarius	genus															no	yes
+Cortinarius_distans	Cortinarius distans	species	V7TH2	Cortinarius distans	accepted	variant	low	Cortinariaceae	Agaricales	Agaricomycetes	Basidiomycota	Cortinarius distans			0		no	yes
+C._rusticus_86405_TN_02228	C. rusticus	species				higherrank						C. rusticus			0		no	yes
+C._fuscobovinus_142608_IK07001	C. fuscobovinus	species				higherrank						C. fuscobovinus			0		no	yes
+C._aurantiomarginatus_73705_TN_04554	C. aurantiomarginatus	species				higherrank						C. aurantiomarginatus			0		no	yes
+Panaeolus_olivaceus_G0424_NL0230	Panaeolus olivaceus	species	4C966	Panaeolus olivaceus	accepted	variant	high	Galeropsidaceae	Agaricales	Agaricomycetes	Basidiomycota	Panaeolus olivaceus			0		no	yes
+Panaeolus_bisporus_G0214_NL0429	Panaeolus bisporus	species	6TLLM	Panaeolus bisporus	accepted	variant	high	Galeropsidaceae	Agaricales	Agaricomycetes	Basidiomycota	Panaeolus bisporus			0		no	yes
+Pholiota_multifolia_G1941_MINF0926423_M	Pholiota multifolia	species	4GM77	Pholiota multifolia	synonym	variant	medium	Crepidotaceae	Agaricales	Agaricomycetes	Basidiomycota	Pholiota multifolia			0		no	yes
+Flammulaster_limulatus_G0563_NL1457	Flammulaster limulatus	species	6J7QD	Flammulaster limulatus	accepted	variant	high	Tubariaceae	Agaricales	Agaricomycetes	Basidiomycota	Flammulaster limulatus		SH0017955.10FU	1		yes	yes
+Simocybe_serrulata	Simocybe serrulata	species	4XFP2	Simocybe serrulata	accepted	variant	high	Crepidotaceae	Agaricales	Agaricomycetes	Basidiomycota	Simocybe serrulata		SH0084885.10FU	1		yes	yes
+Neopaxillus_sp._EE2011_HQ452478	Neopaxillus	genus															no	yes
+Neopaxillus_dominicanus	Neopaxillus dominicanus	species	46PD6	Neopaxillus dominicanus	accepted	variant	high	Crepidotaceae	Agaricales	Agaricomycetes	Basidiomycota	Neopaxillus dominicanus		SH0129259.10FU	1		yes	yes
+Crepidotus_subfulviceps	Crepidotus subfulviceps	species	6BG88	Crepidotus subfulviceps	accepted	variant	high	Crepidotaceae	Agaricales	Agaricomycetes	Basidiomycota	Crepidotus subfulviceps		SH0135864.10FU	1		yes	yes
+Crepidotus_caspari_var._caspari_G0712_DB	Crepidotus caspari	species	ZDXS	Crepidotus caspari	accepted	variant	high	Crepidotaceae	Agaricales	Agaricomycetes	Basidiomycota	Crepidotus caspari		SH0098069.10FU;SH0098078.10FU	2		yes	yes
+Crepidotus_tigrensis_B2200_Lechner3	Crepidotus tigrensis	species	6BG7Q	Crepidotus tigrensis	synonym	variant	medium	Crepidotaceae	Agaricales	Agaricomycetes	Basidiomycota	Crepidotus tigrensis			0		no	yes
+Crepidotus_aureus	Crepidotus aureus	species	ZDWS	Crepidotus aureus	accepted	variant	high	Crepidotaceae	Agaricales	Agaricomycetes	Basidiomycota	Crepidotus aureus			0		no	yes
+Crepidotus_antillarum	Crepidotus antillarum	species	ZDWF	Crepidotus antillarum	accepted	variant	high	Crepidotaceae	Agaricales	Agaricomycetes	Basidiomycota	Crepidotus antillarum			0		no	yes
+Mallocybe_agardhii	Mallocybe agardhii	species	3XNWD	Mallocybe agardhii	accepted	variant	high	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Mallocybe agardhii			0		no	yes
+Inocybe_affasterospora	Inocybe affasterospora	species				higherrank						Inocybe affasterospora			0		no	yes
+Inocybe_pulchella	Inocybe pulchella	species	3PRHK	Inocybe pulchella	accepted	variant	high	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Inocybe pulchella			0		no	yes
+Inocybe_grammata	Inocybe grammata	species	3PR2D	Inocybe grammata	accepted	variant	high	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Inocybe grammata		SH0140258.10FU	1		yes	yes
+Inocybe_mixtilis	Inocybe mixtilis	species	6N7S2	Inocybe mixtilis	accepted	variant	high	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Inocybe mixtilis		SH0085302.10FU;SH0193578.10FU;SH0193579.10FU;SH0193582.10FU;SH0193586.10FU	5		yes	yes
+Inocybe_tauensis	Inocybe tauensis	species	3PRQX	Inocybe tauensis	accepted	variant	high	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Inocybe tauensis			0		no	yes
+Inocybe_grammata_cf._G0046_NL5057	Inocybe grammata	species	3PR2D	Inocybe grammata	accepted	variant	high	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Inocybe grammata		SH0140258.10FU	1		yes	yes
+Inocybe_rufuloides	Inocybe rufuloides	species	3PRKX	Inocybe rufuloides	accepted	variant	high	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Inocybe rufuloides		SH0149005.10FU	1		yes	yes
+Inocybe_hirtella_G0918_DB4916	Inocybe hirtella	species	3PR3K	Inocybe hirtella	accepted	variant	medium	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Inocybe hirtella		SH0151517.10FU;SH0151544.10FU	2		yes	yes
+Inocybe_pusio	Inocybe pusio	species	6MW39	Inocybe pusio	accepted	variant	high	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Inocybe pusio		SH0004331.10FU;SH0179027.10FU;SH0179040.10FU	3		yes	yes
+Inocybe_lilacina	Inocybe lilacina	species	3PR7F	Inocybe lilacina	synonym	variant	medium	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Inocybe lilacina		SH0097639.10FU;SH0097641.10FU;SH0097643.10FU;SH0097648.10FU;SH0097652.10FU;SH0879189.10FU;SH0902078.10FU	7		yes	yes
+Inocybe_geophylla	Inocybe geophylla	species	3PQZC	Inocybe geophylla	accepted	variant	high	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Inocybe geophylla		SH0097646.10FU;SH0114080.10FU;SH0114085.10FU;SH0114099.10FU;SH0114110.10FU;SH0200815.10FU;SH1233640.10FU;SH1233656.10FU;SH1261213.10FU	9		yes	yes
+Inocybe_aurora	Inocybe aurora	species	3PQPF	Inocybe aurora	synonym	variant	medium	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Inocybe aurora			0		no	yes
+Inocybe_curreyi	Inocybe curreyi	species	6N7Q7	Inocybe curreyi	synonym	variant	medium	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Inocybe curreyi			0		no	yes
+Inocybe_aff._fastigiella_2_JQ815419	Inocybe	genus															no	yes
+Inocybe_aff._calamistrata_2_JN975018	Inocybe	genus															no	yes
+Auritella_serpentinocystis	Auritella serpentinocystis	species	67XXN	Auritella serpentinocystis	accepted	variant	high	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Auritella serpentinocystis		SH0181361.10FU	1		yes	yes
+Auritella_geoaustralis	Auritella geoaustralis	species	5VXXN	Auritella geoaustralis	accepted	variant	high	Inocybaceae	Agaricales	Agaricomycetes	Basidiomycota	Auritella geoaustralis			0		no	yes
+Gymnopilus_flavus	Gymnopilus flavus	species	3HTCF	Gymnopilus flavus	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Gymnopilus flavus		SH0172044.10FU;SH0172046.10FU	2		yes	yes
+Gymnopilus_ferruginosus_G1545_PDD_87468	Gymnopilus ferruginosus	species	6L6C3	Gymnopilus ferruginosus	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Gymnopilus ferruginosus		SH0172042.10FU	1		yes	yes
+Galerina_mniophila	Galerina mniophila	species	3F4GY	Galerina mniophila	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Galerina mniophila		SH0176614.10FU	1		yes	yes
+Galerina_marginata_G0717_NL2840	Galerina marginata	species	3F4GN	Galerina marginata	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Galerina marginata		SH0176680.10FU;SH1375951.10FU;SH1376057.10FU	3		yes	yes
+Phaeocollybia_olivacea	Phaeocollybia olivacea	species	4FMSH	Phaeocollybia olivacea	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Phaeocollybia olivacea		SH0085405.10FU	1		yes	yes
+Naucoria_subconspersa	Naucoria subconspersa	species	6S68L	Naucoria subconspersa	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Naucoria subconspersa			0		no	yes
+Naucoria_striatula	Naucoria striatula	species	745WM	Naucoria striatula	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Naucoria striatula			0		no	yes
+Hymenogaster_tener	Hymenogaster tener	species	3NJVK	Hymenogaster tener	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Hymenogaster tener		SH0176563.10FU;SH0994938.10FU;SH1309761.10FU	3		yes	yes
+Hebeloma_strophosum_var._occidentale_G1	Hebeloma strophosum	species	3JXVW	Hebeloma strophosum	synonym	variant	medium	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Hebeloma strophosum			0		no	yes
+Hebeloma_vesterholtii_type_JQ751225	Hebeloma vesterholtii	species	3JXXD	Hebeloma vesterholtii	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Hebeloma vesterholtii		SH1376122.10FU;SH1903641.10FU	2		yes	yes
+Hebeloma_theobrominum_JQ751246	Hebeloma theobrominum	species	3JXWT	Hebeloma theobrominum	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Hebeloma theobrominum		SH0994829.10FU	1		yes	yes
+Hebeloma_plesiocistum_type_JQ751248	Hebeloma plesiocistum	species	6LHB4	Hebeloma plesiocistum	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Hebeloma plesiocistum		SH0176610.10FU	1		yes	yes
+Galerina_pumila	Galerina pumila	species	6K7GQ	Galerina pumila	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Galerina pumila		SH0103055.10FU;SH0103063.10FU;SH0886184.10FU;SH1376407.10FU	4		yes	yes
+Galerina_arctica	Galerina arctica	species	3F4CC	Galerina arctica	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Galerina arctica		SH0176539.10FU	1		yes	yes
+Psilocybe_zapotecoantillarum_KC669331	Psilocybe zapotecoantillarum	species	4PHFK	Psilocybe zapotecoantillarum	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Psilocybe zapotecoantillarum			0		no	yes
+Psilocybe_yungensis_KC669330	Psilocybe yungensis	species	4PHFJ	Psilocybe yungensis	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Psilocybe yungensis		SH0995107.10FU	1		yes	yes
+Psilocybe_weraroa_G1252_KSBL86	Psilocybe weraroa	species	4PHFD	Psilocybe weraroa	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Psilocybe weraroa			0		no	yes
+Deconica_merdicola_G0194_NL5364	Deconica merdicola	species	34DYM	Deconica merdicola	accepted	variant	high	Strophariaceae	Agaricales	Agaricomycetes	Basidiomycota	Deconica merdicola			0		no	yes
+Psilocybe_silvatica	Psilocybe silvatica	species	4PHCF	Psilocybe silvatica	accepted	variant	high	Hymenogastraceae	Agaricales	Agaricomycetes	Basidiomycota	Psilocybe silvatica		SH0995195.10FU	1		yes	yes
+Melanotus_subcuneiformis	Melanotus subcuneiformis	species	3ZBWK	Melanotus subcuneiformis	synonym	variant	medium	Crepidotaceae	Agaricales	Agaricomycetes	Basidiomycota	Melanotus subcuneiformis			0		no	yes
+DeconiCA_novaezelandiae_KM975365		unparsed															no	yes
+DeconiCA_bayliasiana_KM975364		unparsed															no	yes
+Pholiota_squarrosa_G0803_NL3936	Pholiota squarrosa	species	4GMBH	Pholiota squarrosa	accepted	variant	high	Strophariaceae	Agaricales	Agaricomycetes	Basidiomycota	Pholiota squarrosa		SH0143029.10FU;SH0143032.10FU;SH0143033.10FU	3		yes	yes
+Pholiota_henningsii	Pholiota henningsii	species	4GM4H	Pholiota henningsii	accepted	variant	high	Strophariaceae	Agaricales	Agaricomycetes	Basidiomycota	Pholiota henningsii			0		no	yes
+Pholiota_highlandensis	Pholiota highlandensis	species	4GM4M	Pholiota highlandensis	synonym	variant	medium	Strophariaceae	Agaricales	Agaricomycetes	Basidiomycota	Pholiota highlandensis		SH0889658.10FU	1		yes	yes
+Pholiota_astragalina_aff_._G0989_NL5417	Pholiota astragalina	species	4GLXM	Pholiota astragalina	synonym	variant	medium	Strophariaceae	Agaricales	Agaricomycetes	Basidiomycota	Pholiota astragalina		SH1191356.10FU;SH1191359.10FU	2		yes	yes
+Stropharia_umbonescens	Stropharia umbonescens	species				higherrank						Stropharia umbonescens			0		no	yes
+Stropharia_rugosoannulata_G0097_NL5073	Stropharia rugosoannulata	species	535KW	Stropharia rugosoannulata	accepted	variant	high	Strophariaceae	Agaricales	Agaricomycetes	Basidiomycota	Stropharia rugosoannulata		SH0105402.10FU;SH0105413.10FU;SH0105414.10FU;SH1246144.10FU	4		yes	yes
+Stropharia_hardii	Stropharia hardii	species	T7YJH	Stropharia hardii	accepted	variant	low	Strophariaceae	Agaricales	Agaricomycetes	Basidiomycota	Stropharia hardii		SH0105431.10FU;SH0188688.10FU;SH0188690.10FU	3		yes	yes
+Hypholoma_subviride	Hypholoma subviride	species	3NSKS	Hypholoma subviride	synonym	variant	medium	Strophariaceae	Agaricales	Agaricomycetes	Basidiomycota	Hypholoma subviride			0		no	yes
+Agrocybe_smithii	Agrocybe smithii	species	B86X	Agrocybe smithii	accepted	variant	high	Strophariaceae	Agaricales	Agaricomycetes	Basidiomycota	Agrocybe smithii			0		no	yes
+Agrocybe_firma_2244_H6043035	Agrocybe firma	species	B84Y	Agrocybe firma	accepted	variant	high	Strophariaceae	Agaricales	Agaricomycetes	Basidiomycota	Agrocybe firma		SH0176592.10FU	1		yes	yes
+Tulostoma_berteroanum_2090	Tulostoma berteroanum	species				higherrank						Tulostoma berteroanum			0		no	yes
+Tulostoma_macrocephala	Tulostoma macrocephala	species	59LFG	Tulostoma macrocephalum	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Tulostoma macrocephalum			0		no	yes
+Tulostoma_macrosporum_2100	Tulostoma macrosporum	species	59LFH	Tulostoma macrosporum	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Tulostoma macrosporum			0		no	yes
+Tulostoma_australianum_2091	Tulostoma australianum	species	7D9Q9	Tulostoma australianum	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Tulostoma australianum			0		no	yes
+Leucoagaricus_amanitoides	Leucoagaricus amanitoides	species	723RF	Leucoagaricus amanitoides	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Leucoagaricus amanitoides		SH0194174.10FU	1		yes	yes
+Morganella_subincarnata_G0072_NL5004	Morganella subincarnata	species	44D9V	Morganella subincarnata	synonym	variant	medium	Lycoperdaceae	Agaricales	Agaricomycetes	Basidiomycota	Morganella subincarnata			0		no	yes
+Lycoperdon_sp._G0027_NL5064	Lycoperdon	genus															no	yes
+Bovista_nigrescens	Bovista nigrescens	species	MRY2	Bovista nigrescens	accepted	variant	high	Lycoperdaceae	Agaricales	Agaricomycetes	Basidiomycota	Bovista nigrescens			0		no	yes
+Melanophyllum_haematospermum	Melanophyllum haematospermum	species	3Z9MZ	Melanophyllum haematospermum	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Melanophyllum haematospermum		SH0053537.10FU;SH0053546.10FU;SH0053566.10FU;SH0053579.10FU;SH0053590.10FU;SH0124166.10FU;SH0124187.10FU;SH0124194.10FU;SH0916121.10FU	9		yes	yes
+Lepiota_lilacea	Lepiota lilacea	species	6PD97	Lepiota lilacea	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Lepiota lilacea		SH0073293.10FU	1		yes	yes
+Lepiota_cristatoides	Lepiota cristatoides	species	6PDBF	Lepiota cristatoides	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Lepiota cristatoides		SH0073289.10FU	1		yes	yes
+Macrolepiota_procera	Macrolepiota procera	species	3X5NV	Macrolepiota procera	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Macrolepiota procera		SH0129733.10FU;SH0157807.10FU;SH0173927.10FU	3		yes	yes
+Disciseda_candida_G0770_NL2013	Disciseda candida	species	36SVD	Disciseda candida	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Disciseda candida		SH1012818.10FU;SH1397912.10FU	2		yes	yes
+Micropsalliota_rubrobrunnescens_var_tibiicystis	Micropsalliota rubrobrunnescens	species	73HSV	Micropsalliota rubrobrunnescens	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Micropsalliota rubrobrunnescens		SH0051894.10FU	1		yes	yes
+Leucoagaricus_meleagris	Leucoagaricus meleagris	species	6Q5G4	Leucoagaricus meleagris	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Leucoagaricus meleagris		SH0051804.10FU;SH1152919.10FU	2		yes	yes
+Leucoagaricus_viriditinctus	Leucoagaricus viriditinctus	species	6PTGQ	Leucoagaricus viriditinctus	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Leucoagaricus viriditinctus		SH0143521.10FU;SH0143522.10FU	2		yes	yes
+Leucoagaricus_sericifer	Leucoagaricus sericifer	species	6PTH8	Leucoagaricus sericifer	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Leucoagaricus sericifer		SH0173018.10FU	1		yes	yes
+Leucoagaricus_cinerascens	Leucoagaricus cinerascens	species	6PS2Z	Leucoagaricus cinerascens	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Leucoagaricus cinerascens		SH0060203.10FU	1		yes	yes
+Leucoagaricus_badhamii	Leucoagaricus badhamii	species	7243D	Leucoagaricus badhamii	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Leucoagaricus badhamii			0		no	yes
+Leucocoprinus_longistriatus	Leucocoprinus longistriatus	species	6Q586	Leucocoprinus longistriatus	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Leucocoprinus longistriatus			0		no	yes
+Leucoagaricus_nympharum	Leucoagaricus nympharum	species	6Q5FQ	Leucoagaricus nympharum	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Leucoagaricus nympharum		SH0825133.10FU;SH0825163.10FU	2		yes	yes
+Lepiota_ochraceoumbonata_G1054_Murhula_C	Lepiota ochraceoumbonata	species	6PCMW	Lepiota ochraceoumbonata	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Lepiota ochraceoumbonata			0		no	yes
+Leucoagaricus_americanus	Leucoagaricus americanus	species	6PRRG	Leucoagaricus americanus	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Leucoagaricus americanus		SH0133185.10FU;SH1152939.10FU	2		yes	yes
+Lepiota_furfuraceipes	Lepiota furfuraceipes	species	6PCVF	Lepiota furfuraceipes	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Lepiota furfuraceipes			0		no	yes
+Leucoagaricus_hortensis	Leucoagaricus hortensis	species	6Q5G7	Leucoagaricus hortensis	synonym	variant	medium	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Leucoagaricus hortensis			0		no	yes
+Heinemannomyces_splendidissima	Heinemannomyces splendidissima	species	6LGFF	Heinemannomyces splendidissimus	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Heinemannomyces splendidissimus		SH0143251.10FU	1		yes	yes
+Hymenagaricus_epipastus	Hymenagaricus epipastus	species	3NHKX	Hymenagaricus epipastus	synonym	variant	medium	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Hymenagaricus epipastus			0		no	yes
+Agaricus_moellerianus_G0138_NL2665	Agaricus moellerianus	species	65N82	Agaricus moellerianus	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Agaricus moellerianus		SH0757374.10FU	1		yes	yes
+Agaricus_blazei	Agaricus blazei	species	65LWH	Agaricus blazei	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Agaricus blazei		SH1082046.10FU	1		yes	yes
+Agaricus_albolutescens_G1793_DBGF024802	Agaricus albolutescens	species	65LPM	Agaricus albolutescens	accepted	variant	high	Agaricaceae	Agaricales	Agaricomycetes	Basidiomycota	Agaricus albolutescens			0		no	yes
+Jaapia_argillacea	Jaapia argillacea	species	3QHV8	Jaapia argillacea	accepted	variant	high	Jaapiaceae	Jaapiales	Agaricomycetes	Basidiomycota	Jaapia argillacea		SH0146068.10FU	1		yes	yes
+Gloeophyllum_subferrugineum	Gloeophyllum subferrugineum	species	3GBK9	Gloeophyllum subferrugineum	accepted	variant	high	Gloeophyllaceae	Gloeophyllales	Agaricomycetes	Basidiomycota	Gloeophyllum subferrugineum			0		no	yes
+Punctulariopsis_subglobispora	Punctulariopsis subglobispora	species	4QHRK	Punctulariopsis subglobispora	accepted	variant	high	Punctulariaceae	Corticiales	Agaricomycetes	Basidiomycota	Punctulariopsis subglobispora		SH0186149.10FU	1		yes	yes
+Marchandiopsis_quercicola	Marchandiopsis quercicola	species				higherrank						Marchandiopsis quercicola			0		no	yes
+Corticium_boreoroseum	Corticium boreoroseum	species	YJ8C	Corticium boreoroseum	accepted	variant	high	Corticiaceae	Corticiales	Agaricomycetes	Basidiomycota	Corticium boreoroseum		SH0186877.10FU	1		yes	yes
+Hydnellum_gracilipes	Hydnellum gracilipes	species	6MHHS	Hydnellum gracilipes	accepted	variant	high	Bankeraceae	Thelephorales	Agaricomycetes	Basidiomycota	Hydnellum gracilipes		SH0013737.10FU	1		yes	yes
+Hydnellum_caeruleum	Hydnellum caeruleum	species	3MZDL	Hydnellum caeruleum	accepted	variant	high	Bankeraceae	Thelephorales	Agaricomycetes	Basidiomycota	Hydnellum caeruleum		SH0102878.10FU;SH0124265.10FU;SH0124267.10FU	3		yes	yes
+Bankera_fuligineoalba	Bankera fuligineoalba	species	KKV5	Bankera fuligineoalba	synonym	variant	medium	Thelephoraceae	Thelephorales	Agaricomycetes	Basidiomycota	Bankera fuligineoalba			0		no	yes
+Phlebia_acerina	Phlebia acerina	species	76ZLN	Phlebia acerina	accepted	variant	high	Meruliaceae	Polyporales	Agaricomycetes	Basidiomycota	Phlebia acerina		SH1304997.10FU;SH1305009.10FU;SH1305021.10FU	3		yes	yes
+Hyphodontia_setulosa	Hyphodontia setulosa	species	6MQ2Z	Hyphodontia setulosa	synonym	variant	medium	Meruliaceae	Polyporales	Agaricomycetes	Basidiomycota	Hyphodontia setulosa		SH0120304.10FU	1		yes	yes
+Mycoacia_fuscoatra	Mycoacia fuscoatra	species	44VZ5	Mycoacia fuscoatra	accepted	variant	high	Meruliaceae	Polyporales	Agaricomycetes	Basidiomycota	Mycoacia fuscoatra		SH0120558.10FU	1		yes	yes
+Scopuloides_hydnoides	Scopuloides hydnoides	species	4VWKK	Scopuloides hydnoides	accepted	variant	high	Meruliaceae	Polyporales	Agaricomycetes	Basidiomycota	Scopuloides hydnoides		SH0099472.10FU;SH0099482.10FU;SH0099483.10FU;SH0099486.10FU;SH1236345.10FU	5		yes	yes
+Mycoacia_uda	Mycoacia uda	species	743VQ	Mycoacia uda	accepted	variant	high	Meruliaceae	Polyporales	Agaricomycetes	Basidiomycota	Mycoacia uda		SH0120546.10FU;SH0139751.10FU	2		yes	yes
+Hydnophlebia_omnivora	Hydnophlebia omnivora	species	3MZNC	Hydnophlebia omnivora	accepted	variant	high	Meruliaceae	Polyporales	Agaricomycetes	Basidiomycota	Hydnophlebia omnivora		SH0128920.10FU	1		yes	yes
+Terana_coerulea	Terana coerulea	species	55DG5	Terana coerulea	accepted	variant	high	Phanerochaetaceae	Polyporales	Agaricomycetes	Basidiomycota	Terana coerulea		SH0196473.10FU;SH0196492.10FU;SH0196495.10FU;SH0927456.10FU	4		yes	yes
+Phanerochaete_subceracea	Phanerochaete subceracea	species	4FSY6	Phanerochaete subceracea	accepted	variant	high	Phanerochaetaceae	Polyporales	Agaricomycetes	Basidiomycota	Phanerochaete subceracea		SH0081219.10FU;SH0081220.10FU	2		yes	yes
+Phanerochaete_carnosa	Phanerochaete carnosa	species	779BZ	Phanerochaete carnosa	accepted	variant	high	Phanerochaetaceae	Polyporales	Agaricomycetes	Basidiomycota	Phanerochaete carnosa		SH0196462.10FU	1		yes	yes
+Phanerochaete_burtii	Phanerochaete burtii	species	779BX	Phanerochaete burtii	accepted	variant	high	Phanerochaetaceae	Polyporales	Agaricomycetes	Basidiomycota	Phanerochaete burtii		SH0196525.10FU	1		yes	yes
+Ceriporia_spissa	Ceriporia spissa	species	SYFY	Ceriporia spissa	accepted	variant	high	Irpicaceae	Polyporales	Agaricomycetes	Basidiomycota	Ceriporia spissa		SH0099912.10FU;SH0099913.10FU;SH0165620.10FU;SH0187900.10FU;SH1354154.10FU	5		yes	yes
+Grifola_sordulenta	Grifola sordulenta	species	3HDVT	Grifola sordulenta	accepted	variant	high	Grifolaceae	Polyporales	Agaricomycetes	Basidiomycota	Grifola sordulenta		SH0022594.10FU;SH0762747.10FU	2		yes	yes
+Trametes_villosa	Trametes villosa	species	57XFC	Trametes villosa	accepted	variant	high	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Trametes villosa		SH1088163.10FU	1		yes	yes
+Trametes_ochracea	Trametes ochracea	species	57X8P	Trametes ochracea	accepted	variant	high	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Trametes ochracea		SH0141745.10FU;SH0214116.10FU	2		yes	yes
+Trametes_cubensis	Trametes cubensis	species	57X2G	Trametes cubensis	accepted	variant	high	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Trametes cubensis		SH0018606.10FU;SH0022300.10FU;SH0141741.10FU;SH1344945.10FU	4		yes	yes
+Trametes_cinnabarina	Trametes cinnabarina	species	57WZR	Trametes cinnabarina	accepted	variant	high	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Trametes cinnabarina		SH0022532.10FU	1		yes	yes
+Epithele_macarangae	Epithele macarangae	species	6FY52	Epithele macarangae	accepted	variant	high	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Epithele macarangae		SH0022549.10FU	1		yes	yes
+Polyporus_melanopus	Polyporus melanopus	species				higherrank						Polyporus melanopus		SH0023689.10FU	1		yes	yes
+Polyporus_tuberaster	Polyporus tuberaster	species	4LKGL	Polyporus tuberaster	accepted	variant	high	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Polyporus tuberaster		SH0022699.10FU	1		yes	yes
+Echinochaete_ruficeps	Echinochaete ruficeps	species	38GXF	Echinochaete ruficeps	accepted	variant	high	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Echinochaete ruficeps			0		no	yes
+Dichomitus_gunnii	Dichomitus gunnii	species				higherrank						Dichomitus gunnii			0		no	yes
+Polyporus_tricholoma	Polyporus tricholoma	species	4LKG4	Polyporus tricholoma	synonym	variant	medium	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Polyporus tricholoma		SH0136163.10FU;SH0136175.10FU;SH0136178.10FU;SH0186518.10FU;SH0933263.10FU;SH0933271.10FU	6		yes	yes
+Perenniporia_subacida	Perenniporia subacida	species	6V586	Perenniporia subacida	synonym	variant	medium	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Perenniporia subacida		SH0022600.10FU	1		yes	yes
+Perenniporiella_pendula	Perenniporiella pendula	species	77588	Perenniporiella pendula	accepted	variant	high	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Perenniporiella pendula		SH0022505.10FU	1		yes	yes
+Perenniporiella_chaquenia	Perenniporiella chaquenia	species	774VW	Perenniporiella chaquenia	accepted	variant	high	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Perenniporiella chaquenia		SH0022427.10FU	1		yes	yes
+Perenniporia_minor	Perenniporia minor	species	76T82	Perenniporia minor	synonym	variant	medium	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Perenniporia minor		SH0022719.10FU	1		yes	yes
+Ganoderma_tsugae	Ganoderma tsugae	species	3F9FZ	Ganoderma tsugae	accepted	variant	high	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Ganoderma tsugae			0		no	yes
+Ganoderma_australe	Ganoderma australe	species	3F96V	Ganoderma australe	accepted	variant	high	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Ganoderma australe		SH0022360.10FU;SH0022421.10FU;SH0022715.10FU;SH0209876.10FU;SH0210645.10FU;SH0762043.10FU;SH0762415.10FU;SH0762573.10FU;SH0762603.10FU;SH0762622.10FU;SH0762664.10FU;SH0762751.10FU	12		yes	yes
+Coriolopsis_aspera	Coriolopsis aspera	species	6B4SV	Coriolopsis aspera	synonym	variant	medium	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Coriolopsis aspera		SH0022491.10FU	1		yes	yes
+Neolentiporus_maculatissimus	Neolentiporus maculatissimus	species				higherrank						Neolentiporus maculatissimus			0		no	yes
+Laetiporus_sulphureus	Laetiporus sulphureus	species	6NSSX	Laetiporus sulphureus	accepted	variant	high	Laetiporaceae	Polyporales	Agaricomycetes	Basidiomycota	Laetiporus sulphureus		SH0082009.10FU;SH0133560.10FU;SH0133562.10FU;SH0133564.10FU;SH0133565.10FU;SH0133567.10FU;SH0929532.10FU;SH0929535.10FU;SH0929541.10FU;SH1294242.10FU;SH1294248.10FU;SH1294281.10FU	12		yes	yes
+Skeletocutis_subincarnata	Skeletocutis subincarnata	species	6YSF7	Skeletocutis subincarnata	accepted	variant	high	Incrustoporiaceae	Polyporales	Agaricomycetes	Basidiomycota	Skeletocutis subincarnata			0		no	yes
+Fibroporia_radiculosa	Fibroporia radiculosa	species	6HV72	Fibroporia radiculosa	accepted	variant	high	Fibroporiaceae	Polyporales	Agaricomycetes	Basidiomycota	Fibroporia radiculosa		SH0081993.10FU	1		yes	yes
+Antrodia_albobrunnea	Antrodia albobrunnea	species	F463	Antrodia albobrunnea	synonym	variant	medium	Fomitopsidaceae	Polyporales	Agaricomycetes	Basidiomycota	Antrodia albobrunnea		SH0073439.10FU	1		yes	yes
+Obba_rivulosa	Obba rivulosa	species	488WC	Obba rivulosa	accepted	variant	high	Gelatoporiaceae	Polyporales	Agaricomycetes	Basidiomycota	Obba rivulosa		SH1254594.10FU	1		yes	yes
+Ceriporiopsis_rivulosa	Ceriporiopsis rivulosa	species	SYJ4	Ceriporiopsis rivulosa	synonym	variant	medium	Gelatoporiaceae	Polyporales	Agaricomycetes	Basidiomycota	Ceriporiopsis rivulosa			0		no	yes
+Faerberia_carbonaria	Faerberia carbonaria	species	3DRJ6	Faerberia carbonaria	accepted	variant	high	Polyporaceae	Polyporales	Agaricomycetes	Basidiomycota	Faerberia carbonaria			0		no	yes
+Podoscypha_parvula	Podoscypha parvula	species	4KR9J	Podoscypha parvula	accepted	variant	high	Podoscyphaceae	Polyporales	Agaricomycetes	Basidiomycota	Podoscypha parvula		SH0088482.10FU;SH0206547.10FU	2		yes	yes
+Hypochnicium_michelii	Hypochnicium michelii	species	6N283	Hypochnicium michelii	accepted	variant	high	Meruliaceae	Polyporales	Agaricomycetes	Basidiomycota	Hypochnicium michelii			0		no	yes
+Nigroporus_vinosus	Nigroporus vinosus	species	6RXY2	Nigroporus vinosus	accepted	variant	high	Steccherinaceae	Polyporales	Agaricomycetes	Basidiomycota	Nigroporus vinosus		SH0021732.10FU;SH1087355.10FU	2		yes	yes
+Antrodiella_romellii	Antrodiella romellii	species	F4CX	Antrodiella romellii	accepted	variant	high	Steccherinaceae	Polyporales	Agaricomycetes	Basidiomycota	Antrodiella romellii		SH0937971.10FU	1		yes	yes
+Albatrellus_henanensis	Albatrellus henanensis	species	BFLV	Albatrellus henanensis	accepted	variant	high	Albatrellaceae	Russulales	Agaricomycetes	Basidiomycota	Albatrellus henanensis			0		no	yes
+Hericium_coralloides	Hericium coralloides	species	3KYXR	Hericium coralloides	accepted	variant	high	Hericiaceae	Russulales	Agaricomycetes	Basidiomycota	Hericium coralloides		SH0054327.10FU;SH0205981.10FU;SH0816528.10FU;SH0816531.10FU;SH0816535.10FU	5		yes	yes
+Hericium_americanum	Hericium americanum	species	3KYXF	Hericium americanum	accepted	variant	high	Hericiaceae	Russulales	Agaricomycetes	Basidiomycota	Hericium americanum			0		no	yes
+Lentinellus_castoreus	Lentinellus castoreus	species	3T5JP	Lentinellus castoreus	accepted	variant	high	Auriscalpiaceae	Russulales	Agaricomycetes	Basidiomycota	Lentinellus castoreus		SH0097690.10FU;SH0097695.10FU;SH0097698.10FU	3		yes	yes
+Lactarius_spinosulus	Lactarius spinosulus	species	6NSPN	Lactarius spinosulus	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Lactarius spinosulus		SH1332958.10FU	1		yes	yes
+Lactarius_quietus	Lactarius quietus	species	6NT22	Lactarius quietus	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Lactarius quietus		SH0154932.10FU	1		yes	yes
+Lactarius_sphagneti	Lactarius sphagneti	species	3RS98	Lactarius sphagneti	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Lactarius sphagneti		SH1333325.10FU	1		yes	yes
+Lactarius_helvus	Lactarius helvus	species	3RRVN	Lactarius helvus	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Lactarius helvus		SH0155043.10FU	1		yes	yes
+Lactarius_chrysorrheus	Lactarius chrysorrheus	species	3RRQ8	Lactarius chrysorrheus	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Lactarius chrysorrheus		SH0155015.10FU;SH0960822.10FU;SH0960944.10FU;SH0961005.10FU	4		yes	yes
+Lactarius_picinus	Lactarius picinus	species	3RS4T	Lactarius picinus	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Lactarius picinus		SH0854852.10FU;SH0854877.10FU	2		yes	yes
+Lactarius_lignyotellus	Lactarius lignyotellus	species	3RRY8	Lactarius lignyotellus	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Lactarius lignyotellus			0		no	yes
+Lactarius_echinellus	Lactarius echinellus	species	3RRSX	Lactarius echinellus	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Lactarius echinellus		SH0080484.10FU	1		yes	yes
+Lactarius_crassiusculus	Lactarius crassiusculus	species	3RRRD	Lactarius crassiusculus	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Lactarius crassiusculus		SH0854926.10FU	1		yes	yes
+Lactarius_baliophaeus	Lactarius baliophaeus	species	3RRN7	Lactarius baliophaeus	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Lactarius baliophaeus		SH0080503.10FU	1		yes	yes
+Russula_campinensis	Russula campinensis	species	4TRQ8	Russula campinensis	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Russula campinensis			0		no	yes
+Lactifluus_inversus	Lactifluus inversus	species	3RSHN	Lactifluus inversus	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Lactifluus inversus		SH0004093.10FU	1		yes	yes
+Lactifluus_glaucescens	Lactifluus glaucescens	species	3RSGZ	Lactifluus glaucescens	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Lactifluus glaucescens		SH0001783.10FU;SH0001788.10FU;SH0147435.10FU;SH0147440.10FU	4		yes	yes
+Russula_subnigricans	Russula subnigricans	species	4TSRK	Russula subnigricans	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Russula subnigricans		SH0018185.10FU;SH0018199.10FU;SH0018219.10FU;SH0018239.10FU;SH0018264.10FU;SH0018267.10FU	6		yes	yes
+Russula_dissimulans	Russula dissimulans	species	4TRV3	Russula dissimulans	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Russula dissimulans		SH0756214.10FU;SH1080988.10FU;SH1081012.10FU	3		yes	yes
+Russula_violacea	Russula violacea	species	4TSVX	Russula violacea	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Russula violacea		SH0956392.10FU	1		yes	yes
+Russula_lepida	Russula lepida	species	4TS64	Russula lepida	synonym	variant	medium	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Russula lepida			0		no	yes
+Russula_xerampelina	Russula xerampelina	species	4TSX8	Russula xerampelina	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Russula xerampelina		SH0152252.10FU;SH0152264.10FU;SH0956852.10FU;SH1327952.10FU;SH1327967.10FU	5		yes	yes
+Russula_affsapinea	Russula affsapinea	species				higherrank						Russula affsapinea			0		no	yes
+Russula_eburneoareolata	Russula eburneoareolata	species	4TRVJ	Russula eburneoareolata	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Russula eburneoareolata			0		no	yes
+Russula_bella	Russula bella	species	4TRNF	Russula bella	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Russula bella			0		no	yes
+Russula_foetens	Russula foetens	species	4TRXM	Russula foetens	accepted	variant	high	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Russula foetens		SH0054806.10FU;SH0054821.10FU;SH0054961.10FU;SH0817420.10FU;SH1158807.10FU;SH1158824.10FU;SH1158837.10FU;SH1159015.10FU;SH1159062.10FU	9		yes	yes
+Gymnomyces_pallidus	Gymnomyces pallidus	species	3HSWD	Gymnomyces pallidus	synonym	variant	medium	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Gymnomyces pallidus			0		no	yes
+Gloeocystidiellum_aculeatum	Gloeocystidiellum aculeatum	species	3GBC4	Gloeocystidiellum aculeatum	synonym	variant	medium	Russulaceae	Russulales	Agaricomycetes	Basidiomycota	Gloeocystidiellum aculeatum			0		no	yes
+Peniophora_cinerea	Peniophora cinerea	species	76KJQ	Peniophora cinerea	accepted	variant	high	Peniophoraceae	Russulales	Agaricomycetes	Basidiomycota	Peniophora cinerea		SH0003672.10FU;SH1054312.10FU	2		yes	yes
+Amylostereum_chailletii	Amylostereum chailletii	species	D9CR	Amylostereum chailletii	accepted	variant	high	Echinodontiaceae	Russulales	Agaricomycetes	Basidiomycota	Amylostereum chailletii		SH0957723.10FU;SH1328964.10FU	2		yes	yes
+Xenasma_rimicola	Xenasma rimicola	species	5C8ZZ	Xenasma rimicola	accepted	variant	high	Xenasmataceae	Russulales	Agaricomycetes	Basidiomycota	Xenasma rimicola		SH0013681.10FU;SH0935090.10FU	2		yes	yes
+Laeticutis_cristata	Laeticutis cristata	species	3RV5V	Laeticutis cristata	accepted	variant	high		Russulales	Agaricomycetes	Basidiomycota	Laeticutis cristata			0		no	yes
+Acanthobasidium_phragmitis	Acanthobasidium phragmitis	species	64CR6	Acanthobasidium phragmitis	accepted	variant	high	Stereaceae	Russulales	Agaricomycetes	Basidiomycota	Acanthobasidium phragmitis			0		no	yes
+30_EU625994_Serendipita_sp_MAFF305827	Serendipita	genus															no	yes
+2_DQ520103_Craterocolla_cerasi	Craterocolla cerasi	species	Z8Z2	Craterocolla cerasi	synonym	variant	medium	Sebacinaceae	Sebacinales	Agaricomycetes	Basidiomycota	Craterocolla cerasi			0		no	yes
+16_JQ665490_Sebacina_epigaea	Sebacina epigaea	species	4W79H	Sebacina epigaea	accepted	variant	high	Sebacinaceae	Sebacinales	Agaricomycetes	Basidiomycota	Sebacina epigaea		SH0933691.10FU;SH1299297.10FU;SH1299591.10FU;SH1299969.10FU;SH1300132.10FU	5		yes	yes
+12_AY393696_Sebacina_ocreatum	Sebacina ocreatum	species	6XZNV	Sebacina ocreata	accepted	variant	high	Sebacinaceae	Sebacinales	Agaricomycetes	Basidiomycota	Sebacina ocreata			0		no	yes

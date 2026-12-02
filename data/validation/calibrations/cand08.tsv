@@ -1,2 +1,2 @@
-calibration	prior	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
-Epeolina+Thalestriina.prior	LogNormal(M=3.5, S=0.1, offset=0.0)	27.22	40.29	29.72	72	Epeolus;Triepeolus	Doeringiella;Pseudepeolus;Rhinepeolus	genus	23.54	23.1554	23.9165	3	3	no	6.18	
+calibration	prior	window_kind	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
+Epeolina+Thalestriina.prior	LogNormal(M=3.5, S=0.1, offset=0.0)	two-sided	27.22	40.29	29.72	72	Epeolus;Triepeolus	Doeringiella;Pseudepeolus;Rhinepeolus	genus	23.54	23.1554	23.9165	3	3	no	6.18	

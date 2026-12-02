@@ -101,6 +101,41 @@ def lathrobium(label):
     return binomial(tokens)
 
 
+def strict(label):
+    """generic(), but undescribed taxa stay at genus: an epithet that is not plain lower-case letters
+    ('Pseliastis_PhebaliumAusWA') or a placeholder genus ('genus13_MelaleucaAusSA') is not a species.
+    Subspecies joined with a dot ('vivipara.capensis') keep the species part."""
+    tokens = [t for t in label.split('_') if t and not VOUCHER.match(t)]
+    if not tokens or re.match(r'(?i)genus\d', tokens[0]) or re.search(r'[A-Z]', tokens[0][1:]):
+        return '', 'unparsed'  # placeholder genera and sample codes ('INSfrgTBBRAAPEI')
+    if len(tokens) > 1:
+        tokens[1] = tokens[1].split('.')[0]
+        if re.fullmatch(r'[a-z][A-Za-z]*', tokens[1]):
+            tokens[1] = tokens[1].lower()  # stray capitals: 'substrangulATA'
+        elif not OPEN_NAME.match(tokens[1]):
+            return _cap(tokens[0]), 'genus'
+    return binomial(tokens)
+
+
+def after_family(label):
+    """'OD81_Synlestidae_Synlestes_weyersii', 'Keroplatidae_Macrocera_sp_T_decont': the binomial
+    follows the first token ending in -idae; labels without one are read by strict()."""
+    tokens = label.split('_')
+    for i, tok in enumerate(tokens):
+        if tok.endswith('idae') and tok[:1].isupper():
+            return strict('_'.join(tokens[i + 1:i + 3]))
+    return strict(label)
+
+
+def cicada(label):
+    """'I7059_Cicadidae_Cicadettinae_Lamotialnini_Tryella_willsi_Australia': voucher, family,
+    subfamily, tribe, genus, epithet, country."""
+    tokens = label.split('_')
+    if len(tokens) < 6:
+        return strict(label)
+    return strict(f'{tokens[-3]}_{tokens[-2]}')
+
+
 def table(path, key_col, name_col, pad=None):
     rows = {}
     with open(path, encoding='utf-8', errors='replace') as fh:
@@ -132,6 +167,32 @@ def coded(path, key_col, name_col, pad=None):
     return parse
 
 
+def joined(key_tree, key_schema='nexus-utree'):
+    """Tips that run genus and epithet together ('Byturusochraceus'), keyed by a second tree of the
+    same study whose tips keep the epithet apart ('Cle_Byt_ochraceus'): the epithet is the last token,
+    the genus the rest of the joined label."""
+    key = {}
+
+    def parse(label):
+        if not key:
+            for k in tips(TREES_DIR / key_tree, key_schema):
+                parts = k.split('_')
+                if len(parts) < 3:
+                    continue
+                key.setdefault(parts[-1].lower().rstrip('.'), []).append(parts[1].lower())
+        base = label.rstrip('.')
+        low = base.lower()
+        if low.endswith('sp'):
+            return _cap(base[:-2]), 'genus'
+        for ep in sorted(key, key=len, reverse=True):
+            if low.endswith(ep) and len(low) > len(ep):
+                genus = label[:len(label) - len(ep)]
+                if any(genus.lower().startswith(a) for a in key[ep]):
+                    return f'{_cap(genus)} {ep}', 'species'
+        return '', 'unparsed'
+    return parse
+
+
 def vespid_pad(code):
     m = re.fullmatch(r'G(\d+)', code)
     return f'G{int(m.group(1)):02d}' if m else code
@@ -147,6 +208,13 @@ FUNGAL_PHYLA = {'Ascomycota', 'Basidiomycota', 'Mucoromycota', 'Glomeromycota', 
                 'Microsporidia', 'Aphelidiomycota'}
 
 
+NERIOIDEA = {'Micropezidae', 'Neriidae', 'Cypselosomatidae', 'Pseudopomyzidae'}
+BIBIONOMORPHA = {'Bibionidae', 'Sciaridae', 'Mycetophilidae', 'Keroplatidae', 'Bolitophilidae', 'Diadocidiidae',
+                 'Ditomyiidae', 'Lygistorrhinidae', 'Rangomaramidae', 'Cecidomyiidae', 'Hesperinidae', 'Pachyneuridae',
+                 'Anisopodidae', 'Scatopsidae', 'Canthyloscelidae', 'Perissommatidae'}
+PARANEOPTERA = {'Hemiptera', 'Thysanoptera', 'Psocodea', 'Psocoptera', 'Phthiraptera'}
+
+
 def _genus(row):
     return (row['name'] or '').split(' ')[0]
 
@@ -160,6 +228,24 @@ INGROUP = {
     'cand16': lambda r: r['col_order'] not in ('Beryciformes', 'Holocentriformes'),
     'cand17': lambda r: _genus(r) != 'Hepsetus',
     'cand21': ('clade', lambda r: r['col_phylum'] in FUNGAL_PHYLA),
+    'cand29': lambda r: '_Cicadidae_' in r['tip'],
+    'cand30': ('clade', lambda r: r['col_order'] in PARANEOPTERA),
+    'cand31': ('clade', lambda r: r['col_family'] == 'Atyidae'),
+    'cand33': ('clade', lambda r: r['col_order'] == 'Odonata'),
+    'cand35': ('clade', lambda r: r['col_order'] in ('Crassiclitellata', 'Opisthopora')),
+    'cand37': ('clade', lambda r: r['col_class'] == 'Ophiuroidea'),
+    'cand39': ('clade', lambda r: r['col_order'] == 'Scorpiones'),
+    'cand40': ('clade', lambda r: r['col_order'] == 'Orthoptera'),
+    'cand41': ('clade', lambda r: r['col_order'] in ('Phasmida', 'Phasmatodea')),
+    'cand42': ('clade', lambda r: r['col_order'] == 'Mantodea'),
+    'cand43': ('clade', lambda r: r['col_family'] in NERIOIDEA),
+    'cand44': ('clade', lambda r: r['col_family'] in BIBIONOMORPHA),
+    'cand45': ('clade', lambda r: r['col_family'] == 'Sphingidae'),
+    'cand46': ('clade', lambda r: r['col_family'] == 'Heliozelidae'),
+    'cand48': ('clade', lambda r: r['col_family'] == 'Lucanidae'),
+    'cand50': ('clade', lambda r: r['col_family'] == 'Agamidae'),
+    'cand52': ('clade', lambda r: r['col_phylum'] in FUNGAL_PHYLA),
+    'cand53': ('clade', lambda r: r['col_class'] == 'Agaricomycetes'),
 }
 
 
@@ -179,6 +265,49 @@ TREES = {
                    context={'order': 'Characiformes'}, parse=generic),
     'cand21': dict(tree='cand21/default.timetree.tree.combined', schema='nexus', marker='ITS', kingdom='Fungi',
                    context={}, parse=coded('cand21/short_toFull_speciesNames.tsv', 1, 0)),
+    # repository scan (2 December 2026)
+    'cand29': dict(tree=[f'cand29/{s}.tree' for s in ('backbone_div_fbd', 'cicadettinae', 'other_cicadinae',
+                                                      'tacuini', 'tettigomyiinae', 'tibicininae')],
+                   schema='nexus', marker='COI', kingdom='Animalia',
+                   context={'family': 'Cicadidae', 'order': 'Hemiptera'}, parse=cicada),
+    'cand30': dict(tree='cand30/Acer_FigTree_Long.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
+                   context={'class': 'Insecta'}, parse=strict),
+    'cand31': dict(tree='cand31/BI_reduced90.tre', schema='nexus', marker='COI', kingdom='Animalia',
+                   context={'order': 'Decapoda'}, parse=strict),
+    'cand33': dict(tree='cand33/FigTree_DivergenceTimes.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
+                   context={'class': 'Insecta'}, parse=after_family),
+    'cand35': dict(tree='cand35/75-noHap-allsites-chain1.chronogram.tre', schema='newick', marker='COI',
+                   kingdom='Animalia', context={'class': 'Clitellata'}, parse=strict),
+    'cand37': dict(tree='cand37/Ophiojura_79taxa_BEAST_MCCtree.tre', schema='nexus', marker='COI',
+                   kingdom='Animalia', context={'class': 'Ophiuroidea'}, parse=strict),
+    'cand39': dict(tree='cand39/mcmc_correlated.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
+                   context={'class': 'Arachnida'}, parse=strict),
+    'cand40': dict(tree='cand40/FigTree_C80_run1.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
+                   context={'class': 'Insecta'}, parse=strict),
+    'cand41': dict(tree='cand41/Phas_beast.61.all.me.reduced.tre', schema='nexus', marker='COI', kingdom='Animalia',
+                   context={'class': 'Insecta'}, parse=strict),
+    'cand42': dict(tree='cand42/dating_analyses_1.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
+                   context={'class': 'Insecta'}, parse=strict),
+    'cand43': dict(tree='cand43/NER_TIME_output.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
+                   context={'order': 'Diptera'}, parse=strict),
+    'cand44': dict(tree='cand44/FigTree_AA_BSS1.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
+                   context={'order': 'Diptera'}, parse=after_family),
+    'cand45': dict(tree='cand45/mcmctree_dated_tree_tips_renamed.tre', schema='nexus-utree', marker='COI',
+                   kingdom='Animalia', context={'order': 'Lepidoptera'}, parse=strict),
+    'cand46': dict(tree='cand46/mcmctree_nt123_125M.nex', schema='nexus-utree', marker='COI', kingdom='Animalia',
+                   context={'order': 'Lepidoptera'}, parse=strict),
+    'cand47': dict(tree='cand47/UCE-50-best-CP_MCC_tree.tre', schema='nexus', marker='COI', kingdom='Animalia',
+                   context={'family': 'Formicidae'}, parse=strict),
+    'cand48': dict(tree='cand48/FigTree.skewnormal.01.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
+                   context={'order': 'Coleoptera'}, parse=strict),
+    'cand49': dict(tree='cand49/Cucujiformia_134tips_dated_tree_Ma.nwk', schema='newick', marker='COI',
+                   kingdom='Animalia', context={'order': 'Coleoptera'}, parse=joined('cand49/FigTree_run1.tre')),
+    'cand50': dict(tree='cand50/50RELEC_50UCE_BEAST2_50mil_10burn.tre', schema='nexus', marker='COI',
+                   kingdom='Animalia', context={'order': 'Squamata'}, parse=strict),
+    'cand52': dict(tree='cand52/Lutzoni_fungi_timetree.nex', schema='nexus', marker='ITS', kingdom='Fungi',
+                   context={}, parse=strict),
+    'cand53': dict(tree='cand53/fb_8.chain_sample.chronogram', schema='newick', marker='ITS', kingdom='Fungi',
+                   context={'class': 'Agaricomycetes'}, parse=strict),
 }
 
 COLUMNS = ('tip', 'name', 'name_rank', 'col_id', 'col_name', 'col_status', 'col_match_type', 'col_confidence',
@@ -186,12 +315,24 @@ COLUMNS = ('tip', 'name', 'name_rank', 'col_id', 'col_name', 'col_status', 'col_
            'n_records', 'mapped', 'ingroup')
 
 
-def tips(path, schema):
+def read_tree(path, schema):
+    """A dendropy tree; MCMCTree's 'UTREE 1 =' files with '[&95%...]' annotations are read as bare newick."""
     text = Path(path).read_text(errors='replace')
     if schema == 'nexus-utree':
-        text, schema = re.sub(r'\bUTREE\b', 'TREE', text), 'nexus'
-    tree = dendropy.Tree.get(data=text, schema=schema, preserve_underscores=True)
-    return [leaf.taxon.label for leaf in tree.leaf_nodes()]
+        clean = re.sub(r'\[[^\]]*\]', '', text)
+        m = re.search(r'\(.*\)\s*(?::\s*[0-9.eE+-]+)?\s*;', clean, re.S)
+        return dendropy.Tree.get(data=m.group(0), schema='newick', preserve_underscores=True)
+    return dendropy.Tree.get(data=text, schema=schema, preserve_underscores=True)
+
+
+def tips(path, schema):
+    """Tip labels of one tree, or of several (a list of paths), in order and without repeats."""
+    paths = path if isinstance(path, list) else [path]
+    seen = {}
+    for p in paths:
+        for leaf in read_tree(p, schema).leaf_nodes():
+            seen.setdefault(leaf.taxon.label, None)
+    return list(seen)
 
 
 class Gbif:
@@ -313,8 +454,13 @@ class BcdmBins:
         return sorted(counts.items(), key=lambda x: (-x[1], x[0])), ['bcdm']
 
 
+def _paths(base, spec):
+    t = spec['tree']
+    return [base / 'trees' / x for x in t] if isinstance(t, list) else base / 'trees' / t
+
+
 def map_tree(cid, spec, base, clb, gbif, bins_source):
-    labels = tips(base / 'trees' / spec['tree'], spec['schema'])
+    labels = tips(_paths(base, spec), spec['schema'])
     spec['parse'](labels[0])  # load any code table before the threads start
 
     def resolve(label):
@@ -365,13 +511,16 @@ def map_tree(cid, spec, base, clb, gbif, bins_source):
         rows = list(pool.map(units, rows))
     rule = INGROUP.get(cid, lambda r: True)
     if isinstance(rule, tuple):
-        text = (base / 'trees' / spec['tree']).read_text(errors='replace')
-        schema = spec['schema']
-        if schema == 'nexus-utree':
-            text, schema = re.sub(r'\bUTREE\b', 'TREE', text), 'nexus'
-        tree = dendropy.Tree.get(data=text, schema=schema, preserve_underscores=True)
-        core = [r['tip'] for r in rows if rule[1](r)]
-        clade = {lf.taxon.label for lf in tree.mrca(taxon_labels=core).leaf_iter()} if len(core) > 1 else set(core)
+        clade = set()
+        paths = _paths(base, spec)
+        for p in (paths if isinstance(paths, list) else [paths]):
+            tree = read_tree(p, spec['schema'])
+            present = {lf.taxon.label for lf in tree.leaf_nodes()}
+            core = [r['tip'] for r in rows if rule[1](r) and r['tip'] in present]
+            if len(core) > 1:
+                clade |= {lf.taxon.label for lf in tree.mrca(taxon_labels=core).leaf_iter()}
+            else:
+                clade |= set(core)
         for r in rows:
             r['ingroup'] = 'yes' if r['tip'] in clade else 'no'
     else:
@@ -399,7 +548,7 @@ def main():
         for cid, spec in chosen.items():
             if spec['marker'] != 'COI':
                 continue
-            for label in tips(base / 'trees' / spec['tree'], spec['schema']):
+            for label in tips(_paths(base, spec), spec['schema']):
                 name, rank = spec['parse'](label)
                 if rank == 'species':
                     wanted.add(name)

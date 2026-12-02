@@ -1,0 +1,161 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+I16238_Cicadidae_Cicadinae_Antankariini_Antankaria_madagascariensis_Madagascar	Antankaria madagascariensis	species	679LZ	Antankaria madagascariensis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Antankaria madagascariensis	4777668		0	0	no	yes
+I7030_Cicadidae_Cicadinae_Platypleurini_Platypleura_stridula_S.Africa	Platypleura stridula	species	4JW2L	Platypleura stridula	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Platypleura stridula			0	0	no	yes
+I7032_Cicadidae_Cicadinae_Platypleurini_Dyticopycna_semiclara_S.Africa	Dyticopycna semiclara	species	8JS3G	Dyticopycna semiclara	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Dyticopycna semiclara	11016770	BOLD:ACD5085(2)	1	2	yes	yes
+I9980_Cicadidae_Cicadinae_Tamasini_Tamasa_tristigma_Australia	Tamasa tristigma	species	54MHG	Tamasa tristigma	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Tamasa tristigma	4778353	BOLD:AAV6150(110)	1	110	yes	yes
+I6985_Cicadidae_Cicadinae_Cicadini_Cicada_orni_Greece	Cicada orni	species	V629	Cicada orni	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Cicada orni	1682542	BOLD:AAM8938(9);BOLD:AGN3034(1)	2	10	yes	yes
+I6972_Cicadidae_Cicadinae_Fidicinini_Beameria_venosa_USA	Beameria venosa	species	L5B6	Beameria venosa	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Beameria venosa	4778831	BOLD:ABX3683(3)	1	3	yes	yes
+I7089_Cicadidae_Cicadinae_Zammarini_Zammara_tympanum_Brazil	Zammara tympanum	species	5CVV4	Zammara tympanum	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Zammara tympanum	4576559		0	0	no	yes
+I6997_Cicadidae_Cicadinae_Durangonini_Durangona_tigrina_Ecuador	Durangona tigrina	species	383NP	Durangona tigrina	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Durangona tigrina	4770612	BOLD:ADU3074(1)	1	1	yes	yes
+I9982_Cicadidae_Cicadinae_Tacuini_Megatibicen_resonans_USA	Megatibicen resonans	species	3YZSQ	Megatibicen resonans	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Megatibicen resonans	9260229	BOLD:ADT3462(1)	1	1	yes	yes
+I9991_Cicadidae_Cicadinae_Tacuini_Chremistica_ribhoi_India	Chremistica ribhoi	species	5YFCQ	Chremistica ribhoi	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Chremistica ribhoi	4778218	BOLD:ADS1212(1)	1	1	yes	yes
+I7017_Cicadidae_Tettigomyiinae_Ydiellini_Maroboduus_fractus_Ghana	Maroboduus fractus	species	3Y85Z	Maroboduus fractus	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Maroboduus fractus	4772335		0	0	no	yes
+I7041_Cicadidae_Tettigomyiinae_Tettigomyiini_Stagira_sp	Tettigomyiini	genus															no	yes
+I6851_Cicadidae_Cicadettinae_Lamotialnini_Magicicada_cassini_USA	Magicicada cassini	species	735J9	Magicicada cassini	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Magicicada cassini	4778821	BOLD:AAG3595(1)	1	1	yes	yes
+I6987_Cicadidae_Cicadettinae_Cicadatrini_Cicadatra_atra_Greece	Cicadatra atra	species	V6G4	Cicadatra atra	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Cicadatra atra	4407749	BOLD:AAM8937(5)	1	5	yes	yes
+I6977_Cicadidae_Cicadettinae_Chlorocystini_Chlorocysta_suffusa_Australia	Chlorocysta suffusa	species	5XY5P	Chlorocysta suffusa	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Chlorocysta suffusa	4778365		0	0	no	yes
+I9973_Cicadidae_Cicadettinae_Cicadettini_Kikihia_scutellaris_NZ	Kikihia scutellaris	species	3R7KZ	Kikihia scutellaris	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Kikihia scutellaris	2078662		0	0	no	yes
+I6875_Cicadidae_Tibicininae_Platypediini_Platypedia_putnami_USA	Platypedia putnami	species	4JVFZ	Platypedia putnami	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Platypedia putnami	4778461	BOLD:ACD9853(2)	1	2	yes	yes
+I7054_Cicadidae_Tibicininae_Tibicinini_Tibicina_haematodes_Greece	Tibicina haematodes	species	56V2M	Tibicina haematodes	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Tibicina haematodes	5431363	BOLD:AGU6855(2);BOLD:AGK1826(1)	2	3	yes	yes
+PL623_Cicadidae_Derotettiginae_Derotettigini_Derotettix_mendosensis_Argentina	Derotettix mendosensis	species	34YQ4	Derotettix mendosensis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Derotettix mendosensis	4784258	BOLD:ADU0354(2)	1	2	yes	yes
+I6881_Tettigarctidae_Tettigarctinae_Tettigarctini_Tettigarcta_tomentosa_Australia	Tettigarcta tomentosa	species	7C68P	Tettigarcta tomentosa	accepted	variant	high	Tettigarctidae	Hemiptera	Insecta	Arthropoda	Tettigarcta tomentosa	4780788	BOLD:ABA1323(2)	1	2	yes	no
+I16171_Cicadidae_Cicadettinae_Lamotialnini_Monomatapa_matoposa_Malawi	Monomatapa matoposa	species	73P7T	Monomatapa matoposa	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Monomatapa matoposa	4774730		0	0	no	yes
+I16173_Cicadidae_Cicadettinae_Lamotialnini_Trismarcha_sp._Togo	Trismarcha	genus															no	yes
+I31404_Cicadidae_Cicadettinae_UNKNOWN_nr.Trismarcha_sp.Ghana_Ghana		unparsed															no	yes
+I6967_Cicadidae_Cicadettinae_Lamotialnini_Allobroma_kedenburgi_Malaysia	Allobroma kedenburgi	species	BV5M	Allobroma kedenburgi	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Allobroma kedenburgi	8183818	BOLD:AGN9048(1)	1	1	yes	yes
+I16182_Cicadidae_Cicadettinae_Lamotialnini_Abricta_brunnea_Mauritius	Abricta brunnea	species	63ZWY	Abricta brunnea	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Abricta brunnea	4778323		0	0	no	yes
+I28107_Cicadidae_Cicadettinae_Lamotialnini_Magicicada_tredecim_USA	Magicicada tredecim	species	3XGVJ	Magicicada tredecim	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Magicicada tredecim	4778821	BOLD:ACV8014(14)	1	14	yes	yes
+I28109_Cicadidae_Cicadettinae_Lamotialnini_Magicicada_septendecim_USA	Magicicada septendecim	species	3XGV3	Magicicada septendecim	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Magicicada septendecim	4778821	BOLD:ADT5014(3)	1	3	yes	yes
+I7059_Cicadidae_Cicadettinae_Lamotialnini_Tryella_willsi_Australia	Tryella willsi	species	7D9ZW	Tryella willsi	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Tryella willsi	4778707	BOLD:AGK1187(1)	1	1	yes	yes
+I32059_Cicadidae_Cicadettinae_Lamotialnini_Brevialavenosa_sp.2_Brazil	Brevialavenosa	genus															no	yes
+I32065_Cicadidae_Cicadettinae_Lamotialnini_Brevialavenosa_sp.1_Brazil	Brevialavenosa	genus															no	yes
+I31442_Cicadidae_Cicadettinae_Lamotialnini_Panka_lungunca_Iv.Coast	Panka lungunca	species	75MKV	Panka lungunca	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Panka lungunca	4773015		0	0	no	yes
+I31438_Cicadidae_Cicadettinae_Parnisini_Taipinga_nigricans_S.Africa	Taipinga nigricans	species	7BHRV	Taipinga nigricans	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Taipinga nigricans	4778361		0	0	no	yes
+I31406_Cicadidae_Cicadettinae_Carinetini_Herrera_sp._Argentina	Herrera	genus															no	yes
+I6865_Cicadidae_Cicadettinae_Carinetini_Carineta_diardi_Brazil	Carineta diardi	species	RDD9	Carineta diardi	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Carineta diardi	3265846	BOLD:AGN5728(1)	1	1	yes	yes
+I7048_Cicadidae_Cicadettinae_Taphurini_Taphura_sp._Peru	Taphura	genus															no	yes
+I7021_Cicadidae_Cicadettinae_Nelcyndanini_Nelcyndana_sp._Malaysia	Nelcyndana	genus															no	yes
+I31399_Cicadidae_Cicadettinae_Cicadatrini_Klapperichicen_sp._Pakistan	Klapperichicen	genus															no	yes
+I7019_Cicadidae_Cicadettinae_Cicadatrini_Mogannia_hebes_Taiwan	Mogannia hebes	species	6RMN7	Mogannia hebes	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Mogannia hebes	4778849	BOLD:AAX4589(6);BOLD:AGN9921(3);BOLD:AGN9924(2)	3	11	yes	yes
+I7027_Cicadidae_Cicadettinae_Pagiphorini_Pagiphora_annulata_Turkey	Pagiphora annulata	species	4BZGV	Pagiphora annulata	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Pagiphora annulata	4406860	BOLD:AGN3001(3)	1	3	yes	yes
+I7012_Cicadidae_Cicadettinae_Katoini_Katoa_sp._Vietnam	Katoa	genus															no	yes
+I16185_Cicadidae_Cicadettinae_Chlorocystini_Fractuosella_breoni_Reunion	Fractuosella breoni	species	6JK38	Fractuosella breoni	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Fractuosella breoni	4780521		0	0	no	yes
+I31418_Cicadidae_UNKNOWN_UNKNOWN_nr.Zouga_sp._S.Africa		unparsed															no	yes
+I7065_Cicadidae_Cicadettinae_Parnisini_Zouga_sp._S.Africa	Zouga	genus															no	yes
+I31425_Cicadidae_Cicadettinae_Parnisini_Calopsaltria_sp._S.Africa	Calopsaltria	genus															no	yes
+I31405_Cicadidae_Cicadettinae_Parnisini_Calyria_sp._Ecuador	Calyria	genus															no	yes
+I7029_Cicadidae_Cicadettinae_Parnisini_Parnisa_sp._Argentina	Parnisa	genus															no	yes
+I32061_Cicadidae_Cicadettinae_Parnisini_Prunasis_sp._Brazil	Prunasis	genus															no	yes
+I32070_Cicadidae_Cicadettinae_Parnisini_Parnisa_sp.1_Brazil	Parnisa	genus															no	yes
+I32071_Cicadidae_Cicadettinae_Parnisini_Parnisa_sp.2_Brazil	Parnisa	genus															no	yes
+I32072_Cicadidae_Cicadettinae_Parnisini_Parnisa_sp.3_Brazil	Parnisa	genus															no	yes
+I31414_Cicadidae_Cicadettinae_UNKNOWN_nr.Decebalus_sp.Mad_Madagascar		unparsed															no	yes
+I16186_Cicadidae_Cicadettinae_Prasiini_Lembeja_paradoxa_Australia	Lembeja paradoxa	species	6P8P9	Lembeja paradoxa	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Lembeja paradoxa	3265365	BOLD:AAZ9990(2)	1	2	yes	yes
+I31431_Cicadidae_Cicadettinae_Prasiini_Prasia_faticina_Indonesia	Prasia faticina	species	4M99N	Prasia faticina	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Prasia faticina			0	0	no	yes
+I31411_Cicadidae_Cicadettinae_Chlorocystini_Baeturia_sp._Vanuatu	Baeturia	genus															no	yes
+I7063_Cicadidae_Cicadettinae_Chlorocystini_Venustria_superba_Australia	Venustria superba	species	7FNP7	Venustria superba	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Venustria superba	4778832	BOLD:AAZ8993(3)	1	3	yes	yes
+I16244_Cicadidae_Cicadettinae_Cicadettini_Rhodopsalta_cruentata_NZ	Rhodopsalta cruentata	species	4SJCX	Rhodopsalta cruentata	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Rhodopsalta cruentata	2078656	BOLD:AEN4534(2);BOLD:AEN4535(1)	2	3	yes	yes
+I9972_Cicadidae_Cicadettinae_Cicadettini_Kikihia_rosea_NZ	Kikihia rosea	species	3R7KX	Kikihia rosea	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Kikihia rosea	2078662		0	0	no	yes
+I16257_Cicadidae_Cicadettinae_Cicadettini_Maoricicada_hamiltoni_NZ	Maoricicada hamiltoni	species	736D7	Maoricicada hamiltoni	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Maoricicada hamiltoni	2078679	BOLD:AGK8323(1)	1	1	yes	yes
+I27941_Cicadidae_Cicadettinae_Cicadettini_Maoricicada_mangu_multicostata_NZ	Mangu multicostata	species				higherrank						Mangu multicostata			0	0	no	yes
+I27942_Cicadidae_Cicadettinae_Cicadettini_Caledopsalta_johanae_N.Caledonia	Caledopsalta johanae	species	5X5X4	Caledopsalta johanae	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Caledopsalta johanae	9590944		0	0	no	yes
+I27943_Cicadidae_Cicadettinae_Cicadettini_Caledopsalta_judithae_N.Caledonia	Caledopsalta judithae	species	5WTX4	Caledopsalta judithae	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Caledopsalta judithae	9590944		0	0	no	yes
+I27944_Cicadidae_Cicadettinae_Cicadettini_Myersalna_depicta_N.Caledonia	Myersalna depicta	species	6RRMF	Myersalna depicta	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Myersalna depicta	4772430		0	0	no	yes
+I27945_Cicadidae_Cicadettinae_Cicadettini_UNKNOWN_Cicadettini_speciesT_N.Caledonia	Cicadettini speciest	species				higherrank						Cicadettini speciest			0	0	no	yes
+I27935_Cicadidae_Cicadettinae_Cicadettini_Germalna_germaini_N.Caledonia	Germalna germaini	species	8JSLC	Germalna germaini	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Germalna germaini	9585453		0	0	no	yes
+I6867_Cicadidae_Cicadettinae_Cicadettini_Cicadetta_fangoana_France	Cicadetta fangoana	species	V6ZG	Cicadetta fangoana	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Cicadetta fangoana	4407744	BOLD:AEE0528(2)	1	2	yes	yes
+I7007_Cicadidae_Cicadettinae_Cicadettini_Huechys_sanguinea_Vietnam	Huechys sanguinea	species	3MSPQ	Huechys sanguinea	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Huechys sanguinea	4778312	BOLD:ACS3874(2)	1	2	yes	yes
+I27934_Cicadidae_Cicadettinae_Cicadettini_Vastarena_pumila_N.Caledonia	Vastarena pumila	species	7FK7P	Vastarena pumilus	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Vastarena pumilus	8873277		0	0	no	yes
+I27946_Cicadidae_Cicadettinae_Cicadettini_UNKNOWN_Cicadettini_speciesU_N.Caledonia	Cicadettini speciesu	species				higherrank						Cicadettini speciesu			0	0	no	yes
+I6983_Cicadidae_Cicadettinae_Pictilini_Chrysocicada_sp._Australia	Chrysocicada	genus															no	yes
+I16183_Cicadidae_Cicadinae_Jassopsaltriini_Jassopsaltria_rufifacies_Australia	Jassopsaltria rufifacies	species	3QN4J	Jassopsaltria rufifacies	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Jassopsaltria rufifacies	4778338	BOLD:ADU5142(2)	1	2	yes	yes
+I16232_Cicadidae_Cicadinae_Macrotristriini_Macrotristria_angularis_Australia	Macrotristria angularis	species	3XCM6	Macrotristria angularis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Macrotristria angularis	4778648	BOLD:AAV6149(9)	1	9	yes	yes
+I31403_Cicadidae_Cicadinae_Macrotristriini_Illyria_burkei_Australia	Illyria burkei	species	3PGXD	Illyria burkei	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Illyria burkei	4778377	BOLD:AAZ9221(1);BOLD:ABA0056(1);BOLD:ADU6502(1)	3	3	yes	yes
+I7052_Cicadidae_Cicadinae_Thophini_Thopha_saccata_Australia	Thopha saccata	species	56K3V	Thopha saccata	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Thopha saccata	4778330	BOLD:AAV6151(18)	1	18	yes	yes
+I16233_Cicadidae_Cicadinae_Psaltodini_Psaltoda_moerens_Australia	Psaltoda moerens	species	4NB55	Psaltoda moerens	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Psaltoda moerens	4778395	BOLD:AAV6145(15)	1	15	yes	yes
+I6993_Cicadidae_Cicadinae_Cyclochilini_Cyclochila_australasiae_Australia	Cyclochila australasiae	species	6C4CQ	Cyclochila australasiae	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Cyclochila australasiae	4778687	BOLD:AAV6148(8)	1	8	yes	yes
+I6974_Cicadidae_Cicadinae_Burbungini_Burbunga_hillieri_Australia	Burbunga hillieri	species	68TRY	Burbunga hillieri	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Burbunga hillieri	4778768		0	0	no	yes
+I16234_Cicadidae_Cicadinae_Tamasini_Parnquila_unicolor_Australia	Parnquila unicolor	species	4DQDB	Parnquila unicolor	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Parnquila unicolor	7835676		0	0	no	yes
+I7037_Cicadidae_Cicadinae_Kimberpsaltriini_Kimberpsaltria_taenia_Australia	Kimberpsaltria taenia	species	8RV97	Kimberpsaltria taenia	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Kimberpsaltria taenia	11572238		0	0	no	yes
+I7047_Cicadidae_Cicadinae_Talcopsaltriini_Talcopsaltria_olivei_Australia	Talcopsaltria olivei	species	7BJC3	Talcopsaltria olivei	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Talcopsaltria olivei	4778425		0	0	no	yes
+I16236_Cicadidae_Cicadinae_Platypleurini_Albanycada_albigera_S.Africa	Albanycada albigera	species	BFK6	Albanycada albigera	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Albanycada albigera	4778429	BOLD:ACI0222(1)	1	1	yes	yes
+I16237_Cicadidae_Cicadinae_Platypleurini_Platypleura_capensis_S.Africa	Platypleura capensis	species	6W33Y	Platypleura capensis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Platypleura capensis			0	0	no	yes
+I6971_Cicadidae_Cicadinae_Platypleurini_Platypleura_zuluensis_S.Africa	Platypleura zuluensis	species				higherrank						Platypleura zuluensis			0	0	no	yes
+I7006_Cicadidae_Cicadinae_Platypleurini_Hamza_ciliaris_Philippines	Hamza ciliaris	species	3JJKX	Hamza ciliaris	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Hamza ciliaris	4781019	BOLD:ACI2058(1)	1	1	yes	yes
+I9994_Cicadidae_Cicadinae_Platypleurini_Poecilopsaltria_octoguttata_India	Poecilopsaltria octoguttata	species	8JCK2	Poecilopsaltria octoguttata	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Poecilopsaltria octoguttata	3265362	BOLD:ADS0688(2);BOLD:AHA8891(1)	2	3	yes	yes
+I9995_Cicadidae_Cicadinae_Platypleurini_Eopycna_sp._India	Eopycna	genus															no	yes
+I16239_Cicadidae_Cicadinae_Platypleurini_Afzeliada_sp.1_Zambia	Afzeliada	genus															no	yes
+I31402_Cicadidae_Cicadinae_Platypleurini_Yanga_heathi_Madagascar	Yanga heathi	species	5CR46	Yanga heathi	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Yanga heathi	6007369		0	0	no	yes
+I31412_Cicadidae_Cicadinae_Platypleurini_Pycna_strix_Madagascar	Pycna strix	species	4QLSK	Pycna strix	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Pycna strix	3265360		0	0	no	yes
+I7061_Cicadidae_Cicadinae_Platypleurini_Ugada_limbata_Ghana	Ugada limbata	species	7DF3K	Ugada limbata	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Ugada limbata	4778347		0	0	no	yes
+I33468_Cicadidae_Cicadinae_Dundubiini_Karenia_ravida_S.E.Asia	Karenia ravida	species	3R2RV	Karenia ravida	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Karenia ravida	3266115		0	0	no	yes
+I9992_Cicadidae_Cicadinae_Dundubiini_Dundubia_annandalei_India	Dundubia annandalei	species	382L9	Dundubia annandalei	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Dundubia annandalei	4778823		0	0	no	yes
+I7056_Cicadidae_Cicadinae_Tosenini_Tosena_melanopteryx_Thailand	Tosena melanopteryx	species	8JGZM	Tosena melanopteryx	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Tosena melanopteryx	4778351	BOLD:AGD0011(1)	1	1	yes	yes
+I7000_Cicadidae_Cicadinae_Polyneurini_Formotosena_sp._Vietnam	Formotosena	genus															no	yes
+I7004_Cicadidae_Cicadinae_Polyneurini_Graptopsaltria_nigrofuscata_Japan	Graptopsaltria nigrofuscata	species	3HB9S	Graptopsaltria nigrofuscata	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Graptopsaltria nigrofuscata	11074666	BOLD:ACQ2218(9)	1	9	yes	yes
+I7009_Cicadidae_Cicadinae_Sonatini_Hyalessa_maculaticollis_China	Hyalessa maculaticollis	species	3MVS2	Hyalessa maculaticollis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Hyalessa maculaticollis	4773795	BOLD:ADS6125(137);BOLD:ADS6126(80);BOLD:ACQ4711(64)	3	281	yes	yes
+I7002_Cicadidae_Cicadinae_Gaeanini_Gaeana_maculata_Vietnam	Gaeana maculata	species	6K73F	Gaeana maculata	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Gaeana maculata	4778346	BOLD:ACQ4041(8)	1	8	yes	yes
+I7045_Cicadidae_Cicadinae_Gaeanini_Talainga_chinensis_Vietnam	Talainga chinensis	species	54KSX	Talainga chinensis	synonym	variant	medium	Cicadidae	Hemiptera	Insecta	Arthropoda	Talainga chinensis	4778737	BOLD:AEN5989(3)	1	3	yes	yes
+I9978_Cicadidae_Cicadinae_Distantadini_Distantada_thomasseti_Mauritius	Distantada thomasseti	species	36WF5	Distantada thomasseti	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Distantada thomasseti	4778165		0	0	no	yes
+I27936_Cicadidae_Cicadinae_Fidicinini_Tympanoterpes_serricosta_Argentina	Tympanoterpes serricosta	species	7DB33	Tympanoterpes serricosta	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Tympanoterpes serricosta	4780704		0	0	no	yes
+I31407_Cicadidae_Cicadinae_Fidicinini_Prasinosoma_heidemanni_Argentina	Prasinosoma heidemanni	species	4M9GF	Prasinosoma heidemanni	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Prasinosoma heidemanni	4770944		0	0	no	yes
+I31408_Cicadidae_Cicadinae_Fidicinini_Proarna_sp._Bolivia	Proarna	genus															no	yes
+I7023_Cicadidae_Cicadinae_Fidicinini_Nosola_paradoxa_Bolivia	Nosola paradoxa	species	6SB43	Nosola paradoxa	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Nosola paradoxa	4775144	BOLD:ADU2880(1)	1	1	yes	yes
+I6995_Cicadidae_Cicadinae_Fidicinini_Diceroprocta_viridifascia_USA	Diceroprocta viridifascia	species	35JS9	Diceroprocta viridifascia	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Diceroprocta viridifascia	4778706	BOLD:ABU6525(1)	1	1	yes	yes
+I31409_Cicadidae_Cicadinae_Fidicinini_Dorisiana_sp._Argentina	Dorisiana	genus															no	yes
+I31410_Cicadidae_Cicadinae_Fidicinini_Guyalna_sp._Bolivia	Guyalna	genus															no	yes
+I6998_Cicadidae_Cicadinae_Fidicinini_Dorisiana_amoena_Guatemala	Dorisiana amoena	species	37DNL	Dorisiana amoena	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Dorisiana amoena	4783336	BOLD:AGL9630(1)	1	1	yes	yes
+I7034_Cicadidae_Cicadinae_Fidicinini_Quesada_gigas_Mexico	Quesada gigas	species	4R6HP	Quesada gigas	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Quesada gigas	4778808	BOLD:ABU5681(1)	1	1	yes	yes
+I7073_Cicadidae_Cicadinae_Zammarini_Adusella_insignifera_Argentina	Adusella insignifera	species	8JNJ2	Adusella insignifera	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Adusella insignifera	4780436	BOLD:ADT1394(2)	1	2	yes	yes
+I7066_Cicadidae_Cicadinae_Zammarini_Borencona_aguadilla_Puert.Rico	Borencona aguadilla	species	MJQM	Borencona aguadilla	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Borencona aguadilla	4785120		0	0	no	yes
+I7068_Cicadidae_Cicadinae_Zammarini_Heatharia_vivianae_Dom.Rep.	Heatharia vivianae	species	CS3VD	Heatharia vivianae	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Heatharia vivianae			0	0	no	yes
+I7070_Cicadidae_Cicadinae_Zammarini_Miranha_imbellis_Guatemala	Miranha imbellis	species	43LS6	Miranha imbellis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Miranha imbellis	4772713		0	0	no	yes
+I9977_Cicadidae_Cicadinae_Zammarini_Daza_montezuma_Guatemala	Daza montezuma	species	34CDG	Daza montezuma	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Daza montezuma	4773075		0	0	no	yes
+I7094_Cicadidae_Cicadinae_Zammarini_Chinaria_sp._Mexico	Chinaria	genus															no	yes
+I7074_Cicadidae_Cicadinae_Zammarini_Dyticodopoea_signoreti_Guatemala	Dyticodopoea signoreti	species	8JS32	Dyticodopoea signoreti	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Dyticodopoea signoreti	11053724		0	0	no	yes
+I7078_Cicadidae_Cicadinae_Zammarini_Procollina_sp.1_Guatemala	Procollina	genus															no	yes
+I7079_Cicadidae_Cicadinae_Zammarini_Dazollina_petilunca_Cost.Rica	Dazollina petilunca	species	8JRLW	Dazollina petilunca	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Dazollina petilunca	9704257		0	0	no	yes
+I7072_Cicadidae_UNKNOWN_UNKNOWN_N.gen._sp.tepui_Venezuela	N.gen.	genus															no	yes
+I7083_Cicadidae_Cicadinae_Zammarini_Zammara_cf.erna_Ecuador	Zammara	genus															no	yes
+I31396_Cicadidae_Cicadinae_Tacuini_Auritibicen_flammatus_Japan	Auritibicen flammatus	species	5W9J2	Auritibicen flammatus	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Auritibicen flammatus	8518367	BOLD:ADV0449(1)	1	1	yes	yes
+I31398_Cicadidae_Cicadinae_Tacuini_Lyristes_gemellus_Greece	Lyristes gemellus	species	8RBRS	Lyristes gemellus	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Lyristes gemellus	4406728	BOLD:ADT7075(1)	1	1	yes	yes
+I31433_Cicadidae_Cicadinae_Tacuini_Heteropsaltria_aliena_Solom.Is.	Heteropsaltria aliena	species	3LCNV	Heteropsaltria aliena	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Heteropsaltria aliena	4778798		0	0	no	yes
+I33470_Cicadidae_Cicadinae_Tacuini_Neotibicen_winnemanna_USA	Neotibicen winnemanna	species	6RXFQ	Neotibicen winnemanna	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Neotibicen winnemanna	8537868		0	0	no	yes
+I6991_Cicadidae_Cicadinae_Tacuini_Cryptotympana_atrata_China	Cryptotympana atrata	species	6BNCD	Cryptotympana atrata	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Cryptotympana atrata	4574837	BOLD:AAP0143(285)	1	285	yes	yes
+I31400_Cicadidae_Cicadinae_Tacuini_Hadoa_townsendii_USA	Hadoa townsendii	species	3J6QN	Hadoa townsendii	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Hadoa townsendii	8541485	BOLD:ABU5820(1);BOLD:ADJ8166(1)	2	2	yes	yes
+I31401_Cicadidae_Cicadinae_Tacuini_Cacama_moorei_USA	Cacama moorei	species	P564	Cacama moorei	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Cacama moorei	4778814	BOLD:ADJ6325(1)	1	1	yes	yes
+I6981_Cicadidae_Cicadinae_Tacuini_Chremistica_sp._Malaysia	Chremistica	genus															no	yes
+I7043_Cicadidae_Cicadinae_Tacuini_Tacua_speciosa_Malaysia	Tacua speciosa	species	54GG4	Tacua speciosa	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Tacua speciosa	4778810		0	0	no	yes
+I16172_Cicadidae_Tettigomyiinae_Ydiellini_Nablistes_heterochroma_Ghana	Nablistes heterochroma	species	6S57Q	Nablistes heterochroma	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Nablistes heterochroma	4772156		0	0	no	yes
+I31439_Cicadidae_Tettigomyiinae_Tettigomyiini_Paectira_dulcis_E.Africa	Paectira dulcis	species	6TJ68	Paectira dulcis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Paectira dulcis	4779711		0	0	no	yes
+I16184_Cicadidae_Tettigomyiinae_Tettigomyiini_Xosopsaltria_thunbergi_S.Africa	Xosopsaltria thunbergi	species	5CGPL	Xosopsaltria thunbergi	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Xosopsaltria thunbergi	3265358		0	0	no	yes
+I7051_Cicadidae_Tettigomyiinae_Tettigomyiini_Tettigomyia_vespiformis_S.Africa	Tettigomyia vespiformis	species	55VCD	Tettigomyia vespiformis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Tettigomyia vespiformis	4778393		0	0	no	yes
+I7041_Cicadidae_Tettigomyiinae_Tettigomyiini_Stagira_sp._S.Africa	Stagira	genus															no	yes
+I16187_Cicadidae_Tettigomyiinae_Iruanini_Lacetas_sp._Ghana	Lacetas	genus															no	yes
+I16188_Cicadidae_Tettigomyiinae_Anopercalnini_Malagasia_sp._Madagascar	Malagasia	genus															no	yes
+I31423_Cicadidae_Cicadettinae_Parnisini_Malgotilia_sogai_Madagascar	Malgotilia sogai	species	3XMVJ	Malgotilia sogai	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Malgotilia sogai	4772078		0	0	no	yes
+I31419_Cicadidae_UNKNOWN_UNKNOWN_nr.Jafuna_sp._Madagascar		unparsed															no	yes
+I31416_Cicadidae_UNKNOWN_UNKNOWN_nr.Quintilia_sp._S.Africa		unparsed															no	yes
+I31424_Cicadidae_Cicadettinae_Parnisini_Koranna_analis_S.Africa	Koranna analis	species	3RD4V	Koranna analis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Koranna analis	4778314		0	0	no	yes
+I7036_Cicadidae_Tettigomyiinae_Anopercalnini_Quintilia_wealei_S.Africa	Quintilia wealei	species	4R7GT	Quintilia wealei	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Quintilia wealei	3265370		0	0	no	yes
+I31422_Cicadidae_Cicadettinae_Parnisini_Masupha_ampliata_S.Africa	Masupha ampliata	species	6R6VG	Masupha ampliata	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Masupha ampliata	4778646		0	0	no	yes
+I31420_Cicadidae_Tettigomyiinae_Anopercalnini_Quintilia_rufiventris_S.Africa	Quintilia rufiventris	species	4R7GC	Quintilia rufiventris	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Quintilia rufiventris	3265370		0	0	no	yes
+I31427_Cicadidae_Cicadettinae_Lamotialnini_Neomuda_sp._S.Africa	Neomuda	genus															no	yes
+I31441_Cicadidae_Cicadettinae_Lamotialnini_Neomuda_peringueyi_S.Africa	Neomuda peringueyi	species	46N78	Neomuda peringueyi	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Neomuda peringueyi	4778869		0	0	no	yes
+I31426_Cicadidae_UNKNOWN_UNKNOWN_nr.Gogga_sp._S.Africa		unparsed															no	yes
+I31613_Cicadidae_Tettigomyiinae_Hovanini_Hovana_distanti_Madagascar	Hovana distanti	species	6MCX7	Hovana distanti	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Hovana distanti	4777658		0	0	no	yes
+I16235_Cicadidae_Tibicininae_Platypediini_Neoplatypedia_constricta_USA	Neoplatypedia constricta	species	46QLP	Neoplatypedia constricta	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Neoplatypedia constricta	4778817	BOLD:ABU7111(1)	1	1	yes	yes
+I27939_Cicadidae_Tibicininae_Chilecicadini_Chilecicada_trifascia_Chile	Chilecicada trifascia	species	9GCQ4	Chilecicada trifascia	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Chilecicada trifascia	7542365		0	0	no	yes
+I6976_Cicadidae_Tibicininae_Chilecicadini_Chilecicada_sp._Chile	Chilecicada	genus															no	yes
+I27931_Cicadidae_Cicadettinae_Hemidictyini_Hemidictya_frondosa_Bolivia	Hemidictya frondosa	species	3KNJY	Hemidictya frondosa	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Hemidictya frondosa			0	0	no	yes
+I6970_Cicadidae_Cicadettinae_Aragualnini_Aragualna_plenalinea_Venezuela	Aragualna plenalinea	species	G4MJ	Aragualna plenalinea	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Aragualna plenalinea	4772907		0	0	no	yes
+I33469_Cicadidae_Tibicininae_Selymbriini_Selymbria_guianensis_Fr.Guiana	Selymbria guianensis	species	8JZ3Z	Selymbria guianensis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Selymbria guianensis	4777269		0	0	no	yes
+I7039_Cicadidae_Tibicininae_Selymbriini_Selymbria_madredediosensis_Peru	Selymbria madredediosensis	species	8JZ44	Selymbria madredediosensis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Selymbria madredediosensis	4777269	BOLD:ADT4276(1)	1	1	yes	yes
+I27937_Cicadidae_Tibicininae_Tettigadini_Torrescada_sanjuanensis_Argentina	Torrescada sanjuanensis	species	7CJDD	Torrescada sanjuanensis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Torrescada sanjuanensis	9237516		0	0	no	yes
+I6979_Cicadidae_Tibicininae_Tettigadini_Chonosia_sp._Argentina	Chonosia	genus															no	yes
+I6878_Cicadidae_Tibicininae_Tettigadini_Tettigades_sp._Argentina	Tettigades	genus															no	yes
+I7050_Cicadidae_Tibicininae_Tettigadini_Tettigades_ulnaria_Chile	Tettigades ulnaria	species	7C693	Tettigades ulnaria	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Tettigades ulnaria	4778327	BOLD:ACV6105(3);BOLD:ADT3805(2);BOLD:ADT3806(2);BOLD:ADT3807(1)	4	8	yes	yes
+I6969_Cicadidae_Tibicininae_Tettigadini_Acuticephala_alipuncta_Argentina	Acuticephala alipuncta	species	9VZ2	Acuticephala alipuncta	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Acuticephala alipuncta	4772522	BOLD:AGN9224(1)	1	1	yes	yes
+I6873_Cicadidae_Tibicininae_Tibicinini_Okanagodes_gracilis_USA	Okanagodes gracilis	species	6SJ39	Okanagodes gracilis	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Okanagodes gracilis	4778458		0	0	no	yes
+I6989_Cicadidae_Tibicininae_Tibicinini_Clidophleps_sp._USA	Clidophleps	genus															no	yes
+I7025_Cicadidae_Tibicininae_Tibicinini_Okanagana_canadensis_USA	Okanagana canadensis	species				higherrank						Okanagana canadensis	4778703		0	0	no	yes

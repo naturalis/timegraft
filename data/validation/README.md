@@ -195,9 +195,9 @@ What the scan showed:
 
 ## Tip mappings
 
-`scripts/map_tips.py` maps every tip of the seven trees in hand, in three steps:
+`scripts/map_tips.py` maps every tip of the trees in hand, in three steps:
 
-1. **Label to name**, by each tree's own rule: voucher and specimen codes dropped, abbreviated genera expanded (`l_` is *Lathrobium*), code tables applied (cand10, cand21). Tips named only to genus, and labels whose abbreviation the deposit does not explain (`l_mbe_sibiricum`, `synl_lobrathiforme`, `o_lapidicola`), are not mapped further.
+1. **Label to name**, by each tree's own rule: voucher and specimen codes dropped, abbreviated genera expanded (`l_` is *Lathrobium*), code tables applied (cand10, cand21), family or tribe tokens skipped (cand29, cand33, cand44), and for cand49 the genus recovered by pairing its two trees (one labels `Byturusochraceus`, the other `Cle_Byt_ochraceus`). Tips named only to genus, undescribed taxa (`genus13_MelaleucaAusSA`, `Pseliastis_PhebaliumAusWA`), sample codes (`INSfrgTBBRAAPEI`) and abbreviations the deposit does not explain (`l_mbe_sibiricum`, `Sboyerae`) are not mapped further.
 2. **Name to COL XR**, with `timegraft.col.resolve_name` against the release the pipeline uses (316691, COL26.10 XR), with the tree's family, order or class as context.
 3. **COL name to units.** For COI, the BINs of BOLD records identified as the tip name or COL's accepted name. For ITS, the UNITE species hypotheses under the species in UNITE's checklist.
 
@@ -209,36 +209,77 @@ What the scan showed:
 | cand10 Vespidae | 81 | 48 | 0.59 | 23 |
 | cand16 Gobiiformes | 268 | 197 | 0.74 | 102 |
 | cand17 Alestidae | 37 | 26 | 0.70 | 16 |
-| cand21 Fungi (ITS) | 114 | 80 | 0.70 | 30 |
+| cand21 Fungi, genome timetree (ITS) | 114 | 80 | 0.70 | 30 |
+| cand29 Cicadidae | 159 | 53 | 0.33 | 45 |
+| cand30 Paraneoptera | 171 | 97 | 0.57 | 55 |
+| cand31 Atyidae: Caridella group | 167 | 8 | 0.05 | 3 |
+| cand33 Odonata | 586 | 249 | 0.42 | 194 |
+| cand35 Crassiclitellata | 34 | 9 | 0.26 | 2 |
+| cand37 Ophiuroidea | 79 | 25 | 0.32 | 17 |
+| cand39 Scorpiones | 0 | 0 | not mapped | 0 |
+| cand40 Orthoptera | 11 | 8 | 0.73 | 4 |
+| cand41 Phasmatodea | 37 | 6 | 0.16 | 6 |
+| cand42 Mantodea | 49 | 20 | 0.41 | 14 |
+| cand43 Nerioidea | 30 | 2 | 0.07 | 11 |
+| cand44 Bibionomorpha | 32 | 22 | 0.69 | 14 |
+| cand45 Sphingidae | 310 | 272 | 0.88 | 164 |
+| cand46 Heliozelidae | 44 | 11 | 0.25 | 8 |
+| cand47 Crematogastrini | 155 | 50 | 0.32 | 19 |
+| cand48 Lucanidae | 41 | 11 | 0.27 | 6 |
+| cand49 Cucujiformia | 134 | 70 | 0.52 | 34 |
+| cand50 Agamidae | 55 | 17 | 0.31 | 7 |
+| cand52 Fungi, Lutzoni et al. (ITS) | 197 | 139 | 0.71 | 45 |
+| cand53 Agaricomycetes, FastDate sample (ITS) | 525 | 292 | 0.56 | 170 |
 
-Ingroups are defined in the script, per tree: the tiger beetles without the 13 ground beetle genera, `l_` tips for *Lathrobium*, the genera of Epeolini, Vespidae without the bee outgroups, Gobiiformes without the two beryciform and holocentriform outgroups, Alestidae without *Hepsetus*, and for the fungi the smallest clade holding every tip COL places in a fungal phylum (which takes in one aphelid, *Paraphelidium*).
+Ingroups are defined in the script, per tree: by a test on each tip (the tiger beetles without the 13 ground beetle genera, `l_` tips for *Lathrobium*, the genera of Epeolini, Vespidae without the bee outgroups, Gobiiformes without their two outgroup orders, Alestidae without *Hepsetus*, cicadas by family), or as the smallest clade holding every tip COL places in the group (the fungi, and every other tree of the repository scan). cand47 has no ingroup rule yet, so all its tips count.
 
-**The COI rates are lower bounds.** BOLD's portal refuses scripted queries, so BINs come from GBIF's copy of the BOLD public records (dataset iBOL), which is a subset: common North American species such as *Triepeolus cameroni* have no records there at all. GBIF also files these records under their BIN and keeps BOLD's species identification only in `verbatimIdentification`, which cannot be filtered on; the script therefore reads all records of each genus once. The proper source is the BOLD data package the pipeline reads: `map_tips.py --bcdm BOLD_Public.tsv` (or `.parquet`) uses it instead, and should be run before the rates are used for anything.
+Trees that cannot be mapped yet:
+
+- **cand39** (scorpions) abbreviates every genus to its initial (`Sboyerae`, `Cagilis`), and **cand40** (Orthoptera) labels most tips with 1KITE sample codes. Neither deposit has a key; the papers' supplements should. Until then cand40's rate covers only its 11 named ingroup tips.
+- **cand53**: the genome-scale chronogram, the tree to score, labels tips with JGI genome codes (`Copmar1`). The rate above is from one of the ten FastDate samples of the multigene tree, which has species names.
+- **cand38** (sea urchins): the tips are genera and families, including fossils. Species-level mapping does not apply; scoring will have to match nodes by clade.
+
+Low rates have different causes. cand31 (freshwater atyid shrimps, 0.05) and cand43 (Nerioidea, 0.07, most of its BINs belong to the outgroups) are groups with few public barcodes; cand35 (earthworms) has many tips named only to genus.
+
+**The COI rates are lower bounds.** BOLD's portal refuses scripted queries, so BINs come from GBIF's copy of the BOLD public records (dataset iBOL), which is a subset: common North American species such as *Triepeolus cameroni* have no records there at all. GBIF also files these records under their BIN and keeps BOLD's species identification only in `verbatimIdentification`, which cannot be filtered on; the script therefore reads all records of each genus once, up to 30,000 per genus (3 of the 1,605 genera read came near that cap). The proper source is the BOLD data package the pipeline reads: `map_tips.py --bcdm BOLD_Public.tsv` (or `.parquet`) uses it instead, and should be run before the rates are used for anything.
 
 Several units per species are kept and counted (`units`, `n_units`): split BINs are common, and UNITE species carry SHs at several distance thresholds. Which BIN or SH stands for a tip is a decision for the scoring (#132).
 
 ## Calibration overlap
 
-`scripts/calibration_overlap.py` takes each calibrated node of a tree, finds the split at that node in the reference tree, and asks TimeTree for the age of the same split. The two sides go to TimeTree as NCBI ids of their genera, or of their species when both sides fall in one genus, found through COL XR. A COL match whose lineage contradicts the tree (a spider genus *Meta* for a crinoid code `META`) is rejected.
+`scripts/calibration_overlap.py` takes each calibrated node of a tree, finds the split at that node in the dated tree, and asks TimeTree for the age of the same split. The two sides go to TimeTree as NCBI ids of their genera, or of their species when both sides fall in one genus, found through COL XR. A COL match whose lineage contradicts the tree (a spider genus *Meta* for a crinoid code `META`) is rejected. Calibrations are read from MCMCTree input trees (`B()`, `L()`, `U()` and the shorthand `'>0.28<3.2'`) or from BEAST XML priors (central 95%). Where an input tree shortens labels (`GEODE7708_Lib_...` for `GEODE7708_Libellulidae_...`), taxa are matched by their voucher.
 
-Five trees deposit their calibrations: *Lathrobium* and the crinoids as MCMCTree bounds in the input tree, *Triepeolus*, the gobies and Alestidae as BEAST priors (central 95% given below).
+Fifteen trees deposit their calibrations:
 
-| Tree | Calibrated nodes | TimeTree dates the split | TimeTree inside the window |
-| --- | --- | --- | --- |
-| cand03 *Lathrobium* | 6 | 0 | 0 |
-| cand15 Crinoidea | 13 | 1 | 0 |
-| cand08 Epeolini | 1 | 1 | 0 |
-| cand16 Gobiiformes | 10 | 6 | 2 |
-| cand17 Alestidae | 4 | 3 | 1 |
+| Tree | Calibrated nodes | Two-sided windows | TimeTree dates the split | of which in a narrow window | TimeTree inside a narrow window |
+| --- | --- | --- | --- | --- | --- |
+| cand03 *Lathrobium* | 6 | 6 | 0 | 0 | 0 |
+| cand08 Epeolini | 1 | 1 | 1 | 1 | 0 |
+| cand15 Crinoidea | 13 | 13 | 1 | 0 | 0 |
+| cand16 Gobiiformes | 10 | 10 | 6 | 6 | 2 |
+| cand17 Alestidae | 4 | 4 | 3 | 3 | 1 |
+| cand30 Paraneoptera | 24 | 0 | 17 | 0 | 0 |
+| cand33 Odonata | 22 | 21 | 12 | 1 | 1 |
+| cand37 Ophiuroidea | 12 | 9 | 3 | 0 | 0 |
+| cand40 Orthoptera | 10 | 10 | 1 | 0 | 0 |
+| cand43 Nerioidea | 7 | 0 | 2 | 0 | 0 |
+| cand45 Sphingidae | 9 | 9 | 9 | 9 | 1 |
+| cand46 Heliozelidae | 2 | 1 | 0 | 0 | 0 |
+| cand48 Lucanidae | 6 | 6 | 2 | 2 | 0 |
+| cand49 Cucujiformia | 11 | 10 | 5 | 5 | 3 |
+| cand50 Agamidae | 11 | 6 | 9 | 6 | 4 |
+
+A window counts as narrow when it is two-sided and its upper bound is at most twice its lower bound. Only there can a calibration impose an age close to TimeTree's; a minimum age, or a range up to the root maximum, only keeps a node older than its fossil.
 
 What it shows:
 
-- **Little overlap.** TimeTree has an age for 11 of the 34 calibrated nodes, and only 3 of those fall inside the calibration window. At the other nodes, the calibrations put the reference ages where TimeTree does not. Often the reference tree is much younger: the goby *Simpsonigobius* calibration (16.9 to 19.8 Ma) against TimeTree's 36.7 Ma from 17 studies.
-- **The three nodes where they agree** are the goby root (TimeTree 95.6 Ma, prior 94.3 to 106.0 Ma, a secondary prior from earlier phylogenomic studies), the goby *Paralates* node (35.9 against 33.9 to 38.2 Ma) and the Alestidae root constraint against *Hepsetus* (79.7 against 60.5 to 107.5 Ma). Agreement between timegraft and the reference tree at these nodes is weak evidence, and #132 should report them apart.
-- ***Lathrobium* and the crinoids** sit almost entirely outside TimeTree: none of *Lathrobium*'s calibrated nodes and one of the crinoids' are dated there. Their ages cannot echo TimeTree's at those nodes.
+- **Little overlap.** Leaving out cand45 (below), TimeTree has an age for 62 of 139 calibrated nodes. 24 of those have a narrow window, and TimeTree falls inside 11 of them. At the other nodes, the calibrations put the reference ages where TimeTree does not, or only bound them from below.
+- **The nodes where they agree** are weak evidence, and #132 reports them apart, as Gate 0 requires: the goby root and *Paralates* node (cand16), the Alestidae root (cand17), three nodes of Cucujiformia (cand49), four in the Agamidae tree (cand50, one of them between its iguanian outgroups) and one of Odonata (cand33). They are the rows with `tt_in_window` = yes in a narrow window in `calibrations/`.
+- **Most of the new trees calibrate with fossil minimum ages.** cand30 (23 fossils), cand33, cand40 and cand43 have no narrow windows, or only one, so their ages are not pulled towards TimeTree's at the calibrated nodes.
+- **cand45 (hawkmoths) needs the paper.** At 6 of its 9 calibrated nodes the deposited dated tree lies outside the windows of the deposited input tree (an internal node at 41 Ma against a prior of 76 to 102.5 Ma). Either the input tree is not the one used, or the setup differs from how it reads. Its numbers are left out of the totals above.
 - **What it cannot show** is a shared fossil: TimeTree does not report which fossils its studies used. That part of the independence criterion stays with the papers.
 
-The tiger beetle, vespid and fungal deposits do not include their calibrations, so those three need the papers.
+Not checked, because the deposits lack the calibrations or the tips cannot be named: cand02, cand10, cand21, cand29, cand31, cand35, cand38, cand39, cand41, cand42, cand44, cand47, cand52 and the cand53 genome tree. These need the papers.
 
 ## Calibration and test sets
 

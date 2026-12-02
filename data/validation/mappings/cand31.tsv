@@ -1,0 +1,169 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+Antecaridina_lauensis_CA1888	Antecaridina lauensis	species	8V6NL	Antecaridina lauensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Antecaridina lauensis	2223049	BOLD:ACQ2667(23);BOLD:ACQ2666(4)	2	27	yes	yes
+Paratya_caledonica_CA1801	Paratya caledonica	species	8VKZ5	Paratya caledonica	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Paratya caledonica	2223070	BOLD:ADG3755(2)	1	2	yes	yes
+Atya_gabonensis_Tr	Atya gabonensis	species	8V6XS	Atya gabonensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Atya gabonensis	2223030		0	0	no	yes
+Atyoida_pilipes_Tr	Atyoida pilipes	species	8VK2M	Atyoida pilipes	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Atyoida pilipes	2223022		0	0	no	yes
+Atyopsis_moluccensis_Tr	Atyopsis moluccensis	species	8VK2R	Atyopsis moluccensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Atyopsis moluccensis	4646391		0	0	no	yes
+Australatya_obscura_ZMB32387_3	Australatya obscura	species	8VK2S	Australatya obscura	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Australatya obscura	4646395		0	0	no	yes
+Atydina_atyoides_ZMB32779_1	Atydina atyoides	species	8VK2H	Atydina atyoides	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Atydina atyoides	6454768		0	0	no	yes
+Caridina_poarae_CA2349	Caridina poarae	species	8VN55	Caridina poarae	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina poarae			0	0	no	yes
+Caridina_buehleri_ZMB31822_3	Caridina buehleri	species	8VK53	Caridina buehleri	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina buehleri			0	0	no	yes
+Caridina_laoagensis_ZMB29425_3	Caridina laoagensis	species	8VK96	Caridina laoagensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina laoagensis			0	0	no	yes
+Caridina_laoagensis_ZMB32483_1	Caridina laoagensis	species	8VK96	Caridina laoagensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina laoagensis			0	0	no	yes
+Caridina_laoagensis_ZMB32498_1	Caridina laoagensis	species	8VK96	Caridina laoagensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina laoagensis			0	0	no	yes
+Caridina_tupaia_ZMB32072_1	Caridina tupaia	species	8VKGJ	Caridina tupaia	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina tupaia			0	0	no	yes
+Caridina_longicarpus_CA1879	Caridina longicarpus	species	8VK9T	Caridina longicarpus	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina longicarpus			0	0	no	yes
+Elephantis_jaggeri_CA2086	Elephantis jaggeri	species	8VKJ8	Elephantis jaggeri	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Elephantis jaggeri	7365788	BOLD:ACU4177(1);BOLD:ADN4454(1)	2	2	yes	yes
+Caridina_sp_n_ZMB29781_2	Caridina	genus															no	yes
+Caridina_angulata_CA2035	Caridina angulata	species	8VK43	Caridina angulata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina angulata			0	0	no	yes
+Caridina_evae_ZMB30735_1	Caridina evae	species	8VK6X	Caridina evae	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina evae			0	0	no	yes
+Caridina_evae_ZMB30336_2	Caridina evae	species	8VK6X	Caridina evae	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina evae			0	0	no	yes
+Caridina_maeana_ZMB32772_2	Caridina maeana	species	8VN83	Caridina maeana	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina maeana			0	0	no	yes
+Caridina_papuana_ZMB32355_5	Caridina papuana	species	8VKCQ	Caridina papuana	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina papuana			0	0	no	yes
+Caridina_parvirostris_ZMB32426_2	Caridina parvirostris	species	8VKCV	Caridina parvirostris	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina parvirostris			0	0	no	yes
+Caridina_acutirostris_ZMB30212_3	Caridina acutirostris	species	8VK3T	Caridina acutirostris	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina acutirostris			0	0	no	yes
+Caridina_ensifera_ZMB29397_1	Caridina ensifera	species	8VK6W	Caridina ensifera	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina ensifera			0	0	no	yes
+Caridina_longidigita_ZMB30712_1	Caridina longidigita	species	8VK9V	Caridina longidigita	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina longidigita			0	0	no	yes
+Caridina_mayamareenae_ZMB30714_1	Caridina mayamareenae	species	8VMZQ	Caridina mayamareenae	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina mayamareenae			0	0	no	yes
+Caridina_dennerli_ZMB31771_2	Caridina dennerli	species	8VK6F	Caridina dennerli	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina dennerli			0	0	no	yes
+Caridina_lingkonae_ZMB31645_1	Caridina lingkonae	species	8VK9K	Caridina lingkonae	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina lingkonae			0	0	no	yes
+Caridina_profundicola_ZMB31648_1	Caridina profundicola	species	8VKD9	Caridina profundicola	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina profundicola			0	0	no	yes
+Caridina_masapi_ZMB31646_1	Caridina masapi	species	8VKBH	Caridina masapi	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina masapi			0	0	no	yes
+Caridina_holthuisi_ZMB30720_2	Caridina holthuisi	species	8VK87	Caridina holthuisi	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina holthuisi			0	0	no	yes
+Caridina_glaubrechti_ZMB29109_1	Caridina glaubrechti	species	8VK7K	Caridina glaubrechti	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina glaubrechti			0	0	no	yes
+Caridina_spongicola_ZMB29027_1	Caridina spongicola	species	8VKFR	Caridina spongicola	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina spongicola			0	0	no	yes
+Caridina_spongicola_ZMB29027_10	Caridina spongicola	species	8VKFR	Caridina spongicola	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina spongicola			0	0	no	yes
+Caridina_woltereckae_ZMB29310_1	Caridina woltereckae	species	8VKH4	Caridina woltereckae	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina woltereckae			0	0	no	yes
+Caridina_woltereckae_ZMB29334_1	Caridina woltereckae	species	8VKH4	Caridina woltereckae	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina woltereckae			0	0	no	yes
+Caridina_woltereckae_ZMB29331_1	Caridina woltereckae	species	8VKH4	Caridina woltereckae	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina woltereckae			0	0	no	yes
+Caridina_striata_ZMB29177_1	Caridina striata	species	8VKFT	Caridina striata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina striata			0	0	no	yes
+Caridina_striata_ZMB31637_1	Caridina striata	species	8VKFT	Caridina striata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina striata			0	0	no	yes
+Caridina_striata_ZMB31742_2	Caridina striata	species	8VKFT	Caridina striata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina striata			0	0	no	yes
+Caridina_striata_ZMB31754_1	Caridina striata	species	8VKFT	Caridina striata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina striata			0	0	no	yes
+Caridina_lanceolata_ZMB31761_1	Caridina lanceolata	species	8VK94	Caridina lanceolata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina lanceolata			0	0	no	yes
+Caridina_sp_n_ZMB31759_1	Caridina	genus															no	yes
+Caridina_opaensis_ZMB29338_2	Caridina opaensis	species	8VKCL	Caridina opaensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina opaensis			0	0	no	yes
+Caridina_johnsoni_ZMB30700_2	Caridina johnsoni	species	8VK8Q	Caridina johnsoni	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina johnsoni			0	0	no	yes
+Caridina_cf_minidentata_2672	Caridina	genus															no	yes
+Caridina_valencia_ZMB29564_2	Caridina valencia	species	8VKGP	Caridina valencia	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina valencia			0	0	no	yes
+Caridina_clandestina_ZMB30207_3	Caridina clandestina	species	MJ4GP	Caridina clandestina	accepted	variant	low	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina clandestina			0	0	no	yes
+Caridina_pareparensis_Tr	Caridina pareparensis	species	8VKCS	Caridina pareparensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina pareparensis			0	0	no	yes
+Caridina_pareparensis_ZMB30745_4	Caridina pareparensis	species	8VKCS	Caridina pareparensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina pareparensis			0	0	no	yes
+Caridina_excavatoides_ZMB30195_3	Caridina excavatoides	species	8VK6Z	Caridina excavatoides	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina excavatoides			0	0	no	yes
+Caridina_propinqua_ZMB30191_1	Caridina propinqua	species	8V758	Caridina propinqua	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina propinqua			0	0	no	yes
+Caridina_laevis_ZMB30683_1	Caridina laevis	species	8V756	Caridina laevis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina laevis			0	0	no	yes
+Caridina_thambipillai_Tr	Caridina thambipillai	species	8VKG7	Caridina thambipillai	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina thambipillai			0	0	no	yes
+Caridina_malayensis_ZMB29777_2	Caridina malayensis	species	8VKBD	Caridina malayensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina malayensis			0	0	no	yes
+Caridina_temasek_ZMB29664_1	Caridina temasek	species	8VKG5	Caridina temasek	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina temasek			0	0	no	yes
+Caridina_temasek_ZMB33508_2	Caridina temasek	species	8VKG5	Caridina temasek	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina temasek			0	0	no	yes
+Caridina_appendiculata_ZMB29000_1	Caridina appendiculata	species	8VK49	Caridina appendiculata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina appendiculata			0	0	no	yes
+Caridina_fijiana_ZMB32079_1	Caridina fijiana	species	8VK77	Caridina fijiana	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina fijiana			0	0	no	yes
+Caridina_cognata_ZMB29468_1	Caridina cognata	species	8VK5T	Caridina cognata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina cognata			0	0	no	yes
+Caridina_brachydactyla_ZMB29780_1	Caridina brachydactyla	species	8VK4V	Caridina brachydactyla	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina brachydactyla			0	0	no	yes
+Caridina_nilotica_ZMB32173_1	Caridina nilotica	species	8V757	Caridina nilotica	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina nilotica			0	0	no	yes
+Caridina_spathulirostris_ZMB31985_1	Caridina spathulirostris	species	8VKFF	Caridina spathulirostris	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina spathulirostris			0	0	no	yes
+Caridina_similis_ZMB32158_2	Caridina similis	species	8VKF6	Caridina similis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina similis			0	0	no	yes
+Caridina_gracilipes_2669	Caridina gracilipes	species	8VK7P	Caridina gracilipes	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina gracilipes			0	0	no	yes
+Caridina_gracilipes_ZMB29419_2	Caridina gracilipes	species	8VK7P	Caridina gracilipes	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina gracilipes			0	0	no	yes
+Caridina_gracilipes_ZMB30293_1	Caridina gracilipes	species	8VK7P	Caridina gracilipes	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina gracilipes			0	0	no	yes
+Caridina_palawanensis_ZMB31978_1	Caridina palawanensis	species	8VKCM	Caridina palawanensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina palawanensis			0	0	no	yes
+Caridina_gracilipes_ZMB30265_1	Caridina gracilipes	species	8VK7P	Caridina gracilipes	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina gracilipes			0	0	no	yes
+Caridina_sp_n_ZMB29516_2	Caridina	genus															no	yes
+Caridina_cf_elongapoda_ZMB32141_1	Caridina	genus															no	yes
+Caridina_macrophora_ZMB30287_2	Caridina macrophora	species	8VKB7	Caridina macrophora	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina macrophora			0	0	no	yes
+Caridina_elongapoda_ZMB32473_1	Caridina elongapoda	species	8VK6Q	Caridina elongapoda	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina elongapoda			0	0	no	yes
+Caridina_peninsularis_ZMB30685_1	Caridina peninsularis	species	8VKD2	Caridina peninsularis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina peninsularis			0	0	no	yes
+Caridina_pisuku_ZMB29676_1	Caridina pisuku	species	8VN3M	Caridina pisuku	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina pisuku			0	0	no	yes
+Caridina_wilkinsi_ZMB32421_1	Caridina wilkinsi	species	8VKGZ	Caridina wilkinsi	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina wilkinsi			0	0	no	yes
+Parisia_gracilis_T703	Parisia gracilis	species	R92MY	Parisia gracilis	accepted	variant	low	Atyidae	Decapoda	Malacostraca	Arthropoda	Parisia gracilis			0	0	no	yes
+Caridina_hova_CA1051	Caridina hova	species	8VK89	Caridina hova	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina hova			0	0	no	yes
+Caridina_lamiana_CA1173	Caridina lamiana	species	8VK92	Caridina lamiana	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina lamiana			0	0	no	yes
+Caridella_paski_526	Caridella paski	species	8VK3P	Caridella paski	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridella paski	4646381		0	0	no	yes
+Caridina_togoensis_ZMB29463_1	Caridina togoensis	species	8V759	Caridina togoensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina togoensis			0	0	no	yes
+Caridina_togoensis_ZMB29464_1	Caridina togoensis	species	8V759	Caridina togoensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina togoensis			0	0	no	yes
+Limnocaridina_similis_525	Limnocaridina similis	species	8VKTT	Limnocaridina similis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Limnocaridina similis	4646373		0	0	no	yes
+Caridina_chauhani_ZMB30760_3	Caridina chauhani	species	8VK5P	Caridina chauhani	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina chauhani			0	0	no	yes
+Caridina_shahrazadae_1474	Caridina shahrazadae	species	8VKF2	Caridina shahrazadae	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina shahrazadae			0	0	no	yes
+Caridina_hodgarti_ZMB32402_2	Caridina hodgarti	species	8VK85	Caridina hodgarti	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina hodgarti			0	0	no	yes
+Caridina_gracilirostris_ZMB30185_1	Caridina gracilirostris	species	8V755	Caridina gracilirostris	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina gracilirostris			0	0	no	yes
+Caridina_thomasi_ZMB29413_2	Caridina thomasi	species	8VKG9	Caridina thomasi	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina thomasi			0	0	no	yes
+Caridina_gracillima_ZMB29513_3	Caridina gracillima	species	8VK7Q	Caridina gracillima	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina gracillima			0	0	no	yes
+Caridina_gracillima_ZMB31573_3	Caridina gracillima	species	8VK7Q	Caridina gracillima	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina gracillima			0	0	no	yes
+Caridina_neglecta_ZMB29004_1	Caridina neglecta	species	8VKCB	Caridina neglecta	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina neglecta			0	0	no	yes
+Edoneus_sp_2664	Edoneus	genus															no	yes
+Edoneus_sp_2665	Edoneus	genus															no	yes
+Edoneus_sp_ZMB32815_1	Edoneus	genus															no	yes
+Caridina_brevicarpalis_ZMB30741_3	Caridina brevicarpalis	species	8VK4X	Caridina brevicarpalis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina brevicarpalis			0	0	no	yes
+Caridina_cf_brevicarpalis_ZMB30400_3	Caridina	genus															no	yes
+Caridina_endehensis_ZMB30732_2	Caridina endehensis	species	8VK6T	Caridina endehensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina endehensis			0	0	no	yes
+Caridina_sp_n_ZMB32432_2	Caridina	genus															no	yes
+Caridina_bruneiana_ZMB34587_1	Caridina bruneiana	species	8VK52	Caridina bruneiana	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina bruneiana			0	0	no	yes
+Caridina_babaulti_Tr	Caridina babaulti	species	8VK4D	Caridina babaulti	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina babaulti			0	0	no	yes
+Caridina_babaulti_ZMB32304_1	Caridina babaulti	species	8VK4D	Caridina babaulti	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina babaulti			0	0	no	yes
+Caridina_babaulti_ZMB32314_1	Caridina babaulti	species	8VK4D	Caridina babaulti	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina babaulti			0	0	no	yes
+Caridina_babaulti_ZMB32149_1	Caridina babaulti	species	8VK4D	Caridina babaulti	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina babaulti			0	0	no	yes
+Caridina_cf_jalihali_ZMB32286_1	Caridina	genus															no	yes
+Caridina_fernandoi_ZMB34588_3	Caridina fernandoi	species	8VK76	Caridina fernandoi	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina fernandoi			0	0	no	yes
+Caridina_sumatrensis_ZMB29491_1	Caridina sumatrensis	species	8VKFZ	Caridina sumatrensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina sumatrensis			0	0	no	yes
+Caridina_sumatrensis_ZMB29491_2	Caridina sumatrensis	species	8VKFZ	Caridina sumatrensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina sumatrensis			0	0	no	yes
+Caridina_cf_sumatrensis_ZMB30680_1	Caridina	genus															no	yes
+Caridina_sumatrensis_SNSD59	Caridina sumatrensis	species	8VKFZ	Caridina sumatrensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina sumatrensis			0	0	no	yes
+Caridina_jeani_ZMB29011_2	Caridina jeani	species	8VK8M	Caridina jeani	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina jeani			0	0	no	yes
+Caridina_jeani_ZMB30708_1	Caridina jeani	species	8VK8M	Caridina jeani	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina jeani			0	0	no	yes
+Caridina_typus_ZMB32067_2	Caridina typus	species	8VKGK	Caridina typus	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina typus			0	0	no	yes
+Caridina_zhujiangensis_ZMB32516_1	Caridina zhujiangensis	species	8VKHJ	Caridina zhujiangensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina zhujiangensis			0	0	no	yes
+Caridina_villadolidi_ZMB34595_2	Caridina villadolidi	species	8VKGV	Caridina villadolidi	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina villadolidi			0	0	no	yes
+Caridina_lanceifrons_ZMB29495_1	Caridina lanceifrons	species	8VK93	Caridina lanceifrons	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina lanceifrons			0	0	no	yes
+Caridina_lanceifrons_ZMB32940_1	Caridina lanceifrons	species	8VK93	Caridina lanceifrons	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina lanceifrons			0	0	no	yes
+Caridina_celebensis_ZMB29613_2	Caridina celebensis	species	8V8FZ	Caridina celebensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina celebensis			0	0	no	yes
+Caridina_serratirostris_3179	Caridina serratirostris	species	8VKDZ	Caridina serratirostris	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina serratirostris			0	0	no	yes
+Caridina_cf_serratirostris_ZMB30222_1	Caridina	genus															no	yes
+Caridina_rubella_ZMB34612_1	Caridina rubella	species	8VKDQ	Caridina rubella	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina rubella			0	0	no	yes
+Marosina_longirostris_ZMB29530_3	Marosina longirostris	species	8VKWG	Marosina longirostris	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Marosina longirostris	4646383		0	0	no	yes
+Marosina_longirostris_ZMB29530_4	Marosina longirostris	species	8VKWG	Marosina longirostris	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Marosina longirostris	4646383		0	0	no	yes
+Parisia_deharvengi_ZMB28024_4	Parisia deharvengi	species	R92LZ	Parisia deharvengi	synonym	variant	low	Atyidae	Decapoda	Malacostraca	Arthropoda	Parisia deharvengi			0	0	no	yes
+Parisia_sp_ZMB29551_2	Parisia	genus															no	yes
+Caridina_caobangensis_ZMB30762_1	Caridina caobangensis	species	8VK5F	Caridina caobangensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina caobangensis			0	0	no	yes
+Caridina_nguyeni_ZMB29691_2	Caridina nguyeni	species	8VKCC	Caridina nguyeni	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina nguyeni			0	0	no	yes
+Paracaridina_zijinica_ZMB32180_1	Paracaridina zijinica	species	8VF66	Paracaridina zijinica	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Paracaridina zijinica	4309707	BOLD:ADG1562(2)	1	2	yes	yes
+Paracaridina_sp_ZMB31586_1	Paracaridina	genus															no	yes
+Caridina_sp_n_ZMB30351_2	Caridina	genus															no	yes
+Caridina_conghuensis_ZMB28225_2	Caridina conghuensis	species	8VK5W	Caridina conghuensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina conghuensis			0	0	no	yes
+Caridina_logemanni_ZMB28043_1	Caridina logemanni	species	8VK9Q	Caridina logemanni	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina logemanni			0	0	no	yes
+Caridina_trifasciata_Tr	Caridina trifasciata	species	8VKGD	Caridina trifasciata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina trifasciata			0	0	no	yes
+Caridina_serrata_ZMB31764_1	Caridina serrata	species	8VKDY	Caridina serrata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina serrata			0	0	no	yes
+Caridina_trifasciata_ZMB32142_2	Caridina trifasciata	species	8VKGD	Caridina trifasciata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina trifasciata			0	0	no	yes
+Caridina_sp_ZMB28044_2	Caridina	genus															no	yes
+Caridina_sp_ZMB30375_3	Caridina	genus															no	yes
+Paracaridina_cf_haivanensis_ZMB31635_1	Paracaridina	genus															no	yes
+Paracaridina_cf_haivanensis_ZMB31608_1	Paracaridina	genus															no	yes
+Paracaridina_haivanensis_ZMB31758_1	Paracaridina haivanensis	species				higherrank						Paracaridina haivanensis	4309707		0	0	no	yes
+Paracaridina_aff_clinata_ZMB30298_2	Paracaridina	genus															no	yes
+Paracaridina_clinata_ZMB30276_2	Paracaridina clinata	species				higherrank						Paracaridina clinata	4309707		0	0	no	yes
+Paracaridina_sp_ZMB31610_1	Paracaridina	genus															no	yes
+Caridina_sp_n_ZMB30353_2	Caridina	genus															no	yes
+Caridina_namdat_ZMB30342_2	Caridina namdat	species	8VN4M	Caridina namdat	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina namdat			0	0	no	yes
+Caridina_pseudoserrata_ZMB30343_1	Caridina pseudoserrata	species	8VKDF	Caridina pseudoserrata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina pseudoserrata			0	0	no	yes
+Caridina_pacbo_ZMB30295_5	Caridina pacbo	species	8VNCX	Caridina pacbo	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina pacbo			0	0	no	yes
+Caridina_rubropunctata_ZMB30314_1	Caridina rubropunctata	species	8VKDR	Caridina rubropunctata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina rubropunctata			0	0	no	yes
+Caridina_rubropunctata_ZMB30314_2	Caridina rubropunctata	species	8VKDR	Caridina rubropunctata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina rubropunctata			0	0	no	yes
+Caridina_nguyeni_ZMB29680_1	Caridina nguyeni	species	8VKCC	Caridina nguyeni	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina nguyeni			0	0	no	yes
+Caridina_sp_n_ZMB30369_2	Caridina	genus															no	yes
+Caridina_sp_n_ZMB30339_3	Caridina	genus															no	yes
+Sinodina_sp_651	Sinodina	genus															no	yes
+Caridina_maculata_ZMB28037_2	Caridina maculata	species	8VKB8	Caridina maculata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina maculata			0	0	no	yes
+Neocaridina_davidi_Tr	Neocaridina davidi	species	8VLGQ	Neocaridina davidi	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Neocaridina davidi	2223024	BOLD:AEM6761(104);BOLD:AAD9045(63);BOLD:ADN1481(10);BOLD:ADW3085(10)	4	187	yes	yes
+Neocaridina_palmata_ZMB29653_2	Neocaridina palmata	species	8VKXP	Neocaridina palmata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Neocaridina palmata	2223024	BOLD:ADW3085(354);BOLD:ADN1481(4)	2	358	yes	yes
+Neocaridina_palmata_ZMB30272_2	Neocaridina palmata	species	8VKXP	Neocaridina palmata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Neocaridina palmata	2223024	BOLD:ADW3085(354);BOLD:ADN1481(4)	2	358	yes	yes
+Neocaridina_palmata_ZMB30303_2	Neocaridina palmata	species	8VKXP	Neocaridina palmata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Neocaridina palmata	2223024	BOLD:ADW3085(354);BOLD:ADN1481(4)	2	358	yes	yes
+Paracaridina_thachlam_ZMB31773_1	Paracaridina thachlam	species				higherrank						Paracaridina thachlam	4309707		0	0	no	yes
+Caridina_formosae_ZMB32398_1	Caridina formosae	species	8VK79	Caridina formosae	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina formosae			0	0	no	yes
+Caridina_confusa_CA1727	Caridina confusa	species	8VK5V	Caridina confusa	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina confusa			0	0	no	yes
+Caridina_malanda_CA1750	Caridina malanda	species	8VKBB	Caridina malanda	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina malanda			0	0	no	yes
+Caridina_zebra_CA1731	Caridina zebra	species	8VKHD	Caridina zebra	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina zebra			0	0	no	yes
+Parisia_unguis_T705	Parisia unguis	species	R92Q3	Parisia unguis	accepted	variant	low	Atyidae	Decapoda	Malacostraca	Arthropoda	Parisia unguis			0	0	no	yes
+Lancaris_singhalensis_ZMB30182_2	Lancaris singhalensis	species	8VKQY	Lancaris singhalensis	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Lancaris singhalensis	4646386		0	0	no	yes
+Caridina_multidentata_CA1910	Caridina multidentata	species	8VKC6	Caridina multidentata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina multidentata			0	0	no	yes
+Caridina_multidentata_Tr	Caridina multidentata	species	8VKC6	Caridina multidentata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina multidentata			0	0	no	yes
+Caridina_multidentata_ZMB32412_1	Caridina multidentata	species	8VKC6	Caridina multidentata	accepted	variant	high	Atyidae	Decapoda	Malacostraca	Arthropoda	Caridina multidentata			0	0	no	yes
+Xiphocaris_elongata_CA2120	Xiphocaris elongata	species	9DGKY	Xiphocaris elongata	accepted	variant	high	Xiphocarididae	Decapoda	Malacostraca	Arthropoda	Xiphocaris elongata	2223077	BOLD:AAA6121(61)	1	61	yes	no

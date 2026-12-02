@@ -57,12 +57,41 @@ def crinoid(label):
 
 
 # COL lineage a resolved name must have to be used (guards against homonyms such as Meta, a spider genus)
+def cucujiformia(label):
+    """'Cle_Byt_ochraceus' (family, abbreviated genus, epithet): the genus is taken from the 134-tip tree
+    in Ma, whose tips run genus and epithet together ('Byturusochraceus')."""
+    parts = label.split('_')
+    if len(parts) < 3:
+        return '', 'unparsed'
+    if not _CUCUJ:
+        for lab in map_tips.tips(map_tips.TREES_DIR / 'cand49/Cucujiformia_134tips_dated_tree_Ma.nwk', 'newick'):
+            _CUCUJ.append(lab.rstrip('.'))
+    ep, abbr = parts[-1].lower(), parts[1].lower()
+    if ep in ('sp', 'sp.'):
+        hits = [lab[:-2] for lab in _CUCUJ if lab.lower().endswith('sp') and lab.lower().startswith(abbr)]
+        return (hits[0], 'genus') if len(hits) == 1 else ('', 'unparsed')
+    hits = [lab[:-len(ep)] for lab in _CUCUJ if lab.lower().endswith(ep) and lab.lower().startswith(abbr)
+            and len(lab) > len(ep)]
+    return (f'{hits[0]} {ep}', 'species') if len(set(hits)) == 1 else ('', 'unparsed')
+
+
+_CUCUJ = []
+
+
 LINEAGE_CHECK = {
     'cand03': {'family': {'Staphylinidae'}},
     'cand15': {'class': {'Crinoidea'}},
     'cand08': {'family': {'Apidae'}},
     'cand16': {'order': {'Gobiiformes', 'Apogoniformes', 'Kurtiformes', 'Beryciformes', 'Holocentriformes'}},
     'cand17': {'order': {'Characiformes'}},
+    'cand33': {'order': {'Odonata', 'Ephemeroptera'}},
+    'cand37': {'class': {'Ophiuroidea', 'Asteroidea', 'Echinoidea', 'Holothuroidea', 'Crinoidea'}},
+    'cand43': {'order': {'Diptera'}},
+    'cand45': {'order': {'Lepidoptera'}},
+    'cand46': {'order': {'Lepidoptera'}},
+    'cand48': {'order': {'Coleoptera'}},
+    'cand49': {'order': {'Coleoptera'}},
+    'cand50': {'order': {'Squamata'}},
 }
 
 CALIBRATED = {
@@ -76,9 +105,31 @@ CALIBRATED = {
     'cand16': dict(kind='beast', dated='cand16/Gobiiformes270UCE10combined.con', dated_schema='nexus',
                    dated_unit=1),
     'cand17': dict(kind='beast', dated='cand17/alestidae-MCC.tre', dated_schema='nexus', dated_unit=1),
+    # repository scan (2 December 2026)
+    'cand30': dict(kind='mcmctree', calib='cand30/RootedNucleotideDatingTree.nobrlens.tre', unit=100,
+                   dated='cand30/Acer_FigTree_Long.tre', dated_schema='nexus-utree', dated_unit=100),
+    'cand33': dict(kind='mcmctree', calib='cand33/MCMCinput_withFossilCalibrations.newick', unit=100,
+                   dated='cand33/FigTree_DivergenceTimes.tre', dated_schema='nexus-utree', dated_unit=100),
+    'cand37': dict(kind='beast', dated='cand37/Ophiojura_79taxa_BEAST_MCCtree.tre', dated_schema='nexus',
+                   dated_unit=1),
+    'cand40': dict(kind='mcmctree', calib='cand40/Orthoptera_calibrations.tre', unit=100,
+                   dated='cand40/FigTree_C80_run1.tre', dated_schema='nexus-utree', dated_unit=100),
+    'cand43': dict(kind='mcmctree', calib='cand43/NER_TIME_input.tre', unit=100,
+                   dated='cand43/NER_TIME_output.tre', dated_schema='nexus-utree', dated_unit=100),
+    'cand45': dict(kind='mcmctree', calib='cand45/mcmctree_calibrated_tree.tre', unit=1,
+                   dated='cand45/mcmctree_dated_tree.tre', dated_schema='nexus-utree', dated_unit=1),
+    'cand46': dict(kind='mcmctree', calib='cand46/Nt_partitions_123.newick', unit=100,
+                   dated='cand46/mcmctree_nt123_125M.nex', dated_schema='nexus-utree', dated_unit=100),
+    'cand48': dict(kind='mcmctree', calib='cand48/matrix50.mfp.uniform.nwk', unit=100,
+                   dated='cand48/FigTree.uniform01.tre', dated_schema='nexus-utree', dated_unit=100),
+    'cand49': dict(kind='mcmctree', calib='cand49/mcmc-input-cucujoidea-10.11.txt', unit=100,
+                   dated='cand49/FigTree_run1.tre', dated_schema='nexus-utree', dated_unit=100,
+                   parse=cucujiformia),
+    'cand50': dict(kind='beast', dated='cand50/50RELEC_50UCE_BEAST2_50mil_10burn.tre', dated_schema='nexus',
+                   dated_unit=1),
 }
 
-COLUMNS = ('calibration', 'prior', 'window_low', 'window_high', 'tree_age', 'n_tips', 'side_a', 'side_b',
+COLUMNS = ('calibration', 'prior', 'window_kind', 'window_low', 'window_high', 'tree_age', 'n_tips', 'side_a', 'side_b',
            'query_rank', 'tt_age', 'tt_ci_low', 'tt_ci_high', 'tt_studies', 'tt_estimates',
            'tt_in_window', 'tree_minus_tt', 'note')
 
@@ -86,8 +137,15 @@ COLUMNS = ('calibration', 'prior', 'window_low', 'window_high', 'tree_age', 'n_t
 # --- calibrations -------------------------------------------------------------------------------------
 
 def mcmctree_bounds(label: str, unit: float):
-    """(prior text, low, high) in Ma from an MCMCTree node label such as B(0.943,0.997,0.025,0.025)."""
-    m = re.match(r"\s*'?\s*([BLU])\s*\(([^)]*)\)", label or '')
+    """(prior text, low, high) in Ma from an MCMCTree node label: B(0.943,0.997,0.025,0.025), L(), U(), or
+    the shorthand '>0.281<3.199', '>0.48', '<4.06' (also in typographic quotes, as some files have them)."""
+    label = (label or '').strip().strip("'\u2018\u2019")
+    m = re.fullmatch(r'\s*(?:>\s*([0-9.]+))?\s*(?:<\s*([0-9.]+))?\s*', label)
+    if m and (m.group(1) or m.group(2)):
+        lo = float(m.group(1)) * unit if m.group(1) else None
+        hi = float(m.group(2)) * unit if m.group(2) else None
+        return label, lo, hi
+    m = re.match(r"\s*([BLU])\s*\(([^)]*)\)", label)
     if not m:
         return None
     kind, args = m.group(1), [float(x) for x in m.group(2).split(',') if x.strip()]
@@ -99,8 +157,12 @@ def mcmctree_bounds(label: str, unit: float):
 
 
 def mcmctree_tree(path: Path):
-    """The tree of an MCMCTree input file, which starts with a header line such as '85 1'."""
-    newick = next(line for line in path.read_text().splitlines() if line.lstrip().startswith('('))
+    """The tree of an MCMCTree input file, which may start with a header line such as '85 1'.
+    Typographic quotes around calibrations are made plain."""
+    text = path.read_text(errors='replace').replace('\u2019', "'").replace('\u2018', "'")
+    body = ' '.join(text.splitlines())
+    body = body[body.index('('):]  # skip a header such as '85 1', on its own line or not
+    newick = body[:body.index(';') + 1] if ';' in body else body
     return dendropy.Tree.get(data=newick, schema='newick', preserve_underscores=True,
                              suppress_internal_node_taxa=True)
 
@@ -176,10 +238,13 @@ def beast_calibrations(path: Path):
 # --- trees --------------------------------------------------------------------------------------------
 
 def load(path: Path, schema: str):
-    text = path.read_text(errors='replace')
-    if schema == 'nexus':
-        text = re.sub(r'\bUTREE\b', 'TREE', text)
-    tree = dendropy.Tree.get(data=text, schema=schema, preserve_underscores=True)
+    if schema == 'nexus-utree':
+        tree = map_tips.read_tree(path, schema)
+    else:
+        text = path.read_text(errors='replace')
+        if schema == 'nexus':
+            text = re.sub(r'\bUTREE\b', 'TREE', text)
+        tree = dendropy.Tree.get(data=text, schema=schema, preserve_underscores=True)
     tree.calc_node_ages(is_force_max_age=True, ultrametricity_precision=1e-2)
     return tree
 
@@ -188,9 +253,16 @@ def mrca(tree, taxa):
     """MRCA of the calibration taxa in the tree; taxa absent under their own label are tried without a
     leading voucher prefix (BEAST files label CMNTO_005_Triepeolus_kathrynae, the tree Triepeolus_kathrynae)."""
     labels = set()
+    if not hasattr(tree, '_by_voucher'):
+        # input trees sometimes shorten the rest of a label but keep the leading voucher
+        # ('GEODE7708_Lib_Plathemis_subornata' for 'GEODE7708_Libellulidae_Plathemis_subornata')
+        first = {}
+        for tx in tree.taxon_namespace:
+            first.setdefault(tx.label.split('_')[0], []).append(tx.label)
+        tree._by_voucher = {k: v[0] for k, v in first.items() if len(v) == 1 and re.search(r'\d', k)}
     for t in taxa:
-        for cand in (t, re.sub(r'^[A-Za-z]+_\d+_', '', t)):
-            if tree.taxon_namespace.get_taxon(label=cand) is not None:
+        for cand in (t, re.sub(r'^[A-Za-z]+_\d+_', '', t), tree._by_voucher.get(t.split('_')[0], '')):
+            if cand and tree.taxon_namespace.get_taxon(label=cand) is not None:
                 labels.add(cand)
                 break
     labels = sorted(labels)
@@ -271,7 +343,10 @@ def main():
             row = dict.fromkeys(COLUMNS, '')
             row.update(calibration=cal['name'], prior=cal['prior'],
                        window_low=f'{cal["low"]:.2f}' if cal['low'] is not None else '',
-                       window_high=f'{cal["high"]:.2f}' if cal['high'] is not None else '')
+                       window_high=f'{cal["high"]:.2f}' if cal['high'] is not None else '',
+                       window_kind=('two-sided' if cal['low'] is not None and cal['high'] is not None else
+                                    'minimum' if cal['low'] is not None else
+                                    'maximum' if cal['high'] is not None else 'none'))
             node, present = mrca(reference, cal['taxa'])
             row['n_tips'] = len(present)
             if node is None:
@@ -317,6 +392,9 @@ def main():
         summary.append(dict(id=cid, calibrations=len(rows), with_timetree=len(dated_cals),
                             tt_in_window=sum(r['tt_in_window'] == 'yes' for r in rows),
                             tt_outside=sum(r['tt_in_window'] == 'no' for r in rows),
+                            two_sided=sum(r['window_kind'] == 'two-sided' for r in rows),
+                            tt_in_two_sided=sum(r['tt_in_window'] == 'yes' and r['window_kind'] == 'two-sided'
+                                                for r in rows),
                             rejected_names=';'.join(sorted(set(resolver.rejected)))[:300]))
         print(f'{cid}: {len(rows)} calibrations, {len(dated_cals)} with a TimeTree age, '
               f'{summary[-1]["tt_in_window"]} inside the window, {summary[-1]["tt_outside"]} outside', flush=True)

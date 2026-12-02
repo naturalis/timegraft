@@ -1,0 +1,47 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+Antispila_argentifera	Antispila argentifera	species	F36F	Antispila argentifera	synonym	variant	medium	Heliozelidae	Lepidoptera	Insecta	Arthropoda	Antispila argentifera	1861290		0	0	no	yes
+Antispila_oinophylla	Antispila oinophylla	species	C8TZQ	Antispila oinophylla	synonym	variant	medium	Heliozelidae	Lepidoptera	Insecta	Arthropoda	Antispila oinophylla	1861290		0	0	no	yes
+Coptodisca_lucifluella	Coptodisca lucifluella	species	Y7KW	Coptodisca lucifluella	accepted	variant	high	Heliozelidae	Lepidoptera	Insecta	Arthropoda	Coptodisca lucifluella	1861235	BOLD:AAV9339(41);BOLD:ACG9439(1)	2	42	yes	yes
+Coptodisca_splendoriferella	Coptodisca splendoriferella	species	Y7L8	Coptodisca splendoriferella	accepted	variant	high	Heliozelidae	Lepidoptera	Insecta	Arthropoda	Coptodisca splendoriferella	1861235	BOLD:ACG9220(4);BOLD:ADR5123(2)	2	6	yes	yes
+genus14_NothofagusArg		unparsed															no	yes
+Holocacista_CoprosmaAusNSW	Holocacista	genus															no	yes
+Holocacista_LoganiaAusWA	Holocacista	genus															no	yes
+Holocacista_capensis	Holocacista capensis	species	CB3H3	Holocacista capensis	accepted	variant	high	Heliozelidae	Lepidoptera	Insecta	Arthropoda	Holocacista capensis	1861290	BOLD:ACG9027(20)	1	20	yes	yes
+Antispilina_ludwigi	Antispilina ludwigi	species	F37R	Antispilina ludwigi	accepted	variant	high	Heliozelidae	Lepidoptera	Insecta	Arthropoda	Antispilina ludwigi	1861288	BOLD:AAW5935(9)	1	9	yes	yes
+Antispila_freemani	Antispila freemani	species	F36Q	Antispila freemani	accepted	variant	high	Heliozelidae	Lepidoptera	Insecta	Arthropoda	Antispila freemani	1861290	BOLD:ACM1106(90)	1	90	yes	yes
+Heliozela_sp_H2A	Heliozela	genus															no	yes
+Heliozela_ChamelociumAusWA	Heliozela	genus															no	yes
+Heliozela_sp1_WA16_67	Heliozela	genus															no	yes
+Heliozela_UnknownChile	Heliozela	genus															no	yes
+genus8_HibbertiaAusSA		unparsed															no	yes
+genus8_HibbertiaAusWA		unparsed															no	yes
+genus2_B.heterophyllaAusWA		unparsed															no	yes
+genus2_B.megastigmaAusWA		unparsed															no	yes
+genus1_B.clavataAusWA		unparsed															no	yes
+genus1_B.tetrandraAusWA		unparsed															no	yes
+genus7_ZieriaAusVIC		unparsed															no	yes
+genus11_B.spathulataAusWA		unparsed															no	yes
+genus15_BoroniaAusWA		unparsed															no	yes
+genus6_BoroniaAusVIC		unparsed															no	yes
+genus10_RhadinothamnusAusWA		unparsed															no	yes
+Pseliastis_xanthodisca	Pseliastis xanthodisca	species	4NFRW	Pseliastis xanthodisca	accepted	variant	high	Heliozelidae	Lepidoptera	Insecta	Arthropoda	Pseliastis xanthodisca	1861335	BOLD:ADH7229(3)	1	3	yes	yes
+Pseliastis_B.citriodoraAusTas	Pseliastis	genus															no	yes
+Pseliastis_B.ramosaAusWA	Pseliastis	genus															no	yes
+Pseliastis_PhebaliumAusWA	Pseliastis	genus															no	yes
+genus5_GeleznowiaAusWA		unparsed															no	yes
+genus3_DodoneaAusSA		unparsed															no	yes
+genus4_PomaderrisAusVIC		unparsed															no	yes
+Hoplophanes_Leucopogon1AusWA	Hoplophanes	genus															no	yes
+Hoplophanes_UnknownAusWA	Hoplophanes	genus															no	yes
+Hoplophanes_AcrotricheAusSA	Hoplophanes	genus															no	yes
+Hoplophanes_Leucopogon2AusWA	Hoplophanes	genus															no	yes
+genus13_MelaleucaAusSA		unparsed															no	yes
+genus9_GrevilleaAusNSW		unparsed															no	yes
+Nemophora_scopolii	Nemophora scopolii	species	B6ZM5	Nemophora scopolii	accepted	variant	high	Adelidae	Lepidoptera	Insecta	Arthropoda	Nemophora scopolii	7236091	BOLD:ABZ6417(80);BOLD:AAC1892(1)	2	81	yes	yes
+Ceromitia_iolampra	Ceromitia iolampra	species	T2GW	Ceromitia iolampra	accepted	variant	high	Adelidae	Lepidoptera	Insecta	Arthropoda	Ceromitia iolampra	1861053	BOLD:AAC8727(23)	1	23	yes	yes
+Nematopogon_adansoniella	Nematopogon adansoniella	species	4673H	Nematopogon adansoniella	accepted	variant	high	Adelidae	Lepidoptera	Insecta	Arthropoda	Nematopogon adansoniella	1861151	BOLD:AAV4673(29)	1	29	yes	yes
+Perthida_sp1_MH_05	Perthida	genus															no	yes
+Plesiozela_nielseni	Plesiozela nielseni	species	CBVRJ	Plesiozela nielseni	accepted	variant	high	Heliozelidae	Lepidoptera	Insecta	Arthropoda	Plesiozela nielseni	4684282	BOLD:ADY0444(1)	1	1	yes	yes
+Incurvaria_pectinea	Incurvaria pectinea	species	3PLK6	Incurvaria pectinea	accepted	variant	high	Incurvariidae	Lepidoptera	Insecta	Arthropoda	Incurvaria pectinea	1860657	BOLD:AAD1336(42)	1	42	yes	yes
+Tegeticula_yuccasella	Tegeticula yuccasella	species	554D7	Tegeticula yuccasella	accepted	variant	high	Prodoxidae	Lepidoptera	Insecta	Arthropoda	Tegeticula yuccasella	3256140	BOLD:AAA6527(59);BOLD:ABX6785(1)	2	60	yes	no
+Andesiana_sp1_SA16_25	Andesiana	genus															no	no

@@ -1,0 +1,40 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+Propappus_volki	Propappus volki	species	4MTKP	Propappus volki	accepted	variant	high	Propappidae	Enchytraeida	Clitellata	Annelida	Propappus volki	2308297	BOLD:ACQ6471(18);BOLD:ADK7352(1)	2	19	yes	no
+Haplotaxis_gordioides	Haplotaxis gordioides	species	3JPJY	Haplotaxis gordioides	accepted	variant	high	Haplotaxidae	Haplotaxida	Clitellata	Annelida	Haplotaxis gordioides	2308707	BOLD:AFA1914(5);BOLD:ADR7639(2)	2	7	yes	no
+Lumbriculus_variegatus	Lumbriculus variegatus	species	73273	Lumbriculus variegatus	accepted	variant	high	Lumbriculidae	Lumbriculida	Clitellata	Annelida	Lumbriculus variegatus	2308018	BOLD:AAB1238(104);BOLD:AAB1239(27);BOLD:AAZ0627(11);BOLD:AAG5080(6);BOLD:ADF9795(5);BOLD:AEG8253(3);BOLD:AEV5824(2);BOLD:AAF9635(1);BOLD:AAM1831(1);BOLD:AEG8254(1);BOLD:AEU6608(1);BOLD:AEV7167(1);BOLD:AEW5184(1);BOLD:AGD4523(1);BOLD:AGD4524(1);BOLD:AGY2790(1)	16	167	yes	no
+Delaya_leruthi	Delaya leruthi	species	34FPT	Delaya leruthi	accepted	variant	high	Pelodrilidae	Pelodrilida	Clitellata	Annelida	Delaya leruthi	4410191	BOLD:AHD4695(1)	1	1	yes	no
+Haplotaxidae_sp	Haplotaxidae	genus															no	no
+Kynotus_pittarelli	Kynotus pittarelli	species	L27LP	Kynotus pittarellii	accepted	variant	high	Kynotidae	Crassiclitellata	Clitellata	Annelida	Kynotus pittarellii	9441215		0	0	no	yes
+Sparganophilus_spp	Sparganophilus spp	species				higherrank						Sparganophilus spp	2308257		0	0	no	yes
+Komarekion_eatoni	Komarekion eatoni	species				higherrank						Komarekion eatoni			0	0	no	yes
+Drawida_sp	Drawida	genus															no	yes
+Lutodrilus_A	Lutodrilus	genus															no	yes
+Criodrilus_lacuum	Criodrilus lacuum	species	ZHCL	Criodrilus lacuum	accepted	variant	high	Criodrilidae	Crassiclitellata	Clitellata	Annelida	Criodrilus lacuum	2308785	BOLD:AHE3459(1)	1	1	yes	yes
+Vignysa_popi	Vignysa popi	species	BX5NP	Vignysa popi	accepted	variant	high	Hormogastridae	Crassiclitellata	Clitellata	Annelida	Vignysa popi	4405852	BOLD:ADZ6379(56);BOLD:AFA0888(1)	2	57	yes	yes
+Hormogaster_elisae_SRA_Paired	Hormogaster elisae	species				higherrank						Hormogaster elisae	3267612	BOLD:AAA8945(6);BOLD:AAA8947(6);BOLD:AAA8949(6);BOLD:ACQ0138(6);BOLD:ACQ0531(6);BOLD:AAA8942(5);BOLD:ACQ0136(4);BOLD:ACQ0137(4);BOLD:ACQ1288(4);BOLD:ACQ7996(4);BOLD:AAA8941(3);BOLD:AAA8943(3);BOLD:AAA8946(3);BOLD:ACQ0139(3);BOLD:ACQ0141(3);BOLD:ACP9785(2);BOLD:ACQ0140(2);BOLD:ACQ7995(2);BOLD:ADK1966(2);BOLD:ADK1967(2);BOLD:ADK3500(2);BOLD:ADK7597(2);BOLD:AAA8944(1);BOLD:ACP9783(1);BOLD:ACP9784(1);BOLD:ACQ0532(1);BOLD:ACQ0533(1);BOLD:ADK0218(1);BOLD:ADK0219(1);BOLD:ADK0221(1);BOLD:ADK1964(1);BOLD:ADK1965(1);BOLD:ADW5515(1)	33	91	yes	yes
+Hemigastrodrilus_monicae	Hemigastrodrilus monicae	species	PHFBS	Hemigastrodrilus monicae	accepted	variant	low	Hormogastridae	Crassiclitellata	Clitellata	Annelida	Hemigastrodrilus monicae	4410964	BOLD:AFA2131(9);BOLD:ACB6516(6);BOLD:AEZ9090(6);BOLD:ACI0380(5);BOLD:ACB6515(4);BOLD:AEZ9091(4);BOLD:ACI0381(2);BOLD:AFA2132(2)	8	38	yes	yes
+Scherotheca_sp	Scherotheca	genus															no	yes
+Eisenia_sp	Eisenia	genus															no	yes
+Eisenia_andrei_SRA_paired	Eisenia andrei	species	38W42	Eisenia andrei	accepted	variant	high	Lumbricidae	Crassiclitellata	Clitellata	Annelida	Eisenia andrei	5431563	BOLD:AAA8685(336);BOLD:ADR5992(12);BOLD:ADS0162(9);BOLD:ADR3837(7);BOLD:ADR4358(7);BOLD:ADR3878(4);BOLD:ADR4669(4);BOLD:ADR8802(4);BOLD:ADR9867(3);BOLD:ADR7694(2);BOLD:ADR7697(2);BOLD:ADR4321(1);BOLD:ADR7987(1);BOLD:ADR8707(1)	14	393	yes	yes
+Dendrobaena_hortensis	Dendrobaena hortensis	species	84ZK6	Dendrobaena hortensis	accepted	variant	high	Lumbricidae	Crassiclitellata	Clitellata	Annelida	Dendrobaena hortensis	5431566	BOLD:AAM1570(18);BOLD:ADR2079(1)	2	19	yes	yes
+Gatesona_chaetophora	Gatesona chaetophora	species	8P7Z8	Gatesona chaetophora	accepted	variant	high	Lumbricidae	Crassiclitellata	Clitellata	Annelida	Gatesona chaetophora	9263464		0	0	no	yes
+Avelora_ligra	Avelora ligra	species				higherrank						Avelora ligra			0	0	no	yes
+Microchaetus_sp	Microchaetus	genus															no	yes
+Microchaetidae_sp	Microchaetidae	genus															no	yes
+Geogenia_benhami	Geogenia benhami	species	852HQ	Geogenia benhami	accepted	variant	high	Microchaetidae	Crassiclitellata	Clitellata	Annelida	Geogenia benhami	4812524		0	0	no	yes
+Urobenus_sp	Urobenus	genus															no	yes
+Rhinodrilus_priollii	Rhinodrilus priollii	species	SFK2L	Rhinodrilus priollii	accepted	variant	high	Rhinodrilidae	Crassiclitellata	Clitellata	Annelida	Rhinodrilus priollii	10944581		0	0	no	yes
+Alma_sp	Alma	genus															no	yes
+Glossodrilus_sp	Glossodrilus	genus															no	yes
+Glossoscolex_sp	Glossoscolex	genus															no	yes
+Fimoscolex_sp	Fimoscolex	genus															no	yes
+Eudrilus_eugeniae	Eudrilus eugeniae	species	8885K	Eudrilus eugeniae	accepted	variant	high	Eudrilidae	Crassiclitellata	Clitellata	Annelida	Eudrilus eugeniae	4410244	BOLD:ACZ8671(10);BOLD:ACQ6907(2)	2	12	yes	yes
+Kerriona_sp_Craciosa1	Kerriona	genus															no	yes
+Place_kabary_2_spp	Place kabary	species				higherrank						Place kabary			0	0	no	yes
+Dichogaster_saliens	Dichogaster saliens	species	35M5X	Dichogaster (Diplothecodrilus) saliens	accepted	variant	high	Benhamiidae	Crassiclitellata	Clitellata	Annelida	Dichogaster (Diplothecodrilus)	8959976	BOLD:AAJ3878(53);BOLD:AAE0411(7)	2	60	yes	yes
+Dichogaster_guadeloupe	Dichogaster guadeloupe	species				higherrank						Dichogaster guadeloupe	8959976		0	0	no	yes
+Dichogaster_green_tree_worm	Dichogaster green	species				higherrank						Dichogaster green	8959976		0	0	no	yes
+Pontodrilus_litoralis	Pontodrilus litoralis	species	854DJ	Pontodrilus litoralis	accepted	variant	high	Megascolecidae	Crassiclitellata	Clitellata	Annelida	Pontodrilus litoralis	7583234	BOLD:ADW1847(32);BOLD:ACH3318(29);BOLD:AAF7796(16);BOLD:ACQ8013(10);BOLD:ACW0215(8);BOLD:ADW1050(8);BOLD:ACW0216(6);BOLD:AGD2098(6);BOLD:AAM3143(5);BOLD:AGD2099(5);BOLD:AAF7795(4);BOLD:AGD2101(4);BOLD:AGD2102(4);BOLD:AGD2103(3);BOLD:AGD2104(3);BOLD:AGE8869(3);BOLD:AGD2097(2);BOLD:AGD2100(2);BOLD:ACW0442(1);BOLD:ADH2149(1);BOLD:ADR2274(1);BOLD:ADW1051(1);BOLD:ADW1979(1);BOLD:ADW1980(1);BOLD:AGD2105(1);BOLD:AGD2106(1);BOLD:AGD2107(1);BOLD:AGE8870(1)	28	160	yes	yes
+Maoridrilus_wilkini	Maoridrilus wilkini	species	QMS4C	Maoridrilus wilkini	accepted	variant	low	Acanthodrilidae	Crassiclitellata	Clitellata	Annelida	Maoridrilus wilkini	2307622		0	0	no	yes
+Parachilota	Parachilota	genus															no	yes
+Acanthrodrilidae_sp	Acanthrodrilidae	genus															no	yes

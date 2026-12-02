@@ -1,0 +1,156 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+Atopomyrmex_cryptoceroides	Atopomyrmex cryptoceroides	species	688LV	Atopomyrmex cryptoceroides	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Atopomyrmex cryptoceroides	1319122		0	0	no	yes
+Atopomyrmex_mocquerysi	Atopomyrmex mocquerysi	species	JHNF	Atopomyrmex mocquerysi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Atopomyrmex mocquerysi	1319122	BOLD:AAJ9475(1);BOLD:ABY1225(1);BOLD:AGP6800(1)	3	3	yes	yes
+Cataulacus_guineensis	Cataulacus guineensis	species	RTC7	Cataulacus guineensis	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Cataulacus guineensis	1325265	BOLD:AGZ1576(16);BOLD:AHN2231(1)	2	17	yes	yes
+Cataulacus_ebrardi	Cataulacus ebrardi	species	RTBX	Cataulacus ebrardi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Cataulacus ebrardi	1325265	BOLD:AAA2981(73);BOLD:AAA5162(9);BOLD:AAA2978(1);BOLD:AAP0909(1)	4	84	yes	yes
+Cataulacus_muticus	Cataulacus muticus	species	69DYY	Cataulacus muticus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Cataulacus muticus	1325265		0	0	no	yes
+Cataulacus_hispidulus	Cataulacus hispidulus	species	RTC8	Cataulacus hispidulus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Cataulacus hispidulus	1325265		0	0	no	yes
+Terataner_MG02	Terataner	genus															no	yes
+Terataner_MG27	Terataner	genus															no	yes
+Terataner_bottegoi	Terataner bottegoi	species	55DQ3	Terataner bottegoi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Terataner bottegoi	1317363		0	0	no	yes
+Nesomyrmex_hafahafa	Nesomyrmex hafahafa	species	CM7YM	Nesomyrmex hafahafa	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Nesomyrmex hafahafa	7731605		0	0	no	yes
+Nesomyrmex_madecassus	Nesomyrmex madecassus	species	CM7Z2	Nesomyrmex madecassus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Nesomyrmex madecassus	7731605	BOLD:AAB1574(39);BOLD:ABZ4401(2)	2	41	yes	yes
+Nesomyrmex_brunneus	Nesomyrmex brunneus	species	CM7XC	Nesomyrmex brunneus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Nesomyrmex brunneus	7731605	BOLD:AAK8143(2);BOLD:AAK8141(1)	2	3	yes	yes
+Nesomyrmex_echinatinodis	Nesomyrmex echinatinodis	species	CM7XY	Nesomyrmex echinatinodis	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Nesomyrmex echinatinodis	7731605	BOLD:AAI3515(2)	1	2	yes	yes
+Nesomyrmex_wilda	Nesomyrmex wilda	species	CM82J	Nesomyrmex wilda	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Nesomyrmex wilda	7731605		0	0	no	yes
+Xenomyrmex_stollii	Xenomyrmex stollii	species	7G86N	Xenomyrmex stollii	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Xenomyrmex stollii	1314173		0	0	no	yes
+Xenomyrmex_floridanus	Xenomyrmex floridanus	species	7G86Z	Xenomyrmex floridanus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Xenomyrmex floridanus	1314173	BOLD:AAN7984(3)	1	3	yes	yes
+Cardiocondyla_MY01	Cardiocondyla	genus															no	yes
+Cardiocondyla_thoracica	Cardiocondyla thoracica	species	R5C6	Cardiocondyla thoracica	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Cardiocondyla thoracica	1317100		0	0	no	yes
+Cardiocondyla_mauritanica	Cardiocondyla mauritanica	species	R5BL	Cardiocondyla mauritanica	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Cardiocondyla mauritanica	1317100	BOLD:AAI3693(55);BOLD:AAF1809(2)	2	57	yes	yes
+Ocymyrmex_celer	Ocymyrmex celer	species	48LSV	Ocymyrmex celer	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Ocymyrmex celer	1316299		0	0	no	yes
+Ocymyrmex_nitidulus	Ocymyrmex nitidulus	species	74HFV	Ocymyrmex nitidulus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Ocymyrmex nitidulus	1316299		0	0	no	yes
+Ocymyrmex_picardi	Ocymyrmex picardi	species	48LTH	Ocymyrmex picardi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Ocymyrmex picardi	1316299	BOLD:AAX0043(1)	1	1	yes	yes
+Ocymyrmex_fortior_cf	Ocymyrmex fortior	species	48LT5	Ocymyrmex fortior	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Ocymyrmex fortior	1316299		0	0	no	yes
+Acanthomyrmex_ferox	Acanthomyrmex ferox	species	8YMQ	Acanthomyrmex ferox	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Acanthomyrmex ferox	1316987		0	0	no	yes
+Myrmecina_striata	Myrmecina striata	species	743LJ	Myrmecina striata	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Myrmecina striata	1315201		0	0	no	yes
+Myrmecina_americana	Myrmecina americana	species	73RLP	Myrmecina americana	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Myrmecina americana	1315201	BOLD:AAC2392(215);BOLD:ACF3099(154);BOLD:AAU8600(32);BOLD:AAD5921(1)	4	402	yes	yes
+Myrmecina_graminicola	Myrmecina graminicola	species	73RLM	Myrmecina graminicola	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Myrmecina graminicola	1315201	BOLD:ABW2353(812);BOLD:AEU5647(2)	2	814	yes	yes
+Myrmecina_PG01	Myrmecina	genus															no	yes
+Pristomyrmex_rigidus	Pristomyrmex rigidus	species	CMPLK	Pristomyrmex rigidus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Pristomyrmex rigidus	1315727		0	0	no	yes
+Pristomyrmex_punctatus	Pristomyrmex punctatus	species	4MKCZ	Pristomyrmex punctatus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Pristomyrmex punctatus	1315727	BOLD:ADR9430(31);BOLD:ADR7681(16);BOLD:ACM6436(1)	3	48	yes	yes
+Pristomyrmex_orbiceps	Pristomyrmex orbiceps	species	4MKCT	Pristomyrmex orbiceps	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Pristomyrmex orbiceps	1315727		0	0	no	yes
+Perissomyrmex_snyderi	Perissomyrmex snyderi	species	4F4M5	Perissomyrmex snyderi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Perissomyrmex snyderi	1326499	BOLD:AAY8296(2)	1	2	yes	yes
+Dilobocondyla_MM01	Dilobocondyla	genus															no	yes
+Dilobocondyla_borneensis_cf	Dilobocondyla borneensis	species	365MB	Dilobocondyla borneensis	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Dilobocondyla borneensis	1327360		0	0	no	yes
+Dilobocondyla_MY01	Dilobocondyla	genus															no	yes
+Ancyridris_polyrhachioides_nr	Ancyridris polyrhachioides	species	DPPY	Ancyridris polyrhachioides	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Ancyridris polyrhachioides	1315318		0	0	no	yes
+Lordomyrma_PG04	Lordomyrma	genus															no	yes
+Lordomyrma_PG03	Lordomyrma	genus															no	yes
+Lordomyrma_epinotalis	Lordomyrma epinotalis	species	3W6XD	Lordomyrma epinotalis	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Lordomyrma epinotalis	1320733		0	0	no	yes
+Lordomyrma_AU03	Lordomyrma	genus															no	yes
+Lordomyrma_AU02	Lordomyrma	genus															no	yes
+Lasiomyrma_IN01_1	Lasiomyrma	genus															no	yes
+Lasiomyrma_IN01_2	Lasiomyrma	genus															no	yes
+Lordomyrma_AU1	Lordomyrma	genus															no	yes
+Lordomyrma_PG02	Lordomyrma	genus															no	yes
+Lordomyrma_PG01	Lordomyrma	genus															no	yes
+Lordomyrma_desupra	Lordomyrma desupra	species	CM3GS	Lordomyrma desupra	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Lordomyrma desupra	1320733		0	0	no	yes
+Lordomyrma_MM01	Lordomyrma	genus															no	yes
+Lordomyrma_MM02	Lordomyrma	genus															no	yes
+Lordomyrma_bhutanensis_cf	Lordomyrma bhutanensis	species	CM3GP	Lordomyrma bhutanensis	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Lordomyrma bhutanensis	1320733	BOLD:AHC7836(2);BOLD:AHC7838(2);BOLD:AHC7837(1)	3	5	yes	yes
+Propodilobus_pingorum	Propodilobus pingorum	species	CMJW6	Propodilobus pingorum	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Propodilobus pingorum	8086303		0	0	no	yes
+Formicoxenus_diversipilosus	Formicoxenus diversipilosus	species	6JHKN	Formicoxenus diversipilosus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Formicoxenus diversipilosus	1317460		0	0	no	yes
+Leptothorax_muscorum_complex	Leptothorax muscorum	species	6PJDG	Leptothorax muscorum	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Leptothorax muscorum	1323767	BOLD:ABW9091(20);BOLD:AAB1385(12);BOLD:ACE8522(11);BOLD:AAB7203(9);BOLD:AAB7202(7)	5	59	yes	yes
+Harpagoxenus_sublaevis	Harpagoxenus sublaevis	species	3JSD6	Harpagoxenus sublaevis	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Harpagoxenus sublaevis	1317002	BOLD:ACC9779(9)	1	9	yes	yes
+Temnothorax_bernardi	Temnothorax bernardi	species	CMZCG	Temnothorax bernardi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Temnothorax bernardi	8314083		0	0	no	yes
+Temnothorax_kutteri	Temnothorax kutteri	species	CMZM8	Temnothorax kutteri	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Temnothorax kutteri	8314083	BOLD:AER8452(3)	1	3	yes	yes
+Temnothorax_rugatulus	Temnothorax rugatulus	species	CMZVX	Temnothorax rugatulus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Temnothorax rugatulus	8314083	BOLD:AAK0636(1)	1	1	yes	yes
+Temnothorax_poeyi	Temnothorax poeyi	species	CMZTF	Temnothorax poeyi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Temnothorax poeyi	8314083		0	0	no	yes
+Gauromyrmex_acanthinus	Gauromyrmex acanthinus	species	CLTY3	Gauromyrmex acanthinus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Gauromyrmex acanthinus	4673083		0	0	no	yes
+Vombisidris_bilongrudi	Vombisidris bilongrudi	species	7FSPV	Vombisidris bilongrudi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Vombisidris bilongrudi	1321468		0	0	no	yes
+Paratopula_TH01	Paratopula	genus															no	yes
+Poecilomyrma_myrmecodiae	Poecilomyrma myrmecodiae	species	CMKF2	Poecilomyrma myrmecodiae	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Poecilomyrma myrmecodiae	1319441		0	0	no	yes
+Romblonella_elysii	Romblonella elysii	species	6X8N2	Romblonella elysii	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Romblonella elysii	1318669		0	0	no	yes
+Romblonella_scrobifera	Romblonella scrobifera	species	798N2	Romblonella scrobifera	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Romblonella scrobifera	1318669		0	0	no	yes
+Rotastruma_recava	Rotastruma recava	species	4TG7K	Rotastruma recava	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Rotastruma recava	1317093		0	0	no	yes
+Rotastruma_stenoceps	Rotastruma stenoceps	species	4TG7L	Rotastruma stenoceps	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Rotastruma stenoceps	1317093		0	0	no	yes
+Dacatria_templaris	Dacatria templaris	species	33SWV	Dacatria templaris	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Dacatria templaris	1316544		0	0	no	yes
+Proatta_butteli	Proatta butteli	species	4MLF6	Proatta butteli	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Proatta butteli	1326943	BOLD:AAX8085(44)	1	44	yes	yes
+Tetheamyrma_subspongia	Tetheamyrma subspongia	species	55KB8	Tetheamyrma subspongia	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Tetheamyrma subspongia	1317098		0	0	no	yes
+Kartidris_sparsipila	Kartidris sparsipila	species	CM3W7	Kartidris sparsipila	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Kartidris sparsipila	1326996		0	0	no	yes
+Mayriella_MM01	Mayriella	genus															no	yes
+Mayriella_ebbei	Mayriella ebbei	species	CM59T	Mayriella ebbei	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Mayriella ebbei	1380284		0	0	no	yes
+Adlerzia_froggatti	Adlerzia froggatti	species	64T7C	Adlerzia froggatti	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Adlerzia froggatti	1316295		0	0	no	yes
+Recurvidris_MM01	Recurvidris	genus															no	yes
+Recurvidris_TH01	Recurvidris	genus															no	yes
+Lophomyrmex_bedoti_cf	Lophomyrmex bedoti	species	3W3PW	Lophomyrmex bedoti	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Lophomyrmex bedoti	1319126		0	0	no	yes
+Lophomyrmex_ambiguus	Lophomyrmex ambiguus	species	3W3PV	Lophomyrmex ambiguus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Lophomyrmex ambiguus	1319126		0	0	no	yes
+Eutetramorium_mocquerysi	Eutetramorium mocquerysi	species	3DCNZ	Eutetramorium mocquerysi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Eutetramorium mocquerysi	1318666	BOLD:AAE6510(10);BOLD:AEE2498(9);BOLD:AAE6511(8);BOLD:AEE4497(8);BOLD:AAM4409(2)	5	37	yes	yes
+Vitsika_producta	Vitsika producta	species	CN4JZ	Vitsika producta	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Vitsika producta	7600784	BOLD:AAD4599(6);BOLD:AAD4597(2);BOLD:AAU0357(1)	3	9	yes	yes
+Vitsika_brevis	Vitsika brevis	species	CN4JN	Vitsika brevis	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Vitsika brevis	7600784		0	0	no	yes
+Vitsika_suspicax	Vitsika suspicax	species	CN4K2	Vitsika suspicax	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Vitsika suspicax	7600784	BOLD:AAG1672(2);BOLD:AEE5409(1)	2	3	yes	yes
+Malagidris_belti	Malagidris belti	species	CM5FB	Malagidris belti	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Malagidris belti	7557550	BOLD:AAE1014(2)	1	2	yes	yes
+Malagidris_jugum	Malagidris jugum	species	CM5FF	Malagidris jugum	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Malagidris jugum	7557550	BOLD:AAB5215(6);BOLD:AAB5214(3);BOLD:AAB5216(3);BOLD:AAB5213(2);BOLD:AAB5212(1)	5	15	yes	yes
+Royidris_longiseta	Royidris longiseta	species	CMPY5	Royidris longiseta	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Royidris longiseta	7748512		0	0	no	yes
+Royidris_notorthotenes	Royidris notorthotenes	species	CMPY6	Royidris notorthotenes	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Royidris notorthotenes	7748512	BOLD:AAB3900(10);BOLD:ACE5216(8);BOLD:AAB3902(4);BOLD:ACE5215(3)	4	25	yes	yes
+Huberia_striata	Huberia striata	species	3MSFS	Huberia striata	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Huberia striata	1316781	BOLD:AAX2534(2);BOLD:ABY0929(1)	2	3	yes	yes
+Huberia_brounii	Huberia brounii	species	6MF9H	Huberia brounii	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Huberia brounii	1316781	BOLD:AAM4334(7)	1	7	yes	yes
+Podomyrma_laevifrons	Podomyrma laevifrons	species	782WZ	Podomyrma laevifrons	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Podomyrma laevifrons	1322702		0	0	no	yes
+Podomyrma_silvicola	Podomyrma silvicola	species	4KQVD	Podomyrma silvicola	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Podomyrma silvicola	1322702		0	0	no	yes
+Podomyrma_ruficeps	Podomyrma ruficeps	species	4KQVB	Podomyrma ruficeps	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Podomyrma ruficeps	1322702		0	0	no	yes
+Podomyrma_adelaidae	Podomyrma adelaidae	species	6VQWX	Podomyrma adelaidae	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Podomyrma adelaidae	1322702		0	0	no	yes
+Liomyrmex_gestroi	Liomyrmex gestroi	species	3V6T4	Liomyrmex gestroi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Liomyrmex gestroi	1315191		0	0	no	yes
+Metapone_PG01	Metapone	genus															no	yes
+Metapone_madagascarica	Metapone madagascarica	species	42CPN	Metapone madagascarica	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Metapone madagascarica	1326945		0	0	no	yes
+Trichomyrmex_criniceps	Trichomyrmex criniceps	species	CN256	Trichomyrmex criniceps	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Trichomyrmex criniceps	4672464		0	0	no	yes
+Trichomyrmex_destructor	Trichomyrmex destructor	species	CN25B	Trichomyrmex destructor	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Trichomyrmex destructor	4672464	BOLD:AAE4038(1)	1	1	yes	yes
+Trichomyrmex_robustior	Trichomyrmex robustior	species	CN269	Trichomyrmex robustior	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Trichomyrmex robustior	4672464	BOLD:AAE4038(9)	1	9	yes	yes
+Stereomyrmex_horni	Stereomyrmex horni	species	52DZZ	Stereomyrmex horni	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Stereomyrmex horni	1319683		0	0	no	yes
+Crematogaster_MM02	Crematogaster	genus															no	yes
+Crematogaster_macracantha	Crematogaster macracantha	species	ZBRM	Crematogaster (Orthocrema) macracantha	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Orthocrema)	1324306		0	0	no	yes
+Crematogaster_sordidula	Crematogaster sordidula	species	ZBVW	Crematogaster (Orthocrema) sordidula	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Orthocrema)	1324306	BOLD:AEA9946(21);BOLD:AEI3255(14);BOLD:AEH9800(8);BOLD:AES3185(2);BOLD:AES3186(2);BOLD:AET8094(1)	6	48	yes	yes
+Crematogaster_longispina	Crematogaster longispina	species	ZBRF	Crematogaster (Orthocrema) longispina	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Orthocrema)	1324306	BOLD:ADA7193(1)	1	1	yes	yes
+Crematogaster_acuta	Crematogaster acuta	species	ZBJD	Crematogaster (Orthocrema) acuta	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Orthocrema)	1324306		0	0	no	yes
+Crematogaster_telolafy	Crematogaster telolafy	species	CLMVF	Crematogaster (Orthocrema) telolafy	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Orthocrema)	1324306		0	0	no	yes
+Crematogaster_malala	Crematogaster malala	species	CLMN9	Crematogaster (Crematogaster) malala	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Crematogaster)	1324306		0	0	no	yes
+Crematogaster_lotti	Crematogaster lotti	species	ZBRH	Crematogaster (Crematogaster) lotti	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Crematogaster)	1324306		0	0	no	yes
+Crematogaster_kelleri	Crematogaster kelleri	species	ZBQL	Crematogaster (Crematogaster) kelleri	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Crematogaster)	1324306	BOLD:AAA2613(59);BOLD:AAA2630(4);BOLD:AAM2636(4);BOLD:AAI9815(3);BOLD:ABZ1870(3);BOLD:AAA2604(2);BOLD:AAM3619(2);BOLD:ACF1169(2);BOLD:AAA2614(1);BOLD:AAJ6045(1);BOLD:AAM2637(1);BOLD:AEE3440(1);BOLD:AEE7314(1);BOLD:AEH7300(1);BOLD:AGI3184(1);BOLD:AHJ3813(1)	16	87	yes	yes
+Crematogaster_emeryana	Crematogaster emeryana	species	ZBNF	Crematogaster (Crematogaster) emeryana	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Crematogaster)	1324306	BOLD:AAI5991(5);BOLD:AAE9505(1)	2	6	yes	yes
+Crematogaster_meijerei	Crematogaster meijerei	species	ZBRY	Crematogaster (Crematogaster) meijerei	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Crematogaster)	1324306	BOLD:AAG3963(1)	1	1	yes	yes
+Crematogaster_aberrans	Crematogaster aberrans	species	ZBJ8	Crematogaster (Crematogaster) aberrans	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Crematogaster)	1324306	BOLD:ACD8571(1)	1	1	yes	yes
+Crematogaster_alafara	Crematogaster alafara	species	CLMHS	Crematogaster (Crematogaster) alafara	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Crematogaster)	1324306	BOLD:AEE6910(2);BOLD:AAI9826(1)	2	3	yes	yes
+Crematogaster_rogenhoferi_cf	Crematogaster rogenhoferi	species	6BDDM	Crematogaster (Crematogaster) rogenhoferi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Crematogaster)	1324306	BOLD:ADR9231(10);BOLD:AEH6269(3);BOLD:ADH9857(2);BOLD:AHG0277(2);BOLD:ACV4152(1);BOLD:AFT9280(1);BOLD:AFU0687(1);BOLD:AGX8925(1);BOLD:AHN2434(1)	9	22	yes	yes
+Crematogaster_flavitarsis	Crematogaster flavitarsis	species	6BDC6	Crematogaster (Crematogaster) flavitarsis	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Crematogaster)	1324306		0	0	no	yes
+Crematogaster_fruhstorferi	Crematogaster fruhstorferi	species	ZBP3	Crematogaster (Crematogaster) fruhstorferi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Crematogaster)	1324306		0	0	no	yes
+Crematogaster_modiglianii	Crematogaster modiglianii	species	ZBSB	Crematogaster (Crematogaster) modiglianii	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Crematogaster (Crematogaster)	1324306		0	0	no	yes
+Meranoplus_mcarthuri	Meranoplus mcarthuri	species	CM7DC	Meranoplus mcarthuri	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Meranoplus mcarthuri	8301906		0	0	no	yes
+Meranoplus_fenestrata	Meranoplus fenestrata	species	3ZTC3	Meranoplus fenestratus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Meranoplus fenestratus	8301906		0	0	no	yes
+Meranoplus_castaneus	Meranoplus castaneus	species	3ZTBT	Meranoplus castaneus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Meranoplus castaneus	8301906		0	0	no	yes
+Meranoplus_mayri	Meranoplus mayri	species	3ZTCJ	Meranoplus mayri	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Meranoplus mayri	8301906	BOLD:AAB3578(18);BOLD:AAB3579(12);BOLD:AAB3577(3);BOLD:ABY4894(3);BOLD:ACE6442(3);BOLD:AAB3580(2)	6	41	yes	yes
+Meranoplus_radamae	Meranoplus radamae	species	3ZTCW	Meranoplus radamae	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Meranoplus radamae	8301906	BOLD:AAD4257(15)	1	15	yes	yes
+Dacetinops_cirrosus	Dacetinops cirrosus	species	CLQ9X	Dacetinops cirrosus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Dacetinops cirrosus	1316268		0	0	no	yes
+Dacetinops_ignotus_cf	Dacetinops ignotus	species	6C9NX	Dacetinops ignotus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Dacetinops ignotus	1316268		0	0	no	yes
+Indomyrma_dasypyx	Indomyrma dasypyx	species	6N89F	Indomyrma dasypyx	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Indomyrma dasypyx	1314829		0	0	no	yes
+Aretidris_buenaventei	Aretidris buenaventei	species	CL8YT	Aretidris buenaventei	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Aretidris buenaventei	8210034		0	0	no	yes
+Vollenhovia_rufiventris	Vollenhovia rufiventris	species	7FSZM	Vollenhovia rufiventris	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Vollenhovia rufiventris	1318687		0	0	no	yes
+Vollenhovia_MM01	Vollenhovia	genus															no	yes
+Vollenhovia_emeryi	Vollenhovia emeryi	species	5BPBJ	Vollenhovia emeryi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Vollenhovia emeryi	1318687	BOLD:ADS8085(1)	1	1	yes	yes
+Carebara_AU01	Carebara	genus															no	yes
+Carebara_pygmaea	Carebara pygmaea	species	CLGD8	Carebara pygmaea	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Carebara pygmaea	1317472		0	0	no	yes
+Carebara_affinis	Carebara affinis	species	CLG5C	Carebara affinis	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Carebara affinis	1317472		0	0	no	yes
+Carebara_urichi	Carebara urichi	species	CLGGF	Carebara urichi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Carebara urichi	1317472		0	0	no	yes
+Carebara_jajoby	Carebara jajoby	species	CLG94	Carebara jajoby	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Carebara jajoby	1317472	BOLD:AEF4339(2);BOLD:AEE3602(1)	2	3	yes	yes
+Carebara_vidua	Carebara vidua	species	R7DG	Carebara vidua	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Carebara vidua	1317472		0	0	no	yes
+Diplomorium_longipenne	Diplomorium longipenne	species	36M4Z	Diplomorium longipenne	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Diplomorium longipenne	1327190	BOLD:ACF8546(1)	1	1	yes	yes
+Calyptomyrmex_MM01	Calyptomyrmex	genus															no	yes
+Calyptomyrmex_kaurus	Calyptomyrmex kaurus	species	Q6VY	Calyptomyrmex kaurus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Calyptomyrmex kaurus	1315779		0	0	no	yes
+Strongylognathus_testaceus	Strongylognathus testaceus	species	534S4	Strongylognathus testaceus	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Strongylognathus testaceus	1317667	BOLD:AED7358(10);BOLD:AET2119(1)	2	11	yes	yes
+Tetramorium_atratulum	Tetramorium atratulum	species	CMV7J	Tetramorium atratulum	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Tetramorium atratulum	1323128	BOLD:AET5200(2);BOLD:AES8063(1);BOLD:AET5201(1)	3	4	yes	yes
+Tetramorium_kutteri	Tetramorium kutteri	species				higherrank						Tetramorium kutteri	1323128		0	0	no	yes
+Tetramorium_immigrans	Tetramorium immigrans	species	CMVFW	Tetramorium immigrans	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Tetramorium immigrans	1323128	BOLD:AAB8259(8)	1	8	yes	yes
+Tetramorium_MG125	Tetramorium	genus															no	yes
+Tetramorium_transversinodis	Tetramorium transversinodis	species	CMVRQ	Tetramorium transversinodis	synonym	variant	medium	Formicidae	Hymenoptera	Insecta	Arthropoda	Tetramorium transversinodis	1323128		0	0	no	yes
+Tetramorium_severini	Tetramorium severini	species	55PTN	Tetramorium severini	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Tetramorium severini	1323128	BOLD:AAD6715(3);BOLD:ABZ0638(3);BOLD:AAA7706(2);BOLD:AAP4257(2);BOLD:AAP4258(2);BOLD:AEE2432(2);BOLD:AAP4259(1)	7	15	yes	yes
+Tetramorium_spinosum	Tetramorium spinosum	species	7BSVB	Tetramorium spinosum	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Tetramorium spinosum	1323128	BOLD:AAI0739(1);BOLD:AAI0740(1)	2	2	yes	yes
+Tetramorium_validiusculum	Tetramorium validiusculum	species	7C57F	Tetramorium validiusculum	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Tetramorium validiusculum	1323128		0	0	no	yes
+Tetramorium_venator	Tetramorium venator	species	CMVS7	Tetramorium venator	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Tetramorium venator	1323128		0	0	no	yes
+Tetramorium_CF01	Tetramorium	genus															no	yes
+Tetramorium_taylori	Tetramorium taylori	species	7BT7J	Tetramorium taylori	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Tetramorium taylori	1323128		0	0	no	yes
+Cyphoidris_exalta	Cyphoidris exalta	species	33F8M	Cyphoidris exalta	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Cyphoidris exalta	1316943		0	0	no	yes
+Dicroaspis_KM01	Dicroaspis	genus															no	yes
+Melissotarsus_insularis	Melissotarsus insularis	species	3ZJZD	Melissotarsus insularis	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Melissotarsus insularis	1316287	BOLD:AAA3412(158);BOLD:ACE6906(18);BOLD:ACB7669(17);BOLD:ACF4147(15);BOLD:ACE6991(10);BOLD:ACE8140(8);BOLD:ACF4150(8);BOLD:ACF4146(7);BOLD:ACE8139(6);BOLD:ACF4145(6);BOLD:ACF4153(6);BOLD:ABZ0624(5);BOLD:ACE8138(5);BOLD:ACE8141(5);BOLD:ACF4149(5);BOLD:ABA1759(3);BOLD:ABZ1937(3);BOLD:ACE3119(3);BOLD:ACF4218(3);BOLD:AAA3417(2);BOLD:ABZ0627(2);BOLD:ABZ5312(2);BOLD:ACE8279(2);BOLD:ACE8280(2);BOLD:ACF0323(2);BOLD:AAA3424(1);BOLD:ACE3115(1);BOLD:ACE3121(1);BOLD:ACF0620(1);BOLD:AEE6785(1)	30	308	yes	yes
+Rhopalomastix_rothneyi	Rhopalomastix rothneyi	species	4SKR2	Rhopalomastix rothneyi	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Rhopalomastix rothneyi	1320519		0	0	no	yes
+Rostromyrmex_pasohensis	Rostromyrmex pasohensis	species	CMPWH	Rostromyrmex pasohensis	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Rostromyrmex pasohensis	1317468		0	0	no	yes
+Monomorium_hanneli	Monomorium hanneli	species	4485S	Monomorium hanneli	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Monomorium hanneli	1314419	BOLD:AAB8277(21);BOLD:AEE9241(5);BOLD:AAB8281(4);BOLD:AEE4626(3);BOLD:AEE2526(2);BOLD:AAB8274(1);BOLD:AAB8275(1);BOLD:AAB8276(1);BOLD:AAB8278(1);BOLD:AAT9561(1);BOLD:AEE4625(1);BOLD:AEE6144(1);BOLD:AHJ0632(1)	13	43	yes	yes
+Pheidole_longispinosa	Pheidole longispinosa	species	4FYF7	Pheidole longispinosa	accepted	variant	high	Formicidae	Hymenoptera	Insecta	Arthropoda	Pheidole longispinosa	1321654	BOLD:AAC0250(8);BOLD:AAC0246(4);BOLD:AAC0247(4);BOLD:AAC0251(3);BOLD:AAC0252(2);BOLD:AEE6216(1)	6	22	yes	yes
