@@ -86,11 +86,45 @@ Assigned now by the same rules, so that no assignment is made after a tree's age
 | calibration | cand22 | Systellognatha (Plecoptera) | B | dating not confirmed |
 | calibration | cand28 | *Thelephora* (Thelephorales), 11 genomes | B | ITS; too small to score |
 
-The groups and reasons per tree are in `data/validation/split.tsv`.
+The groups and reasons per tree are in `data/validation/split.tsv`. Trees added later are in the amendments below.
 
 ### Changes after this declaration
 
 A tree found later is assigned by the rules above and added here, in a commit of its own, before any score of it is computed. A tree may be dropped from either set (for instance when it fails a criterion above), with the reason recorded here; it may not move between the sets. Every such change is dated.
+
+### Amendment, 2 December 2026: trees from the repository scan
+
+26 candidates were added to #24 by a scan of Dryad, Zenodo and figshare for older trees absent from synthesis 16.1 and TimeTree (`data/validation/README.md`, Repository scan). None of their trees had been downloaded, and no score of any of them existed, when they were assigned here. One (cand51, tinamous) fails the source criterion through its preprint and is not assigned.
+
+**Reading of the rules within a class** (approved by Rutger Vos on 2 December 2026). Where a class already has trees in both sets, as Insecta does, the rules are applied per order: an order with a single tree puts it in the test set (rules 2 and 5), and an order with several trees gets at least one in each set (rule 3), the tier A or largest tree going to the test set. Fungal trees deeper than an order are treated alike at their own depth.
+
+| Set | id | Tree | Tier | Marker | Reason |
+| --- | --- | --- | --- | --- | --- |
+| test | cand29 | Cicadidae (Hemiptera) | B | COI | only Cicadidae tree; Hemiptera has three trees |
+| test | cand30 | Paraneoptera (Hemiptera, Thysanoptera, Psocodea) | B | COI | only tree for Thysanoptera and Psocodea |
+| test | cand31 | Atyidae: Caridella group (Decapoda) | B | COI | only decapod and malacostracan tree |
+| test | cand32 | Cypridinidae (Myodocopida) | B | COI | only ostracod tree |
+| test | cand33 | Odonata | A | COI | tier A; first Odonata tree |
+| test | cand35 | earthworms (Crassiclitellata) | B | COI | only annelid tree |
+| test | cand36 | Anthozoa | B | COI | only cnidarian tree |
+| test | cand37 | Ophiuroidea | A | COI | tier A; only brittle-star tree |
+| test | cand38 | Echinoidea | B | COI | only sea urchin tree |
+| test | cand39 | Scorpiones | B | COI | only scorpion tree |
+| test | cand40 | Orthoptera | B | COI | only Orthoptera tree |
+| test | cand41 | Phasmatodea | B | COI | only Phasmatodea tree |
+| test | cand42 | Mantodea | B | COI | only Mantodea tree |
+| test | cand44 | Bibionomorpha (Diptera) | B | COI | Diptera has four trees |
+| test | cand47 | Formicidae: Crematogastrini (Hymenoptera) | B | COI | first ant tree; Hymenoptera test set had one tree |
+| test | cand48 | Lucanidae (Coleoptera) | B | COI | Coleoptera has five trees |
+| test | cand50 | Agamidae (Squamata) | B | COI | only squamate tree |
+| test | cand53 | Agaricomycetes | B | ITS | largest Agaricomycetes tree |
+| calibration | cand34 | Libellulidae: *Orthetrum* (Odonata) | B | COI | second Odonata tree |
+| calibration | cand43 | Nerioidea (Diptera) | B | COI | Diptera has four trees; few ingroup tips |
+| calibration | cand45 | Sphingidae (Lepidoptera) | B | COI | Lepidoptera has three trees; cand11 is its test tree |
+| calibration | cand46 | Heliozelidae (Lepidoptera) | B | COI | Lepidoptera has three trees; partly secondary calibrations |
+| calibration | cand49 | Cucujiformia (Coleoptera) | B | COI | Coleoptera has five trees; deep nodes overlap cand01 |
+| calibration | cand52 | Fungi (kingdom) | B | ITS | second kingdom-level fungal tree after cand21 |
+| calibration | cand54 | Boletaceae (Boletales) | B | ITS | Agaricomycetes already has two test trees (cand19, cand53) |
 
 ## What scoring must report apart (for #132)
 
