@@ -126,6 +126,10 @@ A tree found later is assigned by the rules above and added here, in a commit of
 | calibration | cand52 | Fungi (kingdom) | B | ITS | second kingdom-level fungal tree after cand21 |
 | calibration | cand54 | Boletaceae (Boletales) | B | ITS | Agaricomycetes already has two test trees (cand19, cand53) |
 
+### Change, 2 December 2026: cand34 dropped
+
+cand34 (*Orthetrum*, Libellulidae) is dropped from the calibration set. Its deposit, downloaded on 2 December 2026 before any score existed, shows that it was calibrated only with node ages taken from cand33 (Newton et al. 2026), a tree in the test set. Calibrating on it would carry a test tree's ages into the thresholds. It fails the calibration criterion of #24 (secondary calibrations only) and is tier C.
+
 ## What scoring must report apart (for #132)
 
 Declared here so that #132 cannot choose after the fact:
