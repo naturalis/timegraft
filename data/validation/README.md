@@ -151,7 +151,7 @@ Under the original rule, the ITS test could only be scored at family depth and a
 
 State after #176 (3 December 2026); the tasks of that issue, in order of their effect on Gate 0.
 
-1. **Calibration tables still only in online supplements** this session could not reach: cand02 (supplementary appendix on figshare, 10.6084/m9.figshare.c.8552390) and cand47 (Supplementary Table 2, Insect Systematics and Diversity). Neither adds an order. Done on 3 December 2026: cand10, cand21, cand29, cand31, cand35, cand39, cand41, cand42, cand44, cand52 and the cand53 genome tree (cand10 and cand31 from the PDFs).
+1. **Calibration tables still only in online supplements** this session could not reach: cand02 (Table S4 in the supplementary spreadsheet on figshare, 10.6084/m9.figshare.c.8552390; the appendix PDF only says the six fossils come from Cardenas et al. 2025, with lognormal priors) and cand47 (Supplementary Table 2, Insect Systematics and Diversity). Neither adds an order. Done on 3 December 2026: cand10, cand21, cand29, cand31, cand35, cand39, cand41, cand42, cand44, cand52 and the cand53 genome tree (cand10 and cand31 from the PDFs).
 2. **cand45: done.** Dropped, see the Gate 0 file and `trees/cand45/SOURCE.md`.
 3. **Remaining dated trees**: authors are not asked (decision of 3 December 2026), so candidates whose deposit has no dated tree (cand07, cand11, cand32, cand36, cand54) stay unavailable unless a tree turns up in a publisher supplement. A rerun of the crinoid dating (cand15) from its deposited inputs remains possible.
 4. **Fill the unverified fields** from the papers' full texts. No row of a tree that counts at Gate 0 has one left; 16 rows of trees that do not count still do.
