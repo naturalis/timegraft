@@ -1,0 +1,25 @@
+calibration	prior	window_kind	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
+<4.06	<4.06	maximum		406.00	437.01	193	Aaroniella;Acanalonia;Acanthocasuarina;Acanthosoma;Aclerda;Acromyrmex;Acutapsis;Agallia;Aleochara;Alydus;Amphipsocus;Ana	Baetis;Calopteryx;Cordulegaster;Epiophlebia;Eurylophella	genus	396.06	372.6044	419.5156	18	18	yes	40.95	
+>3.092	>3.092	minimum	309.20		420.07	171	Acanalonia;Acanthocasuarina;Acanthosoma;Aclerda;Acutapsis;Agallia;Alydus;Anasa;Anoplogonius;Aphalara;Aphelocheirus;Aphel	Aaroniella;Acromyrmex;Aleochara;Amphipsocus;Badonnelia;Bertkauia;Campanulotes;Cerobasis;Columbicola;Corydalus;Craspedorr	genus	366.65	344.8536	388.4418	11	10	yes	53.42	
+>2.0	>2.0	minimum	200.00		271.42	40	Acanthosoma;Alydus;Anasa;Anoplogonius;Aphelonotus;Aradus;Arilus;Arocatus;Boisea;Chalcocoris;Chauliops;Chinavia;Cimex;Cor	Saldula	genus	198.41	152.0946	244.7219	4	4	no	73.01	
+>.99	>.99	minimum	99.00		199.70	26	Acanthosoma;Alydus;Anasa;Anoplogonius;Arocatus;Boisea;Chalcocoris;Chauliops;Chinavia;Corimelaena;Geocoris;Ischnodemus;Ja	Aradus;Mezira	genus	152.78	89.0217	216.5288	4	4	yes	46.92	
+>1.8	>1.8	minimum	180.00		227.14	13	Cimex;Corythucha;Lopidea;Lygus;Nabis;Notostira;Orius;Pagasa;Reuteroscopus	Aphelonotus;Arilus;Phymata;Rhodnius	genus	191.27	160.0435	222.4893	7	7	yes	35.87	
+>1.5	>1.5	minimum	150.00		167.76	5	Lopidea;Lygus;Notostira;Reuteroscopus	Corythucha	genus	116.31	61.7473	170.8711	2	2	no	51.45	
+>1.5	>1.5	minimum	150.00		150.61	4	Cimex;Orius	Nabis;Pagasa	genus	153.09			1	1	yes	-2.48	
+>1.8	>1.8	minimum	180.00		210.80	11	Aphelocheirus;Belostoma;Buenoa;Diplonychus;Gelastocoris;Ilyocoris;Notonecta;Plea;Ranatra	Corixa;Trichocorixa	genus								TimeTree has no age for this split
+>1.5	>1.5	minimum	150.00		272.52	8	Aquarius;Hydrometra;Limnoporus;Mesovelia;Rhagovelia;Velia	Ceratocombus;Hoplitocoris	genus	217.18			1	1	yes	55.34	
+>1.0	>1.0	minimum	100.00		103.29	3	Aquarius;Limnoporus	Rhagovelia	genus								TimeTree has no age for this split
+>1.2	>1.2	minimum	120.00		234.17	2	Hoplitocoris	Ceratocombus	genus								TimeTree has no age for this split
+>2.51	>2.51	minimum	251.00		308.69	34	Agallia;Aphrophora;Campylenchia;Centrotus;Cercopis;Dalbulus;Empoasca;Graphocephala;Hespenedra;Holdgatiella;Llanquihuea;M	Acanalonia;Bruchomorpha;Caliscelis;Cyrpoptus;Dictyophara;Idiosystatus;Ladella;Metcalfa;Nilaparvata;Oliarus;Phylloscelis;	genus	257.42	211.2464	303.5856	5	5	yes	51.27	
+>2.2	>2.2	minimum	220.00		246.38	21	Agallia;Campylenchia;Centrotus;Dalbulus;Empoasca;Graphocephala;Hespenedra;Holdgatiella;Llanquihuea;Mapuchea;Nessorhinus;	Aphrophora;Cercopis;Okanagana;Philaenus;Prosapia;Tibicen	genus	217.88	206.7253	229.0379	2	2	no	28.50	
+>1.18	>1.18	minimum	118.00		186.68	15	Agallia;Campylenchia;Centrotus;Dalbulus;Empoasca;Graphocephala;Hespenedra;Holdgatiella;Llanquihuea;Nessorhinus;Ponana;St	Mapuchea	genus								TimeTree has no age for this split
+>2.0	>2.0	minimum	200.00		215.39	6	Aphrophora;Cercopis;Philaenus;Prosapia	Okanagana;Tibicen	genus	168.28	126.2542	210.2992	4	4	no	47.11	
+>.60	>.60	minimum	60.00		76.04	2	Acanalonia	Metcalfa	genus								TimeTree has no age for this split
+>.44	>.44	minimum	44.00		73.50	4	Dictyophara;Phylloscelis;Taractellus	Cyrpoptus	genus	140.03	128.1827	151.8776	3	3	yes	-66.53	
+>1.5	>1.5	minimum	150.00		148.76	4	Idiosystatus;Nilaparvata	Oliarus;Tachycixius	genus	194.48	171.6680	217.2992	3	3	yes	-45.72	
+>2.45	>2.45	minimum	245.00		298.04	15	Aclerda;Acutapsis;Ceroplastes;Chrysomphalus;Coccus;Dactylopius;Planococcus;Trionymus;Unaspis	Daktulosphaira;Essigella;Prociphilus;Schizaphis;Tuberolachnus;Uroleucon	genus	263.05	242.8632	283.2459	5	5	yes	34.99	
+>1.242	>1.242	minimum	124.20		266.57	8	Cycadothrips;Erythrothrips;Frankliniella;Franklinothrips;Orothrips;Thrips	Gynaikothrips	genus	146.97	109.4988	184.4326	2	2	yes	119.60	
+>.339	>.339	minimum	33.90		128.21	4	Longivalvus;Neoblaste;Ptycta	Hemipsocus	genus								TimeTree has no age for this split
+>.999	>.999	minimum	99.90		197.32	10	Campanulotes;Columbicola;Craspedorrhynchus;Echinophthirius;Geomydoecus;Haematomyzus;Menopon;Pediculus	Embidopsocus;Liposcelis	genus	134.58	116.0015	153.1531	6	6	yes	62.74	
+>.443	>.443	minimum	44.30		170.50	8	Campanulotes;Columbicola;Craspedorrhynchus;Echinophthirius;Geomydoecus;Haematomyzus;Pediculus	Menopon	genus	119.07	90.2463	147.8991	6	6	yes	51.43	
+>.53	>.53	minimum	53.00		142.52	2	Liposcelis	Embidopsocus	genus								TimeTree has no age for this split

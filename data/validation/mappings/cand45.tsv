@@ -1,0 +1,339 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+Pseudoclanis_kenyae	Pseudoclanis kenyae	species	947PY	Pseudoclanis kenyae	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pseudoclanis kenyae	1864562		0	0	no	yes
+Pseudoclanis_postica	Pseudoclanis postica	species	4NTS7	Pseudoclanis postica	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pseudoclanis postica	1864562	BOLD:AAB5617(117);BOLD:AAB5618(1);BOLD:ABZ3304(1)	3	119	yes	yes
+Pseudoclanis_admatha	Pseudoclanis admatha	species	4NTS3	Pseudoclanis admatha	synonym	variant	low	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pseudoclanis admatha	1864562	BOLD:AAB8178(15);BOLD:ACE9055(7)	2	22	yes	yes
+Pseudoclanis_bianchii	Pseudoclanis bianchii	species	SFRWM	Pseudoclanis bianchii	synonym	variant	low	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pseudoclanis bianchii	1864562		0	0	no	yes
+Pseudoclanis_molitor	Pseudoclanis molitor	species	4NTS6	Pseudoclanis molitor	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pseudoclanis molitor	1864562	BOLD:AAC1143(9);BOLD:AAC1144(5);BOLD:AAC1142(4);BOLD:ABZ0736(2)	4	20	yes	yes
+Pseudoclanis_grandidieri	Pseudoclanis grandidieri	species	4NTS5	Pseudoclanis grandidieri	synonym	variant	low	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pseudoclanis grandidieri	1864562		0	0	no	yes
+Chloroclanis_virescens	Chloroclanis virescens	species	69W8M	Chloroclanis virescens	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Chloroclanis virescens	1861471	BOLD:AAB5470(26);BOLD:AAE2199(5);BOLD:AAB5469(4);BOLD:AER2887(3);BOLD:ABZ4733(2)	5	40	yes	yes
+Falcatula_falcata	Falcatula falcata	species	3DT65	Falcatula falcatus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Falcatula falcatus	1861525	BOLD:AAB5951(43)	1	43	yes	yes
+Oplerclanis_rhadamistus	Oplerclanis rhadamistus	species	9464P	Oplerclanis rhadamistus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Oplerclanis rhadamistus	4703462	BOLD:AAB6342(37)	1	37	yes	yes
+Rufoclanis_numosae	Rufoclanis numosae	species	4TNQV	Rufoclanis numosae	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Rufoclanis numosae	1861578	BOLD:AAB1319(16);BOLD:AAB1322(15);BOLD:AAB1323(12);BOLD:ABZ3602(11);BOLD:AAB0179(9);BOLD:AAB1324(6);BOLD:ACF5203(6);BOLD:ABZ5440(4);BOLD:AAC6938(3);BOLD:AEI2201(1);BOLD:AEO6765(1)	11	84	yes	yes
+Polyptychus_kivui	Polyptychus kivui	species	RQY7M	Polyptychus kivui	synonym	variant	low	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus kivui	1862936		0	0	no	yes
+Polyptychus_retusus	Polyptychus retusus	species	947G5	Polyptychus retusus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus retusus	1862936	BOLD:AAB4762(31);BOLD:ACE9606(8)	2	39	yes	yes
+Polyptychus_grayii	Polyptychus grayii	species	RQY2C	Polyptychus grayii	synonym	variant	low	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus grayii	1862936		0	0	no	yes
+Polyptychus_trilineatus	Polyptychus trilineatus	species	6W6QS	Polyptychus trilineatus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus trilineatus	1862936	BOLD:AAB4760(45);BOLD:ABY9306(1)	2	46	yes	yes
+Polyptychus_digitatus	Polyptychus digitatus	species	RQXWB	Polyptychus digitatus	synonym	variant	low	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus digitatus	1862936	BOLD:ABZ4713(12)	1	12	yes	yes
+Andriasa_contraria	Andriasa contraria	species	DTJS	Andriasa contraria	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Andriasa contraria	1862900	BOLD:ABZ4494(42);BOLD:ABZ3119(13);BOLD:AAB4561(11);BOLD:AAB4559(6);BOLD:AAB4558(3);BOLD:AAB7804(3);BOLD:AAC2632(3);BOLD:ABZ6235(3);BOLD:AAE4916(2)	9	86	yes	yes
+Microclanis_erlangeri	Microclanis erlangeri	species	42TJB	Microclanis erlangeri	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Microclanis erlangeri	1863934	BOLD:AAD1627(15)	1	15	yes	yes
+Polyptychus_hollandi	Polyptychus hollandi	species	4LKTV	Polyptychus hollandi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus hollandi	1862936	BOLD:ADK8598(11);BOLD:AAC5996(2)	2	13	yes	yes
+Polyptychus_lagnelae	Polyptychus lagnelae	species	983Y6	Polyptychus lagnelae	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus lagnelae	1862936	BOLD:AAF4262(10)	1	10	yes	yes
+Polyptychus_enodia	Polyptychus enodia	species	4LKTT	Polyptychus enodia	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus enodia	1862936	BOLD:AAD3807(7)	1	7	yes	yes
+Polyptychus_anochus	Polyptychus anochus	species	4LKTG	Polyptychus anochus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus anochus	1862936	BOLD:AAC2737(18)	1	18	yes	yes
+Polyptychus_carteri	Polyptychus carteri	species	4LKTM	Polyptychus carteri	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus carteri	1862936	BOLD:AAA9585(83)	1	83	yes	yes
+Polyptychus_paupercula	Polyptychus paupercula	species	7872P	Polyptychus paupercula	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus paupercula	1862936	BOLD:AAC5995(23)	1	23	yes	yes
+Polyptychus_andosa	Polyptychus andosa	species	4LKTF	Polyptychus andosa	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus andosa	1862936	BOLD:ABX6226(10);BOLD:ACF1399(9);BOLD:AAB8403(6);BOLD:ACF1401(6);BOLD:ACF1397(4);BOLD:ACF1398(1);BOLD:ACF4783(1)	7	37	yes	yes
+Polyptychus_hamatus	Polyptychus hamatus	species	983Y4	Polyptychus hamatus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Polyptychus hamatus	1862936	BOLD:AAD5146(9)	1	9	yes	yes
+Marumba_cristata	Marumba cristata	species	737HV	Marumba cristata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Marumba cristata	1861659	BOLD:AAB8511(27);BOLD:ABY4757(16);BOLD:ABY4756(6)	3	49	yes	yes
+Marumba_tigrina	Marumba tigrina	species	6R7HP	Marumba tigrina	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Marumba tigrina	1861659	BOLD:AAJ1631(3);BOLD:AAJ1630(1)	2	4	yes	yes
+Marumba_gaschkewitschii	Marumba gaschkewitschii	species	936RY	Marumba gaschkewitschii	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Marumba gaschkewitschii	1861659	BOLD:AAB8557(61);BOLD:ABU7231(1)	2	62	yes	yes
+Daphnusa_ocellaris	Daphnusa ocellaris	species	345R9	Daphnusa ocellaris	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Daphnusa ocellaris	1861971	BOLD:ACF0226(25);BOLD:ACF0227(8);BOLD:AAA8989(5)	3	38	yes	yes
+Gynoeryx_paulianii-meander	Gynoeryx	genus															no	yes
+Gynoeryx_integer	Gynoeryx integer	species	3HWHG	Gynoeryx integer	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Gynoeryx integer	9080926	BOLD:AAI6380(4)	1	4	yes	yes
+Likoma_apicalis	Likoma apicalis	species	6PYJC	Likoma apicalis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Likoma apicalis	1863287	BOLD:AAB7119(22)	1	22	yes	yes
+Agnosia_microta	Agnosia microta	species	6657Q	Agnosia microta	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Agnosia microta	1862538		0	0	no	yes
+Platysphinx_sp	Platysphinx	genus															no	yes
+Neoclanis_basalis	Neoclanis basalis	species	46D4H	Neoclanis basalis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Neoclanis basalis	1863028	BOLD:AAB7702(33)	1	33	yes	yes
+Afroclanis_neavi	Afroclanis neavi	species	65FM4	Afroclanis neavi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Afroclanis neavi	1863065	BOLD:AAC4108(13)	1	13	yes	yes
+Viriclanis_kingstoni	Viriclanis kingstoni	species	94BY3	Viriclanis kingstoni	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Viriclanis kingstoni	4709317	BOLD:AAD1895(7);BOLD:AAD1896(1)	2	8	yes	yes
+Phylloxiphia_mpassa	Phylloxiphia mpassa	species	RYSG2	Phylloxiphia mpassa	accepted	variant	low	Sphingidae	Lepidoptera	Insecta	Arthropoda	Phylloxiphia mpassa	1864219	BOLD:ABY7972(21);BOLD:ACE2941(12)	2	33	yes	yes
+Phylloxiphia_illustris	Phylloxiphia illustris	species	4HDBW	Phylloxiphia illustris	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Phylloxiphia illustris	1864219	BOLD:AAB8786(26)	1	26	yes	yes
+Phylloxiphia_oberthueri	Phylloxiphia oberthueri	species	4HDBZ	Phylloxiphia oberthueri	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Phylloxiphia oberthueri	1864219	BOLD:AAC9990(23)	1	23	yes	yes
+Phylloxiphia_goodii	Phylloxiphia goodii	species	4HDBV	Phylloxiphia goodi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Phylloxiphia goodi	1864219	BOLD:AAB8791(13);BOLD:AAB8792(4);BOLD:AAB8793(3)	3	20	yes	yes
+Leucophlebia_edentata	Leucophlebia edentata	species	97DFJ	Leucophlebia edentata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Leucophlebia edentata	1862233	BOLD:AAD4776(5)	1	5	yes	yes
+Clanidopsis_exusta	Clanidopsis exusta	species	VQV2	Clanidopsis exusta	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Clanidopsis exusta	1863844	BOLD:AAF2887(14)	1	14	yes	yes
+Clanis_undulosa	Clanis undulosa	species	5Z7VP	Clanis undulosa	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Clanis undulosa	1862247	BOLD:ACF1173(17);BOLD:ADH6511(10);BOLD:AAC1861(7);BOLD:ACF1172(4);BOLD:AAC1860(2);BOLD:ABZ4206(1)	6	41	yes	yes
+Rhadinopasa_hornimani	Rhadinopasa hornimani	species	4RXZ9	Rhadinopasa hornimani	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Rhadinopasa hornimani	7656350	BOLD:AAC7927(31)	1	31	yes	yes
+Opistoclanis_hawkeri	Opistoclanis hawkeri	species	6SQGZ	Opistoclanis hawkeri	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Opistoclanis hawkeri	1861895	BOLD:AAE4936(6);BOLD:ADC3093(1)	2	7	yes	yes
+Paonias_myops	Paonias myops	species	4CJ4G	Paonias myops	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Paonias myops	1863395	BOLD:AAA6112(75)	1	75	yes	yes
+Paonias_excaecata	Paonias excaecata	species	946D6	Paonias excaecata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Paonias excaecata	1863395	BOLD:AAA8368(53)	1	53	yes	yes
+Smerinthus_planus	Smerinthus planus	species	4XVKR	Smerinthus planus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Smerinthus planus	1862568	BOLD:AAE1313(13);BOLD:AAB8491(1)	2	14	yes	yes
+Pachysphinx_modesta	Pachysphinx modesta	species	4BV2M	Pachysphinx modesta	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pachysphinx modesta	1863017	BOLD:AAA9265(44)	1	44	yes	yes
+Pachysphinx_occidentalis	Pachysphinx occidentalis	species	9468X	Pachysphinx occidentalis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pachysphinx occidentalis	1863017	BOLD:AAB2105(19);BOLD:ACF2637(7);BOLD:AAA9265(5)	3	31	yes	yes
+Smerinthus_ophthalmica	Smerinthus ophthalmica	species	98D33	Smerinthus ophthalmica	synonym	variant	medium	Sphingidae	Lepidoptera	Insecta	Arthropoda	Smerinthus ophthalmica	1862568	BOLD:AAA1636(6);BOLD:ABX5422(6)	2	12	yes	yes
+Smerinthus_saliceti	Smerinthus saliceti	species	4XVKS	Smerinthus saliceti	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Smerinthus saliceti	1862568	BOLD:ABX5422(11);BOLD:AAC2087(5)	2	16	yes	yes
+Smerinthus_jamaicensis	Smerinthus jamaicensis	species	4XVKM	Smerinthus jamaicensis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Smerinthus jamaicensis	1862568	BOLD:AAA6395(73)	1	73	yes	yes
+Anambulyx_elwesi	Anambulyx elwesi	species	66K82	Anambulyx elwesi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Anambulyx elwesi	1862056	BOLD:ADM0960(14);BOLD:AAE5950(6);BOLD:ADM1908(1)	3	21	yes	yes
+Laothoe_populi	Laothoe populi	species	6NWBP	Laothoe populi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Laothoe populi			0	0	no	yes
+Odontosida_magnificum	Odontosida magnificum	species	48RG4	Odontosida magnificum	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Odontosida magnificum	1861521	BOLD:ADP3051(2)	1	2	yes	yes
+Coequosa_triangularis	Coequosa triangularis	species	WVPG	Coequosa triangularis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Coequosa triangularis	1863382	BOLD:AAE8898(6)	1	6	yes	yes
+Coequosa_australasiae	Coequosa australasiae	species	93XV5	Coequosa australasiae	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Coequosa australasiae	1863382	BOLD:AAD2641(9)	1	9	yes	yes
+Imber_sp	Imber	genus															no	yes
+Parum_colligata	Parum colligata	species	75T4S	Parum colligata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Parum colligata	1864124	BOLD:AAD5977(14)	1	14	yes	yes
+Ceridia_nigricans	Ceridia nigricans	species	SY3C	Ceridia nigricans	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Ceridia nigricans	1864119	BOLD:AAW4353(3)	1	3	yes	yes
+Craspedortha_porphyria	Craspedortha porphyria	species	93Y6M	Craspedortha porphyria	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Craspedortha porphyria	4705037	BOLD:AAE9311(4);BOLD:ACY2819(4);BOLD:AEI9493(4);BOLD:ACY2908(1)	4	13	yes	yes
+Amorpha_juglandis	Amorpha juglandis	species	66DQ9	Amorpha juglandis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Amorpha juglandis	1863091	BOLD:AAB2362(37);BOLD:ACV8706(8);BOLD:AAB2363(7);BOLD:ADX0800(1)	4	53	yes	yes
+Phyllosphingia_dissimilis	Phyllosphingia dissimilis	species	77FPT	Phyllosphingia dissimilis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Phyllosphingia dissimilis	1863846	BOLD:AAC2407(35);BOLD:AGP5955(3);BOLD:AAC2408(2);BOLD:AAY1158(1);BOLD:AEV4723(1)	5	42	yes	yes
+Mimas_tiliae	Mimas tiliae	species	73KM6	Mimas tiliae	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Mimas tiliae	1863292	BOLD:AAB6049(42);BOLD:AAB6050(28)	2	70	yes	yes
+Lophostethus_dumolinii	Lophostethus dumolinii	species	3W4GQ	Lophostethus dumolinii	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Lophostethus dumolinii	1863638	BOLD:AAB8827(22)	1	22	yes	yes
+Callambulyx_rubricosa	Callambulyx rubricosa	species	PKYH	Callambulyx rubricosa	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Callambulyx rubricosa	1864782	BOLD:AAD5393(11);BOLD:ADH6278(5)	2	16	yes	yes
+Callambulyx_amanda	Callambulyx amanda	species	93W6B	Callambulyx amanda	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Callambulyx amanda	1864782	BOLD:ADH4959(3);BOLD:ADH4960(2)	2	5	yes	yes
+Callambulyx_sinjaevi	Callambulyx sinjaevi	species	96673	Callambulyx sinjaevi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Callambulyx sinjaevi	1864782	BOLD:AAE0510(5)	1	5	yes	yes
+Smerinthulus_baokimae	Smerinthulus baokimae	species				higherrank						Smerinthulus baokimae	1862631		0	0	no	yes
+Cypa_decolor	Cypa decolor	species	33BBH	Cypa decolor	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Cypa decolor	1863430	BOLD:AAC4926(39);BOLD:AAE2993(11);BOLD:AAE7924(1)	3	51	yes	yes
+Grillotius_bergeri	Grillotius bergeri	species	3HDXY	Grillotius bergeri	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Grillotius bergeri	1863842	BOLD:AAI6609(2)	1	2	yes	yes
+Rhodambulyx_schnitzleri	Rhodambulyx schnitzleri	species	796VG	Rhodambulyx schnitzleri	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Rhodambulyx schnitzleri	1863812	BOLD:AAD4293(8)	1	8	yes	yes
+Adhemarius_gannascus	Adhemarius gannascus	species	64RTR	Adhemarius gannascus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Adhemarius gannascus	1863713	BOLD:ACE3607(198);BOLD:AAA2430(40);BOLD:AAA2428(29);BOLD:AAA2429(11);BOLD:AAB2671(6);BOLD:AAA2431(2);BOLD:AAA2432(1);BOLD:AAA2433(1)	8	288	yes	yes
+Adhemarius_daphne	Adhemarius daphne	species	93PXF	Adhemarius daphne	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Adhemarius daphne	1863713	BOLD:AAA2433(74)	1	74	yes	yes
+Adhemarius_eurysthenes	Adhemarius eurysthenes	species	6545S	Adhemarius eurysthenes	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Adhemarius eurysthenes	1863713	BOLD:AAE4800(4)	1	4	yes	yes
+Adhemarius_gagarini	Adhemarius gagarini	species	65464	Adhemarius gagarini	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Adhemarius gagarini	1863713	BOLD:AAA2434(18)	1	18	yes	yes
+Adhemarius_ypsilon	Adhemarius ypsilon	species	65463	Adhemarius ypsilon	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Adhemarius ypsilon	1863713	BOLD:AEF4845(160)	1	160	yes	yes
+Adhemarius_roessieri	Adhemarius roessieri	species				higherrank						Adhemarius roessieri	1863713		0	0	no	yes
+Adhemarius_palmeri	Adhemarius palmeri	species	64S63	Adhemarius palmeri	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Adhemarius palmeri	1863713	BOLD:AAB3225(37)	1	37	yes	yes
+Orecta_lycidas	Orecta lycidas	species	754LB	Orecta lycidas	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Orecta lycidas	1861909	BOLD:AAC8134(11);BOLD:ACE6201(5);BOLD:ABY8492(1)	3	17	yes	yes
+Protambulyx_strigilis	Protambulyx strigilis	species	4MZND	Protambulyx strigilis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Protambulyx strigilis	1862542	BOLD:AAA4235(110)	1	110	yes	yes
+Protambulyx_sulphurea	Protambulyx sulphurea	species	93BQ9	Protambulyx sulphurea	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Protambulyx sulphurea	1862542	BOLD:AAE0171(5)	1	5	yes	yes
+Protambulyx_goeldii	Protambulyx goeldii	species	6VYZP	Protambulyx goeldii	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Protambulyx goeldii	1862542	BOLD:AAB5217(29)	1	29	yes	yes
+Protambulyx_ockendeni	Protambulyx ockendeni	species	4MZNB	Protambulyx ockendeni	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Protambulyx ockendeni	1862542	BOLD:AAD8227(6);BOLD:AAD8226(3)	2	9	yes	yes
+Protambulyx_euryalus	Protambulyx euryalus	species	4MZN7	Protambulyx euryalus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Protambulyx euryalus	1862542	BOLD:AAD8259(9);BOLD:AEI8922(6);BOLD:AAD8260(2);BOLD:AEJ7960(1)	4	18	yes	yes
+Batocnema_africanus	Batocnema africanus	species	KZ3F	Batocnema africanus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Batocnema africanus	1863936	BOLD:AAC6272(11)	1	11	yes	yes
+Compsulyx_cochereaui	Compsulyx cochereaui	species	XJCD	Compsulyx cochereaui	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Compsulyx cochereaui	1863089	BOLD:AAE1806(7)	1	7	yes	yes
+Amplypterus_panopus	Amplypterus panopus	species	D7TH	Amplypterus panopus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Amplypterus panopus			0	0	no	yes
+Ambulyx_clavata	Ambulyx clavata	species	CPZL	Ambulyx clavata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Ambulyx clavata	5123811	BOLD:ACE4158(10)	1	10	yes	yes
+Ambulyx_pryeri	Ambulyx pryeri	species	66B4G	Ambulyx pryeri	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Ambulyx pryeri	5123811	BOLD:ACE4159(43)	1	43	yes	yes
+Ambulyx_tattina	Ambulyx tattina	species	CQ2L	Ambulyx tattina	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Ambulyx tattina	5123811	BOLD:ABY9094(14)	1	14	yes	yes
+Ambulyx_canescens	Ambulyx canescens	species	CPZH	Ambulyx canescens	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Ambulyx canescens	5123811	BOLD:AAC4583(20)	1	20	yes	yes
+Ambulyx_moorei	Ambulyx moorei	species	93Q9V	Ambulyx moorei	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Ambulyx moorei	5123811	BOLD:AAA8359(73)	1	73	yes	yes
+Sataspes_tagalica	Sataspes tagalica	species	79QNW	Sataspes tagalica	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sataspes tagalica	1861410	BOLD:ACE4647(2)	1	2	yes	yes
+Manduca_lucetius	Manduca lucetius	species	936QS	Manduca lucetius	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca lucetius	9197112	BOLD:AAB1985(22);BOLD:AAC1614(1)	2	23	yes	yes
+Manduca_clarki	Manduca clarki	species	3XTMF	Manduca clarki	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca clarki	9197112	BOLD:AAB6933(16)	1	16	yes	yes
+Manduca_hannibal	Manduca hannibal	species	3XTMV	Manduca hannibal	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca hannibal	9197112	BOLD:AAD2916(18);BOLD:ACE9255(2);BOLD:ACB6362(1);BOLD:ACE8045(1);BOLD:ACE9254(1)	5	23	yes	yes
+Manduca_occulta	Manduca occulta	species	3XTNJ	Manduca occulta	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca occulta	9197112	BOLD:AAA8652(19)	1	19	yes	yes
+Manduca_diffissa	Manduca diffissa	species	3XTML	Manduca diffissa	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca diffissa	9197112	BOLD:AAB1984(65);BOLD:ACE3090(21);BOLD:ACE8054(12);BOLD:ACE3083(6);BOLD:ABZ1033(1)	5	105	yes	yes
+Manduca_quinquemaculatus	Manduca quinquemaculatus	species	3XTNP	Manduca quinquemaculatus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca quinquemaculatus	9197112	BOLD:AAB9118(25)	1	25	yes	yes
+Manduca_sexta	Manduca sexta	species	72SYK	Manduca sexta	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca sexta	9197112	BOLD:AAA7347(20);BOLD:ABX6206(1)	2	21	yes	yes
+Manduca_rustica	Manduca rustica	species	3XTNR	Manduca rustica	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca rustica	9197112	BOLD:AAA4569(143)	1	143	yes	yes
+Dolba_hyloeus	Dolba hyloeus	species	374B2	Dolba hyloeus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Dolba hyloeus	1861601	BOLD:AAB7669(27)	1	27	yes	yes
+Manduca_huascara	Manduca huascara	species	3XTMY	Manduca huascara	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca huascara	9197112	BOLD:ACE5292(6)	1	6	yes	yes
+Manduca_vestalis	Manduca vestalis	species	3XTNZ	Manduca vestalis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca vestalis	9197112	BOLD:ACF1964(15)	1	15	yes	yes
+Manduca_florestan	Manduca florestan	species	936QK	Manduca florestan	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca florestan	9197112	BOLD:AAA2592(168);BOLD:AAA2593(51);BOLD:ACF3998(18);BOLD:ABX6831(10);BOLD:ABX6832(3)	5	250	yes	yes
+Manduca_muscosa	Manduca muscosa	species	3XTNF	Manduca muscosa	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca muscosa	9197112	BOLD:AAA8663(54)	1	54	yes	yes
+Ceratomia_igualana	Ceratomia igualana	species	5XKTN	Ceratomia igualana	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Ceratomia igualana	1861878	BOLD:AAD2776(7)	1	7	yes	yes
+Euryglottis_aper	Euryglottis aper	species	3D4MP	Euryglottis aper	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Euryglottis aper	1861962	BOLD:AAA8038(58)	1	58	yes	yes
+Euryglottis_dognini	Euryglottis dognini	species	3D4MR	Euryglottis dognini	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Euryglottis dognini	1861962	BOLD:AAC0396(16);BOLD:AAC0397(3);BOLD:AFK7697(1);BOLD:AHA6844(1)	4	21	yes	yes
+Manduca_albiplaga	Manduca albiplaga	species	3XTLV	Manduca albiplaga	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca albiplaga	9197112	BOLD:AAA7201(74)	1	74	yes	yes
+Manduca_brunalba	Manduca brunalba	species	3XTM8	Manduca brunalba	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca brunalba	9197112	BOLD:AAE9477(5)	1	5	yes	yes
+Manduca_lefeburii	Manduca lefeburii	species	3XTN7	Manduca lefeburii	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Manduca lefeburii	9197112	BOLD:AAB0156(60)	1	60	yes	yes
+Ceratomia_undulosa	Ceratomia undulosa	species	69KTN	Ceratomia undulosa	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Ceratomia undulosa	1861878	BOLD:AAA6709(67)	1	67	yes	yes
+Ceratomia_sonorensis	Ceratomia sonorensis	species	5XL5N	Ceratomia sonorensis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Ceratomia sonorensis	1861878	BOLD:AAA6709(10)	1	10	yes	yes
+Paratrea_plebeja	Paratrea plebeja	species	4DGBS	Paratrea plebeja	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Paratrea plebeja	1863583	BOLD:AAD7092(9)	1	9	yes	yes
+Lapara_coniferarum	Lapara coniferarum	species	3S8J4	Lapara coniferarum	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Lapara coniferarum	1862914	BOLD:ABZ2366(26)	1	26	yes	yes
+Lapara_bombycoides	Lapara bombycoides	species	3S8J3	Lapara bombycoides	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Lapara bombycoides	1862914	BOLD:AAB1249(24)	1	24	yes	yes
+Isoparce_cupressi	Isoparce cupressi	species	6MYHT	Isoparce cupressi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Isoparce cupressi	1864203	BOLD:AAC8524(10)	1	10	yes	yes
+Sphinx_caligineus	Sphinx caligineus	species	4Z23M	Sphinx caligineus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sphinx caligineus			0	0	no	yes
+Sphinx_pinastri	Sphinx pinastri	species	4Z255	Sphinx pinastri	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sphinx pinastri			0	0	no	yes
+Sphinx_dollii	Sphinx dollii	species	4Z242	Sphinx dollii	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sphinx dollii			0	0	no	yes
+Sphinx_gordius	Sphinx gordius	species	4Z24C	Sphinx gordius	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sphinx gordius			0	0	no	yes
+Sphinx_kalmiae	Sphinx kalmiae	species	4Z24J	Sphinx kalmiae	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sphinx kalmiae			0	0	no	yes
+Sphinx_chersis	Sphinx chersis	species	4Z23Q	Sphinx chersis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sphinx chersis			0	0	no	yes
+Lintneria_istar	Lintneria istar	species	944QZ	Lintneria istar	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Lintneria istar	8710303	BOLD:ABY6486(18)	1	18	yes	yes
+Neogene_dynaeus	Neogene dynaeus	species	6S89Z	Neogene dynaeus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Neogene dynaeus	1863120	BOLD:ACE5365(30);BOLD:AAB5130(2);BOLD:ACF2587(2);BOLD:ADX4131(1)	4	35	yes	yes
+Nannoparce_poeyi	Nannoparce poeyi	species	45ML7	Nannoparce poeyi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Nannoparce poeyi	1863061	BOLD:AAC3052(17);BOLD:AAE7307(2);BOLD:ACE8000(2)	3	21	yes	yes
+Coenotes_sp	Coenotes	genus															no	yes
+Apocalypsis_velox	Apocalypsis velox	species	92TX5	Apocalypsis velox	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Apocalypsis velox	11733538	BOLD:AAD6053(13)	1	13	yes	yes
+Pseudodolbina_fo	Pseudodolbina fo	species	4NWDF	Pseudodolbina fo	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pseudodolbina fo	1861536	BOLD:AAX7138(2)	1	2	yes	yes
+Praedora_sp	Praedora	genus															no	yes
+Praedora_marshalli	Praedora marshalli	species	4M8H9	Praedora marshalli	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Praedora marshalli	1863815	BOLD:ACF1418(17);BOLD:AAC1438(14);BOLD:ADO7239(2)	3	33	yes	yes
+Poliana_wintgensi	Poliana wintgensi	species	4KXPW	Poliana wintgensi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Poliana wintgensi	1863945	BOLD:AAB4388(9)	1	9	yes	yes
+Rothinjoa_leucomelas	Rothinjoa leucomelas	species	V55FC	Rothinjoa leucomelas	accepted	variant	low		Lepidoptera	Insecta	Arthropoda	Rothinjoa leucomelas	10646772	BOLD:AAD7798(8)	1	8	yes	yes
+Lomocyma_oegrapha	Lomocyma oegrapha	species	3VXCP	Lomocyma oegrapha	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Lomocyma oegrapha	1864136	BOLD:AAC6011(8)	1	8	yes	yes
+Acherontia_lachesis	Acherontia lachesis	species	64H3C	Acherontia lachesis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Acherontia lachesis	1861483	BOLD:AAB1746(41);BOLD:ACE5460(11)	2	52	yes	yes
+Acherontia_styx	Acherontia styx	species	92R5R	Acherontia styx	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Acherontia styx	1861483	BOLD:AAD2845(24)	1	24	yes	yes
+Acherontia_atropos	Acherontia atropos	species	64GRC	Acherontia atropos	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Acherontia atropos	1861483	BOLD:AAB7886(37)	1	37	yes	yes
+Coelonia_fulvinotata	Coelonia fulvinotata	species	93XTG	Coelonia fulvinotata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Coelonia fulvinotata	1861543	BOLD:AAA9370(50);BOLD:ABY6602(3)	2	53	yes	yes
+Agrius_convolvuli	Agrius convolvuli	species	B7YD	Agrius convolvuli	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Agrius convolvuli	1861607	BOLD:AAA2393(165);BOLD:AAA2392(154)	2	319	yes	yes
+Agrius_cingulata	Agrius cingulata	species	B7YC	Agrius cingulata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Agrius cingulata	1861607	BOLD:AAA6257(160)	1	160	yes	yes
+Agrius_godarti	Agrius godarti	species	B7YH	Agrius godarti	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Agrius godarti	1861607	BOLD:AAC2823(18)	1	18	yes	yes
+Megacorma_obliqua	Megacorma obliqua	species	6QVXF	Megacorma obliqua	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Megacorma obliqua	1864132	BOLD:AAB4191(44)	1	44	yes	yes
+Psilogramma_sp	Psilogramma	genus															no	yes
+Macropoliana_gessi	Macropoliana gessi	species	9453Q	Macropoliana gessi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Macropoliana gessi	1863927	BOLD:ABX6081(15)	1	15	yes	yes
+Pantophaea_favillacea	Pantophaea favillacea	species	4CH8R	Pantophaea favillacea	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pantophaea favillacea	1863761	BOLD:AAB5578(15);BOLD:AAB5580(11);BOLD:AAB5581(11);BOLD:AAB5579(8)	4	45	yes	yes
+Pantophaea_jordani	Pantophaea jordani	species	4CH8S	Pantophaea jordani	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pantophaea jordani	1863761	BOLD:AAC1938(9)	1	9	yes	yes
+Panogena_jasmini	Panogena jasmini	species	4CG3H	Panogena jasmini	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Panogena jasmini	1864147	BOLD:AAC2578(12)	1	12	yes	yes
+Cocytius_duponchel	Cocytius duponchel	species	WP8K	Cocytius duponchel	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Cocytius duponchel	1861768	BOLD:AAA3938(188)	1	188	yes	yes
+Cocytius_lucifer	Cocytius lucifer	species	WP8L	Cocytius lucifer	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Cocytius lucifer	1861768	BOLD:ACF4641(7);BOLD:AAB3608(5);BOLD:AAB3607(3);BOLD:AAB3605(1);BOLD:AAD7861(1)	5	17	yes	yes
+Neococytius_cluentius	Neococytius cluentius	species	6RWKL	Neococytius cluentius	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Neococytius cluentius	1863411	BOLD:AAA7519(71);BOLD:AAA7520(3)	2	74	yes	yes
+Amphimoea_walkeri	Amphimoea walkeri	species	92STQ	Amphimoea walkeri	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Amphimoea walkeri	1862655	BOLD:AAB5402(23);BOLD:AAB5403(12)	2	35	yes	yes
+Xanthopan_morganii	Xanthopan morganii	species	5C6J9	Xanthopan morganii	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Xanthopan morganii	1863822	BOLD:AAB6716(42);BOLD:AAC6825(4)	2	46	yes	yes
+Dolbina_tancrei	Dolbina tancrei	species	374BB	Dolbina tancrei	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Dolbina tancrei	1862058	BOLD:ABY6192(34);BOLD:AAA8024(1)	2	35	yes	yes
+Dolbina_borneensis	Dolbina borneensis	species	93YTW	Dolbina borneensis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Dolbina borneensis	1862058	BOLD:ABZ7911(4);BOLD:ABZ7909(2)	2	6	yes	yes
+Dolbina_elegans	Dolbina elegans	species	374B6	Dolbina elegans	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Dolbina elegans	1862058		0	0	no	yes
+Kentrochrysalis_streckeri	Kentrochrysalis streckeri	species	943XZ	Kentrochrysalis streckeri	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Kentrochrysalis streckeri	4703482	BOLD:AAI8041(4)	1	4	yes	yes
+Sphingulus_mus	Sphingulus mus	species	4Z22V	Sphingulus mus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sphingulus mus	1863290	BOLD:AAC8335(13);BOLD:ABZ1568(2)	2	15	yes	yes
+Hoplistopus_penricei	Hoplistopus penricei	species	3MKNF	Hoplistopus penricei	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hoplistopus penricei	1861982	BOLD:AAE1674(8);BOLD:ACE8623(2)	2	10	yes	yes
+Oligographa_juniperi	Oligographa juniperi	species	4966X	Oligographa juniperi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Oligographa juniperi	1862988	BOLD:AAE5944(6);BOLD:ADP0714(2);BOLD:AAE5945(1)	3	9	yes	yes
+Litosphingia_corticea	Litosphingia corticea	species	3VMTK	Litosphingia corticea	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Litosphingia corticea	1861446	BOLD:AAC0026(17)	1	17	yes	yes
+Monarda_oryx	Monarda oryx	species	4429C	Monarda oryx	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Monarda oryx	1862665	BOLD:AAF3696(3)	1	3	yes	yes
+Hopliocnema_brachycera	Hopliocnema brachycera	species	6MCB2	Hopliocnema brachycera	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hopliocnema brachycera	1861533	BOLD:AAE4981(56)	1	56	yes	yes
+Synoecha_marmorata	Synoecha marmorata	species	949QW	Synoecha marmorata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Synoecha marmorata	1864757	BOLD:AAE1298(12)	1	12	yes	yes
+Meganoton_nyctiphanes	Meganoton nyctiphanes	species	3YWGY	Meganoton nyctiphanes	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Meganoton nyctiphanes	1861997	BOLD:AAJ2916(14);BOLD:ABZ1893(6)	2	20	yes	yes
+Pentateucha_curiosa	Pentateucha curiosa	species	76Q26	Pentateucha curiosa	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pentateucha curiosa	1863349	BOLD:AAD3082(11)	1	11	yes	yes
+Langia_zenzeroides	Langia zenzeroides	species	3S6XH	Langia zenzeroides	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Langia zenzeroides			0	0	no	yes
+Rhagastis_castor_aurifera	Rhagastis castor	species	6X66F	Rhagastis castor	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Rhagastis castor	4703444	BOLD:AAC9736(17);BOLD:AAC1369(16);BOLD:ABZ2039(4);BOLD:AGD1458(3);BOLD:AAD5703(1)	5	41	yes	yes
+Griseosphinx_preechari	Griseosphinx preechari	species	6L4CF	Griseosphinx preechari	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Griseosphinx preechari	1861595	BOLD:AAF7331(1)	1	1	yes	yes
+Rhagastis_castanea	Rhagastis castanea	species				higherrank						Rhagastis castanea	4703444		0	0	no	yes
+Theretra_griseomarginata	Theretra griseomarginata	species	56CXR	Theretra griseomarginata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Theretra griseomarginata	1862420	BOLD:AEO6303(1)	1	1	yes	yes
+Cechetra_cf_inconspicua	Cechetra	genus															no	yes
+Cechetra_lineosa	Cechetra lineosa	species	MBXFL	Cechetra lineosa	synonym	variant	low	Sphingidae	Lepidoptera	Insecta	Arthropoda	Cechetra lineosa	7842819	BOLD:AAB5811(78)	1	78	yes	yes
+Cechenena_mirabilis	Cechenena mirabilis	species	RZ2S	Cechenena mirabilis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Cechenena mirabilis	1863457	BOLD:AAW6108(10)	1	10	yes	yes
+Cechenena_aegrota	Cechenena aegrota	species	RZ2N	Cechenena aegrota	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Cechenena aegrota	1863457	BOLD:AAC6904(19);BOLD:AAC6905(1)	2	20	yes	yes
+Theretra_sumatrensis	Theretra sumatrensis	species	94BCZ	Theretra sumatrensis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Theretra sumatrensis	1862420	BOLD:ABX5127(17);BOLD:ADG0374(4)	2	21	yes	yes
+Theretra_rhesus	Theretra rhesus	species	56CYG	Theretra rhesus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Theretra rhesus	1862420	BOLD:ACF1405(11);BOLD:AAB2258(8);BOLD:ACE6164(4);BOLD:AAE7634(2);BOLD:ABX5127(1);BOLD:ACE7727(1)	6	27	yes	yes
+Theretra_clotho	Theretra clotho	species	56CXP	Theretra clotho	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Theretra clotho	1862420	BOLD:AAB2442(39);BOLD:AAB2443(7);BOLD:AAB2445(4);BOLD:AAB2444(3);BOLD:ADR2572(2)	5	55	yes	yes
+Theretra_capensis	Theretra capensis	species	56CXL	Theretra capensis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Theretra capensis	1862420	BOLD:AAC3339(10);BOLD:ACE9745(5);BOLD:ACE9744(2)	3	17	yes	yes
+Theretra_alecto	Theretra alecto	species	56CXG	Theretra alecto	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Theretra alecto	1862420	BOLD:AAC6760(29);BOLD:ABZ1068(8)	2	37	yes	yes
+Theretra_latreillii	Theretra latreillii	species	93R66	Theretra latreillii	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Theretra latreillii	1862420	BOLD:AAA7006(79);BOLD:AAD6136(29)	2	108	yes	yes
+Pergesa_acteus	Pergesa acteus	species	76SQJ	Pergesa acteus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pergesa acteus	1863942	BOLD:AAC5543(26)	1	26	yes	yes
+Centroctena_rutherfordi	Centroctena rutherfordi	species	S9R5	Centroctena rutherfordi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Centroctena rutherfordi	1864198	BOLD:ADX3847(27);BOLD:AAC2401(2);BOLD:AEI6309(2)	3	31	yes	yes
+Deilephila_elpenor	Deilephila elpenor	species	92ZF5	Deilephila elpenor	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Deilephila elpenor	1864355	BOLD:AAB2861(87)	1	87	yes	yes
+Theretra_nessus	Theretra nessus	species	56CY8	Theretra nessus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Theretra nessus	1862420	BOLD:AAB3024(36);BOLD:AAB3023(35)	2	71	yes	yes
+Xylophanes_cyrene	Xylophanes cyrene	species	94C6K	Xylophanes cyrene	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Xylophanes cyrene	1862076	BOLD:AAA4927(168)	1	168	yes	yes
+Xylophanes_docilis	Xylophanes docilis	species	7FYQY	Xylophanes docilis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Xylophanes docilis	1862076	BOLD:AAE3065(19)	1	19	yes	yes
+Xylophanes_hannemanni	Xylophanes hannemanni	species	7FYQ4	Xylophanes hannemanni	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Xylophanes hannemanni	1862076	BOLD:AAA9276(12);BOLD:AEI7176(10);BOLD:AAA2591(7);BOLD:AAB9426(2);BOLD:AAB9425(1)	5	32	yes	yes
+Xylophanes_resta	Xylophanes resta	species	5CLVH	Xylophanes resta	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Xylophanes resta	1862076	BOLD:AAC3548(17)	1	17	yes	yes
+Xylophanes_irrorata	Xylophanes irrorata	species	7FZ25	Xylophanes irrorata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Xylophanes irrorata	1862076	BOLD:AAF7701(3)	1	3	yes	yes
+Hyles_livornica	Hyles livornica	species	943FW	Hyles livornica	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hyles livornica	1862681	BOLD:ABY8586(93);BOLD:ACE8861(1)	2	94	yes	yes
+Hyles_euphorbiae	Hyles euphorbiae	species	3NF4P	Hyles euphorbiae	accepted	variant	medium	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hyles euphorbiae	1862681	BOLD:ACE8861(417);BOLD:ABY4721(7)	2	424	yes	yes
+Hyles_vespertilio	Hyles vespertilio	species	9359C	Hyles vespertilio	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hyles vespertilio	1862681	BOLD:ACE8859(13)	1	13	yes	yes
+Hyles_lineata	Hyles lineata	species	3NF4T	Hyles lineata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hyles lineata	1862681	BOLD:AAB7325(291);BOLD:ABY8586(1)	2	292	yes	yes
+Rhodafra_marshalli	Rhodafra marshalli	species	6X6VD	Rhodafra marshalli	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Rhodafra marshalli	1862991	BOLD:AAE3671(4);BOLD:ACE8385(2)	2	6	yes	yes
+Chaerocina_jordani	Chaerocina jordani	species	5XMGS	Chaerocina jordani	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Chaerocina jordani	1863481	BOLD:AAE9659(4)	1	4	yes	yes
+Chaerocina_ellisoni	Chaerocina ellisoni	species	69MH3	Chaerocina ellisoni	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Chaerocina ellisoni	1863481	BOLD:AAC8780(9)	1	9	yes	yes
+Hippotion_socotrensis	Hippotion socotrensis	species	3M3C8	Hippotion socotrensis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hippotion socotrensis	1862288		0	0	no	yes
+Hippotion_celerio	Hippotion celerio	species	6M8LM	Hippotion celerio	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hippotion celerio	1862288	BOLD:AAA4631(142);BOLD:ABZ5722(30)	2	172	yes	yes
+Hippotion_eson	Hippotion eson	species	3M3BK	Hippotion eson	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hippotion eson	1862288	BOLD:AAB0451(54)	1	54	yes	yes
+Basiothia_medea	Basiothia medea	species	5WCZY	Basiothia medea	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Basiothia medea	1861428	BOLD:AAB3452(37)	1	37	yes	yes
+Hippotion_boerhaviae	Hippotion boerhaviae	species	3M3BB	Hippotion boerhaviae	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hippotion boerhaviae	1862288	BOLD:AAB4653(46)	1	46	yes	yes
+Hippotion_brunnea	Hippotion brunnea	species	94383	Hippotion brunnea	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hippotion brunnea	1862288	BOLD:AAE3980(8)	1	8	yes	yes
+Theretra_orpheus	Theretra orpheus	species	7C7BP	Theretra orpheus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Theretra orpheus	1862420	BOLD:AAB4434(47);BOLD:ABZ8323(7);BOLD:AAE7635(3);BOLD:AAW6570(1)	4	58	yes	yes
+Hippotion_irregularis	Hippotion irregularis	species	3M3BQ	Hippotion irregularis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hippotion irregularis	1862288	BOLD:AAD3273(14);BOLD:AAD3274(3)	2	17	yes	yes
+Euchloron_megaera	Euchloron megaera	species	3BT5P	Euchloron megaera	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Euchloron megaera	1863281	BOLD:AAA9867(75);BOLD:AAA9868(9);BOLD:ABZ7313(3)	3	87	yes	yes
+Eupanacra_variolosa	Eupanacra variolosa	species	3CHV7	Eupanacra variolosa	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Eupanacra variolosa	1863877	BOLD:AAD1273(6);BOLD:ABZ5062(4)	2	10	yes	yes
+Eupanacra_regularis	Eupanacra regularis	species	93ZSX	Eupanacra regularis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Eupanacra regularis	1863877	BOLD:AAC1515(28)	1	28	yes	yes
+Gnathothlibus_eras	Gnathothlibus eras	species	942HN	Gnathothlibus eras	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Gnathothlibus eras	1862020	BOLD:AAB2940(61)	1	61	yes	yes
+Acosmeryx_shervillii	Acosmeryx shervillii	species	92RC8	Acosmeryx shervillii	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Acosmeryx shervillii	1861930	BOLD:AAB6866(19);BOLD:ABY7798(19);BOLD:AAB6867(3);BOLD:AAD4466(1)	4	42	yes	yes
+Acosmeryx_pseudonaga	Acosmeryx pseudonaga	species	95Q6G	Acosmeryx pseudonaga	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Acosmeryx pseudonaga	1861930	BOLD:ABY7800(26);BOLD:AAB6867(19);BOLD:ACK8617(1)	3	46	yes	yes
+Acosmeryx_anceus	Acosmeryx anceus	species	9HQY	Acosmeryx anceus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Acosmeryx anceus	1861930	BOLD:AAA6826(46);BOLD:ABZ6716(21);BOLD:AAB2413(10);BOLD:ABZ6722(7);BOLD:ABZ6721(6);BOLD:AAB2414(3)	6	93	yes	yes
+Dahira_rebeccae	Dahira rebeccae	species	93YGT	Dahira rebeccae	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Dahira rebeccae	1863752	BOLD:AAI9692(4)	1	4	yes	yes
+Dahira_obliquifascia	Dahira obliquifascia	species	93YGR	Dahira obliquifascia	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Dahira obliquifascia	1863752	BOLD:AAB9918(8);BOLD:AAB9917(7);BOLD:AAI9693(2)	3	17	yes	yes
+Dahira_yunnanfuana	Dahira yunnanfuana	species	93YGX	Dahira yunnanfuana	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Dahira yunnanfuana	1863752	BOLD:AAC9494(11)	1	11	yes	yes
+Deidamia_inscriptum	Deidamia inscriptum	species	6CGCT	Deidamia inscriptum	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Deidamia inscriptum			0	0	no	yes
+Maassenia_sp	Maassenia	genus															no	yes
+Ampelophaga_rubiniginosa	Ampelophaga rubiniginosa	species				higherrank						Ampelophaga rubiniginosa	1863827		0	0	no	yes
+Clarina_kotschyi_syriaca	Clarina kotschyi	species	VRGG	Clarina kotschyi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Clarina kotschyi	1863579	BOLD:ABZ6495(5)	1	5	yes	yes
+Darapsa_myron	Darapsa myron	species	345VQ	Darapsa myron	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Darapsa myron	1863074	BOLD:AAA9808(56);BOLD:ADX4003(3)	2	59	yes	yes
+Acosmerycoides_harterti	Acosmerycoides harterti	species	93PQJ	Acosmerycoides harterti	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Acosmerycoides harterti	1863956	BOLD:AAC4863(12);BOLD:AAC4864(3)	2	15	yes	yes
+Elibia_dolichus	Elibia dolichus	species	92ZZL	Elibia dolichus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Elibia dolichus	1863644	BOLD:AAC9453(23)	1	23	yes	yes
+Enpinanga_sp	Enpinanga	genus															no	yes
+Temnora_sardanus	Temnora sardanus	species	7BPB6	Temnora sardanus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Temnora sardanus	1863486	BOLD:AAB0875(42);BOLD:ABY5666(3)	2	45	yes	yes
+Temnora_eranga	Temnora eranga	species	7BPK4	Temnora eranga	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Temnora eranga	1863486	BOLD:AAC1777(16)	1	16	yes	yes
+Temnora_scitula	Temnora scitula	species	7BPCB	Temnora scitula	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Temnora scitula	1863486	BOLD:AAB1521(29);BOLD:ACE4085(13);BOLD:ACF5901(4);BOLD:AEI6419(1)	4	47	yes	yes
+Temnora_funebris	Temnora funebris	species	7BPK5	Temnora funebris	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Temnora funebris	1863486	BOLD:AAC0051(31)	1	31	yes	yes
+Atemnora_westermannii	Atemnora westermannii	species	5VVLJ	Atemnora westermanni	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Atemnora westermanni	1863454	BOLD:AAB7053(34)	1	34	yes	yes
+Antinephele_maculifera	Antinephele maculifera	species	F224	Antinephele maculifera	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Antinephele maculifera	1863371	BOLD:AAE3106(12)	1	12	yes	yes
+Macroglossum_obscura	Macroglossum obscura	species	Q7RS3	Macroglossum obscura	synonym	variant	low	Sphingidae	Lepidoptera	Insecta	Arthropoda	Macroglossum obscura			0	0	no	yes
+Macroglossum_pyrrhosticta	Macroglossum pyrrhosticta	species	3X58Y	Macroglossum pyrrhosticta	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Macroglossum pyrrhosticta			0	0	no	yes
+Leucostrophus_alterhirundo	Leucostrophus alterhirundo	species	944JG	Leucostrophus alterhirundo	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Leucostrophus alterhirundo	1863445	BOLD:AAC9890(8)	1	8	yes	yes
+Nephele_accentifera	Nephele accentifera	species	L2CGJ	Nephele accentifera	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Nephele accentifera	1864258	BOLD:AAB0327(42);BOLD:ACE3781(3)	2	45	yes	yes
+Nephele_comma	Nephele comma	species	46Y7C	Nephele comma	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Nephele comma	1864258	BOLD:AAA8548(51)	1	51	yes	yes
+Daphnis_hypothous	Daphnis hypothous	species	345MP	Daphnis hypothous	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Daphnis hypothous	1862391	BOLD:AAE7433(28);BOLD:AAE7434(1)	2	29	yes	yes
+Temnoripais_lasti	Temnoripais lasti	species	7BP53	Temnoripais lasti	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Temnoripais lasti	1863586	BOLD:AAE9790(4)	1	4	yes	yes
+Eurypteryx_alleni	Eurypteryx alleni	species	3D6GT	Eurypteryx alleni	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Eurypteryx alleni	1863865	BOLD:AAD1125(7);BOLD:AAD1126(5)	2	12	yes	yes
+Hypaedalea_insignis	Hypaedalea insignis	species	3NM8C	Hypaedalea insignis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hypaedalea insignis	1861762	BOLD:AAX2005(4)	1	4	yes	yes
+Giganteopalpus_mirabilis	Giganteopalpus mirabilis	species	9348Z	Giganteopalpus mirabilis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Giganteopalpus mirabilis	1862652	BOLD:AAY1490(1)	1	1	yes	yes
+Angonyx_testacea	Angonyx testacea	species	DZMD	Angonyx testacea	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Angonyx testacea	1863351	BOLD:AAB0054(40)	1	40	yes	yes
+Pseudoangonyx_excellens	Pseudoangonyx excellens	species	947P3	Pseudoangonyx excellens	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pseudoangonyx excellens	9527342	BOLD:AAF1357(5)	1	5	yes	yes
+Sphingonaepiopsis_kuldjaensis	Sphingonaepiopsis kuldjaensis	species	4YZPM	Sphingonaepiopsis kuldjaensis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sphingonaepiopsis kuldjaensis	1864178	BOLD:ADO4211(4)	1	4	yes	yes
+Sphingonaepiopsis_gorgoniades	Sphingonaepiopsis gorgoniades	species	4YZPL	Sphingonaepiopsis gorgoniades	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sphingonaepiopsis gorgoniades	1864178	BOLD:AAI0247(6)	1	6	yes	yes
+Sphingonaepiopsis_nana	Sphingonaepiopsis nana	species	4YZPP	Sphingonaepiopsis nana	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sphingonaepiopsis nana	1864178	BOLD:AAC7620(12);BOLD:AAC7621(7)	2	19	yes	yes
+Sphingonaepiopsis_pumilio	Sphingonaepiopsis pumilio	species	4YZPR	Sphingonaepiopsis pumilio	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sphingonaepiopsis pumilio	1864178	BOLD:AAF2862(3)	1	3	yes	yes
+Microsphinx_pumilum	Microsphinx pumilum	species	9377V	Microsphinx pumilum	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Microsphinx pumilum	1861754	BOLD:AEL1899(1)	1	1	yes	yes
+Neogurelca_himachala	Neogurelca himachala	species	945P4	Neogurelca himachala	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Neogurelca himachala	4703460	BOLD:AAG4712(13);BOLD:ADR3609(2)	2	15	yes	yes
+Hemaris_croatica	Hemaris croatica	species	934T4	Hemaris croatica	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hemaris croatica	1861796	BOLD:ACF0629(3);BOLD:AAE4271(2)	2	5	yes	yes
+Hemaris_thysbe	Hemaris thysbe	species	3KK96	Hemaris thysbe	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hemaris thysbe	1861796	BOLD:AAB7786(31)	1	31	yes	yes
+Hemaris_diffinis	Hemaris diffinis	species	6LMT4	Hemaris diffinis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hemaris diffinis	1861796	BOLD:AAA9120(30);BOLD:AAA9121(13);BOLD:ABY5953(12);BOLD:ABZ2273(3)	4	58	yes	yes
+Cephonodes_hylas	Cephonodes hylas	species	SFSY	Cephonodes hylas	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Cephonodes hylas	1863031	BOLD:AAE1617(26);BOLD:AAB6177(1)	2	27	yes	yes
+Rethera_komarovi	Rethera komarovi	species	794CP	Rethera komarovi	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Rethera komarovi	1862667	BOLD:AAD6313(9);BOLD:AAD6311(8);BOLD:AAD6312(1)	3	18	yes	yes
+Cizara_ardeniae	Cizara ardeniae	species	VN76	Cizara ardenia	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Cizara ardenia	1864141	BOLD:AAJ1121(2)	1	2	yes	yes
+Hayesiana_triopus	Hayesiana triopus	species	934RN	Hayesiana triopus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hayesiana triopus	1861400		0	0	no	yes
+Cizara_sculpta	Cizara sculpta	species	VN78	Cizara sculpta	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Cizara sculpta	1864141	BOLD:AAF2954(3)	1	3	yes	yes
+Callionima_innus	Callionima innus	species				higherrank						Callionima innus	1862031		0	0	no	yes
+Callionima_falcifera	Callionima falcifera	species	5WW7X	Callionima falcifera	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Callionima falcifera	1862031	BOLD:AAA5617(58);BOLD:AAA6734(1)	2	59	yes	yes
+Callionima_parce	Callionima parce	species	PR4N	Callionima parce	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Callionima parce	1862031	BOLD:AAA6734(103)	1	103	yes	yes
+Callionima_denticulata	Callionima denticulata	species	93W6V	Callionima denticulata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Callionima denticulata	1862031	BOLD:AAA7448(74)	1	74	yes	yes
+Callionima_pan	Callionima pan	species	PR4M	Callionima pan	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Callionima pan	1862031	BOLD:ABZ7132(60)	1	60	yes	yes
+Callionima_nomius	Callionima nomius	species	PR4L	Callionima nomius	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Callionima nomius	1862031	BOLD:AAB6327(26);BOLD:AAB6328(3)	2	29	yes	yes
+Pachylioides_resumens	Pachylioides resumens	species	4BSJH	Pachylioides resumens	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pachylioides resumens	1863702	BOLD:AAA4476(183)	1	183	yes	yes
+Pachylia_darceta	Pachylia darceta	species	4BSJD	Pachylia darceta	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pachylia darceta	1863852	BOLD:ACE2875(35);BOLD:AAA7596(32);BOLD:AAA7597(10)	3	77	yes	yes
+Nyceryx_coffaeae	Nyceryx coffaeae	species	74CLH	Nyceryx coffaeae	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Nyceryx coffaeae	1863132	BOLD:AAA7680(61)	1	61	yes	yes
+Nyceryx_magna	Nyceryx magna	species	6SCNF	Nyceryx magna	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Nyceryx magna	1863132	BOLD:AAC0376(17);BOLD:ADM1356(1)	2	18	yes	yes
+Nyceryx_stuarti	Nyceryx stuarti	species	6SCNB	Nyceryx stuarti	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Nyceryx stuarti	1863132	BOLD:ABZ4699(18);BOLD:AAB6182(16)	2	34	yes	yes
+Perigonia_lusca	Perigonia lusca	species	76TPT	Perigonia lusca	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Perigonia lusca	1861552	BOLD:AAA3288(181)	1	181	yes	yes
+Perigonia_ilus	Perigonia ilus	species	946P7	Perigonia ilus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Perigonia ilus	1861552	BOLD:ACE8070(6);BOLD:ACF1773(4)	2	10	yes	yes
+Aellopos_tantalus	Aellopos tantalus	species	64YGC	Aellopos tantalus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Aellopos tantalus			0	0	no	yes
+Eupyrrhoglossum_sagra	Eupyrrhoglossum sagra	species	3CZ66	Eupyrrhoglossum sagra	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Eupyrrhoglossum sagra	1863755	BOLD:AAA7735(70)	1	70	yes	yes
+Isognathus_excelsior	Isognathus excelsior	species	3Q93N	Isognathus excelsior	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Isognathus excelsior	1863163	BOLD:AAD7986(17)	1	17	yes	yes
+Isognathus_occidentalis	Isognathus occidentalis	species	943V2	Isognathus occidentalis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Isognathus occidentalis	1863163	BOLD:AAI8183(9)	1	9	yes	yes
+Isognathus_swainsonii	Isognathus swainsonii	species	3Q93V	Isognathus swainsoni	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Isognathus swainsoni	1863163	BOLD:AAA9622(30);BOLD:AAB9192(13);BOLD:ABX5682(1);BOLD:AEZ8472(1)	4	45	yes	yes
+Isognathus_rimosa	Isognathus rimosa	species	3Q93S	Isognathus rimosa	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Isognathus rimosa	1863163	BOLD:AAA6424(95);BOLD:AAI8182(10);BOLD:ABZ5803(4);BOLD:AAA6423(3);BOLD:AAA6425(2)	5	114	yes	yes
+Isognathus_caricae	Isognathus caricae	species	935P9	Isognathus caricae	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Isognathus caricae	1863163	BOLD:AAC5336(16)	1	16	yes	yes
+Isognathus_scyron	Isognathus scyron	species	6N9FB	Isognathus scyron	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Isognathus scyron	1863163	BOLD:AAD0357(23)	1	23	yes	yes
+Pseudosphinx_tetrio	Pseudosphinx tetrio	species	4PBX4	Pseudosphinx tetrio	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pseudosphinx tetrio	1863363	BOLD:AAA5036(174)	1	174	yes	yes
+Erinnyis_alope	Erinnyis alope	species	3B2FR	Erinnyis alope	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Erinnyis alope	1864315	BOLD:AAA6659(117)	1	117	yes	yes
+Erinnyis_ello	Erinnyis ello	species	3B2FV	Erinnyis ello	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Erinnyis ello	1864315	BOLD:AAA3932(19);BOLD:AAB0931(16)	2	35	yes	yes
+Phryxus_caicus	Phryxus caicus	species	4GX68	Phryxus caicus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Phryxus caicus			0	0	no	yes
+Hemeroplanes_triptolemus	Hemeroplanes triptolemus	species	3KL65	Hemeroplanes triptolemus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Hemeroplanes triptolemus	1863697	BOLD:AAB4976(42)	1	42	yes	yes
+Madoryx_plutonius	Madoryx plutonius	species	94543	Madoryx plutonius	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Madoryx plutonius	1863413	BOLD:AAA8095(13);BOLD:AAA8096(6);BOLD:ABY6048(3)	3	22	yes	yes
+Pachylia_ficus	Pachylia ficus	species	75HY8	Pachylia ficus	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pachylia ficus	1863852	BOLD:AEF4426(70);BOLD:ABZ6814(3)	2	73	yes	yes
+Kloneus_babayaga	Kloneus babayaga	species	3R9Q5	Kloneus babayaga	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Kloneus babayaga	1863013	BOLD:AAE5690(8)	1	8	yes	yes
+Stolidoptera_tachasara	Stolidoptera tachasara	species	52TFW	Stolidoptera tachasara	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Stolidoptera tachasara	1861746	BOLD:AAC2258(13);BOLD:AEW6931(10)	2	23	yes	yes
+Oryba_kadeni	Oryba kadeni	species	74ZLK	Oryba kadeni	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Oryba kadeni	1862280	BOLD:AAA9147(46);BOLD:AAA8293(1)	2	47	yes	yes
+Aleuron_neglectum	Aleuron neglectum	species	5TW43	Aleuron neglectum	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Aleuron neglectum	1863101	BOLD:AAE1325(13);BOLD:AAE1324(12);BOLD:AHO1452(2)	3	27	yes	yes
+Aleuron_iphis	Aleuron iphis	species	66842	Aleuron iphis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Aleuron iphis	1863101	BOLD:ACF4967(6)	1	6	yes	yes
+Unzela_japix	Unzela japix	species	7DM2J	Unzela japix	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Unzela japix	1861476	BOLD:AAB1633(46);BOLD:AAB1634(5)	2	51	yes	yes
+Proserpinus_juanita	Proserpinus juanita	species	93BPH	Proserpinus juanita	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Proserpinus juanita	1864153	BOLD:AAD9854(5)	1	5	yes	yes
+Proserpinus_clarkiae	Proserpinus clarkiae	species	4MVJV	Proserpinus clarkiae	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Proserpinus clarkiae	1864153	BOLD:AAD4926(7)	1	7	yes	yes
+Euproserpinus_phaeton	Euproserpinus phaeton	species	3CY8Q	Euproserpinus phaeton	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Euproserpinus phaeton	1862659	BOLD:AAD1140(48)	1	48	yes	yes
+Euproserpinus_wiesti	Euproserpinus wiesti	species	3CY8R	Euproserpinus wiesti	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Euproserpinus wiesti	1862659	BOLD:AAD1140(2)	1	2	yes	yes
+Sphecodina_abbottii	Sphecodina abbottii	species	6YXR2	Sphecodina abbottii	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Sphecodina abbottii	1861757	BOLD:AAB4572(24)	1	24	yes	yes
+Amphion_floridensis	Amphion floridensis	species	D492	Amphion floridensis	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Amphion floridensis			0	0	no	yes
+Pachygonidia_drucei	Pachygonidia drucei	species	4BSBP	Pachygonidia drucei	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pachygonidia drucei	1864244	BOLD:AAB6901(41)	1	41	yes	yes
+Pachygonidia_caliginosa	Pachygonidia caliginosa	species	4BSBN	Pachygonidia caliginosa	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pachygonidia caliginosa	1864244	BOLD:ACE2889(9)	1	9	yes	yes
+Pachygonidia_subhamata	Pachygonidia subhamata	species	4BSBT	Pachygonidia subhamata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pachygonidia subhamata	1864244	BOLD:AAC8588(16);BOLD:ACE3157(4)	2	20	yes	yes
+Pachygonidia_ribbei	Pachygonidia ribbei	species	4BSBS	Pachygonidia ribbei	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Pachygonidia ribbei	1864244	BOLD:AAC7081(17)	1	17	yes	yes
+Enyo_ocypete	Enyo ocypete	species	6FH82	Enyo ocypete	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Enyo ocypete	1864537	BOLD:AAA2585(221)	1	221	yes	yes
+Enyo_lugubris	Enyo lugubris	species	6FH7Q	Enyo lugubris	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Enyo lugubris	1864537	BOLD:AAA2584(146);BOLD:AAA2585(1)	2	147	yes	yes
+Eumorpha_capronnieri	Eumorpha capronnieri	species	6GYLF	Eumorpha capronnieri	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Eumorpha capronnieri	8095945	BOLD:AAC0549(25)	1	25	yes	yes
+Eumorpha_phorbas	Eumorpha phorbas	species	6GYMZ	Eumorpha phorbas	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Eumorpha phorbas	8095945	BOLD:AAB6134(26);BOLD:ABY7867(11)	2	37	yes	yes
+Eumorpha_satellitia	Eumorpha satellitia	species	6GYMP	Eumorpha satellitia	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Eumorpha satellitia	8095945	BOLD:ABZ0589(17);BOLD:AAC7672(4);BOLD:AAA5583(2);BOLD:AAB1824(2);BOLD:AAJ0257(2);BOLD:AEI8921(2);BOLD:AAD1259(1)	7	30	yes	yes
+Eumorpha_achemon	Eumorpha achemon	species	6GYLP	Eumorpha achemon	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Eumorpha achemon	8095945	BOLD:AAD1268(16)	1	16	yes	yes
+Cautethia_spuria	Cautethia spuria	species	RXPB	Cautethia spuria	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Cautethia spuria	1862922	BOLD:AAA2520(220)	1	220	yes	yes
+Himantoides_undata	Himantoides undata	species	3LXXW	Himantoides undata	accepted	variant	high	Sphingidae	Lepidoptera	Insecta	Arthropoda	Himantoides undata	1863427	BOLD:AAX0915(2)	1	2	yes	yes
+Saturnia_pyri	Saturnia pyri	species	93LW8	Saturnia (Saturnia) pyri	accepted	variant	high	Saturniidae	Lepidoptera	Insecta	Arthropoda	Saturnia (Saturnia)			0	0	no	no
+Attacus_atlas	Attacus atlas	species	JMDM	Attacus atlas	accepted	variant	high	Saturniidae	Lepidoptera	Insecta	Arthropoda	Attacus atlas	5124670	BOLD:AAA9824(60);BOLD:AAA9825(17);BOLD:AAA9826(4);BOLD:AAA9827(4);BOLD:AGZ2465(3);BOLD:AEH1079(2);BOLD:AAA9828(1);BOLD:AHC6679(1)	8	92	yes	no
+Salassa_cf_mesosa	Salassa	genus															no	no
+Aglia_japonica	Aglia japonica	species	93Q3V	Aglia japonica	accepted	variant	high	Saturniidae	Lepidoptera	Insecta	Arthropoda	Aglia japonica	1867343	BOLD:ACE3685(13)	1	13	yes	no
+Copiopteryx_jehovah	Copiopteryx jehovah	species	Y4V2	Copiopteryx jehovah	accepted	variant	high	Saturniidae	Lepidoptera	Insecta	Arthropoda	Copiopteryx jehovah	1867761	BOLD:ACE7055(13);BOLD:AAC7166(10)	2	23	yes	no
+Arsenura_sylla	Arsenura sylla	species	GV86	Arsenura sylla	accepted	variant	high	Saturniidae	Lepidoptera	Insecta	Arthropoda	Arsenura sylla	1866293	BOLD:AAC0235(18);BOLD:AAC0233(6);BOLD:AAC0234(5);BOLD:AAC0232(4);BOLD:AAJ2941(2)	5	35	yes	no
+Hemileuca_maia	Hemileuca maia	species	3KPN8	Hemileuca maia	accepted	variant	high	Saturniidae	Lepidoptera	Insecta	Arthropoda	Hemileuca maia	1865294	BOLD:AAB9411(78)	1	78	yes	no
+Eacles_imperialis	Eacles imperialis	species	92ZWK	Eacles imperialis	accepted	variant	high	Saturniidae	Lepidoptera	Insecta	Arthropoda	Eacles imperialis	1865097	BOLD:AAA4192(42);BOLD:AAA1463(33);BOLD:AAA4195(17);BOLD:AAA3665(4);BOLD:AAA4193(4);BOLD:AAA4194(4);BOLD:AEV2874(3);BOLD:AAD0471(2);BOLD:AAC9295(1)	9	110	yes	no
+Cercophana_venusta	Cercophana venusta	species	SSZ4	Cercophana venusta	accepted	variant	high	Saturniidae	Lepidoptera	Insecta	Arthropoda	Cercophana venusta	1865785	BOLD:AAK0387(3)	1	3	yes	no
+Therinia_lactucina	Therinia lactucina	species	94BD6	Therinia lactucina	accepted	variant	high	Saturniidae	Lepidoptera	Insecta	Arthropoda	Therinia lactucina	11654220	BOLD:ACG2118(9);BOLD:AAP1050(7)	2	16	yes	no
+Quentalia_ephonia	Quentalia ephonia	species	9482G	Quentalia ephonia	accepted	variant	high	Bombycidae	Lepidoptera	Insecta	Arthropoda	Quentalia ephonia	1868217	BOLD:AAI0655(9);BOLD:AAA6172(2);BOLD:AAA6149(1);BOLD:ADV9314(1)	4	13	yes	no
+Bombyx_mori	Bombyx mori	species	MGPB	Bombyx mori	accepted	variant	high	Bombycidae	Lepidoptera	Insecta	Arthropoda	Bombyx mori	1868660	BOLD:AAB3839(364);BOLD:ABY9064(1)	2	365	yes	no
+Anthela_varia	Anthela varia	species	5VC4M	Anthela varia	accepted	variant	high	Anthelidae	Lepidoptera	Insecta	Arthropoda	Anthela varia	1731891	BOLD:ABY8543(31);BOLD:ACF0889(19);BOLD:AAB8096(4)	3	54	yes	no
+Phiditia_sp	Phiditia	genus															no	no
+Endromis_versicolora	Endromis versicolora	species	39SR7	Endromis versicolora	accepted	variant	high	Endromidae	Lepidoptera	Insecta	Arthropoda	Endromis versicolora	1861387	BOLD:AAD4912(87);BOLD:AHF2795(1)	2	88	yes	no
+Carthaea_saturnioides	Carthaea saturnioides	species	RH64	Carthaea saturnioides	accepted	variant	high	Carthaeidae	Lepidoptera	Insecta	Arthropoda	Carthaea saturnioides			0	0	no	no
+Brahmaea_japonica	Brahmaea japonica	species	9657J	Brahmaea japonica	accepted	variant	high	Brahmaeidae	Lepidoptera	Insecta	Arthropoda	Brahmaea japonica	1869358	BOLD:AAW7059(4)	1	4	yes	no
+Sphingognatha_asclepiades	Sphingognatha asclepiades	species	98DFY	Sphingognatha asclepiades	accepted	variant	high	Eupterotidae	Lepidoptera	Insecta	Arthropoda	Sphingognatha asclepiades	4688465		0	0	no	no
+Apatelodes_firmiana	Apatelodes firmiana	species	LB5QW	Apatelodes firmiana	synonym	variant	low	Apatelodidae	Lepidoptera	Insecta	Arthropoda	Apatelodes firmiana	1868563	BOLD:AAB6082(27);BOLD:AAB6084(7);BOLD:AEC1852(5);BOLD:AGO3872(4);BOLD:AAB6085(3);BOLD:AAB6083(1)	6	47	yes	no
+Artace_sp	Artace	genus															no	no
+Dendrolimus_pini	Dendrolimus pini	species	34QHD	Dendrolimus pini	accepted	variant	high	Lasiocampidae	Lepidoptera	Insecta	Arthropoda	Dendrolimus pini	1733338	BOLD:AAB6845(144)	1	144	yes	no
+Amata_phegea	Amata phegea	species	5TYL7	Amata phegea	accepted	variant	high	Erebidae	Lepidoptera	Insecta	Arthropoda	Amata phegea	1808097	BOLD:AAM0522(14);BOLD:ADC6333(3);BOLD:ABX1104(1);BOLD:ACI3331(1)	4	19	yes	no
+Notoplusia_minuta	Notoplusia minuta	species	CBG7L	Notoplusia minuta	accepted	variant	high	Notodontidae	Lepidoptera	Insecta	Arthropoda	Notoplusia minuta	1822242		0	0	no	no
+Axia_margarita	Axia margarita	species	92W7T	Axia margarita	accepted	variant	high	Cimeliidae	Lepidoptera	Insecta	Arthropoda	Axia margarita			0	0	no	no
+Idaea_sp	Idaea	genus															no	no
+Epicopeia_hainseii	Epicopeia hainseii	species				higherrank						Epicopeia hainseii	1952875		0	0	no	no
+Lacosoma_chiridota	Lacosoma chiridota	species	3RRCF	Lacosoma chiridota	accepted	variant	high	Mimallonidae	Lepidoptera	Insecta	Arthropoda	Lacosoma chiridota	1953102	BOLD:AAH5417(12)	1	12	yes	no
+Galleria_melonella	Galleria melonella	species	3F6ST	Galleria mellonella	accepted	variant	high	Pyralidae	Lepidoptera	Insecta	Arthropoda	Galleria mellonella	1876536	BOLD:AAA0965(171);BOLD:ABA6806(1)	2	172	yes	no

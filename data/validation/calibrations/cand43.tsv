@@ -1,0 +1,8 @@
+calibration	prior	window_kind	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
+<1.431	<1.431	maximum		143.10	107.66	55	Megaselia;Platypeza	Calliphora;Calobata;Carpomya;Ceratitis;Chaetonerius;Compsobata;Cothornobata;Cypselosoma;Cyrtodiopsis;Derocephalus;Diasta	genus								TimeTree has no age for this split
+>0.64	>0.64	minimum	64.00		76.81	52	Limnia;Pseudodinia;Sapromyza;Sepedon	Calliphora;Calobata;Carpomya;Ceratitis;Chaetonerius;Compsobata;Cothornobata;Cypselosoma;Cyrtodiopsis;Derocephalus;Diasta	genus	77.24	55.9429	98.5441	10	9	yes	-0.43	
+>0.481	>0.481	minimum	48.10		53.39	4	Pseudodinia	Limnia;Sapromyza;Sepedon	genus								TimeTree has no age for this split
+>0.377	>0.377	minimum	37.70		42.38	2	Sphyracephala	Cyrtodiopsis	genus								TimeTree has no age for this split
+>0.42	>0.42	minimum	42.00		44.29	3	Mesembrina	Calliphora;Triarthria	genus	54.48	46.2630	62.7054	3	2	yes	-10.19	
+>0.23	>0.23	minimum	23.00		22.11	2	Calobata	Calobata	species								no NCBI ids for one side of the node
+>0.339	>0.339	minimum	33.90		32.22	4	Cypselosoma	Formicosepsis	genus								no NCBI ids for one side of the node

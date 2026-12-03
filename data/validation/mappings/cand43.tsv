@@ -1,0 +1,56 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+Platypeza_anthrax	Platypeza anthrax	species	4JVHS	Platypeza anthrax	accepted	variant	high	Platypezidae	Diptera	Insecta	Arthropoda	Platypeza anthrax	1445430		0	0	no	no
+Megaselia_scalaris	Megaselia scalaris	species	3YYP5	Megaselia (Megaselia) scalaris	accepted	variant	high	Phoridae	Diptera	Insecta	Arthropoda	Megaselia (Megaselia)	1546413	BOLD:AAG3322(15)	1	15	yes	no
+Eristalis_pertinax	Eristalis pertinax	species	6GQXW	Eristalis (Eoseristalis) pertinax	accepted	variant	high	Syrphidae	Diptera	Insecta	Arthropoda	Eristalis (Eoseristalis)	1491190	BOLD:AAQ3585(89)	1	89	yes	no
+Pseudodinia_antennalis	Pseudodinia antennalis	species	4NW54	Pseudodinia antennalis	accepted	variant	high	Chamaemyiidae	Diptera	Insecta	Arthropoda	Pseudodinia antennalis	1674549		0	0	no	no
+Sapromyza_sciomyzina	Sapromyza sciomyzina	species	79KSK	Sapromyza sciomyzina	accepted	variant	high	Lauxaniidae	Diptera	Insecta	Arthropoda	Sapromyza sciomyzina	1443780		0	0	no	no
+Sepedon_violaceus	Sepedon violaceus	species	4WPXG	Sepedon violacea	synonym	variant	medium	Sciomyzidae	Diptera	Insecta	Arthropoda	Sepedon violacea	1444075		0	0	no	no
+Limnia_unguicornis	Limnia unguicornis	species	6QC6T	Limnia unguicornis	accepted	variant	high	Sciomyzidae	Diptera	Insecta	Arthropoda	Limnia unguicornis	1443961	BOLD:ABW9485(31)	1	31	yes	no
+Fergusonina_omlandi	Fergusonina omlandi	species	KQR5B	Fergusonina omlandi	accepted	variant	high	Fergusoninidae	Diptera	Insecta	Arthropoda	Fergusonina omlandi	1443517		0	0	no	no
+Sphyracephala_beccarii	Sphyracephala beccarii	species	4Z2KG	Sphyracephala beccarii	accepted	variant	high	Diopsidae	Diptera	Insecta	Arthropoda	Sphyracephala beccarii	1551011	BOLD:ABV4509(20)	1	20	yes	no
+Cyrtodiopsis_whitei	Cyrtodiopsis whitei	species				higherrank						Cyrtodiopsis whitei	1550776		0	0	no	no
+Mesembrina_meridiana	Mesembrina meridiana	species	3ZY5C	Mesembrina meridiana	accepted	variant	high	Muscidae	Diptera	Insecta	Arthropoda	Mesembrina meridiana	1525762	BOLD:AAX3996(79)	1	79	yes	no
+Triarthria_setipennis	Triarthria setipennis	species	585M4	Triarthria setipennis	accepted	variant	high	Tachinidae	Diptera	Insecta	Arthropoda	Triarthria setipennis	1462782	BOLD:ADK0727(168)	1	168	yes	no
+Calliphora_vomitoria	Calliphora vomitoria	species	PSJF	Calliphora vomitoria	accepted	variant	high	Calliphoridae	Diptera	Insecta	Arthropoda	Calliphora vomitoria	1502535	BOLD:AAA8931(376);BOLD:AAB6579(1);BOLD:AGO4849(1)	3	378	yes	no
+Diastata_repleta	Diastata repleta	species	35FC7	Diastata repleta	accepted	variant	high	Diastatidae	Diptera	Insecta	Arthropoda	Diastata repleta	1490548		0	0	no	no
+Drosophila_busckii	Drosophila busckii	species	37RBT	Drosophila (Dorsilopha) busckii	accepted	variant	high	Drosophilidae	Diptera	Insecta	Arthropoda	Drosophila (Dorsilopha)	1522683	BOLD:AAM6803(24);BOLD:AHQ4552(12)	2	36	yes	no
+Drosophila_simulans	Drosophila simulans	species	8BXHZ	Drosophila (Sophophora) simulans	accepted	variant	high	Drosophilidae	Diptera	Insecta	Arthropoda	Drosophila (Sophophora)	1522683	BOLD:AAE8098(358)	1	358	yes	no
+Lenophila_dentipes	Lenophila dentipes	species	6P8SD	Lenophila dentipes	accepted	variant	high	Platystomatidae	Diptera	Insecta	Arthropoda	Lenophila dentipes	1677735		0	0	no	no
+Carpomya_vesuviana	Carpomya vesuviana	species	69DRQ	Carpomya vesuviana	accepted	variant	high	Tephritidae	Diptera	Insecta	Arthropoda	Carpomya vesuviana	5086454	BOLD:ACH5208(8);BOLD:ADV5079(2);BOLD:AEY9177(1)	3	11	yes	no
+Zeugodacus_tau	Zeugodacus tau	species	TWF4N	Zeugodacus tau	accepted	variant	high	Tephritidae	Diptera	Insecta	Arthropoda	Zeugodacus tau	1629354	BOLD:AEB7544(1);BOLD:AGX9887(1)	2	2	yes	no
+Ceratitis_capitata	Ceratitis capitata	species	SLYS	Ceratitis (Ceratitis) capitata	accepted	variant	high	Tephritidae	Diptera	Insecta	Arthropoda	Ceratitis (Ceratitis)	8776023	BOLD:AAA3297(245);BOLD:AAA3298(1)	2	246	yes	no
+Loxocera_cylindrica	Loxocera cylindrica	species	6QNT4	Loxocera cylindrica	accepted	variant	high	Psilidae	Diptera	Insecta	Arthropoda	Loxocera cylindrica	1673949	BOLD:AAF9702(4)	1	4	yes	no
+Megamerina_dolium	Megamerina dolium	species	3YWBV	Megamerina dolium	accepted	variant	high	Megamerinidae	Diptera	Insecta	Arthropoda	Megamerina dolium	1555160	BOLD:ACR0724(3)	1	3	yes	no
+Tanypeza_longimana	Tanypeza longimana	species	BB5J3	Tanypeza longimana	synonym	variant	medium	Tanypezidae	Diptera	Insecta	Arthropoda	Tanypeza longimana	1643439	BOLD:AAG3156(12);BOLD:ACV1135(7)	2	19	yes	no
+Strongylophthalmyia_sp_3	Strongylophthalmyia	genus															no	no
+Strongylophthalmyia_sp_QLD2	Strongylophthalmyia	genus															no	no
+Micropeza_corrigiolata	Micropeza corrigiolata	species	432XH	Micropeza corrigiolata	accepted	variant	high	Micropezidae	Diptera	Insecta	Arthropoda	Micropeza corrigiolata	1676238	BOLD:ACB5239(25)	1	25	yes	yes
+Micropeza_sp_2	Micropeza	genus															no	yes
+Micropeza_sp_1	Micropeza	genus															no	yes
+Calobata_sp_XZYD	Calobata	genus															no	yes
+Calobata_sp	Calobata	genus															no	yes
+Neria_cibaria	Neria cibaria	species	QNS57	Neria cibaria	provisionally accepted	variant	low	Neriidae	Diptera	Insecta	Arthropoda	Neria cibaria	1677591		0	0	no	yes
+Compsobata_huashanica	Compsobata huashanica	species	9J49V	Compsobata (Trilophyrobata) huashanica	accepted	variant	high	Micropezidae	Diptera	Insecta	Arthropoda	Compsobata (Trilophyrobata)	1677098		0	0	no	yes
+Neria_commutata	Neria commutata	species	QNS5F	Neria commutata	accepted	variant	high	Micropezidae	Diptera	Insecta	Arthropoda	Neria commutata	1677591		0	0	no	yes
+Cothornobata_sp_HNBS	Cothornobata	genus															no	yes
+Paramimegralla_volcanica	Paramimegralla volcanica	species	9HSX7	Paramimegralla volcanica	accepted	variant	high	Micropezidae	Diptera	Insecta	Arthropoda	Paramimegralla volcanica	1677525		0	0	no	yes
+Mimegralla_albimana	Mimegralla albimana	species	73KMB	Mimegralla albimanus	accepted	variant	high	Micropezidae	Diptera	Insecta	Arthropoda	Mimegralla albimanus	1676652		0	0	no	yes
+Hybobata_sp_CNTW	Hybobata	genus															no	yes
+Taeniapterinae_sp_TLPL	Taeniapterinae	genus															no	yes
+Rainieria_sp_GDZH	Rainieria	genus															no	yes
+Cypselosoma_sp	Cypselosoma	genus															no	yes
+Cypselosoma_sp_2	Cypselosoma	genus															no	yes
+Formicosepsis_brincki	Formicosepsis brincki	species	6JHL7	Formicosepsis (Lycosepsis) brincki	accepted	variant	high	Cypselosomatidae	Diptera	Insecta	Arthropoda	Formicosepsis (Lycosepsis)	1443556		0	0	no	yes
+Formicosepsis_oedipus	Formicosepsis oedipus	species	6JHKS	Formicosepsis oedipus	accepted	variant	high	Cypselosomatidae	Diptera	Insecta	Arthropoda	Formicosepsis oedipus	1443556		0	0	no	yes
+Polypathomyia_stacklebergi	Polypathomyia stacklebergi	species				higherrank						Polypathomyia stacklebergi	1443594		0	0	no	yes
+Tenuia_smirnovi	Tenuia smirnovi	species	55B8Q	Tenuia smirnovi	accepted	variant	high	Cypselosomatidae	Diptera	Insecta	Arthropoda	Tenuia smirnovi	1443605	BOLD:AGD9639(5)	1	5	yes	yes
+Nipponerius_femoratus	Nipponerius femoratus	species				higherrank						Nipponerius femoratus	4791268		0	0	no	yes
+Gymnonerius_sp_2	Gymnonerius	genus															no	yes
+Gymnonerius_sp_1	Gymnonerius	genus															no	yes
+Chaetonerius_inermis	Chaetonerius inermis	species	TD5Z	Chaetonerius inermis	accepted	variant	high	Neriidae	Diptera	Insecta	Arthropoda	Chaetonerius inermis	1675558		0	0	no	yes
+Telostylus_decemnotatus	Telostylus decemnotatus	species	7C246	Telostylus decemnotatus	accepted	variant	high	Neriidae	Diptera	Insecta	Arthropoda	Telostylus decemnotatus	1675529		0	0	no	yes
+Telostylus_trilineatus	Telostylus trilineatus	species	558ZK	Telostylus trilineatus	accepted	variant	high	Neriidae	Diptera	Insecta	Arthropoda	Telostylus trilineatus	1675529		0	0	no	yes
+Derocephalus_angusticollis	Derocephalus angusticollis	species	34XW6	Derocephalus angusticollis	accepted	variant	high	Neriidae	Diptera	Insecta	Arthropoda	Derocephalus angusticollis	1675491		0	0	no	yes
+Telostylinus_lineolatus	Telostylinus lineolatus	species	558YN	Telostylinus lineolatus	synonym	variant	low	Neriidae	Diptera	Insecta	Arthropoda	Telostylinus lineolatus	1675455		0	0	no	yes
+Teloneria_bimaculata	Teloneria bimaculata	species	9HZYF	Teloneria bimaculatus	accepted	variant	high	Neriidae	Diptera	Insecta	Arthropoda	Teloneria bimaculatus	4790204		0	0	no	yes
+Teloneria_apicata	Teloneria apicata	species	9HWJ2	Teloneria apicata	accepted	variant	high	Neriidae	Diptera	Insecta	Arthropoda	Teloneria apicata	4790204		0	0	no	yes

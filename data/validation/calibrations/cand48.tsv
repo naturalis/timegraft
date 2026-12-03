@@ -1,0 +1,7 @@
+calibration	prior	window_kind	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
+B(1.59, 2.01, 0.025, 0.025)	B(1.59,2.01,0.025,0.025)	two-sided	159.00	201.00	172.48	41	Allotopus;Aulacostethus;Casignetus;Cyclommatus;Dorcus;Eolucanus;Figulus;Gnaphaloryx;Lucanus;Mesotopus;Neolucanus;Nigidio	Ceruchus;Himaloaesalus;Lamprima;Nicagus;Phalacrognathus;Sinodendron;Streptocerus	genus	115.25	110.6842	119.8245	3	3	no	57.23	
+B(1.25, 1.63, 0.025, 0.025)	B(1.25,1.63,0.025,0.025)	two-sided	125.00	163.00	152.68	29	Allotopus;Aulacostethus;Casignetus;Cyclommatus;Dorcus;Eolucanus;Figulus;Gnaphaloryx;Lucanus;Mesotopus;Neolucanus;Nigidio	Platycerus	genus	108.12	84.9727	131.2665	2	2	no	44.56	
+B(0.34, 0.66, 0.025, 0.025)	B(0.34,0.66,0.025,0.025)	two-sided	34.00	66.00	39.29	4	Lucanus	Eolucanus;Noseolucanus	genus								TimeTree has no age for this split
+B(0.34, 0.66, 0.025, 0.025)	B(0.34,0.66,0.025,0.025)	two-sided	34.00	66.00	33.76	2	Dorcus	Dorcus	species								TimeTree has no age for this split
+B(1.22, 1.63, 0.025, 0.025)	B(1.22,1.63,0.025,0.025)	two-sided	122.00	163.00	150.29	12	Himaloaesalus;Nicagus	Ceruchus;Lamprima;Phalacrognathus;Sinodendron;Streptocerus	genus								TimeTree has no age for this split
+B(0.99, 1.45, 0.025, 0.025)	B(0.99,1.45,0.025,0.025)	two-sided	99.00	145.00	122.12	8	Ceruchus	Lamprima;Phalacrognathus;Streptocerus	genus								TimeTree has no age for this split

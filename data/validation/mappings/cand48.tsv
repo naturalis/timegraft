@@ -1,0 +1,46 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+Geotrupes_spiniger	Geotrupes spiniger	species	3FTL3	Geotrupes (Geotrupes) spiniger	accepted	variant	high	Geotrupidae	Coleoptera	Insecta	Arthropoda	Geotrupes (Geotrupes)	4994125	BOLD:ABY0696(15)	1	15	yes	no
+Lethrus_apterus	Lethrus apterus	species	6Q4DL	Lethrus (Lethrus) apterus	accepted	variant	high	Geotrupidae	Coleoptera	Insecta	Arthropoda	Lethrus (Lethrus)	1071024	BOLD:ACR1642(2)	1	2	yes	no
+Trox_sp	Trox	genus															no	no
+Glaresis_sp	Glaresis	genus															no	no
+Lucanus_tetraodon	Lucanus tetraodon	species	72P7V	Lucanus tetraodon	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Lucanus tetraodon	3263258	BOLD:ADG1237(2)	1	2	yes	yes
+Lucanus_miwai	Lucanus miwai	species	72P6H	Lucanus miwai	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Lucanus miwai	3263258	BOLD:AAX6559(4);BOLD:ADJ8539(1)	2	5	yes	yes
+Eolucanus_pani	Eolucanus pani	species	6FJD9	Eolucanus pani	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Eolucanus pani	8164087		0	0	no	yes
+Noseolucanus_denticulus	Noseolucanus denticulus	species	74B4C	Noseolucanus denticulus	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Noseolucanus denticulus	4719361		0	0	no	yes
+Prismognathus_miyashitai	Prismognathus miyashitai	species	4MHQX	Prismognathus miyashitai	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Prismognathus miyashitai	4736381		0	0	no	yes
+Cyclommatus_metallifer	Cyclommatus metallifer	species	32V3X	Cyclommatus metallifer	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Cyclommatus metallifer	4736281		0	0	no	yes
+Aulacostethus_tianmuxing	Aulacostethus tianmuxing	species	JRF6	Aulacostethus tianmuxing	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Aulacostethus tianmuxing	3263780		0	0	no	yes
+Dorcus_katsurai	Dorcus katsurai	species	6DGJK	Dorcus katsurai	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Dorcus katsurai	3263253		0	0	no	yes
+Serrognathus_titanusself	Serrognathus titanusself	species				higherrank						Serrognathus titanusself	4736321		0	0	no	yes
+Serrognathus_titanusncbi	Serrognathus titanusncbi	species				higherrank						Serrognathus titanusncbi	4736321		0	0	no	yes
+Dorcus_hopei	Dorcus hopei	species	37CTN	Dorcus hopei	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Dorcus hopei	3263253	BOLD:ADV1929(2);BOLD:AGL9639(1)	2	3	yes	yes
+Dorcus_parallelipipedus	Dorcus parallelipipedus	species	37CW2	Dorcus parallelipipedus	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Dorcus parallelipipedus	3263253	BOLD:AAO0657(53);BOLD:AEC3340(2)	2	55	yes	yes
+Prosopocoilus_inquinatus	Prosopocoilus inquinatus	species	7ZQFH	Prosopocoilus inquinatus	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Prosopocoilus inquinatus	11067332		0	0	no	yes
+Prosopocoilus_dissimilis	Prosopocoilus dissimilis	species	7ZQDS	Prosopocoilus dissimilis	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Prosopocoilus dissimilis	11067332	BOLD:AGB3024(1)	1	1	yes	yes
+Prosopocoilus_inclinatus	Prosopocoilus inclinatus	species	7ZQFG	Prosopocoilus inclinatus	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Prosopocoilus inclinatus	11067332		0	0	no	yes
+Gnaphaloryx_spencei	Gnaphaloryx spencei	species				higherrank						Gnaphaloryx spencei	4736344		0	0	no	yes
+Mesotopus_regius	Mesotopus regius	species	427CM	Mesotopus regius	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Mesotopus regius	10851316		0	0	no	yes
+Allotopus_moellenkampi	Allotopus moellenkampi	species	5TX54	Allotopus moellenkampi	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Allotopus moellenkampi	4736276		0	0	no	yes
+Neolucanus_sinicus	Neolucanus sinicus	species	46LTC	Neolucanus sinicus	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Neolucanus sinicus	4736285	BOLD:ACQ6383(29);BOLD:AGY2507(9);BOLD:AGY2508(9);BOLD:AGZ1053(7);BOLD:ACQ6384(6);BOLD:AGY2506(4);BOLD:AGY2509(2);BOLD:AHD1354(2);BOLD:AHD1355(2);BOLD:AHE4561(2);BOLD:ADK7546(1);BOLD:AHD1352(1);BOLD:AHD1353(1)	13	75	yes	yes
+Odontolabis_cuvera	Odontolabis cuvera	species	48Q4N	Odontolabis cuvera	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Odontolabis cuvera	4736390	BOLD:ADS1066(2)	1	2	yes	yes
+Odontolabis_sp	Odontolabis	genus															no	yes
+Nigidionus_parryi	Nigidionus parryi	species	6RY88	Nigidionus parryi	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Nigidionus parryi	4736284	BOLD:ADU9953(3);BOLD:ADS0552(2)	2	5	yes	yes
+Figulus_binodulus	Figulus binodulus	species	6HYXM	Figulus (Figulus) binodulus	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Figulus (Figulus)	3263265	BOLD:ADJ7746(3);BOLD:AET2888(2)	2	5	yes	yes
+Figulus_punctatus	Figulus punctatus	species	6HZSQ	Figulus (Figulus) punctatus	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Figulus (Figulus)	3263265	BOLD:ADT7457(5)	1	5	yes	yes
+Casignetus_spixi	Casignetus spixi	species	69D3Q	Casignetus spixi	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Casignetus spixi	4576862		0	0	no	yes
+Sphaenognathus_feisthameli	Sphaenognathus feisthameli	species	4YKYL	Sphaenognathus (Sphaenognathus) feisthamelii	accepted	variant	medium	Lucanidae	Coleoptera	Insecta	Arthropoda	Sphaenognathus (Sphaenognathus)	3263251		0	0	no	yes
+Rhyssonotus_nebulosus	Rhyssonotus nebulosus	species				higherrank						Rhyssonotus nebulosus	4736253		0	0	no	yes
+Platycerus_caraboides	Platycerus caraboides	species	4JPB2	Platycerus caraboides	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Platycerus caraboides			0	0	no	yes
+Platycerus_weidengensis	Platycerus weidengensis	species	9FZRB	Platycerus weidengensis	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Platycerus weidengensis			0	0	no	yes
+Himaloaesalus_sp	Himaloaesalus	genus															no	yes
+Nicagus_japonicus	Nicagus japonicus	species	73XRR	Nicagus japonicus	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Nicagus japonicus	4736280		0	0	no	yes
+Sinodendron_cylindricum	Sinodendron cylindricum	species	4XKYZ	Sinodendron cylindricum	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Sinodendron cylindricum	9222872	BOLD:AAO4390(15);BOLD:ACD3754(1)	2	16	yes	yes
+Sinodendron_yunnanense	Sinodendron yunnanense	species	4XKZ5	Sinodendron yunnanense	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Sinodendron yunnanense	9222872		0	0	no	yes
+Ceruchus_niger	Ceruchus niger	species	T4Y9	Ceruchus niger	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Ceruchus niger	4425593		0	0	no	yes
+Phalacrognathus_mulleri	Phalacrognathus mulleri	species				higherrank						Phalacrognathus mulleri	4736467		0	0	no	yes
+Streptocerus_speciosus	Streptocerus speciosus	species	52XZQ	Streptocerus speciosus	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Streptocerus speciosus	4743594		0	0	no	yes
+Lamprima_splendens	Lamprima splendens	species	3S3Z2	Lamprima splendens	synonym	variant	medium	Lucanidae	Coleoptera	Insecta	Arthropoda	Lamprima splendens	4736286		0	0	no	yes
+Lamprima_aenea	Lamprima aenea	species	3S3Y9	Lamprima aenea	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Lamprima aenea	4736286		0	0	no	yes
+Lamprima_insularis	Lamprima insularis	species	3S3YL	Lamprima insularis	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Lamprima insularis	4736286		0	0	no	yes
+Lamprima_latreille	Lamprima latreille	species	3S3YN	Lamprima latreillii	synonym	variant	medium	Lucanidae	Coleoptera	Insecta	Arthropoda	Lamprima latreillii	4736286		0	0	no	yes
+Lamprima_adolphinae	Lamprima adolphinae	species	3S3Y8	Lamprima adolphinae	accepted	variant	high	Lucanidae	Coleoptera	Insecta	Arthropoda	Lamprima adolphinae	4736286		0	0	no	yes

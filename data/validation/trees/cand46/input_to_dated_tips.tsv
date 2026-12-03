@@ -1,0 +1,47 @@
+input_tree_tip	dated_tree_tip	basis
+Andesiana_lamellata_MMP.003425	Andesiana_sp1_SA16_25	only Andesiana tip
+Antispila_argentifera_MMP.003062	Antispila_argentifera	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Antispila_freemani_MMP.003070	Antispila_freemani	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Antispila_oinophylla_MMP.003061	Antispila_oinophylla	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Antispilina_ludwigi_MMP.004868	Antispilina_ludwigi	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Ceromitia_iolampra_MMP.003331	Ceromitia_iolampra	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Coptodisca_lucifluella_MMP.003068	Coptodisca_lucifluella	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Coptodisca_splendoriferella_MMP.003067	Coptodisca_splendoriferella	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Heliozela_spChamelociumAusWA_MMP.003360	Heliozela_ChamelociumAusWA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Heliozela_spEucalyptusAusWA_MMP.003398	Heliozela_sp1_WA16_67	topology: the remaining Heliozela, sister of the pair above
+Heliozela_spUnknownAusVIC_MMP.003005	Heliozela_sp_H2A	topology: sister of Heliozela_ChamelociumAusWA in both trees
+Heliozela_spUnknownChile_MMP.003428	Heliozela_UnknownChile	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Holocacista_capensis_MMP.004870	Holocacista_capensis	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Holocacista_spCoprosmaAusNSW_MMP.003035	Holocacista_CoprosmaAusNSW	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Holocacista_spLoganiaAusWA_MMP.003374	Holocacista_LoganiaAusWA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Hoplophanes_spAcrotricheAusSA_MMP.003007	Hoplophanes_AcrotricheAusSA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Hoplophanes_spLeucopogon1AusWA_MMP.003122	Hoplophanes_Leucopogon1AusWA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Hoplophanes_spLeucopogon2AusWA_MMP.003130	Hoplophanes_Leucopogon2AusWA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Hoplophanes_spUnknownAusWA_MMP.004899	Hoplophanes_UnknownAusWA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Incurvaria_pectinea_MMP.003304	Incurvaria_pectinea	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Nematopogon_adansoniella_MMP.004875	Nematopogon_adansoniella	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Nemophora_scopolii_SRR921621	Nemophora_scopolii	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Perthida_spEucalyptusAusACT_MMP.003037	Perthida_sp1_MH_05	only Perthida tip
+Plesiozela_nielseni_MMP.003414_15	Plesiozela_nielseni	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Pseliastis_spBoroniaAusTas_MMP.003309	Pseliastis_B.citriodoraAusTas	genus and locality (Tasmania)
+Pseliastis_spBoroniaAusWA_MMP.003358	Pseliastis_B.ramosaAusWA	genus and locality (Western Australia)
+Pseliastis_spPhebaliumAusWA_MMP.003151	Pseliastis_PhebaliumAusWA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Pseliastis_xanthodisca_MMP.003315	Pseliastis_xanthodisca	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+Tegeticula_yuccasella_SRR3180626	Tegeticula_yuccasella	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+heliozelidgenus10_spRhadinothamnusAusWA_MMP.003153	genus10_RhadinothamnusAusWA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+heliozelidgenus11_spBoroniaAusWA_MMP.003125	genus11_B.spathulataAusWA	only genus11 tip
+heliozelidgenus13_spMelaleucaAusSA_MMP.003027	genus13_MelaleucaAusSA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+heliozelidgenus14_spNothofagusArg_MMP.003423	genus14_NothofagusArg	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+heliozelidgenus15_spBoroniaAusWA_MMP.003347	genus15_BoroniaAusWA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+heliozelidgenus1_spBoronia2AusWA_MMP.003394	genus1_B.clavataAusWA	sister pair; either way round gives the same splits
+heliozelidgenus1_spBoronia3AusWA_MMP.003376	genus1_B.tetrandraAusWA	sister pair; either way round gives the same splits
+heliozelidgenus2_spBoronia3AusWA_MMP.003124	genus2_B.heterophyllaAusWA	sister pair; either way round gives the same splits
+heliozelidgenus2_spBoronia5AusWA_MMP.003123	genus2_B.megastigmaAusWA	sister pair; either way round gives the same splits
+heliozelidgenus3_spDodoneaAusSA_MMP.003030	genus3_DodoneaAusSA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+heliozelidgenus4_spPomaderrisAusVIC_MMP.003319	genus4_PomaderrisAusVIC	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+heliozelidgenus5_spGeleznowiaAusWA_MMP.003343	genus5_GeleznowiaAusWA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+heliozelidgenus6_spBoroniaAusVIC_MMP.003042	genus6_BoroniaAusVIC	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+heliozelidgenus7_spZieriaAusVIC_MMP.003086	genus7_ZieriaAusVIC	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+heliozelidgenus8_spHibbertiaAusSA_MMP.003020	genus8_HibbertiaAusSA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+heliozelidgenus8_spHibbertiaAusWA_MMP.003372	genus8_HibbertiaAusWA	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped
+heliozelidgenus9_spGrevilleaAusNSW_MMP.003040	genus9_GrevilleaAusNSW	specimen suffix removed, heliozelidgenus to genus, sp prefix dropped

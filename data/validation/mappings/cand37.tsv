@@ -1,0 +1,80 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+Actinozonella_texturata_BP73_84	Actinozonella texturata	species	64R5D	Actinozonella texturata	accepted	variant	high	Hemieuryalidae	Amphilepidida	Ophiuroidea	Echinodermata	Actinozonella texturata	6473660		0	0	no	yes
+Ophioplocus_marginata_74487_95	Ophioplocus marginata	species	8JB94	Ophioplocus marginata	synonym	variant	medium	Hemieuryalidae	Amphilepidida	Ophiuroidea	Echinodermata	Ophioplocus marginata	2275612		0	0	no	yes
+Ophiolepis_rugosa_F162622_95	Ophiolepis rugosa	species	49XPP	Ophiolepis rugosa	accepted	variant	high	Ophiolepididae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiolepis rugosa	2275564		0	0	no	yes
+Ophiozonella_molesta_BP69_95	Ophiozonella molesta	species	74PQH	Ophiozonella molesta	accepted	variant	high	Hemieuryalidae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiozonella molesta	9727557		0	0	no	yes
+Amphilimna_multispina_BP06_96	Amphilimna multispina	species	D38J	Amphilimna multispina	accepted	variant	high	Amphilimnidae	Amphilepidida	Ophiuroidea	Echinodermata	Amphilimna multispina	2277281		0	0	no	yes
+Ophionereis_novaezelandiae_ONZ2a_98	Ophionereis novaezelandiae	species	49YR6	Ophionereis novaezelandiae	accepted	variant	high	Ophionereididae	Amphilepidida	Ophiuroidea	Echinodermata	Ophionereis novaezelandiae	2278270	BOLD:AAM4506(3)	1	3	yes	yes
+Ophionereis_schayeri.A_OSED11a_98	Ophionereis schayeri	species	49YRF	Ophionereis schayeri	accepted	variant	high	Ophionereididae	Amphilepidida	Ophiuroidea	Echinodermata	Ophionereis schayeri	2278270		0	0	no	yes
+Ophioplax_custos_BP81_98	Ophioplax custos	species	49YWM	Ophioplax custos	accepted	variant	high	Ophionereididae	Amphilepidida	Ophiuroidea	Echinodermata	Ophioplax custos	9768454		0	0	no	yes
+Ophiothyreus_goesi_UF13929_93	Ophiothyreus goesi	species	6SPPD	Ophiothyreus goesi	accepted	variant	high	Ophiolepididae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiothyreus goesi	2275718		0	0	no	yes
+Ophiodictys_pectorale_IE.2007.6979_90	Ophiodictys pectorale	species	49WZV	Ophiodictys pectorale	accepted	variant	high		Amphilepidida	Ophiuroidea	Echinodermata	Ophiodictys pectorale	2275229		0	0	no	yes
+Ophiopsila_novaezealandiae_32247_88	Ophiopsila novaezealandiae	species	6SQ8Z	Ophiopsila novaezealandiae	accepted	variant	high	Ophiopsilidae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiopsila novaezealandiae	2275369		0	0	no	yes
+Ophiopsila_timida_7.4163_87	Ophiopsila timida	species	49Z77	Ophiopsila timida	accepted	variant	high	Ophiopsilidae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiopsila timida	2275369		0	0	no	yes
+Amphiura_bidentata_F168028_89	Amphiura bidentata	species	D6HH	Amphiura (Amphiura) bidentata	accepted	variant	high	Amphiuridae	Amphilepidida	Ophiuroidea	Echinodermata	Amphiura (Amphiura)	2278224	BOLD:AAK1021(1)	1	1	yes	yes
+Amphiura_lanceolata_NIWA15013_94	Amphiura lanceolata	species	66FFY	Amphiura (Amphiura) lanceolata	accepted	variant	high	Amphiuridae	Amphilepidida	Ophiuroidea	Echinodermata	Amphiura (Amphiura)	2278224		0	0	no	yes
+Ophiocentrus_aspera_F109833_94	Ophiocentrus aspera	species	49W8X	Ophiocentrus aspera	accepted	variant	high	Amphiuridae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiocentrus aspera	2278101	BOLD:AAK3413(1)	1	1	yes	yes
+Ophiodaphne_formata_F111999_95	Ophiodaphne formata	species	74P2W	Ophiodaphne formata	accepted	variant	high	Amphiuridae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiodaphne formata	2276228	BOLD:AAI1190(2)	1	2	yes	yes
+Histampica_duplicata_NA064.004.07.A_83	Histampica duplicata	species	3M53H	Histampica duplicata	accepted	variant	high	Ophiothamnidae	Amphilepidida	Ophiuroidea	Echinodermata	Histampica duplicata	2276087		0	0	no	yes
+Ophioleila_elegans_SIOC.1_80	Ophioleila elegans	species	49XMX	Ophioleila elegans	accepted	variant	high	Ophiothamnidae	Amphilepidida	Ophiuroidea	Echinodermata	Ophioleila elegans	2274726	BOLD:ADW5933(10)	1	10	yes	yes
+Macrophiothrix_megapoma_F193499_94	Macrophiothrix megapoma	species	3X7LT	Macrophiothrix megapoma	accepted	variant	high	Ophiotrichidae	Amphilepidida	Ophiuroidea	Echinodermata	Macrophiothrix megapoma	2275733		0	0	no	yes
+Ophiothrix_angulata_MVF193476_98	Ophiothrix angulata	species	74PYZ	Ophiothrix (Ophiothrix) angulata	accepted	variant	medium	Ophiotrichidae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiothrix (Ophiothrix)	2275832	BOLD:ABA1939(13);BOLD:ABA3898(5);BOLD:ACC6848(3);BOLD:AEA0272(2);BOLD:AET0296(2);BOLD:ABA3891(1);BOLD:ACC6919(1);BOLD:ACC6920(1);BOLD:AFS3263(1);BOLD:AFS6953(1);BOLD:AFT3831(1)	11	31	yes	yes
+Ophiopholis_kennerlyi_UF11357_83	Ophiopholis kennerlyi	species	7527J	Ophiopholis kennerlyi	accepted	variant	high	Ophiopholidae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiopholis kennerlyi	2276104	BOLD:AAA9002(87);BOLD:AAE1685(1)	2	88	yes	yes
+Ophiactis_maculosa_F193490_84	Ophiactis maculosa	species	49V9K	Ophiactis maculosa	synonym	variant	medium	Ophiactidae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiactis maculosa	2274837		0	0	no	yes
+Ophiactis_tricolor_F168785_89	Ophiactis tricolor	species	6SMZL	Ophiactis tricolor	accepted	variant	high	Ophiactidae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiactis tricolor	2274837		0	0	no	yes
+Ophiactis_abyssicola.cuspidata_F168157_93	Ophiactis abyssicola	species	49V7T	Ophiactis abyssicola	accepted	variant	high	Ophiactidae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiactis abyssicola	2274837	BOLD:ACM2869(98);BOLD:AAC2397(13);BOLD:AAC2399(2);BOLD:AFM5457(1)	4	114	yes	yes
+Ophiactis_hirta_F144831.2_96	Ophiactis hirta	species	49V92	Ophiactis hirta	accepted	variant	high	Ophiactidae	Amphilepidida	Ophiuroidea	Echinodermata	Ophiactis hirta	2274837	BOLD:AAE1753(5)	1	5	yes	yes
+Ophiernus_adspersus_BP17_96	Ophiernus adspersus	species	84BLM	Ophiernus adspersus	ambiguous synonym	variant	medium	Ophiernidae	Ophioleucida	Ophiuroidea	Echinodermata	Ophiernus adspersus	2277070	BOLD:AAD3452(1)	1	1	yes	yes
+Ophioleuce_seminudum_F162612_89	Ophioleuce seminudum	species	49XQK	Ophioleuce seminudum	accepted	variant	high	Ophioleucidae	Ophioleucida	Ophiuroidea	Echinodermata	Ophioleuce seminudum	10390742	BOLD:AAK3436(1)	1	1	yes	yes
+Ophiopallas_brevispina_UF13021_89	Ophiopallas brevispina	species	49YSP	Ophiopallas brevispina	accepted	variant	high	Ophioleucidae	Ophioleucida	Ophiuroidea	Echinodermata	Ophiopallas brevispina	9794518		0	0	no	yes
+Bathypectinura_heros_BP13_98	Bathypectinura heros	species	KXH2	Bathypectinura heros	accepted	variant	high	Ophiodermatidae	Ophiacanthida	Ophiuroidea	Echinodermata	Bathypectinura heros	2276314	BOLD:AAU4055(2);BOLD:AAK0035(1)	2	3	yes	yes
+Cryptopelta_tarltoni_77917_95	Cryptopelta tarltoni	species	ZYFP	Cryptopelta tarltoni	accepted	variant	high	Ophiodermatidae	Ophiacanthida	Ophiuroidea	Echinodermata	Cryptopelta tarltoni	2276303		0	0	no	yes
+Ophiarachnella_gorgonia_F109830_97	Ophiarachnella gorgonia	species	49VC2	Ophiarachnella gorgonia	accepted	variant	high	Ophiodermatidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiarachnella gorgonia	2276423	BOLD:ABA2089(3);BOLD:AHO6650(3);BOLD:AAH6896(1)	3	7	yes	yes
+Ophiarachnella_stabilis_F159731_97	Ophiarachnella stabilis	species	49VCM	Ophiarachnella stabilis	accepted	variant	high	Ophiodermatidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiarachnella stabilis	2276423		0	0	no	yes
+Ophiomyxa_vivipara.capensis_OVC1_98	Ophiomyxa vivipara	species	49YFC	Ophiomyxa vivipara	accepted	variant	high	Ophiomyxidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiomyxa vivipara	2276533		0	0	no	yes
+Ophiochaeta_hirsuta_F93645_94	Ophiochaeta hirsuta	species	49WD2	Ophiochaeta hirsuta	accepted	variant	high	Ophiopezidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiochaeta hirsuta	2276489	BOLD:AAK3411(1)	1	1	yes	yes
+Ophiocoma_doederleini_7.4209_90	Ophiocoma doederleini	species	49WG5	Ophiocoma (Breviturma) doederleini	synonym	variant	medium	Ophiocomidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiocoma (Breviturma)	2275293		0	0	no	yes
+Ophiocoma_pica_UF9547_93	Ophiocoma pica	species	49WHH	Ophiocoma pica	synonym	variant	medium	Ophiocomidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiocoma pica	2275293		0	0	no	yes
+Ophiocoma_pumila_UF11883_92	Ophiocoma pumila	species	49WHK	Ophiocoma pumila	synonym	variant	medium	Ophiocomidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiocoma pumila	2275293		0	0	no	yes
+Ophiomastix_elegans_F168757_95	Ophiomastix elegans	species	74P4N	Ophiomastix elegans	accepted	variant	high	Ophiocomidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiomastix elegans	2275480		0	0	no	yes
+Ophiacanthidae_gen.nov_DW1815.1_73	Ophiacanthidae gen	species				higherrank						Ophiacanthidae gen			0	0	no	yes
+Ophiurochaeta_exilis_IE.2007.6896_95	Ophiurochaeta exilis	species				higherrank						Ophiurochaeta exilis	2276396		0	0	no	yes
+Clarkcoma_canaliculata.B_CCMR4a_98	Clarkcoma canaliculata	species	VRJV	Clarkcoma canaliculata	accepted	variant	high	Clarkcomidae	Ophiacanthida	Ophiuroidea	Echinodermata	Clarkcoma canaliculata	2275488		0	0	no	yes
+Ophiacantha_cf.vivipara.A_F171164_96	Ophiacantha	genus															no	yes
+Ophiomitrella_granulosa_F99781_94	Ophiomitrella granulosa	species	49XWL	Ophiomitrella granulosa	accepted	variant	high	Ophiacanthidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiomitrella granulosa	2274881		0	0	no	yes
+Ophiacantha_yaldwyni_72089_97	Ophiacantha yaldwyni	species	49V7P	Ophiacantha yaldwyni	synonym	variant	medium	Ophiacanthidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiacantha yaldwyni	2275033		0	0	no	yes
+Ophiopteris_antipodum_75641_96	Ophiopteris antipodum	species	49Z7C	Ophiopteris antipodum	accepted	variant	high	Ophiopteridae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiopteris antipodum	2275400		0	0	no	yes
+Ophiocopa_spatula_F112653_97	Ophiocopa spatula	species	49WK5	Ophiocopa spatula	accepted	variant	high	Ophiotomidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiocopa spatula	2274772		0	0	no	yes
+Ophiomitra_leucorhabdota_BP27_98	Ophiomitra leucorhabdota	species	49XVP	Ophiomitra leucorhabdota	accepted	variant	high	Ophiotomidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiomitra leucorhabdota	2275014	BOLD:AAK3447(1)	1	1	yes	yes
+Ophiocamax_applicatus_NIWA40060_90	Ophiocamax applicatus	species	49W6R	Ophiocamax applicatus	accepted	variant	high	Ophiocamacidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiocamax applicatus	2274776	BOLD:ABZ1111(5)	1	5	yes	yes
+Ophiocamax_vitrea_BP33_89	Ophiocamax vitrea	species	49W7B	Ophiocamax vitrea	accepted	variant	high	Ophiocamacidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiocamax vitrea	2274776	BOLD:AAK3412(1)	1	1	yes	yes
+Ophiophrixus_confinis_IE.2009.1713_87	Ophiophrixus confinis	species	49YVK	Ophiophrixus confinis	accepted	variant	high	Ophiobyrsidae	Ophiacanthida	Ophiuroidea	Echinodermata	Ophiophrixus confinis	2276639		0	0	no	yes
+Ophiosmilax_sp_IE.2207.6967_54	Ophiosmilax	genus															no	yes
+Ophioleptoplax_sp2_IE.2007.6821_89	Ophioleptoplax	genus															no	yes
+Ophioleptoplax_sp1_IE.2007.7000_85	Ophioleptoplax	genus															no	yes
+Ophioscolex_cf.inermis_F146330_78	Ophioscolex	genus															no	yes
+Ophiologimus_prolifer_72779_92	Ophiologimus prolifer	species	74P4P	Ophiologimus prolifer	accepted	variant	high	Ophioscolecidae	Ophioscolecida	Ophiuroidea	Echinodermata	Ophiologimus prolifer	9700163	BOLD:AAI1195(2)	1	2	yes	yes
+Ophioplexa_condita_CAS161442_93	Ophioplexa condita	species	49YWY	Ophioplexa condita	accepted	variant	high	Ophioscolecidae	Ophioscolecida	Ophiuroidea	Echinodermata	Ophioplexa condita	5965928		0	0	no	yes
+Ophiotholia_spathifer_NIWA14067_75	Ophiotholia spathifer	species	7529K	Ophiotholia spathifer	accepted	variant	high	Ophiohelidae	Ophioscolecida	Ophiuroidea	Echinodermata	Ophiotholia spathifer	2275254		0	0	no	yes
+Ophiuroconis_pulverulenta_IE.2007.5371_89	Ophiuroconis pulverulenta	species	74PJR	Ophiuroconis pulverulenta	accepted	variant	high	Ophioscolecidae	Ophioscolecida	Ophiuroidea	Echinodermata	Ophiuroconis pulverulenta	2275553		0	0	no	yes
+Amphiophiura_inops_PS141.9_99	Amphiophiura inops	species	9WKPX	Amphiophiura inops	accepted	variant	high	Ophiopyrgidae	Ophiurida	Ophiuroidea	Echinodermata	Amphiophiura inops	2277163		0	0	no	yes
+Ophioplinthus_cf.inornata_BP59_98	Ophioplinthus	genus															no	yes
+Ophiura_migrans_CAS161447_97	Ophiura migrans	species				higherrank						Ophiura migrans	2277142		0	0	no	yes
+Stegophiura_lapidaria_BP57_97	Stegophiura lapidaria	species	GJQK9	Stegophiura lapidaria	accepted	variant	high	Ophiopyrgidae	Ophiurida	Ophiuroidea	Echinodermata	Stegophiura lapidaria	2277077	BOLD:AAV8859(1)	1	1	yes	yes
+Ophiocten_ludwigi_PS140.7_76	Ophiocten ludwigi	species	9WKQD	Ophiocten ludwigi	accepted	variant	high	Ophiuridae	Ophiurida	Ophiuroidea	Echinodermata	Ophiocten ludwigi	2276687	BOLD:AAB8754(1)	1	1	yes	yes
+Ophiura_ooplax_opHU3a_85	Ophiura ooplax	species	6SPG4	Ophiura ooplax	accepted	variant	high	Ophiuridae	Ophiurida	Ophiuroidea	Echinodermata	Ophiura ooplax	2277142	BOLD:AAK5544(1);BOLD:AAV2272(1)	2	2	yes	yes
+Ophionotus_hexactis_PS133.4_92	Ophionotus hexactis	species	6SQ7L	Ophionotus hexactis	accepted	variant	high	Ophiuridae	Ophiurida	Ophiuroidea	Echinodermata	Ophionotus hexactis	2277058		0	0	no	yes
+Astrophiura_permira_F159663_92	Astrophiura permira	species	J4Z5	Astrophiura permira	accepted	variant	high	Astrophiuridae	Ophiurida	Ophiuroidea	Echinodermata	Astrophiura permira	2276732		0	0	no	yes
+Ophiophycis_mirabilis_7.4182_93	Ophiophycis mirabilis	species	49YW3	Ophiophycis mirabilis	accepted	variant	high	Astrophiuridae	Ophiurida	Ophiuroidea	Echinodermata	Ophiophycis mirabilis	2277314		0	0	no	yes
+Ophiomusium_eburneum_UF5845_91	Ophiomusium eburneum	species	49Y2F	Ophiomusium eburneum	accepted	variant	high	Ophiosphalmidae	Ophiurida	Ophiuroidea	Echinodermata	Ophiomusium eburneum	2275633		0	0	no	yes
+Ophiomusium_fallax_1243_95	Ophiomusium fallax	species	49Y2L	Ophiomusium fallax	synonym	variant	medium	Ophiomusaidae	Ophiurida	Ophiuroidea	Echinodermata	Ophiomusium fallax	2275633		0	0	no	yes
+Ophiomusium_lunare_BP78_96	Ophiomusium lunare	species	49Y39	Ophiomusium lunare	synonym	variant	medium	Ophiomusaidae	Ophiurida	Ophiuroidea	Echinodermata	Ophiomusium lunare	2275633		0	0	no	yes
+Asteromorpha_rousseaui_7.4159_91	Asteromorpha rousseaui	species	686JJ	Asteromorpha rousseaui	accepted	variant	high	Euryalidae	Euryalida	Ophiuroidea	Echinodermata	Asteromorpha rousseaui	2278622		0	0	no	yes
+Astrocharis_ijimai_BP04_88	Astrocharis ijimai	species	J433	Astrocharis ijimai	accepted	variant	high	Euryalidae	Euryalida	Ophiuroidea	Echinodermata	Astrocharis ijimai	2278713		0	0	no	yes
+Ophiocreas_sp2_NA064.026.01.01.A_97	Ophiocreas	genus															no	yes
+Astracme_mucronata_UF11067_97	Astracme mucronata	species	HVVC	Astracme mucronata	accepted	variant	high	Gorgonocephalidae	Euryalida	Ophiuroidea	Echinodermata	Astracme mucronata	2278388		0	0	no	yes
+Astrothorax_waitei_F188858_97	Astrothorax waitei	species	J5L9	Astrothorax waitei	accepted	variant	high	Gorgonocephalidae	Euryalida	Ophiuroidea	Echinodermata	Astrothorax waitei	2278572	BOLD:AAD8107(3);BOLD:ABY4562(2);BOLD:AAD8108(1)	3	6	yes	yes
+Gorgonocephalus_sundanus_F162682_98	Gorgonocephalus sundanus	species	3H38G	Gorgonocephalus sundanus	accepted	variant	high	Gorgonocephalidae	Euryalida	Ophiuroidea	Echinodermata	Gorgonocephalus sundanus	2278417	BOLD:AAL3350(1)	1	1	yes	yes
+Astrothrombus_rugosus_F146210_98	Astrothrombus rugosus	species	J5LV	Astrothrombus rugosus	accepted	variant	high	Gorgonocephalidae	Euryalida	Ophiuroidea	Echinodermata	Astrothrombus rugosus	2278405	BOLD:AAM4160(3)	1	3	yes	yes
+Asteronyx_loveni_MVF188855_97	Asteronyx loveni	species	67TZ7	Asteronyx loveni	accepted	variant	high	Asteronychidae	Euryalida	Ophiuroidea	Echinodermata	Asteronyx loveni	2278351	BOLD:ACJ9851(11);BOLD:AAD8519(6);BOLD:AAM2917(1);BOLD:AAM2918(1)	4	19	yes	yes
+Astrodia_sp_F168743_93	Astrodia	genus															no	yes

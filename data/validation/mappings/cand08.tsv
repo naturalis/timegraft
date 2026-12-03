@@ -1,0 +1,87 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+Triepeolus_texanus	Triepeolus texanus	species	58PJT	Triepeolus texanus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus texanus	1341601	BOLD:AAE8463(11)	1	11	yes	yes
+Triepeolus_donatus	Triepeolus donatus	species	58PF2	Triepeolus donatus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus donatus	1341601	BOLD:ADE0528(2)	1	2	yes	yes
+Triepeolus_subalpinus	Triepeolus subalpinus	species	58PJM	Triepeolus subalpinus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus subalpinus	1341601	BOLD:AAE8463(9);BOLD:ACE3118(2);BOLD:AFB6593(1)	3	12	yes	yes
+Triepeolus_brittaini	Triepeolus brittaini	species	7CSCL	Triepeolus brittaini	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus brittaini	1341601	BOLD:AAE8463(7)	1	7	yes	yes
+Triepeolus_rohweri	Triepeolus rohweri	species	58PHZ	Triepeolus rohweri	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus rohweri	1341601	BOLD:ACE3118(1)	1	1	yes	yes
+Triepeolus_balteatus	Triepeolus balteatus	species	58PDW	Triepeolus balteatus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus balteatus	1341601	BOLD:ACE3118(1)	1	1	yes	yes
+Triepeolus_paenepectoralis	Triepeolus paenepectoralis	species	58PHC	Triepeolus paenepectoralis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus paenepectoralis	1341601	BOLD:AAD9824(14)	1	14	yes	yes
+Triepeolus_circumculus	Triepeolus circumculus	species	7D4D9	Triepeolus circumculus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus circumculus	1341601	BOLD:ACE3118(3)	1	3	yes	yes
+Triepeolus_micropygius	Triepeolus micropygius	species	7CSFM	Triepeolus micropygius	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus micropygius	1341601	BOLD:ACE3117(1)	1	1	yes	yes
+Triepeolus_diffusus	Triepeolus diffusus	species	7CSD6	Triepeolus diffusus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus diffusus	1341601		0	0	no	yes
+Triepeolus_occidentalis	Triepeolus occidentalis	species	58PH9	Triepeolus occidentalis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus occidentalis	1341601		0	0	no	yes
+Triepeolus_pectoralis	Triepeolus pectoralis	species	58PHJ	Triepeolus pectoralis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus pectoralis	1341601	BOLD:ACE3117(8)	1	8	yes	yes
+Triepeolus_fraserae	Triepeolus fraserae	species	58PFG	Triepeolus fraserae	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus fraserae	1341601	BOLD:ACE3117(3)	1	3	yes	yes
+Triepeolus_rufoclypeus	Triepeolus rufoclypeus	species	58PJ4	Triepeolus rufoclypeus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus rufoclypeus	1341601		0	0	no	yes
+Triepeolus_cameroni	Triepeolus cameroni	species	7CSCX	Triepeolus cameroni	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus cameroni	1341601		0	0	no	yes
+Triepeolus_rufithorax	Triepeolus rufithorax	species	58PJ3	Triepeolus rufithorax	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus rufithorax	1341601		0	0	no	yes
+Triepeolus_helianthi	Triepeolus helianthi	species	58PFQ	Triepeolus helianthi	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus helianthi	1341601	BOLD:AAD9824(7);BOLD:ACE3118(2);BOLD:AAU8853(1)	3	10	yes	yes
+Triepeolus_cressonii	Triepeolus cressonii	species	7D4D7	Triepeolus cressonii	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus cressonii	1341601		0	0	no	yes
+Triepeolus_partitus	Triepeolus partitus	species	58PHF	Triepeolus partitus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus partitus	1341601	BOLD:ABY6938(3)	1	3	yes	yes
+Triepeolus_argus	Triepeolus argus	species	58PDR	Triepeolus argus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus argus	1341601		0	0	no	yes
+Triepeolus_martini	Triepeolus martini	species	58PGH	Triepeolus martini	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus martini	1341601	BOLD:ADF0294(1)	1	1	yes	yes
+Triepeolus_mauropygus	Triepeolus mauropygus	species	58PGJ	Triepeolus mauropygus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus mauropygus	1341601	BOLD:ADF0216(1)	1	1	yes	yes
+Triepeolus_bimorulus	Triepeolus bimorulus	species	7CSCN	Triepeolus bimorulus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus bimorulus	1341601	BOLD:AAH7942(1)	1	1	yes	yes
+Triepeolus_remigatus	Triepeolus remigatus	species	58PHW	Triepeolus remigatus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus remigatus	1341601	BOLD:AAJ8521(8)	1	8	yes	yes
+Triepeolus_wilsoni	Triepeolus wilsoni	species	7D4FL	Triepeolus wilsoni	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus wilsoni	1341601	BOLD:AFI6377(2)	1	2	yes	yes
+Triepeolus_nisibonensis	Triepeolus nisibonensis	species	58PH6	Triepeolus nisibonensis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus nisibonensis	1341601		0	0	no	yes
+Triepeolus_aztecus	Triepeolus aztecus	species	58PDV	Triepeolus aztecus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus aztecus	1341601		0	0	no	yes
+Triepeolus_quadrifasciatus	Triepeolus quadrifasciatus	species	7D4FN	Triepeolus quadrifasciatus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus quadrifasciatus	1341601	BOLD:ADI0007(1)	1	1	yes	yes
+Triepeolus_utahensis	Triepeolus utahensis	species	58PK2	Triepeolus utahensis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus utahensis	1341601	BOLD:ABW4580(2)	1	2	yes	yes
+Triepeolus_dacotensis	Triepeolus dacotensis	species	7CSD5	Triepeolus dacotensis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus dacotensis	1341601	BOLD:ADO3568(4)	1	4	yes	yes
+Triepeolus_joliae	Triepeolus joliae	species	58PG2	Triepeolus joliae	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus joliae	1341601		0	0	no	yes
+Triepeolus_californicus	Triepeolus californicus	species	7CSCZ	Triepeolus californicus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus californicus	1341601	BOLD:ABW4581(1)	1	1	yes	yes
+Triepeolus_oblongimacula	Triepeolus oblongimacula	species	TL8RM	Triepeolus oblongimacula	provisionally accepted	variant	low	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus oblongimacula	1341601	BOLD:AEE4216(1)	1	1	yes	yes
+Triepeolus_obliteratus	Triepeolus obliteratus	species	58PH8	Triepeolus obliteratus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus obliteratus	1341601	BOLD:AEE4216(9)	1	9	yes	yes
+Triepeolus_shoshone	Triepeolus shoshone	species	TL8ZS	Triepeolus shoshone	provisionally accepted	variant	low	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus shoshone	1341601	BOLD:ADH5866(3)	1	3	yes	yes
+Triepeolus_kathrynae	Triepeolus kathrynae	species	58PG4	Triepeolus kathrynae	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus kathrynae	1341601	BOLD:AAW8068(4)	1	4	yes	yes
+Triepeolus_mexicanus	Triepeolus mexicanus	species	58PGR	Triepeolus mexicanus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus mexicanus	1341601	BOLD:AAV3172(9)	1	9	yes	yes
+Triepeolus_simplex	Triepeolus simplex	species	58PJJ	Triepeolus simplex	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus simplex	1341601	BOLD:AAW8070(5)	1	5	yes	yes
+Triepeolus_subnitens	Triepeolus subnitens	species	58PJP	Triepeolus subnitens	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus subnitens	1341601	BOLD:ADE9786(2)	1	2	yes	yes
+Triepeolus_penniciliferus	Triepeolus penniciliferus	species	58PHK	Triepeolus penicilliferus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus penicilliferus	1341601		0	0	no	yes
+Triepeolus_concavus	Triepeolus concavus	species	7CSCV	Triepeolus concavus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus concavus	1341601		0	0	no	yes
+Triepeolus_nevadensis	Triepeolus nevadensis	species	58PH3	Triepeolus nevadensis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus nevadensis	1341601		0	0	no	yes
+Triepeolus_robustus	Triepeolus robustus	species	58PHY	Triepeolus robustus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus robustus	1341601	BOLD:AAJ8508(2)	1	2	yes	yes
+Triepeolus_cf_robustus	Triepeolus	genus															no	yes
+Triepeolus_flavigradus	Triepeolus flavigradus	species	58PF9	Triepeolus flavigradus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus flavigradus	1341601		0	0	no	yes
+Triepeolus_tanneri	Triepeolus tanneri	species	58PJR	Triepeolus tanneri	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus tanneri	1341601		0	0	no	yes
+Triepeolus_totonacus	Triepeolus totonacus	species	58PJV	Triepeolus totonacus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus totonacus	1341601		0	0	no	yes
+Triepeolus_lateralis	Triepeolus lateralis	species	58PG5	Triepeolus lateralis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus lateralis	1341601		0	0	no	yes
+Triepeolus_verbesinae_group_3	Triepeolus verbesinae	species	58PK5	Triepeolus verbesinae	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus verbesinae	1341601		0	0	no	yes
+Triepeolus_verbesinae_group_2	Triepeolus verbesinae	species	58PK5	Triepeolus verbesinae	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus verbesinae	1341601		0	0	no	yes
+Triepeolus_verbesinae_group_1	Triepeolus verbesinae	species	58PK5	Triepeolus verbesinae	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus verbesinae	1341601		0	0	no	yes
+Triepeolus_eliseae	Triepeolus eliseae	species	TL8F7	Triepeolus eliseae	provisionally accepted	variant	low	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus eliseae	1341601		0	0	no	yes
+Triepeolus_rufotegularis	Triepeolus rufotegularis	species	58PJ5	Triepeolus rufotegularis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus rufotegularis	1341601	BOLD:AEC9319(1)	1	1	yes	yes
+Triepeolus_flavipennis	Triepeolus flavipennis	species	7D4FC	Triepeolus flavipennis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus flavipennis	1341601	BOLD:AAH7946(2)	1	2	yes	yes
+Triepeolus_verbesinae	Triepeolus verbesinae	species	58PK5	Triepeolus verbesinae	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus verbesinae	1341601		0	0	no	yes
+Triepeolus_osiriformis	Triepeolus osiriformis	species	7D4FM	Triepeolus osiriformis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus osiriformis	1341601		0	0	no	yes
+Triepeolus_sublunatus	Triepeolus sublunatus	species	58PJN	Triepeolus sublunatus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus sublunatus	1341601		0	0	no	yes
+Triepeolus_epeolurus	Triepeolus epeolurus	species	58PF7	Triepeolus epeolurus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus epeolurus	1341601		0	0	no	yes
+Triepeolus_distinctus	Triepeolus distinctus	species	7D4FF	Triepeolus distinctus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus distinctus	1341601		0	0	no	yes
+Triepeolus_loomisorum	Triepeolus loomisorum	species	58PGC	Triepeolus loomisorum	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus loomisorum	1341601	BOLD:AEI6014(1)	1	1	yes	yes
+Triepeolus_cf_jennieae	Triepeolus	genus															no	yes
+Triepeolus_intrepidus	Triepeolus intrepidus	species	58PFV	Triepeolus intrepidus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus intrepidus	1341601	BOLD:AAH2886(3)	1	3	yes	yes
+Triepeolus_ventralis	Triepeolus ventralis	species	58PK4	Triepeolus ventralis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus ventralis	1341601		0	0	no	yes
+Triepeolus_tristis	Triepeolus tristis	species	58PJZ	Triepeolus tristis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Triepeolus tristis	1341601	BOLD:ADI5993(5)	1	5	yes	yes
+Epeolus_scutellaris	Epeolus scutellaris	species	6FNSW	Epeolus scutellaris	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Epeolus scutellaris	1341852	BOLD:AAG5250(18)	1	18	yes	yes
+Epeolus_cf_andriyi	Epeolus	genus															no	yes
+Epeolus_chamaesarachae	Epeolus chamaesarachae	species	NN373	Epeolus chamaesarachae	provisionally accepted	variant	low	Apidae	Hymenoptera	Insecta	Arthropoda	Epeolus chamaesarachae	1341852	BOLD:ACP9403(5)	1	5	yes	yes
+Epeolus_flavofasciatus	Epeolus flavofasciatus	species	6FNRC	Epeolus flavofasciatus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Epeolus flavofasciatus	1341852	BOLD:ACZ9233(2)	1	2	yes	yes
+Epeolus_brumleyi	Epeolus brumleyi	species	NN34J	Epeolus brumleyi	provisionally accepted	variant	low	Apidae	Hymenoptera	Insecta	Arthropoda	Epeolus brumleyi	1341852	BOLD:ACZ9234(4)	1	4	yes	yes
+Epeolus_canadensis	Epeolus canadensis	species	6FNPV	Epeolus canadensis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Epeolus canadensis	1341852	BOLD:ADA0845(8)	1	8	yes	yes
+Epeolus_pulchellus	Epeolus pulchellus	species	6FNTK	Epeolus pulchellus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Epeolus pulchellus	1341852		0	0	no	yes
+Epeolus_bifasciatus	Epeolus bifasciatus	species	6FNQ6	Epeolus bifasciatus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Epeolus bifasciatus	1341852	BOLD:ADD5310(3)	1	3	yes	yes
+Epeolus_interruptus	Epeolus interruptus	species	6FNSN	Epeolus interruptus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Epeolus interruptus	1341852	BOLD:ACZ9058(6)	1	6	yes	yes
+Epeolus_variegatus	Epeolus variegatus	species	6FNTV	Epeolus variegatus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Epeolus variegatus	1341852	BOLD:AAJ0611(24);BOLD:AHQ7093(2)	2	26	yes	yes
+Epeolus_tarsalis	Epeolus tarsalis	species	6FNV3	Epeolus tarsalis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Epeolus tarsalis	1341852	BOLD:ABW4287(4)	1	4	yes	yes
+Epeolus_caffer	Epeolus caffer	species	6FNQ8	Epeolus caffer	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Epeolus caffer	1341852		0	0	no	yes
+Epeolus_transitorius	Epeolus transitorius	species	6FNV5	Epeolus transitorius	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Epeolus transitorius	1341852	BOLD:ACD1277(2);BOLD:AGQ5297(1)	2	3	yes	yes
+Doeringiella_holmbergi	Doeringiella holmbergi	species	6DBW7	Doeringiella holmbergi	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Doeringiella holmbergi	1344483		0	0	no	yes
+Doeringiella_gayi	Doeringiella gayi	species	373TX	Doeringiella gayi	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Doeringiella gayi	1344483	BOLD:AAI6329(6)	1	6	yes	yes
+Doeringiella_crassicornis	Doeringiella crassicornis	species	6DC86	Doeringiella crassicornis	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Doeringiella crassicornis	1344483		0	0	no	yes
+Rhinepeolus_rufiventris	Rhinepeolus rufiventris	species	4S7QM	Rhinepeolus rufiventris	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Rhinepeolus rufiventris	1345422	BOLD:AAO1283(1)	1	1	yes	yes
+Pseudepeolus_cf_fasciatus	Pseudepeolus	genus															no	yes
+Thalestria_spinosa	Thalestria spinosa	species	55ZXF	Thalestria spinosa	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Thalestria spinosa	1344555	BOLD:AAI0941(7)	1	7	yes	yes
+Rhogepeolus_bigibbosus	Rhogepeolus bigibbosus	species	4SJVJ	Rhogepeolus bigibbosus	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Rhogepeolus bigibbosus	1345386		0	0	no	yes
+Odyneropsis_sp	Odyneropsis	genus															no	no
+Brachynomada_sp	Brachynomada	genus															no	no

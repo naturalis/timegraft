@@ -1,0 +1,51 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+SLE991_trachypachus_inermis	Trachypachus inermis	species	57RXD	Trachypachus inermis	accepted	variant	high	Trachypachidae	Coleoptera	Insecta	Arthropoda	Trachypachus inermis	1037873	BOLD:ACF1529(7)	1	7	yes	no
+trachypachus_gibbsii	Trachypachus gibbsii	species	57RXB	Trachypachus gibbsii	accepted	variant	high	Trachypachidae	Coleoptera	Insecta	Arthropoda	Trachypachus gibbsii	1037873	BOLD:AAY9346(4)	1	4	yes	no
+SLE1679_carabus_taedatus	Carabus taedatus	species	68YVL	Carabus (Tanaocarabus) taedatus	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Carabus (Tanaocarabus)	1036775	BOLD:AAA1254(656);BOLD:ACA9911(3);BOLD:AEF7113(2);BOLD:AEM3150(1)	4	662	yes	no
+calosoma_frigidum	Calosoma frigidum	species	69966	Calosoma (Calosoma) frigidum	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Calosoma (Calosoma)	1037761	BOLD:AAK1720(46)	1	46	yes	no
+nebria_riversi	Nebria riversi	species	KR63B	Nebria riversi	synonym	exact	low	Carabidae	Coleoptera	Insecta	Arthropoda	Nebria riversi	1035566		0	0	no	no
+omoglymmius_hamatus	Omoglymmius hamatus	species	49D7D	Omoglymmius (Boreoglymmius) hamatus	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Omoglymmius (Boreoglymmius)	1162892		0	0	no	no
+clinidium_baldufi	Clinidium baldufi	species	W5Z8	Clinidium (Arctoclinidium) baldufi	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Clinidium (Arctoclinidium)	1162883	BOLD:ADS4671(15);BOLD:AEG2265(2)	2	17	yes	no
+elaphrus_aureus	Elaphrus aureus	species	3946H	Elaphrus (Elaphroterus) aureus	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Elaphrus (Elaphroterus)	1035537	BOLD:AAX7274(18)	1	18	yes	no
+pasimachus_viridans	Pasimachus viridans	species	4DVNB	Pasimachus (Pasimachus) viridans	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Pasimachus (Pasimachus)	1037088	BOLD:ABA3600(1);BOLD:ABA3601(1)	2	2	yes	no
+bembidion_lividulum	Bembidion lividulum	species	8LXC4	Bembidion (Plataphus) lividulum	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Bembidion (Plataphus)	1035920	BOLD:ABZ1340(25)	1	25	yes	no
+lionepha_tuulukwa	Lionepha tuulukwa	species	V54NZ	Lionepha tuulukwa	provisionally accepted	variant	low	Carabidae	Coleoptera	Insecta	Arthropoda	Lionepha tuulukwa	4735531	BOLD:ADS9882(1)	1	1	yes	no
+SLE1681_brachinus_cyanipennis	Brachinus cyanipennis	species	MT3N	Brachinus (Neobrachinus) cyanipennis	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Brachinus (Neobrachinus)	1035293	BOLD:AAZ0126(3)	1	3	yes	no
+chlaenius_sericeus	Chlaenius sericeus	species	5Y7H7	Chlaenius (Chlaenius) sericeus	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Chlaenius (Chlaenius)	4988973	BOLD:AAH2764(42);BOLD:ACA2595(1)	2	43	yes	no
+pterostichus_melanarius	Pterostichus melanarius	species	6WM6X	Pterostichus (Petrophilus) melanarius	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Pterostichus (Petrophilus)	7367006	BOLD:AAC0661(251);BOLD:AAX7608(1)	2	252	yes	no
+NES358_platychile_palida	Platychile palida	species	4JPN4	Platychile pallida	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Platychile pallida	4721839	BOLD:ADV3286(1)	1	1	yes	yes
+CBX0750_picnochile_fallaciosa	Picnochile fallaciosa	species	77J32	Picnochile fallaciosa	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Picnochile fallaciosa	8092115		0	0	no	yes
+NES585_amblycheila_cylindriformis	Amblycheila cylindriformis	species	CLJK	Amblycheila cylindriformis	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Amblycheila cylindriformis	1037357	BOLD:ACA2325(8)	1	8	yes	yes
+NES112_amblycheila_picolominii	Amblycheila picolominii	species	CLJR	Amblycheila picolominii	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Amblycheila picolominii	1037357		0	0	no	yes
+GTG008_amblycheila_baroni	Amblycheila baroni	species	CLJJ	Amblycheila baroni	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Amblycheila baroni	1037357		0	0	no	yes
+NES110_amblycheila_schwarzi	Amblycheila schwarzi	species	CLJS	Amblycheila schwarzi	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Amblycheila schwarzi	1037357		0	0	no	yes
+CBX0778_mantica_horni	Mantica horni	species	3XW9J	Mantica horni	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Mantica horni	4726114		0	0	no	yes
+CBX0753_manticora_latipennis	Manticora latipennis	species	3XWBX	Manticora latipennis	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Manticora latipennis	5430897		0	0	no	yes
+NES61_manticora_mygaloides	Manticora mygaloides	species	3XWC5	Manticora mygaloides	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Manticora mygaloides	5430897		0	0	no	yes
+CBX0151_manticora_tuberculata	Manticora tuberculata	species	3XWCD	Manticora tuberculata	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Manticora tuberculata	5430897		0	0	no	yes
+CBX1049_manticora_imperator	Manticora imperator	species	3XWBW	Manticora imperator	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Manticora imperator	5430897		0	0	no	yes
+NES11_omus_dejeanii	Omus dejeanii	species	49FDY	Omus dejeanii	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Omus dejeanii	1037149	BOLD:ACL4794(90)	1	90	yes	yes
+NES139_omus_audouini	Omus audouini	species	74L9P	Omus audouini	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Omus audouini	1037149	BOLD:AAY8257(5)	1	5	yes	yes
+NES372_omus_cazieri	Omus cazieri	species	49FDN	Omus cazieri	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Omus cazieri	1037149	BOLD:ADS7512(1)	1	1	yes	yes
+NES334_omus_submetallicus	Omus submetallicus	species	49FG9	Omus submetallicus	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Omus submetallicus	1037149		0	0	no	yes
+NES335_omus_californicus	Omus californicus	species	49FDL	Omus californicus	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Omus californicus	1037149	BOLD:AEF8141(9);BOLD:AEM2050(7);BOLD:AEM4604(7);BOLD:ACD1194(2);BOLD:AAY8257(1);BOLD:ACD4051(1)	6	27	yes	yes
+GTG002_tricondyla_aptera	Tricondyla aptera	species	58MWL	Tricondyla (Tricondyla) aptera	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Tricondyla (Tricondyla)	4753468		0	0	no	yes
+CBX0638_neocollyris_fuscitarsis	Neocollyris fuscitarsis	species	73WKP	Neocollyris (Neocollyris) fuscitarsis	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Neocollyris (Neocollyris)	4721822		0	0	no	yes
+CBX0637_megacephala_megacephala	Megacephala megacephala	species	3YQVH	Megacephala megacephala	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Megacephala megacephala	1034669		0	0	no	yes
+GTG006_tetracha_virginica	Tetracha virginica	species	55LHG	Tetracha (Tetracha) virginica	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Tetracha (Tetracha)	1037725	BOLD:ABW6322(160)	1	160	yes	yes
+NES362_phaeoxantha_cruciata	Phaeoxantha cruciata	species	4FPYF	Phaeoxantha cruciata	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Phaeoxantha cruciata	8035982		0	0	no	yes
+GTG009_ctenostoma_simile	Ctenostoma simile	species	327HJ	Ctenostoma simile	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Ctenostoma simile	4749697		0	0	no	yes
+CBX0640_pogonostoma_caerulem	Pogonostoma caerulem	species				higherrank						Pogonostoma caerulem	3261424		0	0	no	yes
+NES340_therates_basalis	Therates basalis	species	56CR5	Therates basalis	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Therates basalis	3260675		0	0	no	yes
+GTG004_cheiloxya_binotata	Cheiloxya binotata	species	TT66	Cheiloxya binotata	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Cheiloxya binotata	4748057		0	0	no	yes
+oxycheila_nigroaenea	Oxycheila nigroaenea	species	6TG9L	Oxycheila nigroaenea	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Oxycheila nigroaenea	4721799		0	0	no	yes
+NES341_polyrhanis_barbata	Polyrhanis barbata	species	786TG	Polyrhanis (Polyrhanis) barbata	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Polyrhanis (Polyrhanis)	4721820	BOLD:ADY4920(1)	1	1	yes	yes
+GTG001_cicindela_sexguttata	Cicindela sexguttata	species	5YST6	Cicindela (Cicindela) sexguttata	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Cicindela (Cicindela)	1034699	BOLD:AAB3401(97)	1	97	yes	yes
+NES386_cosmodela_virgula	Cosmodela virgula	species	6B7ZC	Cosmodela virgula	synonym	variant	medium	Carabidae	Coleoptera	Insecta	Arthropoda	Cosmodela virgula	4721787		0	0	no	yes
+calomera_littoralis	Calomera littoralis	species	697FS	Calomera littoralis	synonym	variant	medium	Carabidae	Coleoptera	Insecta	Arthropoda	Calomera littoralis	8888931	BOLD:AEF2406(3)	1	3	yes	yes
+cicindelidia_obsoleta	Cicindelidia obsoleta	species	5Z5QY	Cicindelidia obsoleta	synonym	variant	medium	Carabidae	Coleoptera	Insecta	Arthropoda	Cicindelidia obsoleta	4721835		0	0	no	yes
+apterodela_unipunctata	Apterodela unipunctata	species	8MD3R	Apterodela unipunctata	synonym	variant	medium	Carabidae	Coleoptera	Insecta	Arthropoda	Apterodela unipunctata	3259942		0	0	no	yes
+ellipsoptera_hamata	Ellipsoptera hamata	species	39BB8	Ellipsoptera hamata	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Ellipsoptera hamata	4721808	BOLD:ACA2339(3)	1	3	yes	yes
+odontocheila_sp	Odontocheila	genus															no	yes
+eunota_fulgoris	Eunota fulgoris	species	8MHX7	Eunota fulgoris	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Eunota fulgoris	4762857		0	0	no	yes
+habroscelimorpha_dorsalis	Habroscelimorpha dorsalis	species	3J5YQ	Habroscelimorpha dorsalis	accepted	variant	high	Carabidae	Coleoptera	Insecta	Arthropoda	Habroscelimorpha dorsalis	4721816		0	0	no	yes

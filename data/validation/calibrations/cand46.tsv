@@ -1,0 +1,3 @@
+calibration	prior	window_kind	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
+B(1.23,1.63,0.025,0.025)	B(1.23,1.63,0.025,0.025)	two-sided	123.00	163.00	135.56	46	Antispila;Antispilina;Ceromitia;Coptodisca;Heliozela;Holocacista;Hoplophanes;Incurvaria;Nematopogon;Nemophora;Perthida;P	Andesiana	genus								TimeTree has no age for this split
+L(1.0,0.1,0.1)	L(1.0,0.1,0.1)	minimum	100.00		129.09	45	Antispila;Antispilina;Ceromitia;Coptodisca;Heliozela;Holocacista;Hoplophanes;Incurvaria;Nematopogon;Nemophora;Perthida;P	Tegeticula	genus	116.64	105.4703	127.8140	4	4	yes	12.45	
