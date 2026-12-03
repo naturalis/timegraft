@@ -33,17 +33,17 @@ INStmbTBCRBAPEI_33		unparsed															no	no
 RINSinlTBZRAAPEI_44		unparsed															no	no
 INSlupTADRAAPEI_41		unparsed															no	no
 INShkeTCPRAAPEI_56		unparsed															no	no
-Stenacris_vitreipennis	Stenacris vitreipennis	species	6ZJRR	Stenacris vitreipennis	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Stenacris vitreipennis	1706947	BOLD:AAN8473(10)	1	10	yes	yes
-Aidemona_azteca	Aidemona azteca	species	BC6G	Aidemona azteca	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Aidemona azteca	1705452		0	0	no	yes
-Melanoplus_confusus	Melanoplus confusus	species	3Z9S6	Melanoplus confusus	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Melanoplus confusus	1698834	BOLD:AAY6654(4);BOLD:ADY5919(1)	2	5	yes	yes
+Stenacris_vitreipennis	Stenacris vitreipennis	species	6ZJRR	Stenacris vitreipennis	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Stenacris vitreipennis	bcdm	BOLD:AAN8473(10)	1	10	yes	yes
+Aidemona_azteca	Aidemona azteca	species	BC6G	Aidemona azteca	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Aidemona azteca	bcdm		0	0	no	yes
+Melanoplus_confusus	Melanoplus confusus	species	3Z9S6	Melanoplus confusus	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Melanoplus confusus	bcdm	BOLD:AAY6654(4);BOLD:ADY5919(1)	2	5	yes	yes
 INSlupTAARAAPEI_36		unparsed															no	yes
-Schistocerca_americana	Schistocerca americana	species	CVPY4	Schistocerca americana	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Schistocerca americana	1707218	BOLD:AAG5339(52);BOLD:AAN8484(1);BOLD:ACB5589(1)	3	54	yes	yes
-Chortophaga_viridifasciata	Chortophaga viridifasciata	species	5YFS2	Chortophaga viridifasciata	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Chortophaga viridifasciata	1711776	BOLD:AAG5342(9);BOLD:AAG5346(2);BOLD:ABY7635(1);BOLD:ABZ2775(1);BOLD:AGN3109(1)	5	14	yes	yes
-Arphia_xanthoptera	Arphia xanthoptera	species	6855Z	Arphia xanthoptera	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Arphia xanthoptera	1710238	BOLD:ACE6932(1)	1	1	yes	yes
-Trimerotropis_pallidipennis	Trimerotropis pallidipennis	species	7CTDK	Trimerotropis pallidipennis	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Trimerotropis pallidipennis	9793490	BOLD:AAH7993(172)	1	172	yes	yes
-Amblytropidia_mysteca	Amblytropidia mysteca	species	5TZQC	Amblytropidia mysteca	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Amblytropidia mysteca	1708013	BOLD:AAG5348(12)	1	12	yes	yes
+Schistocerca_americana	Schistocerca americana	species	CVPY4	Schistocerca americana	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Schistocerca americana	bcdm	BOLD:AAG5339(98);BOLD:AHS6711(2);BOLD:AHS6716(2);BOLD:AHS6718(2);BOLD:AHS6720(2);BOLD:AHS6723(2);BOLD:AHS6725(2);BOLD:AAN8484(1);BOLD:ACB5589(1);BOLD:AHS6710(1);BOLD:AHS6712(1);BOLD:AHS6713(1);BOLD:AHS6714(1);BOLD:AHS6715(1);BOLD:AHS6717(1);BOLD:AHS6719(1);BOLD:AHS6721(1);BOLD:AHS6722(1);BOLD:AHS6724(1);BOLD:AHS6726(1);BOLD:AHS6727(1);BOLD:AHS6728(1);BOLD:AHS6729(1);BOLD:AHS6730(1);BOLD:AHS6731(1);BOLD:AHS6732(1);BOLD:AHS6733(1);BOLD:AHS6734(1);BOLD:AHS6735(1);BOLD:AHS6736(1);BOLD:AHS6738(1);BOLD:AHV9696(1);BOLD:AHV9697(1)	33	136	yes	yes
+Chortophaga_viridifasciata	Chortophaga viridifasciata	species	5YFS2	Chortophaga viridifasciata	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Chortophaga viridifasciata	bcdm	BOLD:AAG5342(10);BOLD:AAG5346(2);BOLD:ABY7635(1);BOLD:ABZ2775(1);BOLD:AGN3109(1)	5	15	yes	yes
+Arphia_xanthoptera	Arphia xanthoptera	species	6855Z	Arphia xanthoptera	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Arphia xanthoptera	bcdm	BOLD:ACE6932(1)	1	1	yes	yes
+Trimerotropis_pallidipennis	Trimerotropis pallidipennis	species	7CTDK	Trimerotropis pallidipennis	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Trimerotropis pallidipennis	bcdm	BOLD:AAH7993(180);BOLD:AAW8298(20)	2	200	yes	yes
+Amblytropidia_mysteca	Amblytropidia mysteca	species	5TZQC	Amblytropidia mysteca	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Amblytropidia mysteca	bcdm	BOLD:AAG5348(12)	1	12	yes	yes
 INSnfrTAMRAAPEI_33		unparsed															no	yes
-Acrolophitus_hirtipes	Acrolophitus hirtipes	species	64NSW	Acrolophitus hirtipes	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Acrolophitus hirtipes	1708791	BOLD:ACA6068(2);BOLD:AHD7821(1)	2	3	yes	yes
+Acrolophitus_hirtipes	Acrolophitus hirtipes	species	64NSW	Acrolophitus hirtipes	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Acrolophitus hirtipes	bcdm	BOLD:ACA6068(2);BOLD:AHD7821(1)	2	3	yes	yes
 INSinlTADRAAPEI_56		unparsed															no	no
 INSinlTAARABPEI_43		unparsed															no	no
 INSinlTABRAAPEI_44		unparsed															no	no

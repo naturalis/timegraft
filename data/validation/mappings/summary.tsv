@@ -1,28 +1,28 @@
 id	marker	tips	species_tips	col_resolved	mapped	single_unit	mapping_rate	ingroup_tips	ingroup_mapped	ingroup_rate	col_release	unit_source
-cand02	COI	50	49	48	23	17	0.46	36	11	0.31	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand03	COI	85	62	62	33	25	0.39	68	32	0.47	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand08	COI	86	80	80	48	44	0.56	84	48	0.57	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand10	COI	85	85	80	52	23	0.61	81	48	0.59	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand16	COI	270	268	259	199	102	0.74	268	197	0.74	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand17	COI	38	38	37	27	16	0.71	37	26	0.70	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
+cand02	COI	50	49	48	24	17	0.48	36	11	0.31	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand03	COI	85	62	62	35	26	0.41	68	33	0.49	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand08	COI	86	80	80	57	53	0.66	84	57	0.68	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand10	COI	85	85	80	58	27	0.68	81	54	0.67	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand16	COI	270	268	259	215	104	0.80	268	213	0.79	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand17	COI	38	38	37	29	18	0.76	37	28	0.76	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
 cand21	ITS	153	146	131	93	30	0.61	114	80	0.70	316691	GBIF UNITE checklist (UNITE 10 SHs)
-cand29	COI	160	116	111	54	45	0.34	159	53	0.33	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand30	COI	193	174	162	108	55	0.56	171	97	0.57	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand31	COI	168	142	139	9	3	0.05	167	8	0.05	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand33	COI	591	574	547	249	194	0.42	586	249	0.42	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand35	COI	39	24	17	13	2	0.33	34	9	0.26	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand37	COI	79	71	68	25	17	0.32	79	25	0.32	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand39	COI	120	0	0	0	0	0.00	0	0		316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand40	COI	60	9	9	8	4	0.13	11	8	0.73	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand41	COI	61	53	51	14	6	0.23	37	6	0.16	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand42	COI	67	54	50	23	14	0.34	49	20	0.41	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand43	COI	55	41	38	17	11	0.31	30	2	0.07	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand44	COI	32	30	28	22	14	0.69	32	22	0.69	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand45	COI	338	325	319	290	164	0.86	310	272	0.88	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand46	COI	46	14	14	12	8	0.26	40	7	0.17	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand47	COI	155	126	125	50	19	0.32	155	50	0.32	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand48	COI	45	41	36	13	6	0.29	41	11	0.27	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand49	COI	134	97	91	70	34	0.52	134	70	0.52	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
-cand50	COI	62	62	62	21	7	0.34	55	17	0.31	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
+cand29	COI	160	116	111	59	39	0.37	159	58	0.36	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand30	COI	193	174	162	116	56	0.60	171	105	0.61	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand31	COI	168	142	139	51	19	0.30	167	50	0.30	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand33	COI	591	574	547	271	203	0.46	586	271	0.46	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand35	COI	39	24	17	14	2	0.36	34	10	0.29	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand37	COI	79	71	68	39	24	0.49	79	39	0.49	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand39	COI	120	0	0	0	0	0.00	0	0		316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand40	COI	60	9	9	8	3	0.13	11	8	0.73	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand41	COI	61	53	51	21	11	0.34	37	12	0.32	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand42	COI	67	54	50	26	16	0.39	49	21	0.43	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand43	COI	55	41	38	19	11	0.35	30	4	0.13	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand44	COI	32	30	28	25	12	0.78	32	25	0.78	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand45	COI	338	325	319	317	174	0.94	310	294	0.95	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand46	COI	46	14	14	12	8	0.26	40	7	0.17	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand47	COI	155	126	125	64	17	0.41	155	64	0.41	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand48	COI	45	41	36	17	9	0.38	41	15	0.37	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand49	COI	134	97	91	81	37	0.60	134	81	0.60	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
+cand50	COI	62	62	62	29	10	0.47	55	24	0.44	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
 cand52	ITS	212	206	203	146	45	0.69	197	139	0.71	316691	GBIF UNITE checklist (UNITE 10 SHs)
 cand53	ITS	543	503	475	302	170	0.56	525	292	0.56	316691	GBIF UNITE checklist (UNITE 10 SHs)

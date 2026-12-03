@@ -4,83 +4,83 @@ homaeotarsus_0	Homaeotarsus	genus															no	no
 hyperomma_0	Hyperomma	genus															no	no
 pseudocryptobium_0	Pseudocryptobium	genus															no	no
 paederidus_0	Paederidus	genus															no	no
-paederus_riparius_0	Paederus riparius	species	4BX8Q	Paederus (Paederus) riparius	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Paederus (Paederus)	3262381	BOLD:AAX1882(29);BOLD:ACZ0388(1)	2	30	yes	no
+paederus_riparius_0	Paederus riparius	species	4BX8Q	Paederus (Paederus) riparius	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Paederus (Paederus)	bcdm	BOLD:AAX1882(29);BOLD:ACZ0388(1)	2	30	yes	no
 domene_0	Domene	genus															no	no
 lobrathium_sp_0	Lobrathium	genus															no	no
 lobrathium_0	Lobrathium	genus															no	no
-l_andorranum_d370_0	Lathrobium andorranum	species	3SJBQ	Lathrobium (Lathrobium) andorranum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_geminum_d221_0	Lathrobium geminum	species	3SJDX	Lathrobium (Lathrobium) geminum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAX0181(13);BOLD:ABW9055(2)	2	15	yes	yes
-l_geminum_d223_0	Lathrobium geminum	species	3SJDX	Lathrobium (Lathrobium) geminum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAX0181(13);BOLD:ABW9055(2)	2	15	yes	yes
-l_geminum_e442_0	Lathrobium geminum	species	3SJDX	Lathrobium (Lathrobium) geminum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAX0181(13);BOLD:ABW9055(2)	2	15	yes	yes
-l_geminum_e451_0	Lathrobium geminum	species	3SJDX	Lathrobium (Lathrobium) geminum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAX0181(13);BOLD:ABW9055(2)	2	15	yes	yes
-l_italicum_d392_0	Lathrobium italicum	species	6P2XL	Lathrobium (Lathrobium) italicum	synonym	variant	medium	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_kastcheevi_d182_0	Lathrobium kastcheevi	species	3SK3P	Lathrobium kastcheevi	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium kastcheevi	4290502		0	0	no	yes
-l_pallidipenne_e446_0	Lathrobium pallidipenne	species	3SJJG	Lathrobium (Lathrobium) pallidipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:ACB7713(1);BOLD:AGL0356(1)	2	2	yes	yes
+l_andorranum_d370_0	Lathrobium andorranum	species	3SJBQ	Lathrobium (Lathrobium) andorranum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_geminum_d221_0	Lathrobium geminum	species	3SJDX	Lathrobium (Lathrobium) geminum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAX0181(19);BOLD:ABW9055(3)	2	22	yes	yes
+l_geminum_d223_0	Lathrobium geminum	species	3SJDX	Lathrobium (Lathrobium) geminum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAX0181(19);BOLD:ABW9055(3)	2	22	yes	yes
+l_geminum_e442_0	Lathrobium geminum	species	3SJDX	Lathrobium (Lathrobium) geminum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAX0181(19);BOLD:ABW9055(3)	2	22	yes	yes
+l_geminum_e451_0	Lathrobium geminum	species	3SJDX	Lathrobium (Lathrobium) geminum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAX0181(19);BOLD:ABW9055(3)	2	22	yes	yes
+l_italicum_d392_0	Lathrobium italicum	species	6P2XL	Lathrobium (Lathrobium) italicum	synonym	variant	medium	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_kastcheevi_d182_0	Lathrobium kastcheevi	species	3SK3P	Lathrobium kastcheevi	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium kastcheevi	bcdm	BOLD:ABW9055(1)	1	1	yes	yes
+l_pallidipenne_e446_0	Lathrobium pallidipenne	species	3SJJG	Lathrobium (Lathrobium) pallidipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:ACB7713(1);BOLD:AGL0356(1)	2	2	yes	yes
 l_sp_e422_0	Lathrobium	genus															no	yes
-l_pallidipenne_le004_0	Lathrobium pallidipenne	species	3SJJG	Lathrobium (Lathrobium) pallidipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:ACB7713(1);BOLD:AGL0356(1)	2	2	yes	yes
-l_elongatum_d274_0	Lathrobium elongatum	species	6P2XY	Lathrobium (Lathrobium) elongatum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAX0186(13)	1	13	yes	yes
-l_elongatum_e441_0	Lathrobium elongatum	species	6P2XY	Lathrobium (Lathrobium) elongatum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAX0186(13)	1	13	yes	yes
-l_elongatum_e445_0	Lathrobium elongatum	species	6P2XY	Lathrobium (Lathrobium) elongatum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAX0186(13)	1	13	yes	yes
-l_rufipenne_e437_0	Lathrobium rufipenne	species	3SJK2	Lathrobium (Lathrobium) rufipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAX0189(12)	1	12	yes	yes
-l_lineatocolle_d231_0	Lathrobium lineatocolle	species	6P39G	Lathrobium (Lathrobium) lineatocolle	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:ACL0909(2)	1	2	yes	yes
-l_impressum_e439_0	Lathrobium impressum	species	6P39P	Lathrobium (Lathrobium) impressum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAO1225(13)	1	13	yes	yes
-l_laevipenne_le003_0	Lathrobium laevipenne	species	3SJG5	Lathrobium (Lathrobium) laevipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:ABW9507(5)	1	5	yes	yes
+l_pallidipenne_le004_0	Lathrobium pallidipenne	species	3SJJG	Lathrobium (Lathrobium) pallidipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:ACB7713(1);BOLD:AGL0356(1)	2	2	yes	yes
+l_elongatum_d274_0	Lathrobium elongatum	species	6P2XY	Lathrobium (Lathrobium) elongatum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAX0186(22)	1	22	yes	yes
+l_elongatum_e441_0	Lathrobium elongatum	species	6P2XY	Lathrobium (Lathrobium) elongatum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAX0186(22)	1	22	yes	yes
+l_elongatum_e445_0	Lathrobium elongatum	species	6P2XY	Lathrobium (Lathrobium) elongatum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAX0186(22)	1	22	yes	yes
+l_rufipenne_e437_0	Lathrobium rufipenne	species	3SJK2	Lathrobium (Lathrobium) rufipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAX0189(14)	1	14	yes	yes
+l_lineatocolle_d231_0	Lathrobium lineatocolle	species	6P39G	Lathrobium (Lathrobium) lineatocolle	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:ACL0909(2)	1	2	yes	yes
+l_impressum_e439_0	Lathrobium impressum	species	6P39P	Lathrobium (Lathrobium) impressum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAO1225(15);BOLD:AAX0189(1)	2	16	yes	yes
+l_laevipenne_le003_0	Lathrobium laevipenne	species	3SJG5	Lathrobium (Lathrobium) laevipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:ABW9507(6)	1	6	yes	yes
 l_sp15_d402_0	Lathrobium	genus															no	yes
-l_longulum_e450_0	Lathrobium longulum	species	3SJGC	Lathrobium (Lathrobium) longulum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAX0190(34)	1	34	yes	yes
-l_brunnipes_d325_0	Lathrobium brunnipes	species	3SJCB	Lathrobium (Lathrobium) brunnipes	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAK7790(40)	1	40	yes	yes
-l_brunnipes_e447_0	Lathrobium brunnipes	species	3SJCB	Lathrobium (Lathrobium) brunnipes	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAK7790(40)	1	40	yes	yes
-l_brunnipes_e454_0	Lathrobium brunnipes	species	3SJCB	Lathrobium (Lathrobium) brunnipes	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAK7790(40)	1	40	yes	yes
-l_brunnipes_e435_0	Lathrobium brunnipes	species	3SJCB	Lathrobium (Lathrobium) brunnipes	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAK7790(40)	1	40	yes	yes
-l_sparsellum_d492_0	Lathrobium sparsellum	species	3SKDL	Lathrobium (Lathrobium) sparsellum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:ACL8136(7)	1	7	yes	yes
-l_washingtoni_d047_0	Lathrobium washingtoni	species	VS4QW	Lathrobium washingtoni	synonym	variant	medium	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium washingtoni	4290502	BOLD:AEU7086(4)	1	4	yes	yes
-l_fovulum_d244_0	Lathrobium fovulum	species	3SJDN	Lathrobium (Lathrobium) fovulum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAN9692(16)	1	16	yes	yes
-l_fovulum_e452_0	Lathrobium fovulum	species	3SJDN	Lathrobium (Lathrobium) fovulum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAN9692(16)	1	16	yes	yes
-l_fovulum_e443_0	Lathrobium fovulum	species	3SJDN	Lathrobium (Lathrobium) fovulum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAN9692(16)	1	16	yes	yes
-l_arnoldii_d003_0	Lathrobium arnoldii	species	3SJBX	Lathrobium (Lathrobium) arnoldii	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
+l_longulum_e450_0	Lathrobium longulum	species	3SJGC	Lathrobium (Lathrobium) longulum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAX0190(39)	1	39	yes	yes
+l_brunnipes_d325_0	Lathrobium brunnipes	species	3SJCB	Lathrobium (Lathrobium) brunnipes	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAK7790(68)	1	68	yes	yes
+l_brunnipes_e447_0	Lathrobium brunnipes	species	3SJCB	Lathrobium (Lathrobium) brunnipes	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAK7790(68)	1	68	yes	yes
+l_brunnipes_e454_0	Lathrobium brunnipes	species	3SJCB	Lathrobium (Lathrobium) brunnipes	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAK7790(68)	1	68	yes	yes
+l_brunnipes_e435_0	Lathrobium brunnipes	species	3SJCB	Lathrobium (Lathrobium) brunnipes	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAK7790(68)	1	68	yes	yes
+l_sparsellum_d492_0	Lathrobium sparsellum	species	3SKDL	Lathrobium (Lathrobium) sparsellum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:ACL8136(7)	1	7	yes	yes
+l_washingtoni_d047_0	Lathrobium washingtoni	species	VS4QW	Lathrobium washingtoni	synonym	variant	medium	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium washingtoni	bcdm	BOLD:AEU7086(4)	1	4	yes	yes
+l_fovulum_d244_0	Lathrobium fovulum	species	3SJDN	Lathrobium (Lathrobium) fovulum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAN9692(23)	1	23	yes	yes
+l_fovulum_e452_0	Lathrobium fovulum	species	3SJDN	Lathrobium (Lathrobium) fovulum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAN9692(23)	1	23	yes	yes
+l_fovulum_e443_0	Lathrobium fovulum	species	3SJDN	Lathrobium (Lathrobium) fovulum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAN9692(23)	1	23	yes	yes
+l_arnoldii_d003_0	Lathrobium arnoldii	species	3SJBX	Lathrobium (Lathrobium) arnoldii	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
 l_sp_e453_0	Lathrobium	genus															no	yes
-l_fulvipenne_d229_0	Lathrobium fulvipenne	species	3SJDT	Lathrobium (Lathrobium) fulvipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAO1223(32)	1	32	yes	yes
+l_fulvipenne_d229_0	Lathrobium fulvipenne	species	3SJDT	Lathrobium (Lathrobium) fulvipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAO1223(32)	1	32	yes	yes
 l_sp_e419_0	Lathrobium	genus															no	yes
-l_fulvipenne_e444_0	Lathrobium fulvipenne	species	3SJDT	Lathrobium (Lathrobium) fulvipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAO1223(32)	1	32	yes	yes
-l_fulvipenne_d234_0	Lathrobium fulvipenne	species	3SJDT	Lathrobium (Lathrobium) fulvipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAO1223(32)	1	32	yes	yes
-l_fulvipenne_d233_0	Lathrobium fulvipenne	species	3SJDT	Lathrobium (Lathrobium) fulvipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AAO1223(32)	1	32	yes	yes
-l_marani_d150_0	Lathrobium marani	species	3SJGJ	Lathrobium (Lathrobium) marani	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
+l_fulvipenne_e444_0	Lathrobium fulvipenne	species	3SJDT	Lathrobium (Lathrobium) fulvipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAO1223(32)	1	32	yes	yes
+l_fulvipenne_d234_0	Lathrobium fulvipenne	species	3SJDT	Lathrobium (Lathrobium) fulvipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAO1223(32)	1	32	yes	yes
+l_fulvipenne_d233_0	Lathrobium fulvipenne	species	3SJDT	Lathrobium (Lathrobium) fulvipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AAO1223(32)	1	32	yes	yes
+l_marani_d150_0	Lathrobium marani	species	3SJGJ	Lathrobium (Lathrobium) marani	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
 l_mbe_sibiricum_d001_0		unparsed															no	yes
-l_brevipenne_e478_0	Lathrobium brevipenne	species	3SJTC	Lathrobium (Apteralium) brevipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Apteralium)	4290502	BOLD:AGL0338(1);BOLD:AGL0345(1);BOLD:AGL0346(1)	3	3	yes	yes
-l_carolinae_e479_0	Lathrobium carolinae	species	3SJTV	Lathrobium (Apteralium) carolinae	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Apteralium)	4290502	BOLD:AGL0339(9)	1	9	yes	yes
-l_conexum_d309_0	Lathrobium conexum	species	6P2LS	Lathrobium (Lathrobium) conexum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_effeminatum_d281_0	Lathrobium effeminatum	species	3SJWS	Lathrobium (Lathrobium) effeminatum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_guizhouense_d214_0	Lathrobium guizhouense	species	3SJZ7	Lathrobium (Lathrobium) guizhouense	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_sanukiense_d398_0	Lathrobium sanukiense	species	3SJK6	Lathrobium (Lathrobium) sanukiense	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
+l_brevipenne_e478_0	Lathrobium brevipenne	species	3SJTC	Lathrobium (Apteralium) brevipenne	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Apteralium)	bcdm	BOLD:AGL0338(1);BOLD:AGL0345(1);BOLD:AGL0346(1)	3	3	yes	yes
+l_carolinae_e479_0	Lathrobium carolinae	species	3SJTV	Lathrobium (Apteralium) carolinae	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Apteralium)	bcdm	BOLD:AGL0339(9)	1	9	yes	yes
+l_conexum_d309_0	Lathrobium conexum	species	6P2LS	Lathrobium (Lathrobium) conexum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_effeminatum_d281_0	Lathrobium effeminatum	species	3SJWS	Lathrobium (Lathrobium) effeminatum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_guizhouense_d214_0	Lathrobium guizhouense	species	3SJZ7	Lathrobium (Lathrobium) guizhouense	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_sanukiense_d398_0	Lathrobium sanukiense	species	3SJK6	Lathrobium (Lathrobium) sanukiense	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
 l_sp1_e482_0	Lathrobium	genus															no	yes
 l_sp5_e489_0	Lathrobium	genus															no	yes
-l_bodemeyeri_le002_0	Lathrobium bodemeyeri	species	3SJC7	Lathrobium (Lathrobium) bodemeyeri	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AGL0342(1)	1	1	yes	yes
-l_kacari_le005_0	Lathrobium kacari	species	8Y58F	Lathrobium (Lathrobium) kacari	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AGL0337(1)	1	1	yes	yes
-l_celiki_le006_0	Lathrobium celiki	species	8Y56J	Lathrobium (Lathrobium) celiki	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502	BOLD:AGL0348(1)	1	1	yes	yes
-l_austere_d361_0	Lathrobium austere	species	8Y5C5	Lathrobium austere	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium austere	4290502		0	0	no	yes
-l_coadultum_d312_0	Lathrobium coadultum	species	6P2ZJ	Lathrobium coadultum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium coadultum	4290502		0	0	no	yes
-l_bifasciatum_d350_0	Lathrobium bifasciatum	species	3SJSQ	Lathrobium (Lathrobium) bifasciatum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_curvatissimum_d301_0	Lathrobium curvatissimum	species	3SJVB	Lathrobium (Lathrobium) curvatissimum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_grebennikovi_d215_0	Lathrobium grebennikovi	species	3SJZ4	Lathrobium grebennikovi	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium grebennikovi	4290502		0	0	no	yes
+l_bodemeyeri_le002_0	Lathrobium bodemeyeri	species	3SJC7	Lathrobium (Lathrobium) bodemeyeri	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AGL0342(1)	1	1	yes	yes
+l_kacari_le005_0	Lathrobium kacari	species	8Y58F	Lathrobium (Lathrobium) kacari	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AGL0337(1)	1	1	yes	yes
+l_celiki_le006_0	Lathrobium celiki	species	8Y56J	Lathrobium (Lathrobium) celiki	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm	BOLD:AGL0348(1)	1	1	yes	yes
+l_austere_d361_0	Lathrobium austere	species	8Y5C5	Lathrobium austere	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium austere	bcdm		0	0	no	yes
+l_coadultum_d312_0	Lathrobium coadultum	species	6P2ZJ	Lathrobium coadultum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium coadultum	bcdm		0	0	no	yes
+l_bifasciatum_d350_0	Lathrobium bifasciatum	species	3SJSQ	Lathrobium (Lathrobium) bifasciatum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_curvatissimum_d301_0	Lathrobium curvatissimum	species	3SJVB	Lathrobium (Lathrobium) curvatissimum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_grebennikovi_d215_0	Lathrobium grebennikovi	species	3SJZ4	Lathrobium grebennikovi	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium grebennikovi	bcdm		0	0	no	yes
 l_sp_e421_0	Lathrobium	genus															no	yes
-l_exsertum_d265_0	Lathrobium exsertum	species	3SJX8	Lathrobium exsertum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium exsertum	4290502		0	0	no	yes
-l_formidabile_d252_0	Lathrobium formidabile	species	3SJXR	Lathrobium (Lathrobium) formidabile	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_bosnicum_d340_0	Lathrobium bosnicum	species	3SJC8	Lathrobium (Lathrobium) bosnicum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_caprai_d322_0	Lathrobium caprai	species	6P2Y9	Lathrobium (Lathrobium) caprai	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_molodovae_continuum_d391_0	Lathrobium molodovae	species	3SJH4	Lathrobium (Lathrobium) molodovae	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_simulacrum_d390_0	Lathrobium simulacrum	species	3SJKM	Lathrobium (Lathrobium) simulacrum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_brignolii_le007_0	Lathrobium brignolii	species	6P2XX	Lathrobium (Lathrobium) brignolii	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_distortum_d283_0	Lathrobium distortum	species	3SJWK	Lathrobium distortum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium distortum	4290502		0	0	no	yes
-l_andreinii_d369_0	Lathrobium andreinii	species	6P38Q	Lathrobium (Glyptomerus) andreinii	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Glyptomerus)	4290502		0	0	no	yes
-l_cavicola_le001_0	Lathrobium cavicola	species	6P38P	Lathrobium (Glyptomerus) cavicola	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Glyptomerus)	4290502		0	0	no	yes
-l_assingi_d362_0	Lathrobium assingi	species	3SJBY	Lathrobium (Lathrobium) assingi	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	4290502		0	0	no	yes
-l_cavicola_d317_0	Lathrobium cavicola	species	6P38P	Lathrobium (Glyptomerus) cavicola	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Glyptomerus)	4290502		0	0	no	yes
-l_horridum_d207_0	Lathrobium horridum	species	3SJZS	Lathrobium horridum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium horridum	4290502		0	0	no	yes
+l_exsertum_d265_0	Lathrobium exsertum	species	3SJX8	Lathrobium exsertum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium exsertum	bcdm		0	0	no	yes
+l_formidabile_d252_0	Lathrobium formidabile	species	3SJXR	Lathrobium (Lathrobium) formidabile	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_bosnicum_d340_0	Lathrobium bosnicum	species	3SJC8	Lathrobium (Lathrobium) bosnicum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_caprai_d322_0	Lathrobium caprai	species	6P2Y9	Lathrobium (Lathrobium) caprai	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_molodovae_continuum_d391_0	Lathrobium molodovae	species	3SJH4	Lathrobium (Lathrobium) molodovae	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_simulacrum_d390_0	Lathrobium simulacrum	species	3SJKM	Lathrobium (Lathrobium) simulacrum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_brignolii_le007_0	Lathrobium brignolii	species	6P2XX	Lathrobium (Lathrobium) brignolii	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_distortum_d283_0	Lathrobium distortum	species	3SJWK	Lathrobium distortum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium distortum	bcdm		0	0	no	yes
+l_andreinii_d369_0	Lathrobium andreinii	species	6P38Q	Lathrobium (Glyptomerus) andreinii	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Glyptomerus)	bcdm		0	0	no	yes
+l_cavicola_le001_0	Lathrobium cavicola	species	6P38P	Lathrobium (Glyptomerus) cavicola	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Glyptomerus)	bcdm		0	0	no	yes
+l_assingi_d362_0	Lathrobium assingi	species	3SJBY	Lathrobium (Lathrobium) assingi	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Lathrobium)	bcdm		0	0	no	yes
+l_cavicola_d317_0	Lathrobium cavicola	species	6P38P	Lathrobium (Glyptomerus) cavicola	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium (Glyptomerus)	bcdm		0	0	no	yes
+l_horridum_d207_0	Lathrobium horridum	species	3SJZS	Lathrobium horridum	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium horridum	bcdm		0	0	no	yes
 synl_lobrathiforme_d032_0		unparsed															no	no
-l_oregonum_d490_0	Lathrobium oregonum	species	3SK8C	Lathrobium oregonum	synonym	variant	low	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium oregonum	4290502		0	0	no	yes
+l_oregonum_d490_0	Lathrobium oregonum	species	3SK8C	Lathrobium oregonum	synonym	variant	low	Staphylinidae	Coleoptera	Insecta	Arthropoda	Lathrobium oregonum	bcdm		0	0	no	yes
 tetartopeus_sp_0	Tetartopeus	genus															no	no
 tetartopeus_0	Tetartopeus	genus															no	no
 notobium_0	Notobium	genus															no	no
 pseudolathra_0	Pseudolathra	genus															no	no
 lithocharis_0	Lithocharis	genus															no	no
-medon_dilutus_0	Medon dilutus	species	6R8DJ	Medon dilutus	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Medon dilutus			0	0	no	no
+medon_dilutus_0	Medon dilutus	species	6R8DJ	Medon dilutus	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Medon dilutus	bcdm	BOLD:AHD2086(1)	1	1	yes	no
 o_lapidicola_e430_0		unparsed															no	no
