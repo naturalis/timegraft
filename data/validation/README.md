@@ -2,7 +2,7 @@
 
 This directory holds the candidate trees that timegraft will be scored against (#132), and the record of why each one is independent of timegraft's own sources. It is the first deliverable of #24 (E0.1, epic #128) and feeds Gate 0 (#141).
 
-**State on 1 December 2026.** 54 candidates: 28 from two literature searches and 26 from a scan of the data repositories (see Repository scan). Freshness is checked by script and tiers are assigned. Seven dated trees are in `trees/`, their tips mapped (lower bounds), the calibrations of five compared with TimeTree, and the calibration and test sets approved and fixed in the Gate 0 file. Not yet done: the tree files of the other candidates, BIN mapping against a BOLD data package, and the calibrations of trees that do not deposit them. Fields marked `unverified` still need checking against the paper or the deposit.
+**State on 3 December 2026.** 54 candidates: 28 from two literature searches and 26 from a scan of the data repositories (see Repository scan). Freshness is checked by script and tiers are assigned. 28 dated trees are in `trees/`. The tips of 27 are mapped, with COI BINs from the BOLD data package `BOLD_Public.30-Oct-2026` and ITS species hypotheses from UNITE. The calibrations of 15 are compared with TimeTree, and the calibration and test sets are fixed in the Gate 0 file. Not yet done: the calibrations of trees that do not deposit them, keys for the coded tips of three trees, and the tree files of candidates without a usable deposit. Fields marked `unverified` still need checking against the paper or the deposit.
 
 ## Files
 
@@ -145,13 +145,13 @@ Under the original rule, the ITS test could only be scored at family depth and a
 
 ## Next steps
 
-1. **Rerun the BIN mapping against a BOLD data package** (`map_tips.py --bcdm`); the current COI rates are lower bounds from GBIF's subset of BOLD.
-2. **Calibrations from the papers** for the trees that do not deposit them (cand02, cand10, cand21, and every tree still to be downloaded), with the shared-fossil check that TimeTree cannot answer.
-3. **Download the trees of the repository scan** (most are on Dryad and Zenodo, so `fetch_trees.py` can fetch them), read their calibrations from the papers, and confirm what went into each dated matrix.
-4. **Get the remaining dated trees** of the first searches: publisher supplements by hand, author requests (cand07, cand11, cand15 and the trees without a deposit), or a rerun of the crinoid dating from its deposited inputs.
+1. **Calibrations from the papers** for the trees that do not deposit them (cand02, cand10, cand21, cand29, cand31, cand35, cand41, cand42, cand44, cand47, cand52), with the shared-fossil check that TimeTree cannot answer. Until then their independence records are incomplete and they do not count at Gate 0.
+2. **Check cand45's calibrations against the paper**: its deposited input tree and dated tree disagree at 6 of 9 calibrated nodes.
+3. **Keys for coded tips** from the papers' supplements: cand39 (scorpions, abbreviated genera), cand40 (Orthoptera, 1KITE codes) and the cand53 genome tree (JGI codes).
+4. **Get the remaining dated trees**: author requests for the candidates whose deposit has no dated tree (cand07, cand11, cand32, cand36, cand54), publisher supplements by hand for those without a deposit, or a rerun of the crinoid dating (cand15) from its deposited inputs.
 5. **Fill the unverified fields** from the papers' full texts, and add the vespid article's DOI once it is out.
 6. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them.
-7. **Search again** for the gaps above, above all Trichoptera, Ephemeroptera, peracarid crustaceans and Gastropoda.
+7. **Search again** for a third phylum at Gate 0 (molluscs, annelids, cnidarians or echinoderms with enough barcoded species), and for the other gaps: Trichoptera, Ephemeroptera, peracarid crustaceans and Gastropoda.
 
 ## Tree files
 
