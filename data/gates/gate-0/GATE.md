@@ -8,9 +8,9 @@ Whether phase 1 has delivered what phase 2 builds on: independent test trees fix
 
 ## Decision rule
 
-Gate 0 is not a single pass or fail. Each metric below either passes, or its stated consequence is applied and recorded in `REPORT.md`. The gate is **passed** when every metric has one or the other, and phase 2 then starts. The one exception is the last metric: until the pipeline fixes are merged, no whole-database build starts, whatever the other metrics say.
+Gate 0 is not a single pass or fail. Each *must* metric either passes, or its stated consequence is applied and recorded in `REPORT.md`. Metric 3 has no consequence to fall back on: the comparison has to be run and the framing chosen, whatever the comparison shows. Every *report* metric has to be recorded in `REPORT.md` as well. The gate is **passed** when all of this is done, and phase 2 then starts. The one exception is metric 6: until the pipeline fixes are merged, no whole-database build starts, whatever the other metrics say.
 
-*Report* metrics have no threshold; they are recorded because a later decision depends on them.
+*Report* metrics have no threshold, but they are not optional: they are recorded because a later decision depends on them.
 
 ## Metrics
 
@@ -20,7 +20,7 @@ Gate 0 is not a single pass or fail. Each metric below either passes, or its sta
 | 1b | The same, test set alone | none | | report | known: 3 orders in 2 phyla when declared |
 | 2a | Independent reference trees for ITS (#24): qualifying trees of tiers A and B | reported, however few | ITS is released without an accuracy claim | must | known: 1 when declared |
 | 2b | The same for tier P (fungal trees with ITS among several loci) | reported, however few | none | report | known: 0 when declared |
-| 3 | Polytomy comparison (#135) | reported, and the framing chosen (alpha PD, or grafting, intervals and beta diversity) | none: this is a declared outcome, not pass or fail | must | blind |
+| 3 | Polytomy comparison (#135) | reported, and the framing chosen (alpha PD, or grafting, intervals and beta diversity) | no fallback: the gate is not passed until the comparison is reported and the framing chosen, whatever the result | must | blind |
 | 4 | Case-study samples, CBMA and eDentity (#139) | agreed and documented | the case study moves to a later phase; the BOLD build does not wait | must | blind |
 | 5 | Rights and licences for released trees (#140) | permission, or the fallback chosen, by 31 January 2027 | switch to the fallback | must | blind |
 | 6 | Pipeline fixes: #136 (plausibility test and barcode cap), #137 (constants register), #138 (methods and numbers of the current pipeline) | all three merged | no whole-database build | must | blind |
