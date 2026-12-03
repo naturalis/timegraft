@@ -37,11 +37,11 @@ Hoplophanes_AcrotricheAusSA	Hoplophanes	genus															no	yes
 Hoplophanes_Leucopogon2AusWA	Hoplophanes	genus															no	yes
 genus13_MelaleucaAusSA		unparsed															no	yes
 genus9_GrevilleaAusNSW		unparsed															no	yes
-Nemophora_scopolii	Nemophora scopolii	species	B6ZM5	Nemophora scopolii	accepted	variant	high	Adelidae	Lepidoptera	Insecta	Arthropoda	Nemophora scopolii	7236091	BOLD:ABZ6417(80);BOLD:AAC1892(1)	2	81	yes	yes
-Ceromitia_iolampra	Ceromitia iolampra	species	T2GW	Ceromitia iolampra	accepted	variant	high	Adelidae	Lepidoptera	Insecta	Arthropoda	Ceromitia iolampra	1861053	BOLD:AAC8727(23)	1	23	yes	yes
-Nematopogon_adansoniella	Nematopogon adansoniella	species	4673H	Nematopogon adansoniella	accepted	variant	high	Adelidae	Lepidoptera	Insecta	Arthropoda	Nematopogon adansoniella	1861151	BOLD:AAV4673(29)	1	29	yes	yes
+Nemophora_scopolii	Nemophora scopolii	species	B6ZM5	Nemophora scopolii	accepted	variant	high	Adelidae	Lepidoptera	Insecta	Arthropoda	Nemophora scopolii	7236091	BOLD:ABZ6417(80);BOLD:AAC1892(1)	2	81	yes	no
+Ceromitia_iolampra	Ceromitia iolampra	species	T2GW	Ceromitia iolampra	accepted	variant	high	Adelidae	Lepidoptera	Insecta	Arthropoda	Ceromitia iolampra	1861053	BOLD:AAC8727(23)	1	23	yes	no
+Nematopogon_adansoniella	Nematopogon adansoniella	species	4673H	Nematopogon adansoniella	accepted	variant	high	Adelidae	Lepidoptera	Insecta	Arthropoda	Nematopogon adansoniella	1861151	BOLD:AAV4673(29)	1	29	yes	no
 Perthida_sp1_MH_05	Perthida	genus															no	yes
 Plesiozela_nielseni	Plesiozela nielseni	species	CBVRJ	Plesiozela nielseni	accepted	variant	high	Heliozelidae	Lepidoptera	Insecta	Arthropoda	Plesiozela nielseni	4684282	BOLD:ADY0444(1)	1	1	yes	yes
-Incurvaria_pectinea	Incurvaria pectinea	species	3PLK6	Incurvaria pectinea	accepted	variant	high	Incurvariidae	Lepidoptera	Insecta	Arthropoda	Incurvaria pectinea	1860657	BOLD:AAD1336(42)	1	42	yes	yes
+Incurvaria_pectinea	Incurvaria pectinea	species	3PLK6	Incurvaria pectinea	accepted	variant	high	Incurvariidae	Lepidoptera	Insecta	Arthropoda	Incurvaria pectinea	1860657	BOLD:AAD1336(42)	1	42	yes	no
 Tegeticula_yuccasella	Tegeticula yuccasella	species	554D7	Tegeticula yuccasella	accepted	variant	high	Prodoxidae	Lepidoptera	Insecta	Arthropoda	Tegeticula yuccasella	3256140	BOLD:AAA6527(59);BOLD:ABX6785(1)	2	60	yes	no
 Andesiana_sp1_SA16_25	Andesiana	genus															no	no

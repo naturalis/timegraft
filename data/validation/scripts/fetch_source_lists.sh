@@ -9,7 +9,10 @@ mkdir -p "$out"
 # Every study in OpenTree's phylesystem (stricter than the synthesis alone)
 curl -fsS -X POST https://api.opentreeoflife.org/v3/studies/find_studies \
   -H 'content-type: application/json' -d '{"verbose":true}' -o "$out/all_studies.json"
-# The studies behind the current synthesis, and its id and build date
+# The studies behind the current synthesis, and its id and build date. The API
+# serves only the current synthesis, so the version is checked below: the
+# checker's otol_synthesis_16_1 column must not silently describe another one.
+EXPECTED_SYNTH="${EXPECTED_SYNTH:-opentree16.1}"
 curl -fsS -X POST https://api.opentreeoflife.org/v3/tree_of_life/about \
   -H 'content-type: application/json' -d '{"include_source_list":true}' -o "$out/synth_about.json"
 # TimeTree's list of studies used
@@ -38,4 +41,6 @@ PY
 # only reached when every download and the parse succeeded
 python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); s=json.load(open(sys.argv[2])); assert d.get("matched_studies") and s.get("source_id_map"), "empty OpenTree list"' \
   "$out/all_studies.json" "$out/synth_about.json"
+python3 -I -c 'import json,sys; got=json.load(open(sys.argv[1])).get("synth_id"); sys.exit(0 if got == sys.argv[2] else f"OpenTree serves synthesis {got}, expected {sys.argv[2]}: the pipeline and check_fresh.py assume {sys.argv[2]}; update both before rerunning")' \
+  "$out/synth_about.json" "$EXPECTED_SYNTH"
 date -u +%Y-%m-%dT%H:%MZ > "$out/FETCHED"

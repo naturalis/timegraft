@@ -52,7 +52,7 @@ def main():
             art = ''  # a link to another deposit, not an article
         title = clean_title(d['title'])
         tkey = re.sub(r'\W', '', title.lower())[:60]
-        if art in known or tkey in known_titles:
+        if (art and art in known) or tkey in known_titles:  # known holds '' for candidates without a DOI
             continue
         key = art or tkey
         if key in seen:

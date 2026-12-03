@@ -241,7 +241,10 @@ INGROUP = {
     'cand43': ('clade', lambda r: r['col_family'] in NERIOIDEA),
     'cand44': ('clade', lambda r: r['col_family'] in BIBIONOMORPHA),
     'cand45': ('clade', lambda r: r['col_family'] == 'Sphingidae'),
-    'cand46': ('clade', lambda r: r['col_family'] == 'Heliozelidae'),
+    # not the clade rule: Plesiozela is sister to the other Heliozelidae, so their smallest clade takes in the
+    # Adelidae and Incurvaria outgroups; the study's seven outgroup tips (six genera) are listed instead
+    'cand46': lambda r: r['tip'].split('_')[0] not in {'Andesiana', 'Tegeticula', 'Incurvaria', 'Nemophora',
+                                                       'Ceromitia', 'Nematopogon'},
     'cand48': ('clade', lambda r: r['col_family'] == 'Lucanidae'),
     'cand50': ('clade', lambda r: r['col_family'] == 'Agamidae'),
     'cand52': ('clade', lambda r: r['col_phylum'] in FUNGAL_PHYLA),

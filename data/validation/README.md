@@ -223,7 +223,7 @@ What the scan showed:
 | cand43 Nerioidea | 30 | 2 | 0.07 | 11 |
 | cand44 Bibionomorpha | 32 | 22 | 0.69 | 14 |
 | cand45 Sphingidae | 310 | 272 | 0.88 | 164 |
-| cand46 Heliozelidae | 44 | 11 | 0.25 | 8 |
+| cand46 Heliozelidae | 40 | 7 | 0.17 | 8 |
 | cand47 Crematogastrini | 155 | 50 | 0.32 | 19 |
 | cand48 Lucanidae | 41 | 11 | 0.27 | 6 |
 | cand49 Cucujiformia | 134 | 70 | 0.52 | 34 |
@@ -231,7 +231,7 @@ What the scan showed:
 | cand52 Fungi, Lutzoni et al. (ITS) | 197 | 139 | 0.71 | 45 |
 | cand53 Agaricomycetes, FastDate sample (ITS) | 525 | 292 | 0.56 | 170 |
 
-Ingroups are defined in the script, per tree: by a test on each tip (the tiger beetles without the 13 ground beetle genera, `l_` tips for *Lathrobium*, the genera of Epeolini, Vespidae without the bee outgroups, Gobiiformes without their two outgroup orders, Alestidae without *Hepsetus*, cicadas by family), or as the smallest clade holding every tip COL places in the group (the fungi, and every other tree of the repository scan). cand47 has no ingroup rule yet, so all its tips count.
+Ingroups are defined in the script, per tree: by a test on each tip (the tiger beetles without the 13 ground beetle genera, `l_` tips for *Lathrobium*, the genera of Epeolini, Vespidae without the bee outgroups, Gobiiformes without their two outgroup orders, Alestidae without *Hepsetus*, cicadas by family), or as the smallest clade holding every tip COL places in the group (the fungi, and every other tree of the repository scan). For cand46 the clade rule would fail (*Plesiozela* is sister to the other Heliozelidae, so their smallest clade takes in the outgroups), and its seven outgroup tips are listed instead. cand47 has no ingroup rule yet, so all its tips count.
 
 Trees that cannot be mapped yet:
 
@@ -247,7 +247,7 @@ Several units per species are kept and counted (`units`, `n_units`): split BINs 
 
 ## Calibration overlap
 
-`scripts/calibration_overlap.py` takes each calibrated node of a tree, finds the split at that node in the dated tree, and asks TimeTree for the age of the same split. The two sides go to TimeTree as NCBI ids of their genera, or of their species when both sides fall in one genus, found through COL XR. A COL match whose lineage contradicts the tree (a spider genus *Meta* for a crinoid code `META`) is rejected. Calibrations are read from MCMCTree input trees (`B()`, `L()`, `U()` and the shorthand `'>0.28<3.2'`) or from BEAST XML priors (central 95%). Where an input tree shortens labels (`GEODE7708_Lib_...` for `GEODE7708_Libellulidae_...`), taxa are matched by their voucher.
+`scripts/calibration_overlap.py` takes each calibrated node of a tree, finds the split at that node in the dated tree, and asks TimeTree for the age of the same split. The two sides go to TimeTree as NCBI ids of their genera, or of their species when both sides fall in one genus, found through COL XR. A COL match whose lineage contradicts the tree (a spider genus *Meta* for a crinoid code `META`) is rejected. Calibrations are read from MCMCTree input trees (`B()`, `L()`, `U()` and the shorthand `'>0.28<3.2'`) or from BEAST XML priors (central 95%). Where an input tree shortens labels (`GEODE7708_Lib_...` for `GEODE7708_Libellulidae_...`), taxa are matched by their voucher. Where it labels the same specimens differently, an explicit key translates them: `trees/cand46/input_to_dated_tips.tsv`, built from the labels and checked by topology (the relabelled input tree and the dated tree are identical).
 
 Fifteen trees deposit their calibrations:
 
@@ -264,7 +264,7 @@ Fifteen trees deposit their calibrations:
 | cand40 Orthoptera | 10 | 10 | 1 | 0 | 0 |
 | cand43 Nerioidea | 7 | 0 | 2 | 0 | 0 |
 | cand45 Sphingidae | 9 | 9 | 9 | 9 | 1 |
-| cand46 Heliozelidae | 2 | 1 | 0 | 0 | 0 |
+| cand46 Heliozelidae | 2 | 1 | 1 | 0 | 0 |
 | cand48 Lucanidae | 6 | 6 | 2 | 2 | 0 |
 | cand49 Cucujiformia | 11 | 10 | 5 | 5 | 3 |
 | cand50 Agamidae | 11 | 6 | 9 | 6 | 4 |
@@ -273,7 +273,7 @@ A window counts as narrow when it is two-sided and its upper bound is at most tw
 
 What it shows:
 
-- **Little overlap.** Leaving out cand45 (below), TimeTree has an age for 62 of 139 calibrated nodes. 24 of those have a narrow window, and TimeTree falls inside 11 of them. At the other nodes, the calibrations put the reference ages where TimeTree does not, or only bound them from below.
+- **Little overlap.** Leaving out cand45 (below), TimeTree has an age for 63 of 139 calibrated nodes. 24 of those have a narrow window, and TimeTree falls inside 11 of them. At the other nodes, the calibrations put the reference ages where TimeTree does not, or only bound them from below.
 - **The nodes where they agree** are weak evidence, and #132 reports them apart, as Gate 0 requires: the goby root and *Paralates* node (cand16), the Alestidae root (cand17), three nodes of Cucujiformia (cand49), four in the Agamidae tree (cand50, one of them between its iguanian outgroups) and one of Odonata (cand33). They are the rows with `tt_in_window` = yes in a narrow window in `calibrations/`.
 - **Most of the new trees calibrate with fossil minimum ages.** cand30 (23 fossils), cand33, cand40 and cand43 have no narrow windows, or only one, so their ages are not pulled towards TimeTree's at the calibrated nodes.
 - **cand45 (hawkmoths) needs the paper.** At 6 of its 9 calibrated nodes the deposited dated tree lies outside the windows of the deposited input tree (an internal node at 41 Ma against a prior of 76 to 102.5 Ma). Either the input tree is not the one used, or the setup differs from how it reads. Its numbers are left out of the totals above.

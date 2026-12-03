@@ -119,7 +119,8 @@ CALIBRATED = {
     'cand45': dict(kind='mcmctree', calib='cand45/mcmctree_calibrated_tree.tre', unit=1,
                    dated='cand45/mcmctree_dated_tree.tre', dated_schema='nexus-utree', dated_unit=1),
     'cand46': dict(kind='mcmctree', calib='cand46/Nt_partitions_123.newick', unit=100,
-                   dated='cand46/mcmctree_nt123_125M.nex', dated_schema='nexus-utree', dated_unit=100),
+                   dated='cand46/mcmctree_nt123_125M.nex', dated_schema='nexus-utree', dated_unit=100,
+                   tip_key='cand46/input_to_dated_tips.tsv'),
     'cand48': dict(kind='mcmctree', calib='cand48/matrix50.mfp.uniform.nwk', unit=100,
                    dated='cand48/FigTree.uniform01.tre', dated_schema='nexus-utree', dated_unit=100),
     'cand49': dict(kind='mcmctree', calib='cand49/mcmc-input-cucujoidea-10.11.txt', unit=100,
@@ -333,6 +334,12 @@ def main():
         if spec['kind'] == 'mcmctree':
             cals = mcmctree_calibrations(base / 'trees' / spec['calib'], spec['unit'])
             topo = mcmctree_tree(base / 'trees' / spec['calib'])
+            if spec.get('tip_key'):
+                # input and dated trees label the same specimens differently: translate by an explicit key
+                with open(base / 'trees' / spec['tip_key']) as fh:
+                    key = {r['input_tree_tip']: r['dated_tree_tip'] for r in csv.DictReader(fh, delimiter='\t')}
+                for cal in cals:
+                    cal['taxa'] = [key.get(t, t) for t in cal['taxa']]
         else:
             cals = beast_calibrations(xml_dir / f'{cid}.xml')
             topo = None
