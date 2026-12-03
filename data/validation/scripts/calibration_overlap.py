@@ -97,6 +97,8 @@ LINEAGE_CHECK = {
     'cand29': {'family': {'Cicadidae'}},
     'cand44': {'order': {'Diptera'}},
     'cand39': {'class': {'Arachnida', 'Merostomata'}},
+    'cand10': {'order': {'Hymenoptera'}},
+    'cand31': {'order': {'Decapoda'}},
     'cand41': {'class': {'Insecta'}},
 }
 
@@ -149,6 +151,8 @@ CALIBRATED = {
     # genome-scale chronogram; tips are JGI genome codes, named through trees/cand53/tip_key.tsv (#176)
     'cand53': dict(kind='mcmctree', calib='cand53/Genome_MolClock_mcmctree_input_tree.tree', unit=100,
                    dated='cand53/Genome_MolClock_mcmctree_FigTree.tre', dated_schema='nexus-utree', dated_unit=100),
+    'cand10': dict(kind='paper', dated='cand10/Figtree_run1.tre', dated_schema='nexus-utree', dated_unit=100),
+    'cand31': dict(kind='paper', dated='cand31/BI_reduced90.tre', dated_schema='nexus', dated_unit=1),
     'cand42': dict(kind='paper', dated='cand42/dating_analyses_1.tre', dated_schema='nexus-utree', dated_unit=100),
 }
 

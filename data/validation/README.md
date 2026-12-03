@@ -4,7 +4,7 @@ This directory holds the candidate trees that timegraft will be scored against (
 
 **State on 3 December 2026.** 54 candidates: 28 from two literature searches and 26 from a scan of the data repositories (see Repository scan). Freshness is checked by script and tiers are assigned. 28 dated trees are in `trees/`. The tips of 27 are mapped, with COI BINs from the BOLD data package `BOLD_Public.30-Oct-2026` and ITS species hypotheses from UNITE. The calibrations of 15 are compared with TimeTree, and the calibration and test sets are fixed in the Gate 0 file. Not yet done: the calibrations of trees that do not deposit them, and the tree files of candidates without a usable deposit. Fields marked `unverified` still need checking against the paper or the deposit.
 
-**Update, 3 December 2026 (#176).** Calibrations are now recorded and checked against TimeTree for 23 trees, nine of them new: from the papers' supplements (cand21, cand52, cand42, cand39), the articles (cand35) and deposited input files (cand29, cand41, cand44, cand53). cand45 is tier C and dropped from the calibration set: secondary calibrations only. Still open: cand02, cand10, cand31 and cand47, whose calibrations are only in articles this pass could not read (Wiley, OUP, Royal Society). The Gate 0 count is in Gate 0 count below.
+**Update, 3 December 2026 (#176).** Calibrations are now recorded and checked against TimeTree for 25 trees, eleven of them new: from the papers and their supplements (cand10, cand21, cand31, cand35, cand39, cand42, cand52) and from deposited input files (cand29, cand41, cand44, cand53). cand45 is tier C and dropped from the calibration set: secondary calibrations only. Still open: cand02 and cand47, whose calibration tables are in online supplements this session could not reach (figshare file storage; OUP). The Gate 0 count is in Gate 0 count below.
 
 ## Files
 
@@ -70,7 +70,7 @@ Freshness is "absent" from both lists for every tree below unless stated. "Calib
 | cand07 | Ephydroidea (Diptera) | up to 1,606 nuclear genes | 4 nodes from 3 fossils | 33 tips |
 | cand08 | Epeolini (Apidae) | UCEs | unverified | Within-genus test |
 | cand09 | Megachilini (Megachilidae) | UCEs | unverified | |
-| cand10 | Vespidae | nuclear orthologs and UCEs | 6 nodes and the root (leave-one-out runs); details in the article only | Chronograms on Dryad; article published 30 September 2026 (doi:10.1111/syen.70071) |
+| cand10 | Vespidae | USCO amino acids (dated); UCEs for topology only | 6 fossils (uniform, narrow) on genus crowns; secondary root 155 to 169 Ma | Chronograms on Dryad; article published 30 September 2026 (doi:10.1111/syen.70071) |
 | cand11 | Saturniidae (Lepidoptera) | UCEs | unverified | All genera; preprint since 2022, also absent from both lists |
 | cand12 | Euophryini (Salticidae) | UCEs | salticid fossils | 300 tips |
 | cand13 | Miturgidae, Systariidae (Araneae) | UCEs | unverified | |
@@ -81,7 +81,7 @@ Freshness is "absent" from both lists for every tree below unless stated. "Calib
 | cand22 | Systellognatha (Plecoptera) | nuclear genomes and transcriptomes | unverified | Dating not confirmed |
 | cand29 | Cicadidae (Hemiptera) | 490 AHE loci (50 dated); mitogenomes only for ML trees | fossil tips under FBD (16 on the backbone), origin and crown priors per subfamily run | Preprint; priors from the BEAST 2 inputs on Zenodo |
 | cand30 | Paraneoptera (Hemiptera, Thysanoptera, Psocodea) | 2,395 nuclear genes from transcriptomes | 23 fossils | Tier A; deep nodes only; in the phylesystem (ot_2611), not in 16.1 |
-| cand31 | Atyidae: Caridella group (Decapoda) | genome-scale data | unverified | In the phylesystem (ot_3238), not in 16.1 |
+| cand31 | Atyidae: Caridella group (Decapoda) | exon capture, 1,334 nuclear genes | one fossil (*Delclosia*) on the root | In the phylesystem (ot_3238), not in 16.1; ingroup ages rest on rates |
 | cand32 | Cypridinidae (Ostracoda) | transcriptomes | unverified | |
 | cand33 | Odonata | target enrichment, c. 940 loci | fossils, in the deposited MCMCTree input | All families, 67% of genera; in the phylesystem (ot_3289) |
 | cand34 | *Orthetrum* (Libellulidae) | AHE | secondary only, from cand33 | Tier C: calibrated on a test tree's ages; dropped from the calibration set |
@@ -151,10 +151,10 @@ Under the original rule, the ITS test could only be scored at family depth and a
 
 State after #176 (3 December 2026); the tasks of that issue, in order of their effect on Gate 0.
 
-1. **Calibrations still only in articles** this session could not read: cand02 (Proc R Soc B), cand10 (Systematic Entomology), cand31 (Systematic Biology) and cand47 (Insect Systematics and Diversity, Supplementary Table 2). cand31 adds Decapoda, the only order waiting on an incomplete record. Done on 3 December 2026: cand21, cand29, cand35, cand39, cand41, cand42, cand44, cand52 and the cand53 genome tree.
+1. **Calibration tables still only in online supplements** this session could not reach: cand02 (supplementary appendix on figshare, 10.6084/m9.figshare.c.8552390) and cand47 (Supplementary Table 2, Insect Systematics and Diversity). Neither adds an order. Done on 3 December 2026: cand10, cand21, cand29, cand31, cand35, cand39, cand41, cand42, cand44, cand52 and the cand53 genome tree (cand10 and cand31 from the PDFs).
 2. **cand45: done.** Dropped, see the Gate 0 file and `trees/cand45/SOURCE.md`.
-3. **Get the remaining dated trees**: author requests for the candidates whose deposit has no dated tree (cand07, cand11, cand32, cand36, cand54), publisher supplements by hand for those without a deposit, or a rerun of the crinoid dating (cand15) from its deposited inputs. None of these has been made yet; each request is recorded here with its date when it is sent.
-4. **Fill the unverified fields** from the papers' full texts. No row of a tree that counts at Gate 0 has one left; 30 rows of trees that do not yet count still do.
+3. **Remaining dated trees**: authors are not asked (decision of 3 December 2026), so candidates whose deposit has no dated tree (cand07, cand11, cand32, cand36, cand54) stay unavailable unless a tree turns up in a publisher supplement. A rerun of the crinoid dating (cand15) from its deposited inputs remains possible.
+4. **Fill the unverified fields** from the papers' full texts. No row of a tree that counts at Gate 0 has one left; 16 rows of trees that do not count still do.
 5. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them. None of the three has a dated tree in hand.
 6. **Search again** for a third phylum at Gate 0 (molluscs, annelids, cnidarians or echinoderms with enough barcoded species), and for the other gaps: Trichoptera, Ephemeroptera, peracarid crustaceans and Gastropoda. Not started; without it metric 1a fails its phylum condition.
 
@@ -257,7 +257,7 @@ Several units per species are kept and counted (`units`, `n_units`): split BINs 
 
 `scripts/calibration_overlap.py` takes each calibrated node of a tree, finds the split at that node in the dated tree, and asks TimeTree for the age of the same split. The two sides go to TimeTree as NCBI ids of their genera, or of their species when both sides fall in one genus, found through COL XR. A COL match whose lineage contradicts the tree (a spider genus *Meta* for a crinoid code `META`) is rejected. Calibrations are read from MCMCTree input trees (`B()`, `L()`, `U()` and the shorthand `'>0.28<3.2'`) or from BEAST XML priors (central 95%). Where an input tree shortens labels (`GEODE7708_Lib_...` for `GEODE7708_Libellulidae_...`), taxa are matched by their voucher. Where it labels the same specimens differently, an explicit key translates them: `trees/cand46/input_to_dated_tips.tsv`, built from the labels and checked by topology (the relabelled input tree and the dated tree are identical).
 
-Twenty-three trees have their calibrations recorded (cand45 aside): fourteen in deposited input files read directly, cand44 and cand53 from their MCMCTree inputs since #176, and seven more through `trees/<id>/calibrations.tsv`, a table transcribed from the paper or from a deposited input file the script cannot read (BEAST 1, FBD runs), with the node given by tips or by a COL clade from the tree's tip mapping. Skew-t and skew-normal priors (`ST()`, `SN()`) are summarised by simulation.
+Twenty-five trees have their calibrations recorded (cand45 aside): fourteen in deposited input files read directly, cand44 and cand53 from their MCMCTree inputs since #176, and nine more through `trees/<id>/calibrations.tsv`, a table transcribed from the paper or from a deposited input file the script cannot read (BEAST 1, FBD runs), with the node given by tips or by a COL clade from the tree's tip mapping. Skew-t and skew-normal priors (`ST()`, `SN()`) are summarised by simulation.
 
 | Tree | Calibrated nodes | Two-sided windows | TimeTree dates the split | of which in a narrow window | TimeTree inside a narrow window |
 | --- | --- | --- | --- | --- | --- |
@@ -285,22 +285,24 @@ Twenty-three trees have their calibrations recorded (cand45 aside): fourteen in 
 | cand44 Bibionomorpha | 5 | 5 | 5 | 4 | 2 |
 | cand52 Fungi, Lutzoni et al. | 14 | 0 | 9 | 0 | 0 |
 | cand53 Agaricomycetes, genome tree | 9 | 9 | 6 | 5 | 4 |
+| cand10 Vespidae | 7 | 7 | 1 | 1 | 0 |
+| cand31 Atyidae | 1 | 1 | 0 | 0 | 0 |
 
 A window counts as narrow when it is two-sided and its upper bound is at most twice its lower bound. Only there can a calibration impose an age close to TimeTree's; a minimum age, or a range up to the root maximum, only keeps a node older than its fossil.
 
 What it shows:
 
-- **Little overlap.** Leaving out cand45 (below), TimeTree has an age for 131 of 228 calibrated nodes. 41 of those have a narrow window, and TimeTree falls inside 20 of them. Before #176 the counts were 71 of 139, 27 and 12. At the other nodes, the calibrations put the reference ages where TimeTree does not, or only bound them from below.
+- **Little overlap.** Leaving out cand45 (below), TimeTree has an age for 132 of 236 calibrated nodes. 42 of those have a narrow window, and TimeTree falls inside 20 of them. Before #176 the counts were 71 of 139, 27 and 12. At the other nodes, the calibrations put the reference ages where TimeTree does not, or only bound them from below.
 - **The nodes where they agree** are weak evidence, and #132 reports them apart, as Gate 0 requires: the goby root and *Paralates* node (cand16), the Alestidae root (cand17), three nodes of Cucujiformia (cand49), four in the Agamidae tree (cand50, one of them between its iguanian outgroups) one of Odonata (cand33) and the crown of Orthoptera (cand40). They are the rows with `tt_in_window` = yes in a narrow window in `calibrations/`.
 - **Most of the new trees calibrate with fossil minimum ages.** cand30 (23 fossils), cand33 and cand43 have no narrow windows, or only one, so their ages are not pulled towards TimeTree's at the calibrated nodes.
 - **cand45 (hawkmoths) is dropped.** At 6 of its 9 calibrated nodes the deposited dated tree lies outside the windows of the deposited input tree (an internal node at 41 Ma against a prior of 76 to 102.5 Ma), and the input repeats five windows, so it cannot be the tree that was run. The deposit's README calls them secondary calibrations, which makes the tree tier C on that ground alone. Its numbers are left out of the totals above.
 - **What it cannot show** is a shared fossil: TimeTree does not report which fossils its studies used. That part of the independence criterion stays with the papers.
 
-Not checked: cand02, cand10, cand31 and cand47, whose calibrations are only in the articles, and cand38, whose fossils are tips under the fossilized birth-death prior, with no node calibrations to compare. In cand29 the fossils are tips too; only its origin and crown priors are compared, and TimeTree dates none of those splits.
+Not checked: cand02 and cand47, whose calibration tables are only in online supplements this session could not reach, and cand38, whose fossils are tips under the fossilized birth-death prior, with no node calibrations to compare. In cand29 the fossils are tips too; only its origin and crown priors are compared, and TimeTree dates none of those splits.
 
-**New trees (#176), what stands out.** cand42 (Mantodea) calibrates only outgroup nodes, so its mantis ages rest on rates, not on any calibration. cand41's deposited BEAST file places two fossils on other nodes than the article's Table 1; the file is what was run and is recorded. cand52 and cand21 cannot place every node from the text: Lutzoni et al. moved three fossils to "the next deeper well-supported node" without naming it, and their chytrid calibration falls on a node that also holds the Dikarya. cand53's genome tree has hard bounds, most with an upper limit twice the lower: five of the six nodes TimeTree dates have a narrow window, and TimeTree falls inside four of them, which is weak evidence at those nodes.
+**New trees (#176), what stands out.** cand42 (Mantodea) calibrates only outgroup nodes, so its mantis ages rest on rates, not on any calibration; the same holds within the Caridella group for cand31 (one fossil, on the root) and for the tiger beetles of cand02 (no fossil within crown Cicindelidae). cand10 is the opposite: six narrow uniform windows fix its genus crowns, and the dated tree puts each inside its window, which confirms where they sit. cand41's deposited BEAST file places two fossils on other nodes than the article's Table 1; the file is what was run and is recorded. cand52 and cand21 cannot place every node from the text: Lutzoni et al. moved three fossils to "the next deeper well-supported node" without naming it, and their chytrid calibration falls on a node that also holds the Dikarya. cand53's genome tree has hard bounds, most with an upper limit twice the lower: five of the six nodes TimeTree dates have a narrow window, and TimeTree falls inside four of them, which is weak evidence at those nodes.
 
-**Shared fossils, checked by hand.** TimeTree reports no fossils, so the check is against the studies on its list. Floudas et al. 2012 (on the list) calibrated with *Archaeomarasmius leggetti*, *Quatsinoporites cranhamii* and *Paleopyrenomycites devonicus*; cand21 (calibrations 9, 13, 14) and cand52 (nodes B, H, J) use the same three, and so probably does the cand53 genome tree (fossils named in the article, not checked). All three are minimum ages, so they keep a node older than the fossil without pulling it to TimeTree's age. Ward et al. 2015 (on the list) is the source of cand47's seven calibrations, and Kawahara et al. 2019 (on the list) is a likely source of cand45's secondary ages; neither tree counts now. For the other new trees no shared fossil was found among the studies on the list, which is not proof that there is none.
+**Shared fossils, checked by hand.** TimeTree reports no fossils, so the check is against the studies on its list. Floudas et al. 2012 (on the list) calibrated with *Archaeomarasmius leggetti*, *Quatsinoporites cranhamii* and *Paleopyrenomycites devonicus*; cand21 (calibrations 9, 13, 14) and cand52 (nodes B, H, J) use the same three, and so probably does the cand53 genome tree (fossils named in the article, not checked). All three are minimum ages, so they keep a node older than the fossil without pulling it to TimeTree's age. Ward et al. 2015 (on the list) is the source of cand47's seven calibrations, cand10's root is a secondary age after Perrard et al. 2017 (not on the list; TimeTree's age falls outside the window), and Kawahara et al. 2019 (on the list) is a likely source of cand45's secondary ages; neither tree counts now. For the other new trees no shared fossil was found among the studies on the list, which is not proof that there is none.
 
 ## Calibration and test sets
 
@@ -335,11 +337,12 @@ Within Insecta, which already has trees in both sets, the rules say nothing abou
 Recounted on 3 December 2026 (#176) with `scripts/gate0_metric1.py`, which applies the conditions of the Gate 0 file to the records here: tier A or B, tree in hand, independence record complete (a calibration check run, or its absence explained), not dropped, and at least 20 BIN-mapped ingroup tips per order.
 
 ```
-Metric 1a (calibration and test sets): 12 orders in 2 phyla
+Metric 1a (calibration and test sets): 13 orders in 2 phyla
   Arthropoda	Coleoptera	cand03 (33 tips, test), cand49 (78 tips, calibration)
+  Arthropoda	Decapoda	cand31 (50 tips, test)
   Arthropoda	Diptera	cand44 (24 tips, test)
   Arthropoda	Hemiptera	cand29 (57 tips, test), cand30 (76 tips, test)
-  Arthropoda	Hymenoptera	cand08 (57 tips, test)
+  Arthropoda	Hymenoptera	cand08 (57 tips, test), cand10 (54 tips, calibration)
   Arthropoda	Mantodea	cand42 (21 tips, test)
   Arthropoda	Odonata	cand33 (271 tips, test)
   Arthropoda	Orthoptera	cand40 (28 tips, test)
@@ -348,15 +351,14 @@ Metric 1a (calibration and test sets): 12 orders in 2 phyla
   Chordata	Characiformes	cand17 (28 tips, calibration)
   Chordata	Gobiiformes	cand16 (181 tips, test)
   Chordata	Squamata	cand50 (24 tips, test)
-Metric 1b (test set alone): 11 orders in 2 phyla
-Waiting on an incomplete record (orders not yet counted): 1
-  Arthropoda	Decapoda	cand31 (50 tips)
+Metric 1b (test set alone): 12 orders in 2 phyla
+Waiting on an incomplete record (orders not yet counted): 0
 Metric 2a: 3 qualifying of 3 in hand: cand21, cand52, cand53
 Metric 2b: 0 qualifying of 0 in hand: 
 ```
 
-- **Metric 1a fails its phylum condition**: 12 orders, at least 10, but in 2 phyla, not 3. The count of 14 orders before #176 was an upper bound; Decapoda waits on cand31's calibrations, and Lepidoptera is lost with cand45. The nearest third phylum is still Echinodermata (cand37, 12 mapped tips per order). If no third phylum is found, the consequence in the Gate 0 file applies: the accuracy claim is narrowed to the orders of the test set.
-- **Metric 1b**: 11 orders in 2 phyla.
+- **Metric 1a fails its phylum condition**: 13 orders, at least 10, but in 2 phyla, not 3. The count of 14 orders before #176 was an upper bound; Lepidoptera is lost with cand45, and Decapoda now counts through cand31. The nearest third phylum is still Echinodermata (cand37, 12 mapped tips per order). If no third phylum is found, the consequence in the Gate 0 file applies: the accuracy claim is narrowed to the orders of the test set.
+- **Metric 1b**: 12 orders in 2 phyla.
 - **Metric 2a**: three ITS trees qualify (cand21, cand52 and the cand53 genome tree). cand52 stays tier B on the reading that 126 bp of 5.8S without ITS1 or ITS2 is not ITS in the dated matrix.
 - **Metric 2b**: no tier P tree is in hand.
 

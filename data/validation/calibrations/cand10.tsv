@@ -1,0 +1,8 @@
+calibration	prior	window_kind	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
+node1	uniform 23.04 to 27.3	two-sided	23.04	27.30	24.65	3	Vespa	Vespa	species								fossil: Vespa cordifera (Rott, Germany); TimeTree has no age for this split
+node2	uniform 59.24 to 61.66	two-sided	59.24	61.66	60.30	5	Polistes	Polistes	species								fossil: Polistes vergnei (Menat, France); TimeTree has no age for this split
+node3	uniform 59.24 to 61.66	two-sided	59.24	61.66	60.35	3	Ancistrocerus	Ancistrocerus	species								fossil: Ancistrocerus eocenicus (Menat); no NCBI ids for one side of the node
+node4	uniform 89.8 to 93.9	two-sided	89.80	93.90	91.61	3	Symmorphus	Symmorphus	species								fossil: Symmorphus senex (New Jersey amber); TimeTree has no age for this split
+node5	uniform 59.24 to 61.66	two-sided	59.24	61.66	60.32	3	Eumenes	Eumenes	species								fossil: Eumenes projaponica (Menat); TimeTree has no age for this split
+node6	uniform 59.24 to 61.66	two-sided	59.24	61.66	60.35	2	Odynerus	Odynerus	species								fossil: Odynerus manevali (Menat); TimeTree has no age for this split
+root	155 to 169	two-sided	155.00	169.00	167.31	85	Alastor;Allodynerus;Allorhynchium;Ancistrocerus;Antepipona;Anterhynchium;Antodynerus;Apodynerus;Celonites;Chlorodynerus;	Andrena;Apis;Megachile	genus	153.63	139.4121	167.8409	11	11	no	13.68	secondary: Aculeata root age after Perrard et al. 2017

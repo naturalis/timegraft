@@ -1,0 +1,2 @@
+calibration	node	taxa	clade	tree	kind	fossil	prior	low	high	source
+Delclosia_root	root				fossil	Delclosia (Lower Cretaceous, pre-Barremian), placed as a stem atyid	LogNormal(M=4.5, S=0.7, offset=127.0, mean in real space) on the root (Atyidae vs Xiphocarididae)	127.89	140.89	Bernardes et al. 2026, Methods (the only calibration); birth rate prior Normal(0.05, 0.004); Optimized Relaxed Clock

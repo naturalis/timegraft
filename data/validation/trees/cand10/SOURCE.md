@@ -34,3 +34,7 @@ Not committed: the alignments, undated ML and ASTRAL trees, and concordance fact
 - The name table writes codes without zero padding (`G1`), the trees with it (`G01`); normalise before matching.
 - The seven sensitivity runs show how far ages move with each calibration left out, which is the spread to expect when timegraft's own calibrations differ.
 - The four bee outgroups must be pruned: `G63` *Andrena bicolor*, `G64` *Apis mellifera*, `G65` *Andrena camellia* and `G66` *Megachile ligniseca* (Andrenidae, Apidae, Megachilidae). Match on the codes the tree contains rather than assuming a contiguous range.
+
+## Calibrations
+
+`calibrations.tsv` transcribes the calibrations from the article (PDF supplied on 3 December 2026). The comparison with TimeTree is in `../../calibrations/cand10.tsv`.
