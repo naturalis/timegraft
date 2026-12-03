@@ -283,10 +283,12 @@ TREES = {
                    kingdom='Animalia', context={'class': 'Clitellata'}, parse=strict),
     'cand37': dict(tree='cand37/Ophiojura_79taxa_BEAST_MCCtree.tre', schema='nexus', marker='COI',
                    kingdom='Animalia', context={'class': 'Ophiuroidea'}, parse=strict),
+    # tips abbreviate the names ('Sboyerae'); key from the article's Table S1 (Dryad version 2), see SOURCE.md
     'cand39': dict(tree='cand39/mcmc_correlated.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
-                   context={'class': 'Arachnida'}, parse=strict),
+                   context={'class': 'Arachnida'}, parse=coded('cand39/tip_key.tsv', 0, 1)),
+    # 51 of 60 tips are 1KITE library identifiers; key from the article's Supplementary Data 1, see SOURCE.md
     'cand40': dict(tree='cand40/FigTree_C80_run1.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
-                   context={'class': 'Insecta'}, parse=strict),
+                   context={'class': 'Insecta'}, parse=coded('cand40/tip_key.tsv', 0, 1)),
     'cand41': dict(tree='cand41/Phas_beast.61.all.me.reduced.tre', schema='nexus', marker='COI', kingdom='Animalia',
                    context={'class': 'Insecta'}, parse=strict),
     'cand42': dict(tree='cand42/dating_analyses_1.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
@@ -309,8 +311,10 @@ TREES = {
                    kingdom='Animalia', context={'order': 'Squamata'}, parse=strict),
     'cand52': dict(tree='cand52/Lutzoni_fungi_timetree.nex', schema='nexus', marker='ITS', kingdom='Fungi',
                    context={}, parse=strict),
-    'cand53': dict(tree='cand53/fb_8.chain_sample.chronogram', schema='newick', marker='ITS', kingdom='Fungi',
-                   context={'class': 'Agaricomycetes'}, parse=strict),
+    # the genome-scale chronogram, the tree to score: JGI genome codes ('Copmar1'), key from the article's
+    # Supplementary Table 1 and Methods, see SOURCE.md
+    'cand53': dict(tree='cand53/Genome_MolClock_mcmctree_FigTree.tre', schema='nexus-utree', marker='ITS',
+                   kingdom='Fungi', context={'class': 'Agaricomycetes'}, parse=coded('cand53/tip_key.tsv', 0, 1)),
 }
 
 COLUMNS = ('tip', 'name', 'name_rank', 'col_id', 'col_name', 'col_status', 'col_match_type', 'col_confidence',

@@ -1,61 +1,61 @@
 tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
-INSjdsTBNRAAPEI_89		unparsed															no	no
-INSjdsTAQRAAPEI_46		unparsed															no	no
-INShauTALRAAPEI_93		unparsed															no	no
-INShauTAARAAPEI_90		unparsed															no	no
-INSfrgTAARAAPEI_19		unparsed															no	no
-INSbusTBMRAAPEI_78		unparsed															no	no
-INSfrgTAZRAAPEI_46		unparsed															no	no
-INSfrgTAORAAPEI_33		unparsed															no	no
-INSfrgTBBRAAPEI_56		unparsed															no	no
-INSnfrTBKRAAPEI_9		unparsed															no	no
-INSjdsTAXRAAPEI_41		unparsed															no	no
-INSfrgTAXRABPEI_44		unparsed															no	no
-INSerlTBZRAAPEI_17		unparsed															no	no
-INSeqtTDKRAAPEI_93		unparsed															no	no
-INSnfrTBIRAAPEI_95		unparsed															no	no
-INSerlTAMRAAPEI_90		unparsed															no	no
-INShkeTBMRAAPEI_94		unparsed															no	no
-INSeqtTDARAAPEI_56		unparsed															no	no
-INSnfrTBQRAAPEI_16		unparsed															no	no
-RINSwvkTBARABPEI_75		unparsed															no	no
-INSerlTBURAAPEI_118		unparsed															no	no
-INSeqtTCQRAAPEI_35		unparsed															no	no
-INSjdsTAERAAPEI_30		unparsed															no	no
-INSerlTAURABPEI_17		unparsed															no	no
-RINSinlTCHRAAPEI_75		unparsed															no	no
-INSerlTBDRAAPEI_34		unparsed															no	no
-INSjdsTAZRAAPEI_44		unparsed															no	no
-INSlupTACRAAPEI_39		unparsed															no	no
-INShauTANRAAPEI_95		unparsed															no	no
-INSlupTABRAAPEI_37		unparsed															no	no
-INStmbTBCRBAPEI_33		unparsed															no	no
-RINSinlTBZRAAPEI_44		unparsed															no	no
-INSlupTADRAAPEI_41		unparsed															no	no
-INShkeTCPRAAPEI_56		unparsed															no	no
+INSjdsTBNRAAPEI_89	Forficula auricularia	species	6JGYS	Forficula auricularia	accepted	variant	high	Forficulidae	Dermaptera	Insecta	Arthropoda	Forficula auricularia	bcdm	BOLD:AAG9897(129);BOLD:AAE0456(48);BOLD:ACD4765(8);BOLD:AEK6060(1);BOLD:AGD8678(1)	5	187	yes	no
+INSjdsTAQRAAPEI_46	Zorotypus caudelli	species	8N2YG	Zorotypus (Zorotypus) caudelli	synonym	variant	medium	Spiralizoridae	Zoraptera	Insecta	Arthropoda	Zorotypus (Zorotypus)	bcdm		0	0	no	no
+INShauTALRAAPEI_93	Perla marginata	species	4F6BH	Perla marginata	accepted	variant	high	Perlidae	Plecoptera	Insecta	Arthropoda	Perla marginata	bcdm	BOLD:AAL2357(88);BOLD:AAL2358(23)	2	111	yes	no
+INShauTAARAAPEI_90	Mantis religiosa	species	3XWJS	Mantis religiosa	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Mantis religiosa	bcdm	BOLD:AAF4833(80)	1	80	yes	no
+INSfrgTAARAAPEI_19	Periplaneta americana	species	4F34V	Periplaneta americana	accepted	variant	high	Blattidae	Blattodea	Insecta	Arthropoda	Periplaneta americana	bcdm	BOLD:ABX6270(631);BOLD:AAB8495(341);BOLD:AAY8739(74)	3	1046	yes	no
+INSbusTBMRAAPEI_78	Prorhinotermes simplex	species	6W9HD	Prorhinotermes simplex	accepted	variant	high	Psammotermitidae	Blattodea	Insecta	Arthropoda	Prorhinotermes simplex	bcdm		0	0	no	no
+INSfrgTAZRAAPEI_46	Aposthonia japonica	species	8N8HZ	Aposthonia japonica	accepted	variant	high	Oligotomidae	Embioptera	Insecta	Arthropoda	Aposthonia japonica	bcdm	BOLD:ACI0179(1)	1	1	yes	no
+INSfrgTAORAAPEI_33	Peruphasma schultei	species	6V6Z3	Peruphasma schultei	accepted	variant	high	Pseudophasmatidae	Phasmida	Insecta	Arthropoda	Peruphasma schultei	bcdm	BOLD:AGK5783(1)	1	1	yes	no
+INSfrgTBBRAAPEI_56	Tanzaniophasma	genus															no	no
+INSnfrTBKRAAPEI_9	Grylloblatta bifratrilecta	species	3HG2F	Grylloblatta bifratrilecta	accepted	variant	high	Grylloblattidae	Notoptera	Insecta	Arthropoda	Grylloblatta bifratrilecta	bcdm		0	0	no	no
+INSjdsTAXRAAPEI_41	Myrmecophilus	genus															no	yes
+INSfrgTAXRABPEI_44	Gryllotalpa	genus															no	yes
+INSerlTBZRAAPEI_17	Acheta domesticus	species	96XX	Acheta domesticus	accepted	variant	high	Gryllidae	Orthoptera	Insecta	Arthropoda	Acheta domesticus	bcdm	BOLD:AAJ7534(164);BOLD:AAP6118(2);BOLD:ABX2563(1)	3	167	yes	yes
+INSeqtTDKRAAPEI_93	Phaeophilacris bredoides	species	76W3J	Phaeophilacris (Speluncacris) bredoides	accepted	variant	high	Phalangopsidae	Orthoptera	Insecta	Arthropoda	Phaeophilacris (Speluncacris)	bcdm		0	0	no	yes
+INSnfrTBIRAAPEI_95	Ceuthophilus	genus															no	yes
+INSerlTAMRAAPEI_90	Neonetus	genus															no	yes
+INShkeTBMRAAPEI_94	Tachycines asynamorus	species	54C9Z	Tachycines (Tachycines) asynamorus	accepted	variant	high	Rhaphidophoridae	Orthoptera	Insecta	Arthropoda	Tachycines (Tachycines)	bcdm	BOLD:ACR7785(8);BOLD:AHS4451(1)	2	9	yes	yes
+INSeqtTDARAAPEI_56	Comicus calcaris	species	XF29	Comicus calcaris	accepted	variant	high	Schizodactylidae	Orthoptera	Insecta	Arthropoda	Comicus calcaris	bcdm		0	0	no	yes
+INSnfrTBQRAAPEI_16	Cyphoderris	genus															no	yes
+RINSwvkTBARABPEI_75	Phaneroptera falcata	species	4FT4Z	Phaneroptera falcata	accepted	variant	high	Tettigoniidae	Orthoptera	Insecta	Arthropoda	Phaneroptera falcata	bcdm	BOLD:AAL2811(55);BOLD:ACD7324(10);BOLD:AAL2812(1)	3	66	yes	yes
+INSerlTBURAAPEI_118	Mecopoda elongata	species	3YLPY	Mecopoda elongata	accepted	variant	high	Tettigoniidae	Orthoptera	Insecta	Arthropoda	Mecopoda elongata	bcdm	BOLD:AAF0977(36);BOLD:ACD7057(1);BOLD:AFS9511(1)	3	38	yes	yes
+INSeqtTCQRAAPEI_35	Nippancistroger testaceus	species	6RZH3	Nippancistroger testaceus	accepted	variant	high	Gryllacrididae	Orthoptera	Insecta	Arthropoda	Nippancistroger testaceus	bcdm	BOLD:AGK6913(1)	1	1	yes	yes
+INSjdsTAERAAPEI_30	Stenopelmatus	genus															no	yes
+INSerlTAURABPEI_17	Hemiandrus	genus															no	yes
+RINSinlTCHRAAPEI_75	Anostostoma australasiae	species	66WCD	Anostostoma australasiae	accepted	variant	high	Anostostomatidae	Orthoptera	Insecta	Arthropoda	Anostostoma australasiae	bcdm		0	0	no	yes
+INSerlTBDRAAPEI_34	Hemideina thoracica	species	3KNHF	Hemideina thoracica	accepted	variant	high	Anostostomatidae	Orthoptera	Insecta	Arthropoda	Hemideina thoracica	bcdm		0	0	no	yes
+INSjdsTAZRAAPEI_44	Xya variegata	species	5CGTF	Xya variegata	accepted	variant	high	Tridactylidae	Orthoptera	Insecta	Arthropoda	Xya variegata	bcdm	BOLD:AAP4380(5);BOLD:ACU4551(4);BOLD:AHC6765(1)	3	10	yes	yes
+INSlupTACRAAPEI_39	Xya japonica	species	5CGSB	Xya japonica	accepted	variant	high	Tridactylidae	Orthoptera	Insecta	Arthropoda	Xya japonica	bcdm	BOLD:ADS2690(2)	1	2	yes	yes
+INShauTANRAAPEI_95	Tetrix subulata	species	7C4BK	Tetrix subulata	accepted	variant	high	Tetrigidae	Orthoptera	Insecta	Arthropoda	Tetrix subulata	bcdm	BOLD:AAY6671(25);BOLD:AAC3440(17);BOLD:AAG2982(2);BOLD:ACJ7497(1)	4	45	yes	yes
+INSlupTABRAAPEI_37	Pielomastax soochowensis	species	4HRHH	Pielomastax soochowensis	accepted	variant	high	Episactidae	Orthoptera	Insecta	Arthropoda	Pielomastax soochowensis	bcdm	BOLD:AGK5370(1)	1	1	yes	yes
+INStmbTBCRBAPEI_33	Prosarthria teretrirostris	species	4MV6R	Prosarthria teretrirostris	accepted	variant	high	Proscopiidae	Orthoptera	Insecta	Arthropoda	Prosarthria teretrirostris	bcdm		0	0	no	yes
+RINSinlTBZRAAPEI_44	Systella rafflesii	species	544MH	Systella rafflesii	accepted	variant	high	Trigonopterygidae	Orthoptera	Insecta	Arthropoda	Systella rafflesii	bcdm		0	0	no	yes
+INSlupTADRAAPEI_41	Haplotropis brunneriana	species	6LCKG	Haplotropis brunneriana	accepted	variant	high	Pamphagidae	Orthoptera	Insecta	Arthropoda	Haplotropis brunneriana	bcdm	BOLD:ACD4603(5);BOLD:AHV7934(5);BOLD:ACD7583(1);BOLD:ACM5364(1);BOLD:AHJ8285(1);BOLD:AHV7932(1)	6	14	yes	yes
+INShkeTCPRAAPEI_56	Tropidacris collaris	species	59B7G	Tropidacris collaris	accepted	variant	high	Romaleidae	Orthoptera	Insecta	Arthropoda	Tropidacris collaris	bcdm		0	0	no	yes
 Stenacris_vitreipennis	Stenacris vitreipennis	species	6ZJRR	Stenacris vitreipennis	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Stenacris vitreipennis	bcdm	BOLD:AAN8473(10)	1	10	yes	yes
 Aidemona_azteca	Aidemona azteca	species	BC6G	Aidemona azteca	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Aidemona azteca	bcdm		0	0	no	yes
 Melanoplus_confusus	Melanoplus confusus	species	3Z9S6	Melanoplus confusus	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Melanoplus confusus	bcdm	BOLD:AAY6654(4);BOLD:ADY5919(1)	2	5	yes	yes
-INSlupTAARAAPEI_36		unparsed															no	yes
+INSlupTAARAAPEI_36	Zubovskya	genus															no	yes
 Schistocerca_americana	Schistocerca americana	species	CVPY4	Schistocerca americana	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Schistocerca americana	bcdm	BOLD:AAG5339(98);BOLD:AHS6711(2);BOLD:AHS6716(2);BOLD:AHS6718(2);BOLD:AHS6720(2);BOLD:AHS6723(2);BOLD:AHS6725(2);BOLD:AAN8484(1);BOLD:ACB5589(1);BOLD:AHS6710(1);BOLD:AHS6712(1);BOLD:AHS6713(1);BOLD:AHS6714(1);BOLD:AHS6715(1);BOLD:AHS6717(1);BOLD:AHS6719(1);BOLD:AHS6721(1);BOLD:AHS6722(1);BOLD:AHS6724(1);BOLD:AHS6726(1);BOLD:AHS6727(1);BOLD:AHS6728(1);BOLD:AHS6729(1);BOLD:AHS6730(1);BOLD:AHS6731(1);BOLD:AHS6732(1);BOLD:AHS6733(1);BOLD:AHS6734(1);BOLD:AHS6735(1);BOLD:AHS6736(1);BOLD:AHS6738(1);BOLD:AHV9696(1);BOLD:AHV9697(1)	33	136	yes	yes
 Chortophaga_viridifasciata	Chortophaga viridifasciata	species	5YFS2	Chortophaga viridifasciata	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Chortophaga viridifasciata	bcdm	BOLD:AAG5342(10);BOLD:AAG5346(2);BOLD:ABY7635(1);BOLD:ABZ2775(1);BOLD:AGN3109(1)	5	15	yes	yes
 Arphia_xanthoptera	Arphia xanthoptera	species	6855Z	Arphia xanthoptera	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Arphia xanthoptera	bcdm	BOLD:ACE6932(1)	1	1	yes	yes
 Trimerotropis_pallidipennis	Trimerotropis pallidipennis	species	7CTDK	Trimerotropis pallidipennis	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Trimerotropis pallidipennis	bcdm	BOLD:AAH7993(180);BOLD:AAW8298(20)	2	200	yes	yes
 Amblytropidia_mysteca	Amblytropidia mysteca	species	5TZQC	Amblytropidia mysteca	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Amblytropidia mysteca	bcdm	BOLD:AAG5348(12)	1	12	yes	yes
-INSnfrTAMRAAPEI_33		unparsed															no	yes
+INSnfrTAMRAAPEI_33	Stenobothrus lineatus	species	4ZVYL	Stenobothrus lineatus	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Stenobothrus lineatus	bcdm	BOLD:AGP9749(41)	1	41	yes	yes
 Acrolophitus_hirtipes	Acrolophitus hirtipes	species	64NSW	Acrolophitus hirtipes	accepted	variant	high	Acrididae	Orthoptera	Insecta	Arthropoda	Acrolophitus hirtipes	bcdm	BOLD:ACA6068(2);BOLD:AHD7821(1)	2	3	yes	yes
-INSinlTADRAAPEI_56		unparsed															no	no
-INSinlTAARABPEI_43		unparsed															no	no
-INSinlTABRAAPEI_44		unparsed															no	no
-RINSinlTACRBDPEI_57		unparsed															no	no
-INSswpTAURABPEI_14		unparsed															no	no
-INSinlTAZRAAPEI_57		unparsed															no	no
-RINSinlTBJRAAPEI_16		unparsed															no	no
-RINSwvkTBBRABPEI_79		unparsed															no	no
-INSinlTAQRAAPEI_34		unparsed															no	no
-RINSinlTDFRAAPEI_84		unparsed															no	no
-RINSinlTBQRAAPEI_30		unparsed															no	no
-INSinlTAHRAAPEI_71		unparsed															no	no
-RINSinlTDIRAAPEI_94		unparsed															no	no
-RINSinlTCORAAPEI_34		unparsed															no	no
-RINSwvkTACRAAPEI_19		unparsed															no	no
+INSinlTADRAAPEI_56	Propsednura eyrei	species	77Y4S	Propsednura eyrei	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Propsednura eyrei	bcdm		0	0	no	yes
+INSinlTAARABPEI_43	Psedna nana	species	6WCQ5	Psedna nana	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Psedna nana	bcdm		0	0	no	yes
+INSinlTABRAAPEI_44	Monistria consobrina	species	444GF	Monistria consobrina	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Monistria consobrina	bcdm		0	0	no	yes
+RINSinlTACRBDPEI_57	Monistria discrepans	species	CDLZ2	Monistria discrepans	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Monistria discrepans	bcdm	BOLD:ACA1483(1)	1	1	yes	yes
+INSswpTAURABPEI_14	Aularches miliaris	species	5VY75	Aularches miliaris	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Aularches miliaris	bcdm	BOLD:AAP8399(9)	1	9	yes	yes
+INSinlTAZRAAPEI_57	Parapetasia femorata	species	4D7S7	Parapetasia femorata	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Parapetasia femorata	bcdm	BOLD:AGX7329(3)	1	3	yes	yes
+RINSinlTBJRAAPEI_16	Dictyophorus griseus	species	35VF4	Dictyophorus (Tapesiella) griseus	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Dictyophorus (Tapesiella)	bcdm	BOLD:AGY0033(7);BOLD:AHD7459(1)	2	8	yes	yes
+RINSwvkTBBRABPEI_79	Dictyophorus spumans	species	6CSV6	Dictyophorus (Dictyophorus) spumans	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Dictyophorus (Dictyophorus)	bcdm	BOLD:AAU6165(4);BOLD:AGY0033(2)	2	6	yes	yes
+INSinlTAQRAAPEI_34	Omura congrua	species	49FD6	Omura congrua	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Omura congrua	bcdm	BOLD:AFC2321(1)	1	1	yes	yes
+RINSinlTDFRAAPEI_84	Atractomorpha	genus															no	yes
+RINSinlTBQRAAPEI_30	Stenoscepa	genus															no	yes
+INSinlTAHRAAPEI_71	Poekilocerus pictus	species	784YG	Poekilocerus pictus	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Poekilocerus pictus	bcdm	BOLD:AAP8712(18);BOLD:AHI2354(1)	2	19	yes	yes
+RINSinlTDIRAAPEI_94	Phymateus viridipes	species	4HDS5	Phymateus (Phymateus) viridipes	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Phymateus (Phymateus)	bcdm	BOLD:ACF6127(1);BOLD:AGY0033(1)	2	2	yes	yes
+RINSinlTCORAAPEI_34	Zonocerus variegatus	species	7GF7X	Zonocerus variegatus	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Zonocerus variegatus	bcdm		0	0	no	yes
+RINSwvkTACRAAPEI_19	Zonocerus elegans	species	5D6WR	Zonocerus elegans	accepted	variant	high	Pyrgomorphidae	Orthoptera	Insecta	Arthropoda	Zonocerus elegans	bcdm	BOLD:ACA1271(9);BOLD:AHA7019(1)	2	10	yes	yes

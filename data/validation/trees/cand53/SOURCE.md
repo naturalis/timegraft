@@ -6,6 +6,7 @@
 | Deposit | Dryad doi:10.5061/dryad.gc2k9r9, `Species_name_match.csv` (SHA-256 `8e786a058b4e212f65723fc5e9f9188fac335713e8e6a6b6710b95aab1fdb533`), `Varga_2019_NEE_Genome_MolecularClock.zip` (SHA-256 `f2237f0ac7b03a5ea8a601d44d4c03cf2293cf992ed77d65cad34db417cbc710`), `Varga_2019_NEE_PhyloBayes_FastDate.zip` (SHA-256 `d64d7797019748f43dc4035906537bca34a02e2d621590d3b6a796fbf666e58a`) |
 | Licence | CC0 1.0 |
 | Downloaded | 2 December 2026, through the Dryad API |
+| Supplementary Information | `41559_2019_834_MOESM1_ESM.pdf` from the article's page at nature.com, SHA-256 `8ea42929712ff77dee1794394fe5a9300b924ecb69c652542ff06f90a8dfa973`, downloaded 3 December 2026; Supplementary Table 1 (genomes used) is the source of the tip key |
 
 ## Files
 
@@ -27,6 +28,15 @@
 | `Genome_MolClock_mcmctree_input_tree.tree` | `Genome_chrono/Genome_MolClock_mcmctree_input_tree.tree` | `e952de0939aeb6f07b7835642aae7263ae00ef6e8762634ca68a00989edb88ae` |  |  |
 | `Species_name_match.csv` | `(as deposited)` | `8e786a058b4e212f65723fc5e9f9188fac335713e8e6a6b6710b95aab1fdb533` |  |  |
 | `Genome_MolClock_mcmctree_FigTree.tre` | `Genome_chrono/Genome_MolClock_mcmctree_output.out (extracted)` | `01f9ae7b9857e16d8cff6db3bbd49371c94251bc7b2f2dd008ca0e58170a21d6` | 105 | 4.5881 |
+| `tip_key.tsv` | built from Supplementary Table 1 and the Methods (below) | | 105 | |
+
+## Tip key for the genome tree
+
+The genome tree labels its 105 tips with JGI MycoCosm genome codes (`Copmar1`, `Agabi_varbisH97`). Supplementary Table 1 of the Supplementary Information lists the 104 genomes of the phylogenomic dataset with their abbreviations; the tree drops the version suffix (`Aurde3` for `Aurde3_1`). The Methods (molecular clock analyses) say that three genomes were added to place the fossil calibrations, *Cyathus striatus*, *Pycnoporus cinnabarinus* and *Suillus brevipes* (`Cyastr2`, `Pyccin1`, `Suibr2`), and two taxa with ambiguous positions were left out; *Clavaria fumosa* (`Clafum`) and *Mycena luteopallens* (`Myclut`) are the two table entries absent from the tree. 104 + 3 - 2 = 105, and all tips match.
+
+`tip_key.tsv` gives each tip the binomial for mapping, the name as printed in the table, the order and the basis. Five names wrap over two lines in the PDF and were joined by hand (*Ceriporiopsis subvermispora*, *Leucoagaricus gongylophorus*, *Phanerochaete chrysosporium*, *Sistotremastrum niveocremeum*, and the varieties of *Laetiporus sulphureus* and *Cryptococcus neoformans*). Strain names and varieties are dropped for mapping. The six genomes identified to genus only (*Crepidotus*, *Dacryopinax*, *Fibulorhizoctonia*, *Ganoderma*, *Peniophora* (`Ricme1`) and *Termitomyces*) are mapped at genus rank.
+
+The genome matrix holds 70 protein-coding genes, so there is no ITS in it.
 
 ## Units
 
@@ -36,5 +46,5 @@ Genome tree: units of 100 Myr (MCMCTree), root 4.59, i.e. 459 Ma. FastDate trees
 
 - `Genome_MolClock_mcmctree_FigTree.tre` was extracted from the MCMCTree output file in the deposit (the dated tree with 95% intervals); it is the genome-scale chronogram, 105 genomes, and the tree to score under tier B.
 - `fb_*.chain_sample.chronogram`: ten FastDate chronograms of 543-species subsamples of the multigene tree. Whether ITS is in the multigene matrix is still to be checked; if so, these are tier P.
-- `Species_name_match.csv` maps the tip codes to species names.
+- `Species_name_match.csv` maps the multigene tree's names between analyses; it does not cover the genome codes.
 - Selected in the repository scan of 1 December 2026; see `candidates.tsv` for tier, data and calibrations.

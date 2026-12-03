@@ -2,7 +2,7 @@
 
 This directory holds the candidate trees that timegraft will be scored against (#132), and the record of why each one is independent of timegraft's own sources. It is the first deliverable of #24 (E0.1, epic #128) and feeds Gate 0 (#141).
 
-**State on 3 December 2026.** 54 candidates: 28 from two literature searches and 26 from a scan of the data repositories (see Repository scan). Freshness is checked by script and tiers are assigned. 28 dated trees are in `trees/`. The tips of 27 are mapped, with COI BINs from the BOLD data package `BOLD_Public.30-Oct-2026` and ITS species hypotheses from UNITE. The calibrations of 15 are compared with TimeTree, and the calibration and test sets are fixed in the Gate 0 file. Not yet done: the calibrations of trees that do not deposit them, keys for the coded tips of three trees, and the tree files of candidates without a usable deposit. Fields marked `unverified` still need checking against the paper or the deposit.
+**State on 3 December 2026.** 54 candidates: 28 from two literature searches and 26 from a scan of the data repositories (see Repository scan). Freshness is checked by script and tiers are assigned. 28 dated trees are in `trees/`. The tips of 27 are mapped, with COI BINs from the BOLD data package `BOLD_Public.30-Oct-2026` and ITS species hypotheses from UNITE. The calibrations of 15 are compared with TimeTree, and the calibration and test sets are fixed in the Gate 0 file. Not yet done: the calibrations of trees that do not deposit them, and the tree files of candidates without a usable deposit. Fields marked `unverified` still need checking against the paper or the deposit.
 
 ## Files
 
@@ -147,11 +147,10 @@ Under the original rule, the ITS test could only be scored at family depth and a
 
 1. **Calibrations from the papers** for the trees that do not deposit them (cand02, cand10, cand21, cand29, cand31, cand35, cand41, cand42, cand44, cand47, cand52), with the shared-fossil check that TimeTree cannot answer. Until then their independence records are incomplete and they do not count at Gate 0.
 2. **Check cand45's calibrations against the paper**: its deposited input tree and dated tree disagree at 6 of 9 calibrated nodes.
-3. **Keys for coded tips** from the papers' supplements: cand39 (scorpions, abbreviated genera), cand40 (Orthoptera, 1KITE codes) and the cand53 genome tree (JGI codes).
-4. **Get the remaining dated trees**: author requests for the candidates whose deposit has no dated tree (cand07, cand11, cand32, cand36, cand54), publisher supplements by hand for those without a deposit, or a rerun of the crinoid dating (cand15) from its deposited inputs.
-5. **Fill the unverified fields** from the papers' full texts, and add the vespid article's DOI once it is out.
-6. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them.
-7. **Search again** for a third phylum at Gate 0 (molluscs, annelids, cnidarians or echinoderms with enough barcoded species), and for the other gaps: Trichoptera, Ephemeroptera, peracarid crustaceans and Gastropoda.
+3. **Get the remaining dated trees**: author requests for the candidates whose deposit has no dated tree (cand07, cand11, cand32, cand36, cand54), publisher supplements by hand for those without a deposit, or a rerun of the crinoid dating (cand15) from its deposited inputs.
+4. **Fill the unverified fields** from the papers' full texts, and add the vespid article's DOI once it is out.
+5. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them.
+6. **Search again** for a third phylum at Gate 0 (molluscs, annelids, cnidarians or echinoderms with enough barcoded species), and for the other gaps: Trichoptera, Ephemeroptera, peracarid crustaceans and Gastropoda.
 
 ## Tree files
 
@@ -197,7 +196,7 @@ What the scan showed:
 
 `scripts/map_tips.py` maps every tip of the trees in hand, in three steps:
 
-1. **Label to name**, by each tree's own rule: voucher and specimen codes dropped, abbreviated genera expanded (`l_` is *Lathrobium*), code tables applied (cand10, cand21), family or tribe tokens skipped (cand29, cand33, cand44), and for cand49 the genus recovered by pairing its two trees (one labels `Byturusochraceus`, the other `Cle_Byt_ochraceus`). Tips named only to genus, undescribed taxa (`genus13_MelaleucaAusSA`, `Pseliastis_PhebaliumAusWA`), sample codes (`INSfrgTBBRAAPEI`) and abbreviations the deposit does not explain (`l_mbe_sibiricum`, `Sboyerae`) are not mapped further.
+1. **Label to name**, by each tree's own rule: voucher and specimen codes dropped, abbreviated genera expanded (`l_` is *Lathrobium*), code tables applied (cand10, cand21, and keys from the papers' supplements for cand39, cand40 and cand53), family or tribe tokens skipped (cand29, cand33, cand44), and for cand49 the genus recovered by pairing its two trees (one labels `Byturusochraceus`, the other `Cle_Byt_ochraceus`). Tips named only to genus, undescribed taxa (`genus13_MelaleucaAusSA`, `Pseliastis_PhebaliumAusWA`) and abbreviations the deposit does not explain (`l_mbe_sibiricum`) are not mapped further.
 2. **Name to COL XR**, with `timegraft.col.resolve_name` against the release the pipeline uses (316691, COL26.10 XR), with the tree's family, order or class as context.
 3. **COL name to units.** For COI, the BINs of BOLD records identified as the tip name or COL's accepted name. For ITS, the UNITE species hypotheses under the species in UNITE's checklist.
 
@@ -216,8 +215,8 @@ What the scan showed:
 | cand33 Odonata | 586 | 271 | 0.46 | 203 |
 | cand35 Crassiclitellata | 34 | 10 | 0.29 | 2 |
 | cand37 Ophiuroidea | 79 | 39 | 0.49 | 24 |
-| cand39 Scorpiones | 0 | 0 | not mapped | 0 |
-| cand40 Orthoptera | 11 | 8 | 0.73 | 3 |
+| cand39 Scorpiones | 100 | 46 | 0.46 | 27 |
+| cand40 Orthoptera | 50 | 28 | 0.56 | 14 |
 | cand41 Phasmatodea | 37 | 12 | 0.32 | 11 |
 | cand42 Mantodea | 49 | 21 | 0.43 | 16 |
 | cand43 Nerioidea | 30 | 4 | 0.13 | 11 |
@@ -229,14 +228,17 @@ What the scan showed:
 | cand49 Cucujiformia | 134 | 81 | 0.60 | 37 |
 | cand50 Agamidae | 55 | 24 | 0.44 | 10 |
 | cand52 Fungi, Lutzoni et al. (ITS) | 197 | 139 | 0.71 | 45 |
-| cand53 Agaricomycetes, FastDate sample (ITS) | 525 | 292 | 0.56 | 170 |
+| cand53 Agaricomycetes, genome tree (ITS) | 100 | 79 | 0.79 | 27 |
 
 Ingroups are defined in the script, per tree: by a test on each tip (the tiger beetles without the 13 ground beetle genera, `l_` tips for *Lathrobium*, the genera of Epeolini, Vespidae without the bee outgroups, Gobiiformes without their two outgroup orders, Alestidae without *Hepsetus*, cicadas by family), or as the smallest clade holding every tip COL places in the group (the fungi, and every other tree of the repository scan). For cand46 the clade rule would fail (*Plesiozela* is sister to the other Heliozelidae, so their smallest clade takes in the outgroups), and its seven outgroup tips are listed instead. cand47 has no ingroup rule yet, so all its tips count.
 
+Trees with coded tips, mapped through keys from the papers (3 December 2026):
+
+- **cand39** (scorpions) abbreviates every genus to its initial (`Sboyerae`, `Cagilis`), and **cand40** (Orthoptera) labels 51 of its 60 tips with 1KITE library identifiers (`INSjdsTAQRAAPEI_46`). Both now have a key from the article's supplement: `trees/cand39/tip_key.tsv` from Table S1 (Dryad version 2) and `trees/cand40/tip_key.tsv` from Supplementary Data 1 on the journal's site, which pairs each identifier with its species. Tips identified only to genus (*sp.*, *cf.*, *aff.*) are mapped at genus rank. The rates in the table above use the keys.
+- **cand53**: the genome-scale chronogram, the tree to score, labels tips with JGI genome codes (`Copmar1`). `trees/cand53/tip_key.tsv` names them from Supplementary Table 1 of the article's Supplementary Information and its Methods (three genomes added for the calibrations), and the rate above is now for the genome tree. Before the key it was 0.56 (292 of 525), on one of the ten FastDate samples of the multigene tree.
+
 Trees that cannot be mapped yet:
 
-- **cand39** (scorpions) abbreviates every genus to its initial (`Sboyerae`, `Cagilis`), and **cand40** (Orthoptera) labels most tips with 1KITE sample codes. Neither deposit has a key; the papers' supplements should. Until then cand40's rate covers only its 11 named ingroup tips.
-- **cand53**: the genome-scale chronogram, the tree to score, labels tips with JGI genome codes (`Copmar1`). The rate above is from one of the ten FastDate samples of the multigene tree, which has species names.
 - **cand38** (sea urchins): the tips are genera and families, including fossils. Species-level mapping does not apply; scoring will have to match nodes by clade.
 
 Low rates have different causes. cand43 (Nerioidea, 0.13, most of its BINs belong to the outgroups) and cand46 (Heliozelidae, 0.17, mostly undescribed species) are groups with few public barcodes; cand35 (earthworms) has many tips named only to genus.
@@ -261,7 +263,7 @@ Fifteen trees deposit their calibrations:
 | cand30 Paraneoptera | 24 | 0 | 17 | 0 | 0 |
 | cand33 Odonata | 22 | 21 | 12 | 1 | 1 |
 | cand37 Ophiuroidea | 12 | 9 | 3 | 0 | 0 |
-| cand40 Orthoptera | 10 | 10 | 1 | 0 | 0 |
+| cand40 Orthoptera | 10 | 10 | 9 | 3 | 1 |
 | cand43 Nerioidea | 7 | 0 | 2 | 0 | 0 |
 | cand45 Sphingidae | 9 | 9 | 9 | 9 | 1 |
 | cand46 Heliozelidae | 2 | 1 | 1 | 0 | 0 |
@@ -273,9 +275,9 @@ A window counts as narrow when it is two-sided and its upper bound is at most tw
 
 What it shows:
 
-- **Little overlap.** Leaving out cand45 (below), TimeTree has an age for 63 of 139 calibrated nodes. 24 of those have a narrow window, and TimeTree falls inside 11 of them. At the other nodes, the calibrations put the reference ages where TimeTree does not, or only bound them from below.
-- **The nodes where they agree** are weak evidence, and #132 reports them apart, as Gate 0 requires: the goby root and *Paralates* node (cand16), the Alestidae root (cand17), three nodes of Cucujiformia (cand49), four in the Agamidae tree (cand50, one of them between its iguanian outgroups) and one of Odonata (cand33). They are the rows with `tt_in_window` = yes in a narrow window in `calibrations/`.
-- **Most of the new trees calibrate with fossil minimum ages.** cand30 (23 fossils), cand33, cand40 and cand43 have no narrow windows, or only one, so their ages are not pulled towards TimeTree's at the calibrated nodes.
+- **Little overlap.** Leaving out cand45 (below), TimeTree has an age for 71 of 139 calibrated nodes. 27 of those have a narrow window, and TimeTree falls inside 12 of them. At the other nodes, the calibrations put the reference ages where TimeTree does not, or only bound them from below.
+- **The nodes where they agree** are weak evidence, and #132 reports them apart, as Gate 0 requires: the goby root and *Paralates* node (cand16), the Alestidae root (cand17), three nodes of Cucujiformia (cand49), four in the Agamidae tree (cand50, one of them between its iguanian outgroups) one of Odonata (cand33) and the crown of Orthoptera (cand40). They are the rows with `tt_in_window` = yes in a narrow window in `calibrations/`.
+- **Most of the new trees calibrate with fossil minimum ages.** cand30 (23 fossils), cand33 and cand43 have no narrow windows, or only one, so their ages are not pulled towards TimeTree's at the calibrated nodes.
 - **cand45 (hawkmoths) needs the paper.** At 6 of its 9 calibrated nodes the deposited dated tree lies outside the windows of the deposited input tree (an internal node at 41 Ma against a prior of 76 to 102.5 Ma). Either the input tree is not the one used, or the setup differs from how it reads. Its numbers are left out of the totals above.
 - **What it cannot show** is a shared fossil: TimeTree does not report which fossils its studies used. That part of the independence criterion stays with the papers.
 
