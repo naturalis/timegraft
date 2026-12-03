@@ -68,3 +68,30 @@ def test_beta_on_a_star():
 def test_spearman_treats_rounding_noise_as_constant():
     assert np.isnan(bl.spearman([1, 2, 3, 4], [5.0, 5.0 + 1e-13, 5.0, 5.0 - 1e-13]))
     assert bl.spearman([1, 2, 3, 4], [1, 3, 2, 4]) == pytest.approx(0.8)
+
+
+def test_ties_within_rounding_are_ties():
+    a = 0.1 + 0.2                 # 0.30000000000000004
+    assert bl.rank(np.array([0.3, a, 0.5])).tolist() == [0.5, 0.5, 2.0]
+
+
+def test_unifrac_and_phylosor_rank_pairs_alike_on_a_star_with_repeated_overlaps():
+    """Both are functions of shared over total branch length, so their Spearman correlations with any
+    other ranking must be equal (with opposite sign), however rounding falls."""
+    units = [f"u{i}" for i in range(10)]
+    t = _tree("B1", bl.local_star(units, 1.7))
+    rng = np.random.default_rng(3)
+    samples = [list(rng.choice(units, 4, replace=False)) for _ in range(30)]
+    b = bl.beta(t, samples)
+    other = rng.random(len(b["phylosor"]))
+    assert bl.spearman(b["unifrac_unweighted"], other) == pytest.approx(-bl.spearman(b["phylosor"], other))
+    assert bl.spearman(b["unifrac_unweighted"], b["phylosor"]) == pytest.approx(-1)
+
+
+def test_clades_without_units_are_left_out():
+    inputs = object.__new__(bl.Inputs)
+    inputs.backbone = bl.read_tree("((A:1,B:1):2,(C:1,D:1):2);")
+    inputs.units = {"A": ["a1", "a2"], "B": ["b1"]}
+    tree = inputs.build("B0", lambda g: ([(-1, 0.0, inputs.units[g])], False))
+    assert tree.newick() == "(('A':1.000000,'B':1.000000):2.000000);"
+    assert bl.alpha(tree, [["a1", "b1"]])[0][0] == pytest.approx(4)

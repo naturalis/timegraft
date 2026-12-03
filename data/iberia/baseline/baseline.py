@@ -251,18 +251,31 @@ class Inputs:
         genus tip."""
         tree = Tree(name)
         index = {}
+        kept = self.kept_nodes()
         for node in self.backbone.preorder_node_iter():
+            if node not in kept:             # a clade without units in the trees, left out whole
+                continue
             p = index[node.parent_node] if node.parent_node is not None else -1
             length = (node.edge.length or 0.0) if p >= 0 else 0.0
             if node.is_leaf():
                 g = node.taxon.label
-                if g not in self.units:      # a backbone genus without units in the trees
-                    continue
                 nodes, in_crown = content(g)
                 tree.attach(p, length, nodes, in_crown, g)
             else:
                 index[node] = tree.add(p, length, False)
         return tree.finish()
+
+    def kept_nodes(self):
+        """Backbone nodes with at least one genus with units below them: genus tips without units, and
+        clades holding only such tips, are left out, as the graft leaves out empty clades."""
+        kept = set()
+        for leaf in self.backbone.leaf_node_iter():
+            if leaf.taxon.label in self.units:
+                node = leaf
+                while node is not None and node not in kept:
+                    kept.add(node)
+                    node = node.parent_node
+        return kept
 
     def timegraft(self):
         return self.build("timegraft", lambda g: (self.subtree[g], True) if g in self.subtree
@@ -339,14 +352,13 @@ def beta(tree: Tree, samples):
     bl = length @ covered
     shared = covered.T @ (length[:, None] * covered)
     union = bl[:, None] + bl[None, :] - shared
-    w = (c / k[None, :]).astype(np.float32)
-    length32 = length.astype(np.float32)
+    w = c / k[None, :]
     # tip depth: the same for every unit of an ultrametric tree, but computed, as timegraft.diversity does
     depth_sum = np.array([sum(tree_depth(tree, u) for u in s) for s in samples]) / k
     n = len(samples)
     weighted = np.zeros((n, n))
     for i in range(n):
-        weighted[i] = length32 @ np.abs(w - w[:, [i]])
+        weighted[i] = length @ np.abs(w - w[:, [i]])
     iu = np.triu_indices(n, 1)
     unweighted = (union - shared) / union
     weighted = weighted / (depth_sum[:, None] + depth_sum[None, :])
@@ -363,12 +375,17 @@ def tree_depth(tree: Tree, unit: str) -> float:
     return tree._depth[tree.leaf[unit]]
 
 
+TIE = 1e-9   # values closer than this, relative to the largest, are ties: sums in a different order differ by
+             # rounding, so mathematically tied values (pairs sharing the same units on a star) must not be split
+
+
 def rank(x: np.ndarray) -> np.ndarray:
-    """Ranks with ties averaged."""
+    """Ranks with ties averaged, values within rounding of their neighbour counting as tied."""
     order = np.argsort(x, kind="mergesort")
     ranks = np.empty(len(x))
     xs = x[order]
-    boundaries = np.flatnonzero(np.diff(xs) != 0) + 1
+    tol = TIE * max(1.0, float(np.abs(xs).max())) if len(xs) else 0.0
+    boundaries = np.flatnonzero(np.diff(xs) > tol) + 1
     starts = np.concatenate([[0], boundaries])
     ends = np.concatenate([boundaries, [len(x)]])
     for s, e in zip(starts, ends):
@@ -379,7 +396,7 @@ def rank(x: np.ndarray) -> np.ndarray:
 def constant(x) -> bool:
     """No spread beyond rounding (a star gives the same PD to every sample of a genus, up to 1e-12)."""
     x = np.asarray(x, dtype=float)
-    return bool(np.ptp(x) <= 1e-9 * max(1.0, float(np.abs(x).mean())))
+    return bool(np.ptp(x) <= TIE * max(1.0, float(np.abs(x).max())))
 
 
 def spearman(x, y) -> float:

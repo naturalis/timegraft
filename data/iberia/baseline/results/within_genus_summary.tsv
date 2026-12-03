@@ -1,6 +1,6 @@
 metric	genera	B1_constant	rho_B1_median	rho_B2_median	rho_B2_q25	rho_B2_q75
 faith_pd	104	104		0.0004	-0.0056	0.0075
 mpd	104	104		0.0001	-0.0110	0.0071
-unifrac_unweighted	104	0	0.6724	0.3838	0.3294	0.4329
-unifrac_weighted	104	0	0.6291	0.2843	0.2321	0.3302
-phylosor	104	0	0.6724	0.3838	0.3294	0.4329
+unifrac_unweighted	104	0	0.6933	0.3838	0.3294	0.4329
+unifrac_weighted	104	0	0.6467	0.2843	0.2321	0.3302
+phylosor	104	0	0.6933	0.3838	0.3294	0.4329

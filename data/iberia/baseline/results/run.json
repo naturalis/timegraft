@@ -14,12 +14,12 @@
   "units": 23150,
   "genera": 1186,
   "subtrees": 1039,
-  "seconds": 2009,
+  "seconds": 3664,
   "check": {
     "faith_pd": 1.2365568955014368e-08,
     "mpd": 7.672394955024237e-09,
     "unifrac_unweighted": 4.2632495311778484e-09,
-    "unifrac_weighted": 8.41027758491375e-07,
+    "unifrac_weighted": 4.543103504506263e-09,
     "phylosor": 5.990797691257654e-09
   }
 }

@@ -30,7 +30,7 @@ B1h is not in the issue's ladder. It was added because B1 borrows timegraft's cr
 
 Single-unit genera are a tip on their stem in every tree. The trees hold the 23,150 units of the 1,039 genus subtrees and 147 single-unit genera. The 1,774 other tips of `timegraft.tre` (units set aside by screening or as rate outliers, and units without a usable genus) are left out of the samples, because a genus-level tree has no place for them; how well they are placed is a question for grafting ([#159](https://github.com/naturalis/timegraft/issues/159)), not for this comparison.
 
-`--check` confirms that the timegraft tree rebuilt this way gives the PD of `timegraft.tre` and that the vectorised metrics agree with `timegraft.diversity` (largest relative difference 1e-8; 8e-7 for weighted UniFrac, computed in single precision).
+`--check` confirms that the timegraft tree rebuilt this way gives the PD of `timegraft.tre` and that the vectorised metrics agree with `timegraft.diversity` (largest difference 1e-8). Ranks treat values within 1e-9 of the largest as tied, so that pairs which are mathematically tied (for instance two pairs sharing the same number of units on a star) are not split by rounding.
 
 ## Samples
 
@@ -84,10 +84,10 @@ For the 104 genera with at least 50 units, samples of 10 units of one genus (`wi
 | --- | --- | --- | --- |
 | Faith's PD | the same for every sample: no ranking | 0.00 (−0.01 to 0.01) | none |
 | MPD | the same for every sample: no ranking | 0.00 (−0.01 to 0.01) | none |
-| Unweighted UniFrac, PhyloSor | | 0.38 (0.33 to 0.43) | 0.67 (0.40 to 0.89) |
-| Weighted UniFrac | | 0.28 (0.23 to 0.33) | 0.63 (0.29 to 0.86) |
+| Unweighted UniFrac, PhyloSor | | 0.38 (0.33 to 0.43) | 0.69 (0.40 to 0.90) |
+| Weighted UniFrac | | 0.28 (0.23 to 0.33) | 0.65 (0.34 to 0.90) |
 
-Within a genus the picture reverses. A polytomy gives every sample of the same size the same PD and MPD, and random topologies give a ranking unrelated to timegraft's: all of the signal comes from the barcode subtree. For UniFrac, a star still captures part of timegraft's ranking through the number of units two samples share (B1 beats B2 in all 104 genera), but leaves a third of the rank variance unexplained. Whether timegraft's within-genus signal is right, and not only different, needs independent trees ([#24](https://github.com/naturalis/timegraft/issues/24)) and is tested in [#159](https://github.com/naturalis/timegraft/issues/159).
+Within a genus the picture reverses. A polytomy gives every sample of the same size the same PD and MPD, and random topologies give a ranking unrelated to timegraft's: all of the signal comes from the barcode subtree. For UniFrac, a star still captures part of timegraft's ranking through the number of units two samples share (B1 beats B2 in all 104 genera), but the agreement is only partial (median ρ 0.69). Whether timegraft's within-genus signal is right, and not only different, needs independent trees ([#24](https://github.com/naturalis/timegraft/issues/24)) and is tested in [#159](https://github.com/naturalis/timegraft/issues/159).
 
 ## Recommendation for the framing (Gate 0, #141)
 
@@ -118,4 +118,4 @@ python data/iberia/baseline/baseline.py data/iberia/iberia-reference.tar.gz data
 python data/iberia/baseline/figure.py data/iberia/baseline/results
 ```
 
-About 35 minutes on 2 cores, most of it the 100 B2 trees (`--replicates` sets the number). The draws are seeded, so the numbers are reproduced exactly.
+About an hour on 2 cores, most of it the 100 B2 trees (`--replicates` sets the number). The draws are seeded, so the numbers are reproduced exactly.
