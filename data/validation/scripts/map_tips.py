@@ -311,8 +311,10 @@ TREES = {
                    kingdom='Animalia', context={'order': 'Squamata'}, parse=strict),
     'cand52': dict(tree='cand52/Lutzoni_fungi_timetree.nex', schema='nexus', marker='ITS', kingdom='Fungi',
                    context={}, parse=strict),
-    'cand53': dict(tree='cand53/fb_8.chain_sample.chronogram', schema='newick', marker='ITS', kingdom='Fungi',
-                   context={'class': 'Agaricomycetes'}, parse=strict),
+    # the genome-scale chronogram, the tree to score: JGI genome codes ('Copmar1'), key from the article's
+    # Supplementary Table 1 and Methods, see SOURCE.md
+    'cand53': dict(tree='cand53/Genome_MolClock_mcmctree_FigTree.tre', schema='nexus-utree', marker='ITS',
+                   kingdom='Fungi', context={'class': 'Agaricomycetes'}, parse=coded('cand53/tip_key.tsv', 0, 1)),
 }
 
 COLUMNS = ('tip', 'name', 'name_rank', 'col_id', 'col_name', 'col_status', 'col_match_type', 'col_confidence',

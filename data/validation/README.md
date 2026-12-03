@@ -197,7 +197,7 @@ What the scan showed:
 
 `scripts/map_tips.py` maps every tip of the trees in hand, in three steps:
 
-1. **Label to name**, by each tree's own rule: voucher and specimen codes dropped, abbreviated genera expanded (`l_` is *Lathrobium*), code tables applied (cand10, cand21), family or tribe tokens skipped (cand29, cand33, cand44), and for cand49 the genus recovered by pairing its two trees (one labels `Byturusochraceus`, the other `Cle_Byt_ochraceus`). Tips named only to genus, undescribed taxa (`genus13_MelaleucaAusSA`, `Pseliastis_PhebaliumAusWA`), sample codes (`INSfrgTBBRAAPEI`) and abbreviations the deposit does not explain (`l_mbe_sibiricum`, `Sboyerae`) are not mapped further.
+1. **Label to name**, by each tree's own rule: voucher and specimen codes dropped, abbreviated genera expanded (`l_` is *Lathrobium*), code tables applied (cand10, cand21, and keys from the papers' supplements for cand39, cand40 and cand53), family or tribe tokens skipped (cand29, cand33, cand44), and for cand49 the genus recovered by pairing its two trees (one labels `Byturusochraceus`, the other `Cle_Byt_ochraceus`). Tips named only to genus, undescribed taxa (`genus13_MelaleucaAusSA`, `Pseliastis_PhebaliumAusWA`) and abbreviations the deposit does not explain (`l_mbe_sibiricum`) are not mapped further.
 2. **Name to COL XR**, with `timegraft.col.resolve_name` against the release the pipeline uses (316691, COL26.10 XR), with the tree's family, order or class as context.
 3. **COL name to units.** For COI, the BINs of BOLD records identified as the tip name or COL's accepted name. For ITS, the UNITE species hypotheses under the species in UNITE's checklist.
 
@@ -229,14 +229,14 @@ What the scan showed:
 | cand49 Cucujiformia | 134 | 81 | 0.60 | 37 |
 | cand50 Agamidae | 55 | 24 | 0.44 | 10 |
 | cand52 Fungi, Lutzoni et al. (ITS) | 197 | 139 | 0.71 | 45 |
-| cand53 Agaricomycetes, FastDate sample (ITS) | 525 | 292 | 0.56 | 170 |
+| cand53 Agaricomycetes, genome tree (ITS) | 100 | 79 | 0.79 | 27 |
 
 Ingroups are defined in the script, per tree: by a test on each tip (the tiger beetles without the 13 ground beetle genera, `l_` tips for *Lathrobium*, the genera of Epeolini, Vespidae without the bee outgroups, Gobiiformes without their two outgroup orders, Alestidae without *Hepsetus*, cicadas by family), or as the smallest clade holding every tip COL places in the group (the fungi, and every other tree of the repository scan). For cand46 the clade rule would fail (*Plesiozela* is sister to the other Heliozelidae, so their smallest clade takes in the outgroups), and its seven outgroup tips are listed instead. cand47 has no ingroup rule yet, so all its tips count.
 
 Trees that cannot be mapped yet:
 
 - **cand39** (scorpions) abbreviates every genus to its initial (`Sboyerae`, `Cagilis`), and **cand40** (Orthoptera) labels 51 of its 60 tips with 1KITE library identifiers (`INSjdsTAQRAAPEI_46`). Both now have a key from the article's supplement: `trees/cand39/tip_key.tsv` from Table S1 (Dryad version 2) and `trees/cand40/tip_key.tsv` from Supplementary Data 1 on the journal's site, which pairs each identifier with its species. Tips identified only to genus (*sp.*, *cf.*, *aff.*) are mapped at genus rank. Their rates in the table above are from before the keys and are replaced by the next `--bcdm` run.
-- **cand53**: the genome-scale chronogram, the tree to score, labels tips with JGI genome codes (`Copmar1`). The rate above is from one of the ten FastDate samples of the multigene tree, which has species names.
+- **cand53**: the genome-scale chronogram, the tree to score, labels tips with JGI genome codes (`Copmar1`). `trees/cand53/tip_key.tsv` names them from Supplementary Table 1 of the article's Supplementary Information and its Methods (three genomes added for the calibrations), and the rate above is now for the genome tree. Before the key it was 0.56 (292 of 525), on one of the ten FastDate samples of the multigene tree.
 - **cand38** (sea urchins): the tips are genera and families, including fossils. Species-level mapping does not apply; scoring will have to match nodes by clade.
 
 Low rates have different causes. cand43 (Nerioidea, 0.13, most of its BINs belong to the outgroups) and cand46 (Heliozelidae, 0.17, mostly undescribed species) are groups with few public barcodes; cand35 (earthworms) has many tips named only to genus.
