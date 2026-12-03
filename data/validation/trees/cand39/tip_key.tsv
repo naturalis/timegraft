@@ -1,0 +1,121 @@
+tip	name_for_mapping	table_s1_species	basis
+Sboyerae	Siro boyerae	Siro boyerae	abbreviation matches one species
+Pacutus	Pachylicus acutus	Pachylicus acutus	abbreviation matches one species
+Cagilis	Caddo agilis	Caddo agilis	abbreviation matches one species
+Popilio	Phalangium opilio	Phalangium opilio	abbreviation matches one species
+Hmodestum	Hesperonemastoma modestum	Hesperonemastoma modestum	abbreviation matches one species
+Aneozealan	Acropsopilio neozealandiae	Acropsopilio neozealandiae	abbreviation matches one species
+Lpol	Limulus polyphemus	Limulus polyphemus	abbreviation matches one species
+Ttridenta	Tachypleus tridentatus	Tachypleus tridentatus	abbreviation matches one species
+Crot	Carcinoscorpius rotundicauda	Carcinoscorpius rotundicauda	abbreviation matches one species
+Liphistius	Liphistius malayanus	Liphistius malayanus	abbreviation matches one species
+Leucage	Leucauge venusta	Leucauge venusta	misspelt genus
+Ahentzi	Aphonopelma hentzi	Aphonopelma hentzi	abbreviation matches one species
+Dvar	Damon variegatus	Damon variegatus	abbreviation matches one species
+Cisraelens	Charinus israelensis	Charinus israelensis	abbreviation matches one species
+Sporto	Stenochrus portoricensis	Stenochrus portoricensis	abbreviation matches one species
+Mgiganteus	Mastigoproctus giganteus	Mastigoproctus giganteus	abbreviation matches one species
+Pseudotyra	Pseudotyrannochthonius	Pseudotyrannochthonius sp.	abbreviation matches one species
+Fcapensis	Feaella capensis	Feaella capensis	abbreviation matches one species
+Hesperoche	Hesperochernes	Hesperochernes sp.	abbreviation matches one species
+Synsphyron	Synsphyronus apimelus	Synsphyronus apimelus	abbreviation matches one species
+Chaerilus	Chaerilus celebensis	Chaerilus celebensis	abbreviation matches one species
+Tsteineri	Troglokhammouanus steineri	Troglokhammouanus steineri	abbreviation matches one species
+Vietbocap	Vietbocap lao	Vietbocap lao	abbreviation matches one species
+Lvar	Lychas variatus	Lychas variatus	abbreviation matches one species
+Htrill	Hottentotta trilineatus	Hottentotta trilineatus	genus initial and epithet
+Biisra	Birulatus israelensis	Birulatus israelensis	abbreviation matches one species
+Cley	Compsobuthus levyi	Compsobuthus levyi	genus initial and epithet
+Csch	Compsobuthus schmiedknechti	Compsobuthus schmiedknechti	abbreviation matches one species
+CompsoI	Compsobuthus	Compsobuthus sp.	start of genus; the other Compsobuthus are matched
+Oscr	Orthochirus scrobiculosus	Orthochirus scrobiculosus	abbreviation matches one species
+Bisra	Buthus israelis	Buthus israelis	genus initial and epithet; Birulatus israelensis is Biisra
+Aamox	Androctonus amoreuxi	Androctonus amoreuxi	genus initial and epithet
+Aaustralis	Androctonus australis	Androctonus australis	abbreviation matches one species
+AcraII	Androctonus crassicauda	Androctonus crassicauda	abbreviation matches one species
+Bare	Buthacus	Buthacus cf. arenicola	genus initial and epithet
+Lheb	Leiurus hebraeus	Leiurus hebraeus	abbreviation matches one species
+LquiE	Leiurus quinquestriatus	Leiurus quinquestriatus	abbreviation matches one species
+Bgig	Babycurus gigas	Babycurus gigas	abbreviation matches one species
+Abal	Ananteris balzani	Ananteris balzani	abbreviation matches one species
+Grosphus	Grosphus grandidieri	Grosphus grandidieri	abbreviation matches one species
+Parabuthus	Parabuthus transvaalicus	Parabuthus transvaalicus	abbreviation matches one species
+Uoli	Uroplectes olivaceus	Uroplectes olivaceus	abbreviation matches one species
+Uvit	Uroplectes vittatus	Uroplectes vittatus	abbreviation matches one species
+Tsmi	Tityus smithi	Tityus smithi	abbreviation matches one species
+Tcos	Tityus costatus	Tityus costatus	abbreviation matches one species
+Tarc	Tityus	Tityus maranhensis	by elimination only: the label suggests another epithet
+Tlac	Troglorhopalurus lacrau	Troglorhopalurus lacrau	abbreviation matches one species
+Jroc	Jaquajir rochae	Jaquajir rochae	abbreviation matches one species
+Jaga	Jaquajir agamemnon	Jaquajir agamemnon	abbreviation matches one species
+Pdeb	Physoctonus debilis	Physoctonus debilis	abbreviation matches one species
+Hjun	Heteroctenus junceus	Heteroctenus junceus	abbreviation matches one species
+Rgar	Heteroctenus garridoi	Heteroctenus garridoi	former genus Rhopalurus and epithet
+Ccar	Centruroides caribensis	Centruroides caribensis	abbreviation matches one species
+Cscu	Centruroides sculpturatus	Centruroides sculpturatus	abbreviation matches one species
+Cvittatus	Centruroides vittatus	Centruroides vittatus	abbreviation matches one species
+Iurus	Iurus dekanum	Iurus dekanum	abbreviation matches one species
+Bcor	Bothriurus coriaceaus	Bothriurus coriaceaus	abbreviation matches one species
+Bburmeiste	Bothriurus burmeistei	Bothriurus burmeistei	abbreviation matches one species
+Centro	Centromachetes	Centromachetes sp.	abbreviation matches one species
+Csul	Cercophonius sulcatus	Cercophonius sulcatus	abbreviation matches one species
+Cque	Cercophonius queenslandae	Cercophonius queenslandae	abbreviation matches one species
+Cerc	Cercophonius squama	Cercophonius squama	start of genus; the other two Cercophonius are matched
+Super	Superstitionia donensis	Superstitionia donensis	abbreviation matches one species
+Ckeyserlin	Caraboctonus keyserlingii	Caraboctonus keyserlingii	abbreviation matches one species
+Aphaio	Anuroctonus phaiodactylus	Anuroctonus phaiodactylus	abbreviation matches one species
+Scorpiops	Scorpiops	Scorpiops sp.	abbreviation matches one species
+Brotheas	Brotheas granulatus	Brotheas granulatus	abbreviation matches one species
+Eitalicus	Euscorpius italicus	Euscorpius italicus	abbreviation matches one species
+Pdilutus	Plesiochactas dilutus	Plesiochactas dilutus	abbreviation matches one species
+Megacormus	Megacormus	Megacormus sp.	genus; M. gertschi is Mgertschi
+Mgertschi	Megacormus gertschi	Megacormus gertschi	abbreviation matches one species
+Umordax	Uroctonus mordax	Uroctonus mordax	abbreviation matches one species
+Bxam	Belisarius xambeui	Belisarius xambeui	abbreviation matches one species
+Haztecus	Hoffmannihadrurus aztecus	Hoffmannihadrurus aztecus	abbreviation matches one species
+Hadr	Hadrurus arizonensis	Hadrurus arizonensis	start of genus; the other two Hadrurus are matched
+Hconcolor	Hadrurus concolorous	Hadrurus concolorous	abbreviation matches one species
+Hspadix	Hadrurus spadix	Hadrurus spadix	abbreviation matches one species
+Uhuachuca	Uroctonites huachuca	Uroctonites huachuca	abbreviation matches one species
+Papacheanus	Pseudouroctonus apacheanus	Pseudouroctonus apacheanus	abbreviation matches one species
+Kboggerti	Kovarikia bogerti	Kovarikia bogerti	genus initial and epithet (misspelt)
+Vcashi	Vaejovis cashi	Vaejovis cashi	abbreviation matches one species
+Vmexicanus	Vaejovis mexicanus	Vaejovis mexicanus	abbreviation matches one species
+Pbae	Paruroctonus baergi	Paruroctonus baergi	abbreviation matches one species
+Svachoni	Smeringurus vachoni	Smeringurus vachoni	abbreviation matches one species
+Smes	Smeringurus mesaensis	Smeringurus mesaensis	abbreviation matches one species
+Sgertschi	Serradigitus gertschi	Serradigitus gertschi	abbreviation matches one species
+Kacapulco	Konetontli acapulco	Konetontli acapulco	abbreviation matches one species
+Kchamela	Konetontli chamelaensis	Konetontli chamelaensis	abbreviation matches one species
+Mvar	Mesomexovis	Mesomexovis aff. variegatus	genus initial and epithet
+Pspinig	Paravaejovis spinigerus	Paravaejovis spinigerus	abbreviation matches one species
+Pschwen	Paravaejovis schwenkmeyeri	Paravaejovis schwenkmeyeri	abbreviation matches one species
+Tint	Thorellius intrepidus	Thorellius intrepidus	abbreviation matches one species
+Kpurepecha	Kuarapu purhepecha	Kuarapu purhepecha	genus initial and epithet (misspelt)
+Mocc	Mesomexovis occidentalis	Mesomexovis occidentalis	abbreviation matches one species
+Ccoahuilae	Chihuahuanus coahuilae	Chihuahuanus coahuilae	abbreviation matches one species
+Hdavidovi	Hormiops davidovi	Hormiops davidovi	abbreviation matches one species
+Hweberi	Hormurus	Hormurus waigiensis	by elimination only: the label suggests H. weberi
+Laustral	Liocheles australasiae	Liocheles australasiae	abbreviation matches one species
+LKhaoDeng	Liocheles	Liocheles sp.	genus initial and locality (Khao Deng)
+Uyaschenk	Urodacus yaschenkoi	Urodacus yaschenkoi	abbreviation matches one species
+Urodacus	Urodacus planimanus	Urodacus planimanus	genus; the other two Urodacus are matched
+Uelongatus	Urodacus elongatus	Urodacus elongatus	abbreviation matches one species
+Nebo	Nebo hierichonticus	Nebo hierichonticus	abbreviation matches one species
+Kponcei	Kolotl poncei	Kolotl poncei	abbreviation matches one species
+Kmagnus	Kolotl magnus	Kolotl magnus	abbreviation matches one species
+Ddiablo	Diplocentrus diablo	Diplocentrus diablo	abbreviation matches one species
+Dzaca	Diplocentrus zacatecanus	Diplocentrus zacatecanus	abbreviation matches one species
+Ipolitus	Iomachus politus	Iomachus politus	abbreviation matches one species
+Sfuscus	Scorpio fuscus	Scorpio fuscus	abbreviation matches one species
+Oboehmi	Opistophthalmus	Opistophthalmus cf. boehmi	genus initial and epithet
+Owal	Opistophthalmus	Opistophthalmus cf. wahlbergii	genus initial and epithet
+Pandinus	Pandinus imperator	Pandinus imperator	abbreviation matches one species
+Oglabri	Opistophthalmus	Opistophthalmus cf. glabrifrons	genus initial and epithet
+Hpaucidens	Hadogenes	Hadogenes cf. paucidens	genus initial and epithet
+Htroglo	Hadogenes troglodytes	Hadogenes troglodytes	abbreviation matches one species
+Opisasper	Opisthacanthus	Opisthacanthus cf. asper	start of genus and epithet
+Opisval	Opisthacanthus validus	Opisthacanthus validus	start of genus and epithet
+Cochropus	Chiromachus ochropus	Chiromachus ochropus	abbreviation matches one species
+Ppauliani	Palaeocheloctonus pauliani	Palaeocheloctonus pauliani	abbreviation matches one species
+Omadaga	Opisthacanthus madagascariensis	Opisthacanthus madagascariensis	abbreviation matches one species

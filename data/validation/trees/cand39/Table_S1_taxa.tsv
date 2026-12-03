@@ -1,0 +1,123 @@
+Order	Family	Species	Datatype	Accession
+Outgroup				
+Amblypygi	Charinidae	Charinus israelensis	SRA	EMBARGOED
+	Phrynichidae	Damon variegatus	SRA	SRR1145694
+Araneae	Theraphosidae	Aphonopelma hentzi	SRA	EMBARGOED
+	Tetragnathidae	Leucauge venusta	SRA	SRR1145740
+	Liphistiidae	Liphistius malayanus	SRA	SRR1145736
+Opiliones	Acropsopilionidae	Acropsopilio neozealandiae	SRA	SRR5235984
+	Caddidae	Caddo agilis	SRA	EMBARGOED
+	Phalangiidae	Phalangium opilio	SRA	SRX450969
+	Sironidae	Siro boyerae	SRA	SRR1145699
+	Taracidae	Hesperonemastoma modestum	SRA	SRR1145728
+	Zalmoxidae	Pachylicus acutus	SRA	SRR1146670
+Pseudoscorpiones	Chernetidae	Hesperochernes sp.	SRA	SRR1514877
+	Feaellidae	Feaella capensis	SRA	SRR9331986
+	Garypidae	Synsphyronus apimelus	SRA	SRR1145733
+	Pseudotyrannochthoniidae	Pseudotyrannochthonius sp.	SRA	SRR9331998
+Schizomida	Hubbardidae	Stenochrus portoricensis	SRA	SRR6997625
+Thelyphonida	Thelyphonidae	Mastigoproctus giganteus	SRA	SRR1145698
+Xiphosura	Limulidae	Limulus polyphemus	SRA	SRR1145732
+	Limulidae	Carcinoscorpius rotundicauda	SRA	SRX503911
+	Limulidae	Tachypleus tridentatus	SRA	SRX5091311
+Ingroup				
+Scorpiones	Belisariidae	Belisarius xambeui	SRA	SRR1721953
+	Bothriuridae	Bothriurus burmeistei	SRA	SRR1721670
+		Bothriurus coriaceaus	SRA	SRR6467511
+		Centromachetes sp.	SRA	SRR6467879
+		Cercophonius sulcatus	SRA	SRR6466561
+		Cercophonius squama	SRA	SRR6470146
+		Cercophonius queenslandae	SRA	SRR6470446
+	Buthidae	Androctonus amoreuxi	SRA	EMBARGOED
+		Androctonus australis	SRA	SRR1724216
+		Androctonus crassicauda	SRA	EMBARGOED
+		Ananteris balzani	SRA	EMBARGOED
+		Babycurus gigas	SRA	EMBARGOED
+		Birulatus israelensis	SRA	EMBARGOED
+		Buthacus cf. arenicola	SRA	EMBARGOED
+		Buthus israelis	SRA	EMBARGOED
+		Centruroides caribensis	SRA	EMBARGOED
+		Centruroides sculpturatus	SRA	SRR1515193
+		Centruroides vittatus	SRA	SRP035925
+		Compsobuthus levyi	SRA	EMBARGOED
+		Compsobuthus schmiedknechti	SRA	EMBARGOED
+		Compsobuthus sp.	SRA	EMBARGOED
+		Grosphus grandidieri	SRA	EMBARGOED
+		Heteroctenus garridoi	SRA	EMBARGOED
+		Heteroctenus junceus	SRA	EMBARGOED
+		Hottentotta trilineatus	SRA	SRR1721800
+		Jaquajir agamemnon	SRA	EMBARGOED
+		Jaquajir rochae	SRA	EMBARGOED
+		Leiurus hebraeus	SRA	EMBARGOED
+		Leiurus quinquestriatus	SRA	EMBARGOED
+		Lychas variatus	SRA	EMBARGOED
+		Orthochirus scrobiculosus	SRA	EMBARGOED
+		Parabuthus transvaalicus	SRA	SRR1721799
+		Physoctonus debilis	SRA	EMBARGOED
+		Tityus costatus	SRA	EMBARGOED
+		Tityus maranhensis	SRA	EMBARGOED
+		Tityus smithi	SRA	EMBARGOED
+		Troglorhopalurus lacrau	SRA	EMBARGOED
+		Uroplectes olivaceus	SRA	EMBARGOED
+		Uroplectes vittatus	SRA	EMBARGOED
+	Caraboctonidae	Caraboctonus keyserlingii	SRA	SRR9053016
+	Chaeriliidae	Chaerilus celebensis	SRA	SRR1721804
+	Chactidae	Anuroctonus phaiodactylus	SRA	SRR1721879
+		Brotheas granulatus	SRA	SRR1721887
+	Diplocentridae	Diplocentrus diablo	SRA	SRR1721672
+		Diplocentrus zacatecanus	SRA	EMBARGOED
+		Kolotl magnus	SRA	SRR7879236
+		Kolotl poncei	SRA	EMBARGOED
+		Nebo hierichonticus	SRA	EMBARGOED
+	Euscorpiidae	Euscorpius italicus	SRA	SRR1721892
+		Megacormus gertschi	SRA	SRR3657526
+		Megacormus sp.	SRA	SRR1767669
+		Plesiochactas dilutus	SRA	SRR7250103
+	Hadruridae	Hadrurus arizonensis	SRA	SRR1721733
+		Hadrurus concolorous	SRA	ERR3561754
+		Hadrurus spadix	SRA	SRR4069278
+		Hoffmannihadrurus aztecus	SRA	ERR3534794
+	Hormuridae	Chiromachus ochropus	SRA	EMBARGOED
+		Hadogenes cf. paucidens	SRA	EMBARGOED
+		Hadogenes troglodytes	SRA	SRR1721665
+		Hormiops davidovi	SRA	EMBARGOED
+		Hormurus waigiensis	SRA	EMBARGOED
+		Iomachus politus	SRA	EMBARGOED
+		Liocheles australasiae	SRA	SRR1721664
+		Liocheles sp.	SRA	EMBARGOED
+		Opisthacanthus cf. asper	SRA	EMBARGOED
+		Opisthacanthus validus	SRA	EMBARGOED
+		Opisthacanthus madagascariensis	SRA	SRR1721668
+		Palaeocheloctonus pauliani	SRA	EMBARGOED
+	Iuridae	Iurus dekanum	SRA	SRR1721734
+	Pseudochactidae	Troglokhammouanus steineri	SRA	SRR1721739
+		Vietbocap lao	SRA	SRR1721740
+	Scorpiopidae	Scorpiops sp.	SRA	SRR1767662
+	Scorpionidae	Opistophthalmus cf. boehmi	SRA	EMBARGOED
+		Opistophthalmus cf.  glabrifrons	SRA	EMBARGOED
+		Opistophthalmus cf. wahlbergii	SRA	EMBARGOED
+		Pandinus imperator	SRA	SRR1721600
+		Scorpio fuscus	SRA	SRR7249741
+	Superstitioniidae	Superstitionia donensis	SRA	SRR1721951
+	Urodacidae	Urodacus elongatus	SRA	SRR7885472
+		Urodacus planimanus	SRA	EMBARGOED
+		Urodacus yaschenkoi	SRA	SRR1557168
+	Vaejovidae	Chihuahuanus coahuilae	SRA	SRR7439185
+		Konetontli acapulco	SRA	SRR7422029
+		Konetontli chamelaensis	SRA	SRR7427084
+		Kovarikia bogerti	SRA	SRR8518584
+		Kuarapu purhepecha	SRA	SRR7439043
+		Mesomexovis occidentalis	SRA	SRR7439610
+		Mesomexovis aff. variegatus	SRA	SRR7439652
+		Paravaejovis schwenkmeyeri	SRA	SRR2653951
+		Paravaejovis spinigerus	SRA	SRR1721954
+		Paruroctonus baergi	SRA	SRR7443668
+		Pseudouroctonus apacheanus	SRA	SRR8518585
+		Serradigitus gertschi	SRA	ERR2843384
+		Smeringurus mesaensis	SRA	SRR7473845
+		Smeringurus vachoni	SRA	SRR7474136
+		Thorellius intrepidus	SRA	SRR7427141
+		Uroctonites huachuca	SRA	SRR8518582
+		Vaejovis cashi	SRA	SRR8518583
+		Vaejovis mexicanus	SRA	SRR7421527
+	Incertae sedis	Uroctonus mordax	SRA	SRR8518581

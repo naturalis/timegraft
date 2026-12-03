@@ -283,8 +283,9 @@ TREES = {
                    kingdom='Animalia', context={'class': 'Clitellata'}, parse=strict),
     'cand37': dict(tree='cand37/Ophiojura_79taxa_BEAST_MCCtree.tre', schema='nexus', marker='COI',
                    kingdom='Animalia', context={'class': 'Ophiuroidea'}, parse=strict),
+    # tips abbreviate the names ('Sboyerae'); key from the article's Table S1 (Dryad version 2), see SOURCE.md
     'cand39': dict(tree='cand39/mcmc_correlated.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
-                   context={'class': 'Arachnida'}, parse=strict),
+                   context={'class': 'Arachnida'}, parse=coded('cand39/tip_key.tsv', 0, 1)),
     'cand40': dict(tree='cand40/FigTree_C80_run1.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
                    context={'class': 'Insecta'}, parse=strict),
     'cand41': dict(tree='cand41/Phas_beast.61.all.me.reduced.tre', schema='nexus', marker='COI', kingdom='Animalia',
