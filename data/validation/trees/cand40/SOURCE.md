@@ -33,7 +33,7 @@ The dated matrix (`C80_D_aa_trans_strict.phy`, `seqtype = 2` in the control file
 
 ## Calibrations
 
-Supplementary Data 12 lists eleven fossil calibrations (ages in units of 100 Myr); the input tree carries ten, each a fossil minimum with a common soft maximum of 4.12 (412 Ma). None is a narrow window. Calibration 10 (Tridactylidae + Ripipterygidae) sits on the crown of the two *Xya* tips, as no ripipterygid is in this tree. With the key, TimeTree dates 9 of the 10 calibrated splits, 6 of them inside their window (`calibrations/cand40.tsv`).
+Supplementary Data 12 lists eleven fossil calibrations (ages in units of 100 Myr); the input tree carries ten, each a fossil minimum with a common soft maximum of 4.12 (412 Ma). Three of them are narrow windows (upper bound at most twice the lower), because their fossils are old: the Dictyoptera stem (306.9 to 412 Ma), the Eukinolabia crown (258.6 to 412 Ma) and the crown of Orthoptera, the Ensifera and Caelifera split (271.8 to 412 Ma). Calibration 10 (Tridactylidae + Ripipterygidae) sits on the crown of the two *Xya* tips, as no ripipterygid is in this tree. With the key, TimeTree dates 9 of the 10 calibrated splits, 6 of them inside their window (`calibrations/cand40.tsv`). Of the three narrow windows, TimeTree falls inside one, the crown of Orthoptera (289.9 Ma; the tree has 359.7 Ma), which is therefore a weak-evidence node; at the other two TimeTree is just below the fossil minimum (302.9 and 253.6 Ma).
 
 ## Units
 
