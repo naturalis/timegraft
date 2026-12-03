@@ -36,7 +36,7 @@ cand41	B	COI	Arthropoda	Insecta	Phasmatodea	test	pending	only Phasmatodea tree
 cand42	B	COI	Arthropoda	Insecta	Mantodea	test	pending	only Mantodea tree
 cand43	B	COI	Arthropoda	Insecta	Nerioidea	calibration	pending	Diptera has four trees; few ingroup tips
 cand44	B	COI	Arthropoda	Insecta	Bibionomorpha	test	pending	Diptera has four trees
-cand45	B	COI	Arthropoda	Insecta	Sphingidae	calibration	pending	Lepidoptera has three trees; cand11 is its test tree
+cand45	C	COI	Arthropoda	Insecta	Sphingidae	calibration	dropped	dropped 3 December 2026: secondary calibrations only, and the deposited input tree does not match the dated tree (Gate 0 file)
 cand46	B	COI	Arthropoda	Insecta	Heliozelidae	calibration	pending	Lepidoptera has three trees; partly secondary calibrations
 cand47	B	COI	Arthropoda	Insecta	Formicidae: Crematogastrini	test	pending	first ant tree; Hymenoptera test set had one tree
 cand48	B	COI	Arthropoda	Insecta	Lucanidae	test	pending	Coleoptera has five trees

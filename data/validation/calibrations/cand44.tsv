@@ -1,0 +1,6 @@
+calibration	prior	window_kind	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
+SN(186.0795,49.29087,37627.83)	SN(186.0795,49.29087,37627.83)	two-sided	187.61	296.48	222.81	29	Bibio;Dilophus;Penthetria;Plecia	Aphidoletes;Arachnocampa;Bolitophila;Bradysia;Catotricha;Contarinia;Diadocidia;Exechia;Gnoriste;Lestremia;Macrocera;Maye	genus	140.31	10.8046	269.8099	2	2	no	82.50	
+ST(133.6308,19.62714,1.064756,2)	ST(133.6308,19.62714,1.064756,2.0)	two-sided	101.49	250.21	176.15	4	Bibio;Dilophus	Penthetria;Plecia	genus	122.75	102.7907	142.7191	2	2	yes	53.40	
+ST(56.00869,2.376369,263.889,3.426255)	ST(56.00869,2.376369,263.889,3.426255)	two-sided	56.09	65.07	58.68	5	Bradysia;Phytosciara;Pseudolycoriella	Odontosciara;Trichosia	genus	82.40			1	1	no	-23.72	
+ST(126.0671,6.789223,16.24939,2.711042)	ST(126.0671,6.789223,16.24939,2.711042)	two-sided	126.16	156.75	130.33	4	Macrocera	Orfelia;Platyura	genus	137.23			1	1	yes	-6.90	
+ST(148.4816,23.40072,106.0372,2.091412)	ST(148.4816,23.40072,106.0372,2.091412)	two-sided	149.29	286.00	157.94	9	Aphidoletes;Contarinia;Mayetiola;Obolodiplosis;Porricondyla;Resseliella;Sitodiplosis	Catotricha;Lestremia	genus	149.68			1	1	yes	8.26	

@@ -1,0 +1,7 @@
+calibration	node	taxa	clade	tree	kind	fossil	prior	low	high	source
+Eukinolabia	crown	Antipaluria_urichi;Timema_christinae;Clitarchus_hookeri			fossil	Renphasma sinica	Exponential(mean=26.5, offset=122.0)	122.67	219.76	Phas_beast.61.xml (Supplementary Archive 2); article Table 1; Embioptera + Phasmatodea, as in the article
+Phasmatodea	crown	Timema_christinae;Clitarchus_hookeri;Agathemera_sp			fossil	Echinosomicus primoticus	Exponential(mean=15.4, offset=98.8)	99.19	155.61	Phas_beast.61.xml (Supplementary Archive 2); article Table 1; crown Phasmatodea in the input file; the article says Euphasmatodea
+Phas3	crown	Bacillus_rossius;Phyllium_philippinicum			fossil	Eophyllium messelense	Exponential(mean=6.5, offset=47.0)	47.16	70.98	Phas_beast.61.xml (Supplementary Archive 2); article Table 1; Bacillus + Phyllium in the input file (stem Phylliinae); the article says Phylliinae
+Pseudophasmatinae	crown	Creoxylus_spinosus;Metriophasma_diocles;Peruphasma_schultei;Pseudophasma_velutinum			fossil	Eophasma sp. (eggs)	Exponential(mean=7.5, offset=44.0)	44.19	71.67	Phas_beast.61.xml (Supplementary Archive 2); article Table 1
+Diapheromerinae	crown	Libethra_strigiventris;Oreophoetes_peruana;Pseudosermyle_phalangiphora			fossil	Clonistria sp. (egg, Dominican amber)	Exponential(mean=15.5, offset=20.0)	20.39	77.18	Phas_beast.61.xml (Supplementary Archive 2); article Table 1
+root	root				root prior		Uniform(145, 298.9)	145.00	298.90	Phas_beast.61.xml (Supplementary Archive 2); article Table 1

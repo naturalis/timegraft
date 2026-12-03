@@ -1,0 +1,10 @@
+calibration	prior	window_kind	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
+B(3, 6, 1e-300, 1e-300)	B(3.0,6.0,1e-300,1e-300)	two-sided	300.00	600.00	458.81	105	Agaricus;Amanita;Armillaria;Auricularia;Auriscalpium;Baeospora;Bjerkandera;Boletus;Botryobasidium;Calocera;Calocybe;Ceri	Cryptococcus;Tremella	genus	367.81	331.4408	404.1863	19	19	yes	91.00	
+B(1.05, 2.1, 1e-300, 1e-300)	B(1.05,2.1,1e-300,1e-300)	two-sided	105.00	210.00	175.16	42	Agaricus;Amanita;Armillaria;Baeospora;Calocybe;Clitocybe;Coprinellus;Coprinopsis;Cortinarius;Crepidotus;Crucibulum;Cyath	Hygrocybe	genus	194.04	184.8086	203.2708	4	4	yes	-18.88	
+B(0.45, 0.9, 1e-300, 1e-300)	B(0.45,0.9,1e-300,1e-300)	two-sided	45.00	90.00	87.94	2	Crucibulum	Cyathus	genus								TimeTree has no age for this split
+B(0.07, 0.3, 1e-300, 1e-300)	B(0.07,0.3,1e-300,1e-300)	two-sided	7.00	30.00	29.78	2	Calocybe	Termitomyces	genus								TimeTree has no age for this split
+B(0.92, 1.8, 1e-300, 1e-300)	B(0.92,1.8,1e-300,1e-300)	two-sided	92.00	180.00	151.17	10	Armillaria;Cylindrobasidium;Dendrothele;Gymnopus;Marasmius;Moniliophthora;Omphalotus	Baeospora;Megacollybia	genus	151.58	105.2481	197.9179	3	2	yes	-0.41	
+B(0.5, 1, 1e-300, 1e-300)	B(0.5,1.0,1e-300,1e-300)	two-sided	50.00	100.00	50.31	2	Suillus	Suillus	species								no NCBI ids for one side of the node
+B(0.185, 0.5, 1e-300, 1e-300)	B(0.185,0.5,1e-300,1e-300)	two-sided	18.50	50.00	30.50	2	Dichomitus	Ganoderma	genus	38.32	17.8883	58.7502	3	3	yes	-7.82	
+B(0.45, 0.9, 1e-300, 1e-300)	B(0.45,0.9,1e-300,1e-300)	two-sided	45.00	90.00	48.72	2	Pycnoporus	Trametes	genus	62.34	49.8310	74.8390	2	2	yes	-13.62	
+B(1.27, 2.5, 1e-300, 1e-300)	B(1.27,2.5,1e-300,1e-300)	two-sided	127.00	250.00	179.18	4	Fomitiporia;Schizopora;Trichaptum	Rickenella	genus	87.94	2.8677	173.0193	2	2	no	91.24	

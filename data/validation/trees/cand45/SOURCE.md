@@ -25,3 +25,7 @@ Ages in Ma (MCMCTree); root 87.5 Ma.
 - `mcmctree_dated_tree_tips_renamed.tre` has the cleaned tip names; `mcmctree_calibrated_tree.tre` is the input tree with calibration bounds; `mcmctree_config_step2.ctl` the settings.
 - 338 tips.
 - Selected in the repository scan of 1 December 2026; see `candidates.tsv` for tier, data and calibrations.
+
+## Dropped (3 December 2026)
+
+The Dryad README describes `mcmctree_calibrated_tree.tre` as the tree "with secondary calibrations included at select nodes": the tree is calibrated on secondary ages only, which fails the calibration criterion of #24 (tier C). The deposited input also cannot be the one run: it holds five distinct windows, repeated, and the root window (76.05 to 102.5 Ma) sits as well on an internal node that the dated tree puts at 41 Ma; 6 of the 9 dated ages lie outside their own windows. The `step1` and `step2` control files differ only in `usedata` and `sampfreq`. cand45 is dropped from the calibration set (Gate 0 file).

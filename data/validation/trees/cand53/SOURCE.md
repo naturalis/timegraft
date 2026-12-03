@@ -48,3 +48,7 @@ Genome tree: units of 100 Myr (MCMCTree), root 4.59, i.e. 459 Ma. FastDate trees
 - `fb_*.chain_sample.chronogram`: ten FastDate chronograms of 543-species subsamples of the multigene tree. Whether ITS is in the multigene matrix is still to be checked; if so, these are tier P.
 - `Species_name_match.csv` maps the multigene tree's names between analyses; it does not cover the genome codes.
 - Selected in the repository scan of 1 December 2026; see `candidates.tsv` for tier, data and calibrations.
+
+## Calibrations
+
+The genome tree's calibrations are in `Genome_MolClock_mcmctree_input_tree.tree` and were compared with TimeTree on 3 December 2026 through `tip_key.tsv`. The comparison with TimeTree is in `../../calibrations/cand53.tsv`.

@@ -25,3 +25,7 @@ Ages in units of 100 Myr (MCMCTree); root about 3.96, i.e. 396 Ma.
 - Four dating analyses under different settings, described in the paper's supplement.
 - 67 tips: 51 Mantodea and polyneopteran outgroups.
 - Selected in the repository scan of 1 December 2026; see `candidates.tsv` for tier, data and calibrations.
+
+## Calibrations
+
+`calibrations.tsv` transcribes the six calibrations from `Supplement.pdf` in the Dryad deposit (3 December 2026). All six are on outgroup nodes; the authors used no mantodean fossil. Only minimum ages are given there; any maxima are in the article. The comparison with TimeTree is in `../../calibrations/cand42.tsv`.

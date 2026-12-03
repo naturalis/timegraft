@@ -91,3 +91,6 @@ cand49	zenodo	24530241	Cucujiformia_Zenodo_data.zip	CC-BY-4.0	committed (extract
 cand36	dryad	10.5061/dryad.d51c5b00j			no tree in deposit	supplementary figures and tables only
 cand29	dryad	10.5061/dryad.d51c5b0hf	output.zip	CC0-1.0	committed (extracted)	repository scan; dated trees are in the analysis output
 cand41	dryad	10.5061/dryad.65492qt	Supplementary_Archive_2.zip	CC0-1.0	committed (extracted)	repository scan
+cand29	zenodo	19323803	scripts.zip	MIT	downloaded, not committed	BEAST 2 inputs: fossil tip ages and priors, transcribed to trees/cand29/calibrations.tsv (#176)
+cand41	zenodo	4008604	Supplementary_Archive_2.zip	CC0-1.0	downloaded, not committed	Zenodo copy of the Dryad deposit; Phas_beast.61.xml read for trees/cand41/calibrations.tsv (#176)
+cand42	dryad	10.5061/dryad.hqbzkh1zd	Supplement.pdf	CC0-1.0	downloaded, not committed	calibration fossils, transcribed to trees/cand42/calibrations.tsv (#176)

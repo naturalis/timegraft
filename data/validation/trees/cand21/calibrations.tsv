@@ -1,0 +1,25 @@
+calibration	node	taxa	clade	tree	kind	fossil	prior	low	high	source
+cal1	crown	Smic;Hpol			fossil	Rhizophydites matryoshkae (Rhynie Chert)	minimum 406.2	406.20		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal2	crown	Spun;Gpro			fossil	Lyonomyces pyriformis (Rhynie Chert)	minimum 406.2	406.20		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal3	crown	Psed;Beme			fossil	Palaeoblastocladia milleri (Rhynie Chert)	minimum 406.2	406.20		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal4	crown	Mcir;Espp			fossil	Palaeoendogone gwynne-vaughaniae (Rhynie Chert)	minimum 406.2	406.20		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal5+6	crown	Jfla;Espp			fossil	Jimwhitea circumtecta (minimum); Tetrahedraletes cf. medinensis, crown-embryophyte soft maximum after Morris et al. 2018	minimum 204.4, soft maximum 514.5	204.40	514.50	Szánthó et al. 2025, Supplementary Information 1; 5 crown (maximum), 6 stem (minimum) in the source
+cal7A	crown	Rirr;Gisp			fossil	Glomites rhyniensis (Rhynie Chert)	minimum 406.2	406.20		Szánthó et al. 2025, Supplementary Information 1; crown in the source
+cal7B	crown	Gisp;Gcer			fossil	Tetrahedraletes cf. medinensis, crown-embryophyte soft maximum after Morris et al. 2018	soft maximum 514.5		514.50	Szánthó et al. 2025, Supplementary Information 1; crown in the source
+cal8	crown	Pale;Damp			fossil	Spataporthe taylori	minimum 132	132.00		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal9	crown	Apul;Macr			fossil	Palaeopyrenomycites devonicus (Rhynie Chert)	minimum 406.2	406.20		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal10	crown	Tvir;Macr			fossil	Paleoophiocordyceps coccophagus (Burmese amber)	minimum 98.17	98.17		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal11	crown	Chet;Apul			fossil	Pteropus brachyphylli (fungal stromata on a conifer, Maastrichtian, NE Belgium)	minimum 65.99	65.99		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal12	crown	Cstr;Mlar			fossil	clamped septate hyphae in glossopterid wood	minimum 251.66	251.66		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal13	crown	Fmed;Rmel			fossil	Quatsinoporites cranhamii	minimum 132	132.00		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal14	crown	Glux;Mgal			fossil	Archaeomarasmius leggetti (New Jersey amber)	minimum 89.2	89.20		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal15	crown	Scom;Cstr			fossil	Palaeoagaracites antiquus (Burmese amber)	minimum 98.17	98.17		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal16	crown	Slut;Pinv			fossil	Rhizopogon- and Suillus-like ectomycorrhizae (Princeton Chert)	minimum 48.7	48.70		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal17	crown	Cstr;Clae			fossil	Nidula baltica (Baltic amber)	minimum 41.03	41.03		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal18	crown	Tver;Pcin			fossil	Trametites eocenicus	minimum 33.9	33.90		Szánthó et al. 2025, Supplementary Information 1; stem in the source
+cal20	crown	Cgra;Cspp			gene transfer	embryophyte-to-fungi gene transfer, crown-embryophyte soft maximum	soft maximum 514.5		514.50	Szánthó et al. 2025, Supplementary Information 1; crown in the source; HGT-derived
+cal21	crown	Ccri;Cmer			fossil	Bangiomorpha pubescens	minimum 1033	1033.00		Szánthó et al. 2025, Supplementary Information 1; outgroup (red algae)
+cal22	crown	Hsap;Aque			fossil	crown animals, Matthews et al. 2020 (minimum); soft maximum 609	minimum 573.51, soft maximum 609	573.51	609.00	Szánthó et al. 2025, Supplementary Information 1; outgroup (animals)
+cal23	crown	Acas;Ddis			fossil	Cycliocyrillium simplex	minimum 738	738.00		Szánthó et al. 2025, Supplementary Information 1; outgroup (Amoebozoa)
+cal24	crown	Atha;Apun			fossil	Cooksonia barrandei (minimum); crown-embryophyte soft maximum	minimum 430.54, soft maximum 514.5	430.54	514.50	Szánthó et al. 2025, Supplementary Information 1; outgroup (land plants)
+cal19	root				geological	Gunflint Chert	soft maximum 1879.6		1879.60	Szánthó et al. 2025, Supplementary Information 1

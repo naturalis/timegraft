@@ -32,3 +32,7 @@ Ages in Ma (StarBEAST3 with the fossilized birth-death prior); backbone root abo
 - Dated on 50 nuclear AHE genes; the mitochondrial genomes in the deposit were used only for maximum-likelihood trees.
 - The article is still a preprint; tier B until it is published.
 - Selected in the repository scan of 1 December 2026; see `candidates.tsv` for tier, data and calibrations.
+
+## Calibrations
+
+`calibrations.tsv` records the priors of the StarBEAST3 runs, read from the BEAST 2 input files in the code deposit on Zenodo (doi:10.5281/zenodo.19323803, `scripts/beast2/`, 3 December 2026). The fossils enter as dated tips under the fossilized birth-death prior, so they calibrate no node directly; the table lists the origin and crown priors per run, with the number of fossil tips. The source of the subfamily priors is not stated in the deposit. The Cicadinae crown prior has a malformed mean (`19.7.0`) in the deposited file. The comparison with TimeTree is in `../../calibrations/cand29.tsv`.
