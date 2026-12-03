@@ -156,7 +156,7 @@ State after #176 (3 December 2026); the tasks of that issue, in order of their e
 3. **Remaining dated trees**: authors are not asked (decision of 3 December 2026), so candidates whose deposit has no dated tree (cand07, cand11, cand32, cand36, cand54) stay unavailable unless a tree turns up in a publisher supplement. A rerun of the crinoid dating (cand15) from its deposited inputs remains possible.
 4. **Fill the unverified fields** from the papers' full texts. No row of a tree that counts at Gate 0 has one left; 16 rows of trees that do not count still do.
 5. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them. None of the three has a dated tree in hand.
-6. **Search again** for a third phylum at Gate 0 (molluscs, annelids, cnidarians or echinoderms with enough barcoded species), and for the other gaps: Trichoptera, Ephemeroptera, peracarid crustaceans and Gastropoda. Not started; without it metric 1a fails its phylum condition.
+6. **Search again** (#179) for a third phylum at Gate 0 (molluscs, annelids, cnidarians or echinoderms with enough barcoded species), and for the other gaps: Trichoptera, Ephemeroptera, peracarid crustaceans and Gastropoda. Not started; without it metric 1a fails its phylum condition.
 
 ## Tree files
 
