@@ -91,6 +91,8 @@ Within a genus the picture reverses. A polytomy gives every sample of the same s
 
 ## Recommendation for the framing (Gate 0, #141)
 
+**What this comparison does not show.** It measures how far the genus trees differ from simpler trees, not whether they are right. Within genera all of the signal comes from the barcode subtrees, and a random tree's ranking would be unrelated to timegraft's whether timegraft is right or wrong. Accuracy is tested against independent trees in [#24](https://github.com/naturalis/timegraft/issues/24) and [#159](https://github.com/naturalis/timegraft/issues/159). The recommendation below is therefore conditional: points 1, 2 and 4 stand on this comparison alone; point 3 holds only if #159 shows the genus subtrees to be accurate enough. If they are not, the pitch narrows to crown ages and their intervals.
+
 The comparison supports the expectation of the review, with a sharper reason. Pitch the work on **grafting, honest intervals and beta diversity within congener-rich groups**, not on alpha PD:
 
 1. For Faith's PD across samples that span many genera, a polytomy tree at timegraft's crown ages ranks samples almost exactly as timegraft does (ρ ≥ 0.96). A claim that timegraft gives better alpha PD rankings would not survive a referee who builds B1.
@@ -98,7 +100,7 @@ The comparison supports the expectation of the review, with a sharper reason. Pi
 3. Within genera rich in congeners, polytomies say nothing about PD or MPD, and random topologies nothing either; only the barcode subtree resolves them. That is where the case studies (metabarcoding of meiofauna and soil fungi, where samples hold many congeners) and grafting of new sequences belong, and where #159 must show accuracy.
 4. Absolute PD values differ between the trees even where ranks agree: inside-crown shares of 32% (timegraft), 37% (star) and 28% (random) at five units per genus. Absolute PD and its interval are worth stating, but as a property of the release, not as the headline.
 
-The framing itself is a decision for Gate 0 and is recorded in its `REPORT.md` when the gate is judged.
+The framing itself is a decision for Gate 0, taken once #159 has reported, and is recorded in its `REPORT.md` when the gate is judged.
 
 ## Limits
 
