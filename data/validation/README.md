@@ -204,30 +204,30 @@ What the scan showed:
 | Tree | Ingroup tips | Mapped to a BIN or SH | Rate | Exactly one unit (all tips) |
 | --- | --- | --- | --- | --- |
 | cand02 Manticorini (Cicindelinae) | 36 | 11 | 0.31 | 17 |
-| cand03 *Lathrobium* | 68 | 32 | 0.47 | 25 |
-| cand08 Epeolini | 84 | 48 | 0.57 | 44 |
-| cand10 Vespidae | 81 | 48 | 0.59 | 23 |
-| cand16 Gobiiformes | 268 | 197 | 0.74 | 102 |
-| cand17 Alestidae | 37 | 26 | 0.70 | 16 |
+| cand03 *Lathrobium* | 68 | 33 | 0.49 | 26 |
+| cand08 Epeolini | 84 | 57 | 0.68 | 53 |
+| cand10 Vespidae | 81 | 54 | 0.67 | 27 |
+| cand16 Gobiiformes | 268 | 213 | 0.79 | 104 |
+| cand17 Alestidae | 37 | 28 | 0.76 | 18 |
 | cand21 Fungi, genome timetree (ITS) | 114 | 80 | 0.70 | 30 |
-| cand29 Cicadidae | 159 | 53 | 0.33 | 45 |
-| cand30 Paraneoptera | 171 | 97 | 0.57 | 55 |
-| cand31 Atyidae: Caridella group | 167 | 8 | 0.05 | 3 |
-| cand33 Odonata | 586 | 249 | 0.42 | 194 |
-| cand35 Crassiclitellata | 34 | 9 | 0.26 | 2 |
-| cand37 Ophiuroidea | 79 | 25 | 0.32 | 17 |
+| cand29 Cicadidae | 159 | 58 | 0.36 | 39 |
+| cand30 Paraneoptera | 171 | 105 | 0.61 | 56 |
+| cand31 Atyidae: Caridella group | 167 | 50 | 0.30 | 19 |
+| cand33 Odonata | 586 | 271 | 0.46 | 203 |
+| cand35 Crassiclitellata | 34 | 10 | 0.29 | 2 |
+| cand37 Ophiuroidea | 79 | 39 | 0.49 | 24 |
 | cand39 Scorpiones | 0 | 0 | not mapped | 0 |
-| cand40 Orthoptera | 11 | 8 | 0.73 | 4 |
-| cand41 Phasmatodea | 37 | 6 | 0.16 | 6 |
-| cand42 Mantodea | 49 | 20 | 0.41 | 14 |
-| cand43 Nerioidea | 30 | 2 | 0.07 | 11 |
-| cand44 Bibionomorpha | 32 | 22 | 0.69 | 14 |
-| cand45 Sphingidae | 310 | 272 | 0.88 | 164 |
+| cand40 Orthoptera | 11 | 8 | 0.73 | 3 |
+| cand41 Phasmatodea | 37 | 12 | 0.32 | 11 |
+| cand42 Mantodea | 49 | 21 | 0.43 | 16 |
+| cand43 Nerioidea | 30 | 4 | 0.13 | 11 |
+| cand44 Bibionomorpha | 32 | 25 | 0.78 | 12 |
+| cand45 Sphingidae | 310 | 294 | 0.95 | 174 |
 | cand46 Heliozelidae | 40 | 7 | 0.17 | 8 |
-| cand47 Crematogastrini | 155 | 50 | 0.32 | 19 |
-| cand48 Lucanidae | 41 | 11 | 0.27 | 6 |
-| cand49 Cucujiformia | 134 | 70 | 0.52 | 34 |
-| cand50 Agamidae | 55 | 17 | 0.31 | 7 |
+| cand47 Crematogastrini | 155 | 64 | 0.41 | 17 |
+| cand48 Lucanidae | 41 | 15 | 0.37 | 9 |
+| cand49 Cucujiformia | 134 | 81 | 0.60 | 37 |
+| cand50 Agamidae | 55 | 24 | 0.44 | 10 |
 | cand52 Fungi, Lutzoni et al. (ITS) | 197 | 139 | 0.71 | 45 |
 | cand53 Agaricomycetes, FastDate sample (ITS) | 525 | 292 | 0.56 | 170 |
 
@@ -239,9 +239,9 @@ Trees that cannot be mapped yet:
 - **cand53**: the genome-scale chronogram, the tree to score, labels tips with JGI genome codes (`Copmar1`). The rate above is from one of the ten FastDate samples of the multigene tree, which has species names.
 - **cand38** (sea urchins): the tips are genera and families, including fossils. Species-level mapping does not apply; scoring will have to match nodes by clade.
 
-Low rates have different causes. cand31 (freshwater atyid shrimps, 0.05) and cand43 (Nerioidea, 0.07, most of its BINs belong to the outgroups) are groups with few public barcodes; cand35 (earthworms) has many tips named only to genus.
+Low rates have different causes. cand43 (Nerioidea, 0.13, most of its BINs belong to the outgroups) and cand46 (Heliozelidae, 0.17, mostly undescribed species) are groups with few public barcodes; cand35 (earthworms) has many tips named only to genus.
 
-**The COI rates are lower bounds.** BOLD's portal refuses scripted queries, so BINs come from GBIF's copy of the BOLD public records (dataset iBOL), which is a subset: common North American species such as *Triepeolus cameroni* have no records there at all. GBIF also files these records under their BIN and keeps BOLD's species identification only in `verbatimIdentification`, which cannot be filtered on; the script therefore reads all records of each genus once, up to 30,000 per genus (3 of the 1,605 genera read came near that cap). The proper source is the BOLD data package the pipeline reads: `map_tips.py --bcdm BOLD_Public.tsv` (or `.parquet`) uses it instead, and should be run before the rates are used for anything.
+**COI rates are from a BOLD data package.** BINs come from `BOLD_Public.30-Oct-2026.parquet`, matched on its `species` field for `COI-5P` records with a BIN (run on 3 December 2026 with `map_tips.py --bcdm`). An earlier run used GBIF's copy of the BOLD public records, a subset; against the package the rates rose by up to a quarter of the ingroup (cand31, atyid shrimps: 0.05 to 0.30) and fell for none. Tips whose name differs from BOLD's identification and from COL's accepted name still go unmapped, so the rates stay conservative. Without `--bcdm` the script falls back to the GBIF route.
 
 Several units per species are kept and counted (`units`, `n_units`): split BINs are common, and UNITE species carry SHs at several distance thresholds. Which BIN or SH stands for a tip is a decision for the scoring (#132).
 
