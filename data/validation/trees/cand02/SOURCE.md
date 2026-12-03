@@ -15,3 +15,7 @@
 | `Manticorini_8PartsPF2mss5000MF_8URLC_BD_6FCExp_MCC_Resampled.tre` | `82cbc2af45b8189ba637d7a99648b662d66f41bfc430a410c7cba2cec6a0d64e` | The same analysis with exponential calibration priors; kept as a sensitivity check on calibration priors |
 
 Tip labels combine a voucher code and a species name (for example `CBX0151_manticora_tuberculata`). Outgroups from other tiger beetle tribes are included and must be pruned before scoring.
+
+## Calibrations
+
+`calibrations.tsv` transcribes Table S4 of the supplementary spreadsheet `rspb20260866_si_001.xlsx` (supplied on 3 December 2026). The lognormal settings (mean 20.0, stdev 13.47, offset five million years below the fossil minimum) are read as real-space mean and SD: the 2.5% quantile then falls on the fossil minimum, as it does for the exponential settings. Crown Nebriini cannot be placed: the tree has one nebriine. Harpalinae is taken as *Brachinus*, *Chlaenius* and *Pterostichus*. The comparison with TimeTree is in `../../calibrations/cand02.tsv`.

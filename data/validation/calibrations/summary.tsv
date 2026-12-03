@@ -1,4 +1,5 @@
 id	calibrations	with_timetree	tt_in_window	tt_outside	two_sided	tt_in_two_sided	rejected_names
+cand02	6	2	1	1	6	1	
 cand03	6	0	0	0	6	0	
 cand08	1	1	0	1	1	0	
 cand10	7	1	0	1	7	0	
