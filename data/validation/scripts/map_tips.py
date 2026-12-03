@@ -286,8 +286,9 @@ TREES = {
     # tips abbreviate the names ('Sboyerae'); key from the article's Table S1 (Dryad version 2), see SOURCE.md
     'cand39': dict(tree='cand39/mcmc_correlated.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
                    context={'class': 'Arachnida'}, parse=coded('cand39/tip_key.tsv', 0, 1)),
+    # 51 of 60 tips are 1KITE library identifiers; key from the article's Supplementary Data 1, see SOURCE.md
     'cand40': dict(tree='cand40/FigTree_C80_run1.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',
-                   context={'class': 'Insecta'}, parse=strict),
+                   context={'class': 'Insecta'}, parse=coded('cand40/tip_key.tsv', 0, 1)),
     'cand41': dict(tree='cand41/Phas_beast.61.all.me.reduced.tre', schema='nexus', marker='COI', kingdom='Animalia',
                    context={'class': 'Insecta'}, parse=strict),
     'cand42': dict(tree='cand42/dating_analyses_1.tre', schema='nexus-utree', marker='COI', kingdom='Animalia',

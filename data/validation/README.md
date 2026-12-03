@@ -235,7 +235,7 @@ Ingroups are defined in the script, per tree: by a test on each tip (the tiger b
 
 Trees that cannot be mapped yet:
 
-- **cand39** (scorpions) abbreviates every genus to its initial (`Sboyerae`, `Cagilis`), and **cand40** (Orthoptera) labels most tips with 1KITE sample codes. Neither deposit has a key; the papers' supplements should. Until then cand40's rate covers only its 11 named ingroup tips.
+- **cand39** (scorpions) abbreviates every genus to its initial (`Sboyerae`, `Cagilis`), and **cand40** (Orthoptera) labels 51 of its 60 tips with 1KITE library identifiers (`INSjdsTAQRAAPEI_46`). Both now have a key from the article's supplement: `trees/cand39/tip_key.tsv` from Table S1 (Dryad version 2) and `trees/cand40/tip_key.tsv` from Supplementary Data 1 on the journal's site, which pairs each identifier with its species. Tips identified only to genus (*sp.*, *cf.*, *aff.*) are mapped at genus rank. Their rates in the table above are from before the keys and are replaced by the next `--bcdm` run.
 - **cand53**: the genome-scale chronogram, the tree to score, labels tips with JGI genome codes (`Copmar1`). The rate above is from one of the ten FastDate samples of the multigene tree, which has species names.
 - **cand38** (sea urchins): the tips are genera and families, including fossils. Species-level mapping does not apply; scoring will have to match nodes by clade.
 
@@ -261,7 +261,7 @@ Fifteen trees deposit their calibrations:
 | cand30 Paraneoptera | 24 | 0 | 17 | 0 | 0 |
 | cand33 Odonata | 22 | 21 | 12 | 1 | 1 |
 | cand37 Ophiuroidea | 12 | 9 | 3 | 0 | 0 |
-| cand40 Orthoptera | 10 | 10 | 1 | 0 | 0 |
+| cand40 Orthoptera | 10 | 10 | 9 | 0 | 0 |
 | cand43 Nerioidea | 7 | 0 | 2 | 0 | 0 |
 | cand45 Sphingidae | 9 | 9 | 9 | 9 | 1 |
 | cand46 Heliozelidae | 2 | 1 | 1 | 0 | 0 |
@@ -273,7 +273,7 @@ A window counts as narrow when it is two-sided and its upper bound is at most tw
 
 What it shows:
 
-- **Little overlap.** Leaving out cand45 (below), TimeTree has an age for 63 of 139 calibrated nodes. 24 of those have a narrow window, and TimeTree falls inside 11 of them. At the other nodes, the calibrations put the reference ages where TimeTree does not, or only bound them from below.
+- **Little overlap.** Leaving out cand45 (below), TimeTree has an age for 71 of 139 calibrated nodes. 24 of those have a narrow window, and TimeTree falls inside 11 of them. At the other nodes, the calibrations put the reference ages where TimeTree does not, or only bound them from below.
 - **The nodes where they agree** are weak evidence, and #132 reports them apart, as Gate 0 requires: the goby root and *Paralates* node (cand16), the Alestidae root (cand17), three nodes of Cucujiformia (cand49), four in the Agamidae tree (cand50, one of them between its iguanian outgroups) and one of Odonata (cand33). They are the rows with `tt_in_window` = yes in a narrow window in `calibrations/`.
 - **Most of the new trees calibrate with fossil minimum ages.** cand30 (23 fossils), cand33, cand40 and cand43 have no narrow windows, or only one, so their ages are not pulled towards TimeTree's at the calibrated nodes.
 - **cand45 (hawkmoths) needs the paper.** At 6 of its 9 calibrated nodes the deposited dated tree lies outside the windows of the deposited input tree (an internal node at 41 Ma against a prior of 76 to 102.5 Ma). Either the input tree is not the one used, or the setup differs from how it reads. Its numbers are left out of the totals above.

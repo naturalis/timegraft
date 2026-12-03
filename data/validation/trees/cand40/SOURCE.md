@@ -6,6 +6,7 @@
 | Deposit | Dryad doi:10.5061/dryad.qjq2bvqc6, `Supplementary_Archive_3.zip` (SHA-256 `200d3820c0d0b599ae608f9f06992e5be4af4d6b41d18524d96b1ac5055093d5`) |
 | Licence | CC0 1.0 |
 | Downloaded | 2 December 2026, through the Dryad API |
+| Supplementary data | `41467_2020_18739_MOESM5_ESM.xlsx` (Supplementary Data 1 to 12) from the article's page at nature.com, SHA-256 `5967cebc442f6c4cfdb88f538086c4d320eaa5cf74d8688c2fe3fe1751807110`, downloaded 3 December 2026 (article licence CC BY 4.0) |
 
 ## Files
 
@@ -17,6 +18,22 @@
 | `FigTree_C80_run4.tre` | `Supplementary Archive 3/dated_trees/FigTree_C80_run4.tre` | `65cf1e00ab9bdc1fcc2538bf43acca40fe256543a53f22dd627cb701048fbeae` | 60 | 4.286 |
 | `Orthoptera_calibrations.tre` | `Supplementary Archive 3/Orthoptera_calibrations.tre` | `9b12e37f7bd1a75865a8e22fd9413ea7299c43e5521fb4c7ad1f5b3f35c346ba` | 60 |  |
 | `Orthoptera_mcmctree.ctl` | `Supplementary Archive 3/Orthoptera_mcmctree.ctl` | `10431d177e362ee0e2d182b037e6fcfe9680aa9fe9c5600fea7b3922cd5f8849` |  |  |
+
+| `tip_key.tsv` | built from Supplementary Data 1 (below) | | 60 | |
+| `Supplementary_Data_1_taxa.tsv` | sheet `Supplementary Data 1` of the xlsx, as TSV | | | |
+| `Supplementary_Data_12_calibrations.tsv` | sheet `Supplementary Data 12` of the xlsx, as TSV | | | |
+
+## Tip key
+
+51 of the 60 tips are 1KITE library identifiers (`INSjdsTAQRAAPEI_46`, some with an `R` prefix, `RINSinlTDFRAAPEI_84`); the other nine are binomials. Supplementary Data 1 lists every transcriptome with its `Library identifier` (`INSjdsTAQRAAPEI-46`), genus, epithet, family and NCBI accessions. `tip_key.tsv` pairs each tip with its species: the hyphen becomes an underscore and a leading `R` is dropped. All 60 tips match. As a check, every species in the key appears by name in the authors' 249-tip tree (`Supplementary Archive 4/BAMM_Files/Orthoptera_bigtimetree.tre`), apart from *Tachycines asynamorus*, which that tree calls *Diestrammena asynamora*.
+
+The eleven tips identified to genus only (*Gryllotalpa* sp., *Ceuthophilus* sp. and others) have the genus as `name_for_mapping` and are mapped at genus rank, as for cand39.
+
+The dated matrix (`C80_D_aa_trans_strict.phy`, `seqtype = 2` in the control file) is amino acids from transcriptomes only, so there is no COI in it.
+
+## Calibrations
+
+Supplementary Data 12 lists eleven fossil calibrations (ages in units of 100 Myr); the input tree carries ten, each a fossil minimum with a common soft maximum of 4.12 (412 Ma). None is a narrow window. Calibration 10 (Tridactylidae + Ripipterygidae) sits on the crown of the two *Xya* tips, as no ripipterygid is in this tree. With the key, TimeTree dates 9 of the 10 calibrated splits, 6 of them inside their window (`calibrations/cand40.tsv`).
 
 ## Units
 

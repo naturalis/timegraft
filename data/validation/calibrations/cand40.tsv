@@ -1,11 +1,11 @@
 calibration	prior	window_kind	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
->3.069<4.12	>3.069<4.12	two-sided	306.90	412.00	368.80	7			species								no NCBI ids for one side of the node
->1.303<4.12	>1.303<4.12	two-sided	130.30	412.00	157.61	2			species								no NCBI ids for one side of the node
->2.586<4.12	>2.586<4.12	two-sided	258.60	412.00	273.40	2			species								no NCBI ids for one side of the node
->1.581<4.12	>1.581<4.12	two-sided	158.10	412.00	272.26	2			species								no NCBI ids for one side of the node
->2.718<4.12	>2.718<4.12	two-sided	271.80	412.00	359.74	50		Acrolophitus;Aidemona;Amblytropidia;Arphia;Chortophaga;Melanoplus;Schistocerca;Stenacris;Trimerotropis	species								no NCBI ids for one side of the node
->1.797<4.12	>1.797<4.12	two-sided	179.70	412.00	311.51	16			species								no NCBI ids for one side of the node
->1.126<4.12	>1.126<4.12	two-sided	112.60	412.00	202.39	4			species								no NCBI ids for one side of the node
->1.275<4.12	>1.275<4.12	two-sided	127.50	412.00	192.42	8			species								no NCBI ids for one side of the node
->1.126<4.12	>1.126<4.12	two-sided	112.60	412.00	90.92	2			species								no NCBI ids for one side of the node
->0.339<4.12	>0.339<4.12	two-sided	33.90	412.00	33.83	6	Arphia;Chortophaga;Trimerotropis	Acrolophitus;Amblytropidia	genus	44.71	5.7587	83.6574	3	3	yes	-10.88	
+>3.069<4.12	>3.069<4.12	two-sided	306.90	412.00	368.80	7	Mantis;Periplaneta;Prorhinotermes	Aposthonia;Grylloblatta;Peruphasma;Tanzaniophasma	genus	302.94	255.7286	350.1580	9	9	no	65.86	
+>1.303<4.12	>1.303<4.12	two-sided	130.30	412.00	157.61	2	Periplaneta	Prorhinotermes	genus	169.41	146.6166	192.2120	16	15	yes	-11.80	
+>2.586<4.12	>2.586<4.12	two-sided	258.60	412.00	273.40	2	Aposthonia	Peruphasma	genus	253.63	223.4759	283.7893	3	3	no	19.77	
+>1.581<4.12	>1.581<4.12	two-sided	158.10	412.00	272.26	2	Tanzaniophasma	Grylloblatta	genus	223.60	176.1467	271.0602	6	6	yes	48.66	
+>2.718<4.12	>2.718<4.12	two-sided	271.80	412.00	359.74	50	Acheta;Anostostoma;Ceuthophilus;Comicus;Cyphoderris;Gryllotalpa;Hemiandrus;Hemideina;Mecopoda;Myrmecophilus;Neonetus;Nip	Acrolophitus;Aidemona;Amblytropidia;Arphia;Atractomorpha;Aularches;Chortophaga;Dictyophorus;Haplotropis;Melanoplus;Monis	genus	289.88	259.4521	320.3049	13	11	yes	69.86	
+>1.797<4.12	>1.797<4.12	two-sided	179.70	412.00	311.51	16	Acheta;Gryllotalpa;Myrmecophilus;Phaeophilacris	Anostostoma;Ceuthophilus;Comicus;Cyphoderris;Hemiandrus;Hemideina;Mecopoda;Neonetus;Nippancistroger;Phaneroptera;Stenope	genus	238.12	220.9419	255.2993	4	4	yes	73.39	
+>1.126<4.12	>1.126<4.12	two-sided	112.60	412.00	202.39	4	Myrmecophilus	Acheta;Gryllotalpa;Phaeophilacris	genus								TimeTree has no age for this split
+>1.275<4.12	>1.275<4.12	two-sided	127.50	412.00	192.42	8	Cyphoderris;Mecopoda;Phaneroptera	Anostostoma;Hemiandrus;Hemideina;Nippancistroger;Stenopelmatus	genus	180.23	163.4618	197.0065	3	3	yes	12.19	
+>1.126<4.12	>1.126<4.12	two-sided	112.60	412.00	90.92	2	Xya	Xya	species	93.53			1	1	no	-2.61	
+>0.339<4.12	>0.339<4.12	two-sided	33.90	412.00	33.83	6	Arphia;Chortophaga;Trimerotropis	Acrolophitus;Amblytropidia;Stenobothrus	genus	44.71	5.7587	83.6574	3	3	yes	-10.88	
