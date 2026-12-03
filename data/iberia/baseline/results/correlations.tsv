@@ -1,0 +1,101 @@
+design	metric	baseline	rho	rho_q025	rho_q975	n_trees
+150 units at random	faith_pd	B0	0.9929			1
+150 units at random	faith_pd	B1	0.9994			1
+150 units at random	faith_pd	B1h	0.9792			1
+150 units at random	faith_pd	B2	0.9987	0.9985	0.9989	100
+150 units at random	mpd	B0	0.9999			1
+150 units at random	mpd	B1	1.0000			1
+150 units at random	mpd	B1h	1.0000			1
+150 units at random	mpd	B2	1.0000	1.0000	1.0000	100
+150 units at random	unifrac_unweighted	B0	0.9871			1
+150 units at random	unifrac_unweighted	B1	0.9974			1
+150 units at random	unifrac_unweighted	B1h	0.9510			1
+150 units at random	unifrac_unweighted	B2	0.9953	0.9948	0.9956	100
+150 units at random	unifrac_weighted	B0	0.9973			1
+150 units at random	unifrac_weighted	B1	0.9996			1
+150 units at random	unifrac_weighted	B1h	0.9907			1
+150 units at random	unifrac_weighted	B2	0.9993	0.9992	0.9993	100
+150 units at random	phylosor	B0	0.9871			1
+150 units at random	phylosor	B1	0.9974			1
+150 units at random	phylosor	B1h	0.9510			1
+150 units at random	phylosor	B2	0.9953	0.9948	0.9956	100
+100 genera, one unit each	faith_pd	B0	1.0000			1
+100 genera, one unit each	faith_pd	B1	1.0000			1
+100 genera, one unit each	faith_pd	B1h	1.0000			1
+100 genera, one unit each	faith_pd	B2	1.0000	1.0000	1.0000	100
+100 genera, one unit each	mpd	B0	1.0000			1
+100 genera, one unit each	mpd	B1	1.0000			1
+100 genera, one unit each	mpd	B1h	1.0000			1
+100 genera, one unit each	mpd	B2	1.0000	1.0000	1.0000	100
+100 genera, one unit each	unifrac_unweighted	B0	0.9966			1
+100 genera, one unit each	unifrac_unweighted	B1	0.9996			1
+100 genera, one unit each	unifrac_unweighted	B1h	0.9834			1
+100 genera, one unit each	unifrac_unweighted	B2	0.9992	0.9991	0.9992	100
+100 genera, one unit each	unifrac_weighted	B0	0.9991			1
+100 genera, one unit each	unifrac_weighted	B1	0.9999			1
+100 genera, one unit each	unifrac_weighted	B1h	0.9962			1
+100 genera, one unit each	unifrac_weighted	B2	0.9998	0.9998	0.9998	100
+100 genera, one unit each	phylosor	B0	0.9966			1
+100 genera, one unit each	phylosor	B1	0.9996			1
+100 genera, one unit each	phylosor	B1h	0.9834			1
+100 genera, one unit each	phylosor	B2	0.9992	0.9991	0.9992	100
+100 genera, five units each	faith_pd	B0	0.9384			1
+100 genera, five units each	faith_pd	B1	0.9898			1
+100 genera, five units each	faith_pd	B1h	0.9003			1
+100 genera, five units each	faith_pd	B2	0.9815	0.9789	0.9837	100
+100 genera, five units each	mpd	B0	1.0000			1
+100 genera, five units each	mpd	B1	1.0000			1
+100 genera, five units each	mpd	B1h	1.0000			1
+100 genera, five units each	mpd	B2	1.0000	1.0000	1.0000	100
+100 genera, five units each	unifrac_unweighted	B0	0.9832			1
+100 genera, five units each	unifrac_unweighted	B1	0.9936			1
+100 genera, five units each	unifrac_unweighted	B1h	0.9307			1
+100 genera, five units each	unifrac_unweighted	B2	0.9938	0.9933	0.9943	100
+100 genera, five units each	unifrac_weighted	B0	0.9993			1
+100 genera, five units each	unifrac_weighted	B1	0.9999			1
+100 genera, five units each	unifrac_weighted	B1h	0.9956			1
+100 genera, five units each	unifrac_weighted	B2	0.9999	0.9999	0.9999	100
+100 genera, five units each	phylosor	B0	0.9832			1
+100 genera, five units each	phylosor	B1	0.9936			1
+100 genera, five units each	phylosor	B1h	0.9307			1
+100 genera, five units each	phylosor	B2	0.9938	0.9933	0.9943	100
+100 genera, two units each	faith_pd	B0	0.9931			1
+100 genera, two units each	faith_pd	B1	0.9982			1
+100 genera, two units each	faith_pd	B1h	0.9792			1
+100 genera, two units each	faith_pd	B2	0.9954	0.9950	0.9959	100
+100 genera, two units each	mpd	B0	1.0000			1
+100 genera, two units each	mpd	B1	1.0000			1
+100 genera, two units each	mpd	B1h	1.0000			1
+100 genera, two units each	mpd	B2	1.0000	1.0000	1.0000	100
+100 genera, two units each	unifrac_unweighted	B0	0.9948			1
+100 genera, two units each	unifrac_unweighted	B1	0.9985			1
+100 genera, two units each	unifrac_unweighted	B1h	0.9731			1
+100 genera, two units each	unifrac_unweighted	B2	0.9977	0.9976	0.9979	100
+100 genera, two units each	unifrac_weighted	B0	0.9992			1
+100 genera, two units each	unifrac_weighted	B1	0.9999			1
+100 genera, two units each	unifrac_weighted	B1h	0.9963			1
+100 genera, two units each	unifrac_weighted	B2	0.9999	0.9998	0.9999	100
+100 genera, two units each	phylosor	B0	0.9948			1
+100 genera, two units each	phylosor	B1	0.9985			1
+100 genera, two units each	phylosor	B1h	0.9731			1
+100 genera, two units each	phylosor	B2	0.9977	0.9976	0.9979	100
+100 genera, twenty units each	faith_pd	B0	0.6498			1
+100 genera, twenty units each	faith_pd	B1	0.9633			1
+100 genera, twenty units each	faith_pd	B1h	0.6661			1
+100 genera, twenty units each	faith_pd	B2	0.9228	0.9018	0.9388	100
+100 genera, twenty units each	mpd	B0	1.0000			1
+100 genera, twenty units each	mpd	B1	1.0000			1
+100 genera, twenty units each	mpd	B1h	1.0000			1
+100 genera, twenty units each	mpd	B2	1.0000	1.0000	1.0000	100
+100 genera, twenty units each	unifrac_unweighted	B0	0.9013			1
+100 genera, twenty units each	unifrac_unweighted	B1	0.9720			1
+100 genera, twenty units each	unifrac_unweighted	B1h	0.8619			1
+100 genera, twenty units each	unifrac_unweighted	B2	0.9741	0.9698	0.9781	100
+100 genera, twenty units each	unifrac_weighted	B0	0.9992			1
+100 genera, twenty units each	unifrac_weighted	B1	0.9998			1
+100 genera, twenty units each	unifrac_weighted	B1h	0.9943			1
+100 genera, twenty units each	unifrac_weighted	B2	0.9999	0.9998	0.9999	100
+100 genera, twenty units each	phylosor	B0	0.9013			1
+100 genera, twenty units each	phylosor	B1	0.9720			1
+100 genera, twenty units each	phylosor	B1h	0.8619			1
+100 genera, twenty units each	phylosor	B2	0.9741	0.9698	0.9781	100

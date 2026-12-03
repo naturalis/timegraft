@@ -14,6 +14,7 @@ Inputs and outputs of the timegraft runs on genera of western Iberia, described 
 | `iberia-run.tar.gz` | Output folder of the run with the earlier strict rooting (and the earlier crown age rule); superseded like the tolerant run |
 | `rooting-diagnostics.tar.gz` | `diagnostics/rooting/` of the strict run: `per_genus.tsv`, `random_pairs.tsv` (20 random outgroup pairs per genus) and `report.md` (#19) |
 | `consistency/` | Evidence for the consistency layer (#46) and its follow-ups (#89): a section per issue, each measured on the state of its own stage, and `benchmark/`, the release gate with the full runs of legacy and of the current pipeline and their comparison |
+| `baseline/` | The polytomy comparison: genus-level subtrees against trees with genera as tips, stars and random topologies, on the reference run ([#135](https://github.com/naturalis/timegraft/issues/135)) |
 | `outgroup-benchmark/` | Scripts and per-genus results of the comparison of outgroup choices and rooting rules (#19) |
 | `allgenus_nocf_13nov26.txt` | List of genera observed in Jorge Moutinho's metabarcoding samples (CBMA). Input for the CBMA case study once curated against the Catalogue of Life ([#139](https://github.com/naturalis/timegraft/issues/139), [#169](https://github.com/naturalis/timegraft/issues/169)) |
 
