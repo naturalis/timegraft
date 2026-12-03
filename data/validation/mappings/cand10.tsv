@@ -1,86 +1,86 @@
 tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
-G82	Rhynchium cyanopterum	species	4SRF8	Rhynchium cyanopterum	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Rhynchium cyanopterum	1327845		0	0	no	yes
-G01	Rhynchium brunneum	species	4SRF2	Rhynchium brunneum	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Rhynchium brunneum	1327845	BOLD:AGO0418(5);BOLD:ACN4527(2)	2	7	yes	yes
-G02	Rhynchium quinquecinctum	species	4SRGQ	Rhynchium quinquecinctum	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Rhynchium quinquecinctum	1327845	BOLD:ACN4527(7);BOLD:AGK3768(1);BOLD:AGO0420(1)	3	9	yes	yes
-G27	Dirhynchium coracinum	species				higherrank						Dirhynchium coracinum	4669996		0	0	no	yes
-G06	Dirhynchium flavomarginatum	species				higherrank						Dirhynchium flavomarginatum	4669996		0	0	no	yes
-G07	Anterhynchium mellyi	species	66YXD	Anterhynchium mellyi	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Anterhynchium mellyi	1328068		0	0	no	yes
-G05	Anterhynchium abdominale	species	66YY3	Anterhynchium abdominale	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Anterhynchium abdominale	1328068	BOLD:AFN7087(1)	1	1	yes	yes
-G26	Euodynerus deqinensis	species	NPZVK	Euodynerus deqinensis	accepted	variant	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Euodynerus deqinensis	5037530		0	0	no	yes
-G25	Euodynerus notatus	species	6H9RW	Euodynerus notatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Euodynerus notatus	5037530	BOLD:AAN0689(34);BOLD:ABY9039(1)	2	35	yes	yes
-G85	Euodynerus quadrifasciatus	species	3CGLS	Euodynerus quadrifasciatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Euodynerus quadrifasciatus	5037530	BOLD:ABY9039(28)	1	28	yes	yes
-G54	Euodynerus variegatus	species	3CGMR	Euodynerus variegatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Euodynerus variegatus	5037530	BOLD:ADD0366(1)	1	1	yes	yes
-G34	Antodynerus limbatus	species	F3LX	Antodynerus limbatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Antodynerus limbatus	1330799	BOLD:ACU9690(4);BOLD:AEK9359(1)	2	5	yes	yes
-G16	Orancistrocerus drewseni	species	6T42M	Orancistrocerus drewseni	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Orancistrocerus drewseni	1329032	BOLD:AEH6914(5);BOLD:ADX1227(3);BOLD:ACD6438(1)	3	9	yes	yes
-G15	Orancistrocerus aterrimus	species	6SRQM	Orancistrocerus aterrimus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Orancistrocerus aterrimus	1329032	BOLD:ADX1227(2)	1	2	yes	yes
-G61	Malayepipona nigricans	species	QGZ6H	Malayepipona nigricans	accepted	variant	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Malayepipona nigricans	1327531		0	0	no	yes
-G09	Lissodynerus septemfasciatus	species	3VFG3	Lissodynerus septemfasciatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Lissodynerus septemfasciatus	1328569		0	0	no	yes
-G03	Allorhynchium argentatum	species	BZ4W	Allorhynchium argentatum	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Allorhynchium argentatum	1330110	BOLD:AAZ7084(1);BOLD:AER9372(1)	2	2	yes	yes
-G04	Allorhynchium chinense	species	BZ52	Allorhynchium chinense	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Allorhynchium chinense	1330110		0	0	no	yes
-G08	Pararrhynchium venkataramani	species	RTCNY	Pararrhynchium venkataramani	provisionally accepted	variant	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Pararrhynchium venkataramani	1330295		0	0	no	yes
-G87	Chlorodynerus chloroticus	species	69Y6Y	Chlorodynerus chloroticus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Chlorodynerus chloroticus	1329277		0	0	no	yes
-G28	Apodynerus flavidus	species				higherrank						Apodynerus flavidus	1327638		0	0	no	yes
-G29	Apodynerus protuberantus	species				higherrank						Apodynerus protuberantus	1327638		0	0	no	yes
-G24	Antepipona tytides	species	LKVH6	Antepipona tytides	synonym	variant	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Antepipona tytides	1328604		0	0	no	yes
-G56	Antepipona nigricornis	species	66YVY	Antepipona nigricornis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Antepipona nigricornis	1328604		0	0	no	yes
-G23	Antepipona menkei	species	66Z7W	Antepipona menkei	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Antepipona menkei	1328604		0	0	no	yes
-G83	Stenodynerus steckianus	species	4ZYRC	Stenodynerus steckianus	synonym	variant	medium	Vespidae	Hymenoptera	Insecta	Arthropoda	Stenodynerus steckianus	1332670		0	0	no	yes
-G21	Stenodynerus chinensis	species				ambiguous						Stenodynerus chinensis	1332670		0	0	no	yes
-G22	Stenodynerus similibaronii	species	T6VHL	Stenodynerus similibaronii	provisionally accepted	variant	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Stenodynerus similibaronii	1332670		0	0	no	yes
-G13	Parancistrocerus yachowensis	species	4D4T6	Parancistrocerus yachowensis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Parancistrocerus yachowensis	1331936		0	0	no	yes
-G14	Parancistrocerus lamnulus	species	RQ2RX	Parancistrocerus lamnulus	accepted	variant	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Parancistrocerus lamnulus	1331936		0	0	no	yes
-G59	Parodontodynerus ephippium	species	DGWH3	Parodontodynerus ephippium	accepted	exact	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Parodontodynerus ephippium	1328964	BOLD:AGT5516(3)	1	3	yes	yes
-G53	Pseudepipona herrichii	species	4NMGD	Pseudepipona herrichii	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Pseudepipona herrichii	1333873	BOLD:AAG6371(4)	1	4	yes	yes
-G12	Ancistrocerus mongolicus	species	66M48	Ancistrocerus mongolicus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Ancistrocerus mongolicus			0	0	no	yes
-G11	Ancistrocerus sikhimensis	species	DMM5	Ancistrocerus sikhimensis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Ancistrocerus sikhimensis			0	0	no	yes
-G35	Ancistrocerus nigricornis	species	DMKM	Ancistrocerus nigricornis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Ancistrocerus nigricornis			0	0	no	yes
-G55	Eustenancistrocerus amadanensis	species	6HHYD	Eustenancistrocerus amadanensis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Eustenancistrocerus amadanensis	1329147	BOLD:AHD5269(1)	1	1	yes	yes
-G76	Allodynerus rossii	species	BWG9	Allodynerus rossii	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Allodynerus rossii	1332452	BOLD:AAM3835(6)	1	6	yes	yes
-G32	Symmorphus lucens	species	53NZG	Symmorphus lucens	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Symmorphus lucens	1331373		0	0	no	yes
-G33	Symmorphus ambotretus	species	53NYJ	Symmorphus ambotretus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Symmorphus ambotretus	1331373		0	0	no	yes
-G79	Symmorphus murarius	species	53NZL	Symmorphus murarius	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Symmorphus murarius	1331373	BOLD:AAN3692(31);BOLD:AAN3694(1)	2	32	yes	yes
-G19	Delta pyriforme	species	34K3S	Delta pyriforme	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Delta pyriforme	1330315	BOLD:AAQ3008(5)	1	5	yes	yes
-G20	Delta esuriens	species	34K35	Delta esuriens	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Delta esuriens	1330315	BOLD:AAG7822(6);BOLD:AAZ7103(1)	2	7	yes	yes
-G62	Oreumenes decoratus	species	74TR9	Oreumenes decoratus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Oreumenes decoratus	1328529		0	0	no	yes
-G17	Eumenes labiatus	species	3CDK8	Eumenes labiatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Eumenes labiatus	1311630		0	0	no	yes
-G18	Eumenes punctatus	species	3CDN2	Eumenes punctatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Eumenes punctatus	1311630	BOLD:AEJ8053(2)	1	2	yes	yes
-G78	Eumenes papillarius	species	3CDMC	Eumenes papillarius	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Eumenes papillarius	1311630	BOLD:AAY8811(20);BOLD:ACG1686(2)	2	22	yes	yes
-G77	Katamenes arbustorum	species	3R3MR	Katamenes arbustorum	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Katamenes arbustorum	1331324	BOLD:AAM6807(6)	1	6	yes	yes
-G58	Microdynerus parvulus	species	42WDK	Microdynerus parvulus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Microdynerus parvulus	1330442	BOLD:AAM3885(5)	1	5	yes	yes
-G80	Microdynerus nugdunensis	species	42WDJ	Microdynerus nugdunensis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Microdynerus nugdunensis	1330442	BOLD:AGO6646(8);BOLD:AAM3885(1)	2	9	yes	yes
-G30	Labus angularis	species	3RL96	Labus angularis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Labus angularis			0	0	no	yes
-G31	Labus clypeatus	species	3RL9F	Labus clypeatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Labus clypeatus			0	0	no	yes
-G84	Leptochilus alpestris	species	3TLB5	Leptochilus alpestris	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Leptochilus alpestris	1333025	BOLD:AAM9217(2);BOLD:AAM9218(2);BOLD:AGT5826(2)	3	6	yes	yes
-G75	Paragymnomerus spiricornis	species	4CWNX	Paragymnomerus spiricornis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Paragymnomerus spiricornis	1334023	BOLD:AGO6313(2)	1	2	yes	yes
-G86	Gymnomerus laevipes	species	3HSR2	Gymnomerus laevipes	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Gymnomerus laevipes	1330061	BOLD:AAL3407(24)	1	24	yes	yes
-G57	Odynerus melanocephalus	species	KZBRG	Odynerus melanocephalus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Odynerus melanocephalus	10502292	BOLD:AAW9811(15);BOLD:AGX7410(9);BOLD:AHD1122(4);BOLD:ACA6512(2);BOLD:AEE6303(1)	5	31	yes	yes
-G73	Odynerus spinipes	species	74GR6	Odynerus spinipes	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Odynerus spinipes	10502292	BOLD:AAK2980(35)	1	35	yes	yes
-G81	Alastor atropos	species	5TW4R	Alastor atropos	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Alastor atropos			0	0	no	yes
-G41	Vespa velutina	species	7G3C6	Vespa velutina	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Vespa velutina	1311334	BOLD:AAQ3010(239);BOLD:ACH6486(13);BOLD:ACH6485(5);BOLD:AHI7155(3);BOLD:ACQ2228(1);BOLD:AEK6794(1)	6	262	yes	yes
-G40	Vespa mandarinia	species	5B9WT	Vespa mandarinia	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Vespa mandarinia	1311334	BOLD:AAW6949(209);BOLD:AAQ3009(3)	2	212	yes	yes
-G39	Vespa crabro	species	5B9T3	Vespa crabro	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Vespa crabro	1311334	BOLD:ABA8441(115);BOLD:ACR5399(1)	2	116	yes	yes
-G44	Dolichovespula saxonica	species	6DCSM	Dolichovespula saxonica	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Dolichovespula saxonica	1311794	BOLD:AAM3988(46)	1	46	yes	yes
-G43	Dolichovespula sylvestris	species	6DD4M	Dolichovespula sylvestris	accepted	variant	medium	Vespidae	Hymenoptera	Insecta	Arthropoda	Dolichovespula sylvestris	1311794	BOLD:AAM3989(35);BOLD:AAM3991(3);BOLD:ACU2893(2);BOLD:AAM3990(1)	4	41	yes	yes
-G42	Dolichovespula media	species	VMSVN	Dolichovespula media	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Dolichovespula media	1311794	BOLD:AFT4795(37)	1	37	yes	yes
-G36	Vespula germanica	species	7G2VS	Vespula germanica	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Vespula germanica	1311631	BOLD:AAG9055(354)	1	354	yes	yes
-G37	Vespula pensylvanica	species	7FQVJ	Vespula pensylvanica	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Vespula pensylvanica	1311631	BOLD:AAG8042(506)	1	506	yes	yes
-G38	Vespula vulgaris	species	7G35Z	Vespula vulgaris	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Vespula vulgaris	1311631	BOLD:AAM2781(580);BOLD:AAE3820(2);BOLD:ADJ6788(1);BOLD:AGK1006(1)	4	584	yes	yes
-G48	Polistes metricus	species	6W4PX	Polistes metricus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Polistes metricus	1310500	BOLD:ACE8693(46);BOLD:ACE8691(42);BOLD:AAA6508(2);BOLD:AAF4287(1);BOLD:ACE8694(1)	5	92	yes	yes
-G47	Polistes fuscatus	species	4KYC2	Polistes fuscatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Polistes fuscatus	1310500	BOLD:AAA6508(305);BOLD:ACE8692(18)	2	323	yes	yes
-G50	Polistes dorsalis	species	77SPS	Polistes dorsalis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Polistes dorsalis	1310500	BOLD:AAB4886(40);BOLD:ACF5795(33);BOLD:AAB4888(30)	3	103	yes	yes
-G45	Polistes dominula	species	6W4Q4	Polistes dominula	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Polistes dominula	1310500	BOLD:AAB7105(336);BOLD:AAA9495(56);BOLD:ACR3974(18);BOLD:ACM7975(1)	4	411	yes	yes
-G49	Polistes exclamans	species	4KYBJ	Polistes exclamans	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Polistes exclamans	1310500	BOLD:AAF0238(17);BOLD:ABY4075(11);BOLD:AAM3101(4)	3	32	yes	yes
-G51	Mischocyttarus mexicanus	species	43MZ7	Mischocyttarus mexicanus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Mischocyttarus mexicanus	1309719	BOLD:AAN7831(8);BOLD:AEP3475(4)	2	12	yes	yes
-G89	Parapolybia indica	species	4D9FX	Parapolybia indica	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Parapolybia indica	1311769	BOLD:ACV6671(1)	1	1	yes	yes
-G88	Parapolybia varia	species	4D9G3	Parapolybia varia	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Parapolybia varia	1311769	BOLD:AEU7585(4);BOLD:AEV7409(1);BOLD:AHI7156(1)	3	6	yes	yes
-G72	Discoelius zonalis	species	6CZ7P	Discoelius zonalis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Discoelius zonalis	1330599	BOLD:AAY8844(37)	1	37	yes	yes
-G69	Quartinia thebaica	species	4R25H	Quartinia thebaica	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Quartinia thebaica	1311974		0	0	no	yes
-G70	Celonites abbreviatus	species	5XGYM	Celonites abbreviatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Celonites abbreviatus	1312230	BOLD:AAP2382(7);BOLD:AAP2383(3)	2	10	yes	yes
-G67	Masaris aegyptiacus	species	6R7JS	Masaris aegyptiacus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Masaris aegyptiacus	1312306		0	0	no	yes
-G68	Pseudomasaris vespoides	species	4P2L4	Pseudomasaris vespoides	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Pseudomasaris vespoides	1312327	BOLD:ABA7962(7)	1	7	yes	yes
-G71	Parischnogaster nigricans	species	4DMRW	Parischnogaster nigricans	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Parischnogaster nigricans	1311546		0	0	no	yes
-G52	Liostenogaster flavolineata	species	3V83P	Liostenogaster flavolineata	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Liostenogaster flavolineata	1311323	BOLD:AAX5151(1);BOLD:AHD2341(1)	2	2	yes	yes
-G66	Megachile ligniseca	species	3YRVS	Megachile ligniseca	accepted	variant	high	Megachilidae	Hymenoptera	Insecta	Arthropoda	Megachile ligniseca	1335011	BOLD:AAE8869(40);BOLD:AFF6231(1)	2	41	yes	no
-G64	Apis mellifera	species	FN46	Apis mellifera	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Apis mellifera	1334757	BOLD:AAA2326(3819);BOLD:AHQ3177(1)	2	3820	yes	no
-G65	Andrena camellia	species	DR8J	Andrena camellia	accepted	variant	high	Andrenidae	Hymenoptera	Insecta	Arthropoda	Andrena camellia	1345710	BOLD:ADV9542(1)	1	1	yes	no
-G63	Andrena bicolor	species	DR5W	Andrena bicolor	accepted	variant	high	Andrenidae	Hymenoptera	Insecta	Arthropoda	Andrena bicolor	1345710	BOLD:AAD0134(101);BOLD:AAD0135(46);BOLD:AER0524(3);BOLD:AER0523(2);BOLD:AGU6207(2);BOLD:AAY8318(1);BOLD:AEE2089(1);BOLD:AEU2414(1);BOLD:AFP5146(1)	9	158	yes	no
+G82	Rhynchium cyanopterum	species	4SRF8	Rhynchium cyanopterum	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Rhynchium cyanopterum	bcdm		0	0	no	yes
+G01	Rhynchium brunneum	species	4SRF2	Rhynchium brunneum	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Rhynchium brunneum	bcdm	BOLD:AGO0418(6);BOLD:ACN4527(2)	2	8	yes	yes
+G02	Rhynchium quinquecinctum	species	4SRGQ	Rhynchium quinquecinctum	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Rhynchium quinquecinctum	bcdm	BOLD:ACN4527(7);BOLD:AAV7670(1);BOLD:AGK3768(1);BOLD:AGO0420(1)	4	10	yes	yes
+G27	Dirhynchium coracinum	species				higherrank						Dirhynchium coracinum	bcdm		0	0	no	yes
+G06	Dirhynchium flavomarginatum	species				higherrank						Dirhynchium flavomarginatum	bcdm		0	0	no	yes
+G07	Anterhynchium mellyi	species	66YXD	Anterhynchium mellyi	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Anterhynchium mellyi	bcdm		0	0	no	yes
+G05	Anterhynchium abdominale	species	66YY3	Anterhynchium abdominale	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Anterhynchium abdominale	bcdm	BOLD:AFN7087(1)	1	1	yes	yes
+G26	Euodynerus deqinensis	species	NPZVK	Euodynerus deqinensis	accepted	variant	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Euodynerus deqinensis	bcdm		0	0	no	yes
+G25	Euodynerus notatus	species	6H9RW	Euodynerus notatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Euodynerus notatus	bcdm	BOLD:AAN0689(34);BOLD:ABY9039(1)	2	35	yes	yes
+G85	Euodynerus quadrifasciatus	species	3CGLS	Euodynerus quadrifasciatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Euodynerus quadrifasciatus	bcdm	BOLD:ABY9039(28)	1	28	yes	yes
+G54	Euodynerus variegatus	species	3CGMR	Euodynerus variegatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Euodynerus variegatus	bcdm	BOLD:ADD0366(1)	1	1	yes	yes
+G34	Antodynerus limbatus	species	F3LX	Antodynerus limbatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Antodynerus limbatus	bcdm	BOLD:ACU9690(5);BOLD:AEK9359(1)	2	6	yes	yes
+G16	Orancistrocerus drewseni	species	6T42M	Orancistrocerus drewseni	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Orancistrocerus drewseni	bcdm	BOLD:AEH6914(7);BOLD:ADX1227(3);BOLD:ACD6438(1)	3	11	yes	yes
+G15	Orancistrocerus aterrimus	species	6SRQM	Orancistrocerus aterrimus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Orancistrocerus aterrimus	bcdm	BOLD:ADX1227(2);BOLD:AHT3006(1)	2	3	yes	yes
+G61	Malayepipona nigricans	species	QGZ6H	Malayepipona nigricans	accepted	variant	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Malayepipona nigricans	bcdm		0	0	no	yes
+G09	Lissodynerus septemfasciatus	species	3VFG3	Lissodynerus septemfasciatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Lissodynerus septemfasciatus	bcdm		0	0	no	yes
+G03	Allorhynchium argentatum	species	BZ4W	Allorhynchium argentatum	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Allorhynchium argentatum	bcdm	BOLD:AER9372(2);BOLD:AAZ7084(1)	2	3	yes	yes
+G04	Allorhynchium chinense	species	BZ52	Allorhynchium chinense	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Allorhynchium chinense	bcdm	BOLD:AHQ3392(2)	1	2	yes	yes
+G08	Pararrhynchium venkataramani	species	RTCNY	Pararrhynchium venkataramani	provisionally accepted	variant	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Pararrhynchium venkataramani	bcdm		0	0	no	yes
+G87	Chlorodynerus chloroticus	species	69Y6Y	Chlorodynerus chloroticus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Chlorodynerus chloroticus	bcdm		0	0	no	yes
+G28	Apodynerus flavidus	species				higherrank						Apodynerus flavidus	bcdm		0	0	no	yes
+G29	Apodynerus protuberantus	species				higherrank						Apodynerus protuberantus	bcdm		0	0	no	yes
+G24	Antepipona tytides	species	LKVH6	Antepipona tytides	synonym	variant	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Antepipona tytides	bcdm		0	0	no	yes
+G56	Antepipona nigricornis	species	66YVY	Antepipona nigricornis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Antepipona nigricornis	bcdm		0	0	no	yes
+G23	Antepipona menkei	species	66Z7W	Antepipona menkei	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Antepipona menkei	bcdm		0	0	no	yes
+G83	Stenodynerus steckianus	species	4ZYRC	Stenodynerus steckianus	synonym	variant	medium	Vespidae	Hymenoptera	Insecta	Arthropoda	Stenodynerus steckianus	bcdm	BOLD:AAM4331(3)	1	3	yes	yes
+G21	Stenodynerus chinensis	species				ambiguous						Stenodynerus chinensis	bcdm		0	0	no	yes
+G22	Stenodynerus similibaronii	species	T6VHL	Stenodynerus similibaronii	provisionally accepted	variant	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Stenodynerus similibaronii	bcdm		0	0	no	yes
+G13	Parancistrocerus yachowensis	species	4D4T6	Parancistrocerus yachowensis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Parancistrocerus yachowensis	bcdm		0	0	no	yes
+G14	Parancistrocerus lamnulus	species	RQ2RX	Parancistrocerus lamnulus	accepted	variant	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Parancistrocerus lamnulus	bcdm		0	0	no	yes
+G59	Parodontodynerus ephippium	species	DGWH3	Parodontodynerus ephippium	accepted	exact	low	Vespidae	Hymenoptera	Insecta	Arthropoda	Parodontodynerus ephippium	bcdm	BOLD:AGT5516(3)	1	3	yes	yes
+G53	Pseudepipona herrichii	species	4NMGD	Pseudepipona herrichii	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Pseudepipona herrichii	bcdm	BOLD:AAG6371(4)	1	4	yes	yes
+G12	Ancistrocerus mongolicus	species	66M48	Ancistrocerus mongolicus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Ancistrocerus mongolicus	bcdm		0	0	no	yes
+G11	Ancistrocerus sikhimensis	species	DMM5	Ancistrocerus sikhimensis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Ancistrocerus sikhimensis	bcdm		0	0	no	yes
+G35	Ancistrocerus nigricornis	species	DMKM	Ancistrocerus nigricornis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Ancistrocerus nigricornis	bcdm	BOLD:AAM3899(51)	1	51	yes	yes
+G55	Eustenancistrocerus amadanensis	species	6HHYD	Eustenancistrocerus amadanensis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Eustenancistrocerus amadanensis	bcdm	BOLD:AHD5269(1)	1	1	yes	yes
+G76	Allodynerus rossii	species	BWG9	Allodynerus rossii	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Allodynerus rossii	bcdm	BOLD:AAM3835(6)	1	6	yes	yes
+G32	Symmorphus lucens	species	53NZG	Symmorphus lucens	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Symmorphus lucens	bcdm		0	0	no	yes
+G33	Symmorphus ambotretus	species	53NYJ	Symmorphus ambotretus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Symmorphus ambotretus	bcdm		0	0	no	yes
+G79	Symmorphus murarius	species	53NZL	Symmorphus murarius	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Symmorphus murarius	bcdm	BOLD:AAN3692(31);BOLD:AAN3694(1)	2	32	yes	yes
+G19	Delta pyriforme	species	34K3S	Delta pyriforme	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Delta pyriforme	bcdm	BOLD:AAQ3008(7)	1	7	yes	yes
+G20	Delta esuriens	species	34K35	Delta esuriens	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Delta esuriens	bcdm	BOLD:AAG7822(8);BOLD:AAZ7103(1)	2	9	yes	yes
+G62	Oreumenes decoratus	species	74TR9	Oreumenes decoratus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Oreumenes decoratus	bcdm	BOLD:ADY7343(4)	1	4	yes	yes
+G17	Eumenes labiatus	species	3CDK8	Eumenes labiatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Eumenes labiatus	bcdm	BOLD:AHQ4366(5)	1	5	yes	yes
+G18	Eumenes punctatus	species	3CDN2	Eumenes punctatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Eumenes punctatus	bcdm	BOLD:AEJ8053(2)	1	2	yes	yes
+G78	Eumenes papillarius	species	3CDMC	Eumenes papillarius	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Eumenes papillarius	bcdm	BOLD:AAY8811(20);BOLD:ACG1686(2)	2	22	yes	yes
+G77	Katamenes arbustorum	species	3R3MR	Katamenes arbustorum	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Katamenes arbustorum	bcdm	BOLD:AAM6807(6)	1	6	yes	yes
+G58	Microdynerus parvulus	species	42WDK	Microdynerus parvulus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Microdynerus parvulus	bcdm	BOLD:AAM3885(5)	1	5	yes	yes
+G80	Microdynerus nugdunensis	species	42WDJ	Microdynerus nugdunensis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Microdynerus nugdunensis	bcdm	BOLD:AGO6646(12);BOLD:AAM3885(1)	2	13	yes	yes
+G30	Labus angularis	species	3RL96	Labus angularis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Labus angularis	bcdm		0	0	no	yes
+G31	Labus clypeatus	species	3RL9F	Labus clypeatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Labus clypeatus	bcdm		0	0	no	yes
+G84	Leptochilus alpestris	species	3TLB5	Leptochilus alpestris	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Leptochilus alpestris	bcdm	BOLD:AAM9217(2);BOLD:AAM9218(2);BOLD:AGT5826(2)	3	6	yes	yes
+G75	Paragymnomerus spiricornis	species	4CWNX	Paragymnomerus spiricornis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Paragymnomerus spiricornis	bcdm	BOLD:AGO6313(2);BOLD:ADH9177(1)	2	3	yes	yes
+G86	Gymnomerus laevipes	species	3HSR2	Gymnomerus laevipes	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Gymnomerus laevipes	bcdm	BOLD:AAL3407(24)	1	24	yes	yes
+G57	Odynerus melanocephalus	species	KZBRG	Odynerus melanocephalus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Odynerus melanocephalus	bcdm	BOLD:AAW9811(15);BOLD:AGX7410(9);BOLD:AHD1122(4);BOLD:ACA6512(2);BOLD:AEE6303(1)	5	31	yes	yes
+G73	Odynerus spinipes	species	74GR6	Odynerus spinipes	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Odynerus spinipes	bcdm	BOLD:AAK2980(35)	1	35	yes	yes
+G81	Alastor atropos	species	5TW4R	Alastor atropos	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Alastor atropos	bcdm	BOLD:ACG1916(3);BOLD:AGS5281(1);BOLD:AGZ0793(1)	3	5	yes	yes
+G41	Vespa velutina	species	7G3C6	Vespa velutina	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Vespa velutina	bcdm	BOLD:AAQ3010(522);BOLD:ACH6486(13);BOLD:ACH6485(7);BOLD:AHI7155(3);BOLD:ACQ2228(1);BOLD:AEK6794(1)	6	547	yes	yes
+G40	Vespa mandarinia	species	5B9WT	Vespa mandarinia	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Vespa mandarinia	bcdm	BOLD:AAW6949(229);BOLD:AAQ3009(4)	2	233	yes	yes
+G39	Vespa crabro	species	5B9T3	Vespa crabro	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Vespa crabro	bcdm	BOLD:ABA8441(132);BOLD:ACR5399(1)	2	133	yes	yes
+G44	Dolichovespula saxonica	species	6DCSM	Dolichovespula saxonica	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Dolichovespula saxonica	bcdm	BOLD:AAM3988(47)	1	47	yes	yes
+G43	Dolichovespula sylvestris	species	6DD4M	Dolichovespula sylvestris	accepted	variant	medium	Vespidae	Hymenoptera	Insecta	Arthropoda	Dolichovespula sylvestris	bcdm	BOLD:AAM3989(35);BOLD:AAM3991(3);BOLD:ACU2893(2);BOLD:AAM3990(1)	4	41	yes	yes
+G42	Dolichovespula media	species	VMSVN	Dolichovespula media	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Dolichovespula media	bcdm	BOLD:AFT4795(38)	1	38	yes	yes
+G36	Vespula germanica	species	7G2VS	Vespula germanica	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Vespula germanica	bcdm	BOLD:AAG9055(366)	1	366	yes	yes
+G37	Vespula pensylvanica	species	7FQVJ	Vespula pensylvanica	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Vespula pensylvanica	bcdm	BOLD:AAG8042(506)	1	506	yes	yes
+G38	Vespula vulgaris	species	7G35Z	Vespula vulgaris	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Vespula vulgaris	bcdm	BOLD:AAM2781(711);BOLD:AAE3820(4);BOLD:ADJ6788(1);BOLD:AGK1006(1);BOLD:AHQ7379(1)	5	718	yes	yes
+G48	Polistes metricus	species	6W4PX	Polistes metricus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Polistes metricus	bcdm	BOLD:ACE8693(46);BOLD:ACE8691(42);BOLD:AAA6508(2);BOLD:AAF4287(1);BOLD:ACE8694(1)	5	92	yes	yes
+G47	Polistes fuscatus	species	4KYC2	Polistes fuscatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Polistes fuscatus	bcdm	BOLD:AAA6508(322);BOLD:ACE8692(19);BOLD:ACE8693(2)	3	343	yes	yes
+G50	Polistes dorsalis	species	77SPS	Polistes dorsalis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Polistes dorsalis	bcdm	BOLD:AAB4886(40);BOLD:ACF5795(33);BOLD:AAB4888(30)	3	103	yes	yes
+G45	Polistes dominula	species	6W4Q4	Polistes dominula	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Polistes dominula	bcdm	BOLD:AAB7105(855);BOLD:AAA9495(232);BOLD:ACR3974(18);BOLD:AHS9465(2);BOLD:ACM7975(1);BOLD:AHS9461(1);BOLD:AHS9462(1);BOLD:AHS9463(1);BOLD:AHS9466(1)	9	1112	yes	yes
+G49	Polistes exclamans	species	4KYBJ	Polistes exclamans	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Polistes exclamans	bcdm	BOLD:AAF0238(17);BOLD:ABY4075(11);BOLD:AAM3101(3)	3	31	yes	yes
+G51	Mischocyttarus mexicanus	species	43MZ7	Mischocyttarus mexicanus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Mischocyttarus mexicanus	bcdm	BOLD:AAN7831(8);BOLD:AEP3475(4)	2	12	yes	yes
+G89	Parapolybia indica	species	4D9FX	Parapolybia indica	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Parapolybia indica	bcdm	BOLD:ACV6671(2)	1	2	yes	yes
+G88	Parapolybia varia	species	4D9G3	Parapolybia varia	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Parapolybia varia	bcdm	BOLD:AEU7585(4);BOLD:AEV7409(1);BOLD:AHI7156(1);BOLD:AHT1989(1);BOLD:AHT1990(1);BOLD:AHV6781(1)	6	9	yes	yes
+G72	Discoelius zonalis	species	6CZ7P	Discoelius zonalis	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Discoelius zonalis	bcdm	BOLD:AAY8844(37)	1	37	yes	yes
+G69	Quartinia thebaica	species	4R25H	Quartinia thebaica	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Quartinia thebaica	bcdm		0	0	no	yes
+G70	Celonites abbreviatus	species	5XGYM	Celonites abbreviatus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Celonites abbreviatus	bcdm	BOLD:AAP2382(7);BOLD:AAP2383(3)	2	10	yes	yes
+G67	Masaris aegyptiacus	species	6R7JS	Masaris aegyptiacus	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Masaris aegyptiacus	bcdm		0	0	no	yes
+G68	Pseudomasaris vespoides	species	4P2L4	Pseudomasaris vespoides	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Pseudomasaris vespoides	bcdm	BOLD:ABA7962(7)	1	7	yes	yes
+G71	Parischnogaster nigricans	species	4DMRW	Parischnogaster nigricans	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Parischnogaster nigricans	bcdm		0	0	no	yes
+G52	Liostenogaster flavolineata	species	3V83P	Liostenogaster flavolineata	accepted	variant	high	Vespidae	Hymenoptera	Insecta	Arthropoda	Liostenogaster flavolineata	bcdm	BOLD:AAX5151(2);BOLD:AHD2341(1)	2	3	yes	yes
+G66	Megachile ligniseca	species	3YRVS	Megachile ligniseca	accepted	variant	high	Megachilidae	Hymenoptera	Insecta	Arthropoda	Megachile ligniseca	bcdm	BOLD:AAE8869(40);BOLD:AFF6231(1)	2	41	yes	no
+G64	Apis mellifera	species	FN46	Apis mellifera	accepted	variant	high	Apidae	Hymenoptera	Insecta	Arthropoda	Apis mellifera	bcdm	BOLD:AAA2326(4022)	1	4022	yes	no
+G65	Andrena camellia	species	DR8J	Andrena camellia	accepted	variant	high	Andrenidae	Hymenoptera	Insecta	Arthropoda	Andrena camellia	bcdm	BOLD:ADV9542(1)	1	1	yes	no
+G63	Andrena bicolor	species	DR5W	Andrena bicolor	accepted	variant	high	Andrenidae	Hymenoptera	Insecta	Arthropoda	Andrena bicolor	bcdm	BOLD:AAD0134(102);BOLD:AAD0135(45);BOLD:AER0523(6);BOLD:AER0524(3);BOLD:AGU6207(2);BOLD:AAY8318(1);BOLD:AEE2089(1);BOLD:AEU2414(1);BOLD:AFP5146(1)	9	162	yes	no

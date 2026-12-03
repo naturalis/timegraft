@@ -1,194 +1,194 @@
 tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
 Jalysus_sp	Jalysus	genus															no	yes
-Metatropis_rufescens	Metatropis rufescens	species	VG6GB	Metatropis rufescens	accepted	variant	high	Berytidae	Hemiptera	Insecta	Arthropoda	Metatropis rufescens	4486877	BOLD:ABV5708(20)	1	20	yes	yes
-Ischnodemus_falicus	Ischnodemus falicus	species	VH9JH	Ischnodemus falicus	accepted	variant	high	Blissidae	Hemiptera	Insecta	Arthropoda	Ischnodemus falicus	2008414	BOLD:AAE5564(8)	1	8	yes	yes
+Metatropis_rufescens	Metatropis rufescens	species	VG6GB	Metatropis rufescens	accepted	variant	high	Berytidae	Hemiptera	Insecta	Arthropoda	Metatropis rufescens	bcdm	BOLD:ABV5708(20)	1	20	yes	yes
+Ischnodemus_falicus	Ischnodemus falicus	species	VH9JH	Ischnodemus falicus	accepted	variant	high	Blissidae	Hemiptera	Insecta	Arthropoda	Ischnodemus falicus	bcdm	BOLD:AAE5564(8)	1	8	yes	yes
 Geocoris_sp	Geocoris	genus															no	yes
-Chauliops_fallax	Chauliops fallax	species	MS6TS	Chauliops fallax	accepted	variant	high	Malcidae	Hemiptera	Insecta	Arthropoda	Chauliops fallax	2008432	BOLD:ACH4782(51)	1	51	yes	yes
-Lygaeus_turcicus	Lygaeus turcicus	species	VGQ4Y	Lygaeus turcicus	accepted	variant	high	Lygaeidae	Hemiptera	Insecta	Arthropoda	Lygaeus turcicus	2007851		0	0	no	yes
-Lygaeus_equestris	Lygaeus equestris	species	VDV5L	Lygaeus equestris	accepted	variant	high	Lygaeidae	Hemiptera	Insecta	Arthropoda	Lygaeus equestris	2007851	BOLD:ACB9437(26);BOLD:ACB9692(1)	2	27	yes	yes
-Oncopeltus_fasciatus	Oncopeltus fasciatus	species	RGBZH	Oncopeltus (Erythrischius) fasciatus	accepted	variant	high	Lygaeidae	Hemiptera	Insecta	Arthropoda	Oncopeltus (Erythrischius)	2007761	BOLD:AAG8878(18)	1	18	yes	yes
-Arocatus_melanocephalus	Arocatus melanocephalus	species	GTLY	Arocatus melanocephalus	accepted	variant	high	Lygaeidae	Hemiptera	Insecta	Arthropoda	Arocatus melanocephalus	2007746	BOLD:ACS3530(7)	1	7	yes	yes
-Alydus_pilosus	Alydus pilosus	species				higherrank						Alydus pilosus	2050167		0	0	no	yes
-Anasa_tristis	Anasa tristis	species	DGSK	Anasa tristis	accepted	variant	high	Coreidae	Hemiptera	Insecta	Arthropoda	Anasa tristis	2050083	BOLD:AAG8919(12)	1	12	yes	yes
-Boisea_trivittata	Boisea trivittata	species	68NJ2	Boisea trivittata	accepted	variant	high	Rhopalidae	Hemiptera	Insecta	Arthropoda	Boisea trivittata	2050242	BOLD:AAE0821(4);BOLD:ADH7415(1)	2	5	yes	yes
-Largus_californicus_1	Largus californicus	species	6NXZN	Largus californicus	accepted	variant	high	Largidae	Hemiptera	Insecta	Arthropoda	Largus californicus	2012192	BOLD:AAG8890(1)	1	1	yes	yes
-Largus_californicus_2	Largus californicus	species	6NXZN	Largus californicus	accepted	variant	high	Largidae	Hemiptera	Insecta	Arthropoda	Largus californicus	2012192	BOLD:AAG8890(1)	1	1	yes	yes
-Pyrrhocoris_apterus	Pyrrhocoris apterus	species	SBMD6	Pyrrhocoris apterus	accepted	variant	low	Pyrrhocoridae	Hemiptera	Insecta	Arthropoda	Pyrrhocoris apterus	4407618	BOLD:AAY8951(65)	1	65	yes	yes
-Megacopta_cribaria	Megacopta cribaria	species				higherrank						Megacopta cribaria	4781345		0	0	no	yes
-Chinavia_hilaris	Chinavia hilaris	species				higherrank						Chinavia hilaris	4782561	BOLD:AAD6352(259);BOLD:AAD6353(15)	2	274	yes	yes
-Piezosternum_callidum	Piezosternum callidum	species	6VKDB	Piezosternum calidum	accepted	variant	high	Tessaratomidae	Hemiptera	Insecta	Arthropoda	Piezosternum calidum	2079275		0	0	no	yes
-Chalcocoris_rutilans	Chalcocoris rutilans	species				higherrank						Chalcocoris rutilans	4772704		0	0	no	yes
-Acanthosoma_haemorrhoidale	Acanthosoma haemorrhoidale	species	7Q9KF	Acanthosoma haemorrhoidale	accepted	variant	high	Acanthosomatidae	Hemiptera	Insecta	Arthropoda	Acanthosoma haemorrhoidale			0	0	no	yes
-Sehirus_cincutus	Sehirus cincutus	species				higherrank						Sehirus cincutus	2078780		0	0	no	yes
+Chauliops_fallax	Chauliops fallax	species	MS6TS	Chauliops fallax	accepted	variant	high	Malcidae	Hemiptera	Insecta	Arthropoda	Chauliops fallax	bcdm	BOLD:ACH4782(54)	1	54	yes	yes
+Lygaeus_turcicus	Lygaeus turcicus	species	VGQ4Y	Lygaeus turcicus	accepted	variant	high	Lygaeidae	Hemiptera	Insecta	Arthropoda	Lygaeus turcicus	bcdm		0	0	no	yes
+Lygaeus_equestris	Lygaeus equestris	species	VDV5L	Lygaeus equestris	accepted	variant	high	Lygaeidae	Hemiptera	Insecta	Arthropoda	Lygaeus equestris	bcdm	BOLD:ACB9437(27);BOLD:AHO7549(3);BOLD:ACB9692(1)	3	31	yes	yes
+Oncopeltus_fasciatus	Oncopeltus fasciatus	species	RGBZH	Oncopeltus (Erythrischius) fasciatus	accepted	variant	high	Lygaeidae	Hemiptera	Insecta	Arthropoda	Oncopeltus (Erythrischius)	bcdm	BOLD:AAG8878(18)	1	18	yes	yes
+Arocatus_melanocephalus	Arocatus melanocephalus	species	GTLY	Arocatus melanocephalus	accepted	variant	high	Lygaeidae	Hemiptera	Insecta	Arthropoda	Arocatus melanocephalus	bcdm	BOLD:ACS3530(8)	1	8	yes	yes
+Alydus_pilosus	Alydus pilosus	species				higherrank						Alydus pilosus	bcdm		0	0	no	yes
+Anasa_tristis	Anasa tristis	species	DGSK	Anasa tristis	accepted	variant	high	Coreidae	Hemiptera	Insecta	Arthropoda	Anasa tristis	bcdm	BOLD:AAG8919(13)	1	13	yes	yes
+Boisea_trivittata	Boisea trivittata	species	68NJ2	Boisea trivittata	accepted	variant	high	Rhopalidae	Hemiptera	Insecta	Arthropoda	Boisea trivittata	bcdm	BOLD:AAE0821(4);BOLD:ADH7415(1)	2	5	yes	yes
+Largus_californicus_1	Largus californicus	species	6NXZN	Largus californicus	accepted	variant	high	Largidae	Hemiptera	Insecta	Arthropoda	Largus californicus	bcdm	BOLD:AAG8890(1)	1	1	yes	yes
+Largus_californicus_2	Largus californicus	species	6NXZN	Largus californicus	accepted	variant	high	Largidae	Hemiptera	Insecta	Arthropoda	Largus californicus	bcdm	BOLD:AAG8890(1)	1	1	yes	yes
+Pyrrhocoris_apterus	Pyrrhocoris apterus	species	SBMD6	Pyrrhocoris apterus	accepted	variant	low	Pyrrhocoridae	Hemiptera	Insecta	Arthropoda	Pyrrhocoris apterus	bcdm	BOLD:AAY8951(65)	1	65	yes	yes
+Megacopta_cribaria	Megacopta cribaria	species				higherrank						Megacopta cribaria	bcdm		0	0	no	yes
+Chinavia_hilaris	Chinavia hilaris	species				higherrank						Chinavia hilaris	bcdm	BOLD:AAD6352(260);BOLD:AAD6353(15)	2	275	yes	yes
+Piezosternum_callidum	Piezosternum callidum	species	6VKDB	Piezosternum calidum	accepted	variant	high	Tessaratomidae	Hemiptera	Insecta	Arthropoda	Piezosternum calidum	bcdm		0	0	no	yes
+Chalcocoris_rutilans	Chalcocoris rutilans	species				higherrank						Chalcocoris rutilans	bcdm		0	0	no	yes
+Acanthosoma_haemorrhoidale	Acanthosoma haemorrhoidale	species	7Q9KF	Acanthosoma haemorrhoidale	accepted	variant	high	Acanthosomatidae	Hemiptera	Insecta	Arthropoda	Acanthosoma haemorrhoidale	bcdm	BOLD:AAJ3747(31);BOLD:ABZ2225(1)	2	32	yes	yes
+Sehirus_cincutus	Sehirus cincutus	species				higherrank						Sehirus cincutus	bcdm		0	0	no	yes
 Scutelleridae_sp	Scutelleridae	genus															no	yes
-Anoplogonius_nigricollis	Anoplogonius nigricollis	species	LJM9Z	Anoplogonius nigricollis	accepted	variant	low	Scutelleridae	Hemiptera	Insecta	Arthropoda	Anoplogonius nigricollis	4771460		0	0	no	yes
-Corimelaena_lateralis	Corimelaena lateralis	species	MM5YF	Corimelaena lateralis	accepted	variant	low	Thyreocoridae	Hemiptera	Insecta	Arthropoda	Corimelaena lateralis	2079408	BOLD:ABW7671(3)	1	3	yes	yes
-Mezira_granulata	Mezira granulata	species	R3QGN	Mezira granulata	accepted	variant	low	Aradidae	Hemiptera	Insecta	Arthropoda	Mezira granulata	2020136	BOLD:AGD4111(1)	1	1	yes	yes
-Aradus_betulae	Aradus betulae	species	LP5ZT	Aradus betulae	accepted	variant	low	Aradidae	Hemiptera	Insecta	Arthropoda	Aradus betulae	2020009	BOLD:ABV4728(40);BOLD:ADE3563(4);BOLD:AEH1837(1)	3	45	yes	yes
-Lygus_lineolaris	Lygus lineolaris	species	3WRBH	Lygus lineolaris	accepted	variant	high	Miridae	Hemiptera	Insecta	Arthropoda	Lygus lineolaris			0	0	no	yes
-Notostira_elongata	Notostira elongata	species	6SDCT	Notostira elongata	accepted	variant	high	Miridae	Hemiptera	Insecta	Arthropoda	Notostira elongata	4404914	BOLD:AAZ2266(37)	1	37	yes	yes
-Reuteroscopus_ornatus	Reuteroscopus ornatus	species	4RV36	Reuteroscopus ornatus	accepted	variant	high	Miridae	Hemiptera	Insecta	Arthropoda	Reuteroscopus ornatus	2009057	BOLD:AAN8348(6);BOLD:ABX4714(1)	2	7	yes	yes
-Lopidea_amorphae	Lopidea amorphae	species	3W56B	Lopidea amorphae	synonym	variant	medium	Miridae	Hemiptera	Insecta	Arthropoda	Lopidea amorphae	2010344		0	0	no	yes
-Corythucha_ciliata	Corythucha ciliata	species	YT5N	Corythucha ciliata	accepted	variant	high	Tingidae	Hemiptera	Insecta	Arthropoda	Corythucha ciliata	2020629	BOLD:ABU8597(65);BOLD:ACW5087(1)	2	66	yes	yes
-Orius_insidiosus	Orius insidiosus	species	RD2CP	Orius insidiosus	accepted	variant	low	Anthocoridae	Hemiptera	Insecta	Arthropoda	Orius insidiosus	2020888	BOLD:AAZ2075(52);BOLD:ACE6812(36);BOLD:AEU1948(6);BOLD:ACD8991(4)	4	98	yes	yes
-Cimex_lectularius	Cimex lectularius	species	7SBMG	Cimex lectularius	accepted	variant	high	Cimicidae	Hemiptera	Insecta	Arthropoda	Cimex lectularius	2007745	BOLD:AAJ3629(169);BOLD:AAR9233(5);BOLD:ADV1974(1)	3	175	yes	yes
+Anoplogonius_nigricollis	Anoplogonius nigricollis	species	LJM9Z	Anoplogonius nigricollis	accepted	variant	low	Scutelleridae	Hemiptera	Insecta	Arthropoda	Anoplogonius nigricollis	bcdm		0	0	no	yes
+Corimelaena_lateralis	Corimelaena lateralis	species	MM5YF	Corimelaena lateralis	accepted	variant	low	Thyreocoridae	Hemiptera	Insecta	Arthropoda	Corimelaena lateralis	bcdm	BOLD:ABW7671(3)	1	3	yes	yes
+Mezira_granulata	Mezira granulata	species	R3QGN	Mezira granulata	accepted	variant	low	Aradidae	Hemiptera	Insecta	Arthropoda	Mezira granulata	bcdm	BOLD:AGD4111(1)	1	1	yes	yes
+Aradus_betulae	Aradus betulae	species	LP5ZT	Aradus betulae	accepted	variant	low	Aradidae	Hemiptera	Insecta	Arthropoda	Aradus betulae	bcdm	BOLD:ABV4728(40);BOLD:ADE3563(4);BOLD:ACU7693(1);BOLD:ACU7694(1);BOLD:AEH1837(1)	5	47	yes	yes
+Lygus_lineolaris	Lygus lineolaris	species	3WRBH	Lygus lineolaris	accepted	variant	high	Miridae	Hemiptera	Insecta	Arthropoda	Lygus lineolaris	bcdm	BOLD:AAA5803(1200)	1	1200	yes	yes
+Notostira_elongata	Notostira elongata	species	6SDCT	Notostira elongata	accepted	variant	high	Miridae	Hemiptera	Insecta	Arthropoda	Notostira elongata	bcdm	BOLD:AAZ2266(37)	1	37	yes	yes
+Reuteroscopus_ornatus	Reuteroscopus ornatus	species	4RV36	Reuteroscopus ornatus	accepted	variant	high	Miridae	Hemiptera	Insecta	Arthropoda	Reuteroscopus ornatus	bcdm	BOLD:AAN8348(6);BOLD:ABX4714(1)	2	7	yes	yes
+Lopidea_amorphae	Lopidea amorphae	species	3W56B	Lopidea amorphae	synonym	variant	medium	Miridae	Hemiptera	Insecta	Arthropoda	Lopidea amorphae	bcdm		0	0	no	yes
+Corythucha_ciliata	Corythucha ciliata	species	YT5N	Corythucha ciliata	accepted	variant	high	Tingidae	Hemiptera	Insecta	Arthropoda	Corythucha ciliata	bcdm	BOLD:ABU8597(112);BOLD:ACW5087(1)	2	113	yes	yes
+Orius_insidiosus	Orius insidiosus	species	RD2CP	Orius insidiosus	accepted	variant	low	Anthocoridae	Hemiptera	Insecta	Arthropoda	Orius insidiosus	bcdm	BOLD:AAZ2075(52);BOLD:ACE6812(36);BOLD:AEU1948(5);BOLD:ACD8991(4);BOLD:AHY7968(1)	5	98	yes	yes
+Cimex_lectularius	Cimex lectularius	species	7SBMG	Cimex lectularius	accepted	variant	high	Cimicidae	Hemiptera	Insecta	Arthropoda	Cimex lectularius	bcdm	BOLD:AAJ3629(178);BOLD:AAR9233(5);BOLD:ADV1974(1)	3	184	yes	yes
 Pagasa_sp	Pagasa	genus															no	yes
-Nabis_subcoleoptratus	Nabis subcoleoptratus	species				higherrank						Nabis subcoleoptratus	2020976		0	0	no	yes
-Rhodnius_prolixus	Rhodnius prolixus	species	796QJ	Rhodnius prolixus	accepted	variant	high	Reduviidae	Hemiptera	Insecta	Arthropoda	Rhodnius prolixus	4774266	BOLD:AAX8922(1);BOLD:AHL8423(1)	2	2	yes	yes
-Arilus_cristatus	Arilus cristatus	species	GMQ3	Arilus cristatus	accepted	variant	high	Reduviidae	Hemiptera	Insecta	Arthropoda	Arilus cristatus	2008590	BOLD:AAG8773(23)	1	23	yes	yes
-Phymata_pennsylvanica	Phymata pennsylvanica	species	4HDQ3	Phymata (Phymata) pennsylvanica	accepted	variant	high	Reduviidae	Hemiptera	Insecta	Arthropoda	Phymata (Phymata)	2008718	BOLD:AAI2945(2)	1	2	yes	yes
-Aphelonotus_fraterculus	Aphelonotus fraterculus	species				higherrank						Aphelonotus fraterculus	4774944		0	0	no	yes
-Saldula_saltatoria	Saldula saltatoria	species	79BCK	Saldula saltatoria	accepted	variant	high	Saldidae	Hemiptera	Insecta	Arthropoda	Saldula saltatoria	2069278	BOLD:ABA2372(19);BOLD:AAD6477(15);BOLD:AAN8290(3);BOLD:ADM8617(1)	4	38	yes	yes
-Buenoa_margaritacea	Buenoa margaritacea	species	NNT5	Buenoa margaritacea	accepted	variant	high	Notonectidae	Hemiptera	Insecta	Arthropoda	Buenoa margaritacea	2020498		0	0	no	yes
-Notonecta_glauca	Notonecta glauca	species	47WY8	Notonecta (Notonecta) glauca	accepted	variant	high	Notonectidae	Hemiptera	Insecta	Arthropoda	Notonecta (Notonecta)	2020516	BOLD:AAK4442(110)	1	110	yes	yes
-Plea_minutissima	Plea minutissima	species	4K28X	Plea minutissima	accepted	variant	high	Pleidae	Hemiptera	Insecta	Arthropoda	Plea minutissima	2020550	BOLD:ACY0868(114);BOLD:AAF3832(45)	2	159	yes	yes
-Aphelocheirus_aestivalis	Aphelocheirus aestivalis	species	FCSV	Aphelocheirus (Aphelocheirus) aestivalis	accepted	variant	high	Aphelocheiridae	Hemiptera	Insecta	Arthropoda	Aphelocheirus (Aphelocheirus)	3265576	BOLD:ABX0398(16);BOLD:AHJ7488(1)	2	17	yes	yes
-Ilyocoris_cimicoides	Ilyocoris cimicoides	species	3PH9Z	Ilyocoris cimicoides	accepted	variant	high	Naucoridae	Hemiptera	Insecta	Arthropoda	Ilyocoris cimicoides	8194261	BOLD:AAF2590(37);BOLD:AEH4555(2);BOLD:AGV1989(2);BOLD:ADC8919(1);BOLD:AGV1990(1)	5	43	yes	yes
-Gelastocoris_oculatus	Gelastocoris oculatus	species	3FHJV	Gelastocoris oculatus	accepted	variant	high	Gelastocoridae	Hemiptera	Insecta	Arthropoda	Gelastocoris oculatus	2020229	BOLD:ABA4775(12)	1	12	yes	yes
-Belostoma_flumineum	Belostoma flumineum	species	LCJG	Belostoma flumineum	accepted	variant	high	Belostomatidae	Hemiptera	Insecta	Arthropoda	Belostoma flumineum	2007565	BOLD:AAZ0987(48)	1	48	yes	yes
-Diplonychus_rusticus	Diplonychus rusticus	species	36MC7	Diplonychus rusticus	accepted	variant	high	Belostomatidae	Hemiptera	Insecta	Arthropoda	Diplonychus rusticus	3266495	BOLD:ADJ6675(5);BOLD:AAZ8466(3);BOLD:AGE7595(2);BOLD:ACV8743(1);BOLD:AGE1949(1);BOLD:AHF4270(1)	6	13	yes	yes
-Ranatra_linearis	Ranatra linearis	species	6WQVR	Ranatra linearis	accepted	variant	high	Nepidae	Hemiptera	Insecta	Arthropoda	Ranatra linearis	2007594	BOLD:AAL1328(40);BOLD:AHI9360(4)	2	44	yes	yes
-Trichocorixa_calva	Trichocorixa calva	species	58B2D	Trichocorixa calva	accepted	variant	high	Corixidae	Hemiptera	Insecta	Arthropoda	Trichocorixa calva	2049933	BOLD:AAG0787(1)	1	1	yes	yes
-Corixa_punctata	Corixa punctata	species	YFL6	Corixa punctata	accepted	variant	high	Corixidae	Hemiptera	Insecta	Arthropoda	Corixa punctata	5156062	BOLD:ACB1799(32)	1	32	yes	yes
-Aquarius_paludum	Aquarius paludum	species	67QDV	Aquarius paludum	accepted	variant	high	Gerridae	Hemiptera	Insecta	Arthropoda	Aquarius paludum	2020415	BOLD:AAI7450(57)	1	57	yes	yes
-Limnoporus_canaliculatus	Limnoporus canaliculatus	species	6QCKP	Limnoporus canaliculatus	accepted	variant	high	Gerridae	Hemiptera	Insecta	Arthropoda	Limnoporus canaliculatus	2020446		0	0	no	yes
-Rhagovelia_obesa	Rhagovelia obesa	species	4RZFF	Rhagovelia (Rhagovelia) obesa	accepted	variant	high	Veliidae	Hemiptera	Insecta	Arthropoda	Rhagovelia (Rhagovelia)	2020381	BOLD:AAI0290(7)	1	7	yes	yes
-Velia_caprai	Velia caprai	species	7FKQJ	Velia (Plesiovelia) caprai	accepted	variant	high	Veliidae	Hemiptera	Insecta	Arthropoda	Velia (Plesiovelia)	2020395	BOLD:AAN0455(42)	1	42	yes	yes
-Hydrometra_stagnorum	Hydrometra stagnorum	species	3N7QM	Hydrometra stagnorum	accepted	variant	high	Hydrometridae	Hemiptera	Insecta	Arthropoda	Hydrometra stagnorum	2020474	BOLD:AAK5632(41);BOLD:AEC2693(10);BOLD:AFT3530(2)	3	53	yes	yes
-Mesovelia_mulsanti	Mesovelia mulsanti	species	427H2	Mesovelia mulsanti	accepted	variant	high	Mesoveliidae	Hemiptera	Insecta	Arthropoda	Mesovelia mulsanti	2012228	BOLD:AAH7452(33);BOLD:AHM3018(4);BOLD:AGB4213(1)	3	38	yes	yes
+Nabis_subcoleoptratus	Nabis subcoleoptratus	species				higherrank						Nabis subcoleoptratus	bcdm	BOLD:AAE3472(9);BOLD:AEC1462(1)	2	10	yes	yes
+Rhodnius_prolixus	Rhodnius prolixus	species	796QJ	Rhodnius prolixus	accepted	variant	high	Reduviidae	Hemiptera	Insecta	Arthropoda	Rhodnius prolixus	bcdm	BOLD:AAX8922(1);BOLD:AHL8423(1);BOLD:AHS7538(1)	3	3	yes	yes
+Arilus_cristatus	Arilus cristatus	species	GMQ3	Arilus cristatus	accepted	variant	high	Reduviidae	Hemiptera	Insecta	Arthropoda	Arilus cristatus	bcdm	BOLD:AAG8773(24)	1	24	yes	yes
+Phymata_pennsylvanica	Phymata pennsylvanica	species	4HDQ3	Phymata (Phymata) pennsylvanica	accepted	variant	high	Reduviidae	Hemiptera	Insecta	Arthropoda	Phymata (Phymata)	bcdm	BOLD:AAI2945(4)	1	4	yes	yes
+Aphelonotus_fraterculus	Aphelonotus fraterculus	species				higherrank						Aphelonotus fraterculus	bcdm		0	0	no	yes
+Saldula_saltatoria	Saldula saltatoria	species	79BCK	Saldula saltatoria	accepted	variant	high	Saldidae	Hemiptera	Insecta	Arthropoda	Saldula saltatoria	bcdm	BOLD:ABA2372(19);BOLD:AAD6477(15);BOLD:AAN8290(3);BOLD:ADM8617(1)	4	38	yes	yes
+Buenoa_margaritacea	Buenoa margaritacea	species	NNT5	Buenoa margaritacea	accepted	variant	high	Notonectidae	Hemiptera	Insecta	Arthropoda	Buenoa margaritacea	bcdm		0	0	no	yes
+Notonecta_glauca	Notonecta glauca	species	47WY8	Notonecta (Notonecta) glauca	accepted	variant	high	Notonectidae	Hemiptera	Insecta	Arthropoda	Notonecta (Notonecta)	bcdm	BOLD:AAK4442(111)	1	111	yes	yes
+Plea_minutissima	Plea minutissima	species	4K28X	Plea minutissima	accepted	variant	high	Pleidae	Hemiptera	Insecta	Arthropoda	Plea minutissima	bcdm	BOLD:ACY0868(114);BOLD:AAF3832(45)	2	159	yes	yes
+Aphelocheirus_aestivalis	Aphelocheirus aestivalis	species	FCSV	Aphelocheirus (Aphelocheirus) aestivalis	accepted	variant	high	Aphelocheiridae	Hemiptera	Insecta	Arthropoda	Aphelocheirus (Aphelocheirus)	bcdm	BOLD:ABX0398(16);BOLD:AHJ7488(1)	2	17	yes	yes
+Ilyocoris_cimicoides	Ilyocoris cimicoides	species	3PH9Z	Ilyocoris cimicoides	accepted	variant	high	Naucoridae	Hemiptera	Insecta	Arthropoda	Ilyocoris cimicoides	bcdm	BOLD:AAF2590(39);BOLD:ADC8919(3);BOLD:AEH4555(2);BOLD:AGV1989(2);BOLD:AGV1990(1)	5	47	yes	yes
+Gelastocoris_oculatus	Gelastocoris oculatus	species	3FHJV	Gelastocoris oculatus	accepted	variant	high	Gelastocoridae	Hemiptera	Insecta	Arthropoda	Gelastocoris oculatus	bcdm	BOLD:ABA4775(12)	1	12	yes	yes
+Belostoma_flumineum	Belostoma flumineum	species	LCJG	Belostoma flumineum	accepted	variant	high	Belostomatidae	Hemiptera	Insecta	Arthropoda	Belostoma flumineum	bcdm	BOLD:AAZ0987(49)	1	49	yes	yes
+Diplonychus_rusticus	Diplonychus rusticus	species	36MC7	Diplonychus rusticus	accepted	variant	high	Belostomatidae	Hemiptera	Insecta	Arthropoda	Diplonychus rusticus	bcdm	BOLD:ADI0695(53);BOLD:AHU5906(6);BOLD:ADJ6675(4);BOLD:AAZ8466(3);BOLD:AGE7595(2);BOLD:AHW1042(2);BOLD:ACV8743(1);BOLD:AGE1949(1);BOLD:AHF4270(1);BOLD:AHV9250(1)	10	74	yes	yes
+Ranatra_linearis	Ranatra linearis	species	6WQVR	Ranatra linearis	accepted	variant	high	Nepidae	Hemiptera	Insecta	Arthropoda	Ranatra linearis	bcdm	BOLD:AAL1328(40);BOLD:AHI9360(4)	2	44	yes	yes
+Trichocorixa_calva	Trichocorixa calva	species	58B2D	Trichocorixa calva	accepted	variant	high	Corixidae	Hemiptera	Insecta	Arthropoda	Trichocorixa calva	bcdm	BOLD:AAG0787(1)	1	1	yes	yes
+Corixa_punctata	Corixa punctata	species	YFL6	Corixa punctata	accepted	variant	high	Corixidae	Hemiptera	Insecta	Arthropoda	Corixa punctata	bcdm	BOLD:ACB1799(32)	1	32	yes	yes
+Aquarius_paludum	Aquarius paludum	species	67QDV	Aquarius paludum	accepted	variant	high	Gerridae	Hemiptera	Insecta	Arthropoda	Aquarius paludum	bcdm	BOLD:AAI7450(464);BOLD:ACM1305(1)	2	465	yes	yes
+Limnoporus_canaliculatus	Limnoporus canaliculatus	species	6QCKP	Limnoporus canaliculatus	accepted	variant	high	Gerridae	Hemiptera	Insecta	Arthropoda	Limnoporus canaliculatus	bcdm		0	0	no	yes
+Rhagovelia_obesa	Rhagovelia obesa	species	4RZFF	Rhagovelia (Rhagovelia) obesa	accepted	variant	high	Veliidae	Hemiptera	Insecta	Arthropoda	Rhagovelia (Rhagovelia)	bcdm	BOLD:AAI0290(7)	1	7	yes	yes
+Velia_caprai	Velia caprai	species	7FKQJ	Velia (Plesiovelia) caprai	accepted	variant	high	Veliidae	Hemiptera	Insecta	Arthropoda	Velia (Plesiovelia)	bcdm	BOLD:AAN0455(42)	1	42	yes	yes
+Hydrometra_stagnorum	Hydrometra stagnorum	species	3N7QM	Hydrometra stagnorum	accepted	variant	high	Hydrometridae	Hemiptera	Insecta	Arthropoda	Hydrometra stagnorum	bcdm	BOLD:AAK5632(41);BOLD:AEC2693(10);BOLD:ACX7898(2);BOLD:AFT3530(2)	4	55	yes	yes
+Mesovelia_mulsanti	Mesovelia mulsanti	species	427H2	Mesovelia mulsanti	accepted	variant	high	Mesoveliidae	Hemiptera	Insecta	Arthropoda	Mesovelia mulsanti	bcdm	BOLD:AAH7452(33);BOLD:AHY7353(4);BOLD:AGB4213(1)	3	38	yes	yes
 Hoplitocoris_sp	Hoplitocoris	genus															no	yes
 Ceratocombus_sp	Ceratocombus	genus															no	yes
-Centrotus_cornutus	Centrotus cornutus	species	SBPK	Centrotus cornutus	accepted	variant	high	Membracidae	Hemiptera	Insecta	Arthropoda	Centrotus cornutus			0	0	no	yes
-Nessorhinus_gibberulus	Nessorhinus gibberulus	species	478SQ	Nessorhinus gibberulus	accepted	variant	high	Membracidae	Hemiptera	Insecta	Arthropoda	Nessorhinus gibberulus	2024118		0	0	no	yes
-Stictocephala_bisonia	Stictocephala bisonia	species	52JY7	Stictocephala bisonia	accepted	variant	high	Membracidae	Hemiptera	Insecta	Arthropoda	Stictocephala bisonia	2022695		0	0	no	yes
-Campylenchia_latipes	Campylenchia latipes	species				higherrank						Campylenchia latipes	2023759		0	0	no	yes
-Llanquihuea_pilosa	Llanquihuea pilosa	species	3VQMH	Llanquihuea pilosa	accepted	variant	high	Melizoderidae	Hemiptera	Insecta	Arthropoda	Llanquihuea pilosa	4783732		0	0	no	yes
-Holdgatiella_chepuensis	Holdgatiella chepuensis	species	3M837	Holdgatiella chepuensis	accepted	variant	high	Melizoderidae	Hemiptera	Insecta	Arthropoda	Holdgatiella chepuensis	2022567		0	0	no	yes
-Ulopa_reticulata	Ulopa reticulata	species	7DGVK	Ulopa reticulata	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Ulopa reticulata	2040169	BOLD:AEI3586(6);BOLD:ACX9889(2);BOLD:AFH4889(1)	3	9	yes	yes
-Agallia_constricta	Agallia constricta	species	8JNNL	Agallia constricta	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Agallia constricta	2032938	BOLD:AAG2871(17)	1	17	yes	yes
-Graphocephala_fennahi	Graphocephala fennahi	species	L26TX	Graphocephala fennahi	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Graphocephala fennahi	2041610	BOLD:AAG2909(19)	1	19	yes	yes
-Vidanoana_flavomaculata	Vidanoana flavomaculata	species	5BD9B	Vidanoana flavomaculata	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Vidanoana flavomaculata	2042736		0	0	no	yes
-Ponana_quadralaba	Ponana quadralaba	species	8JYG7	Ponana (Ponana) quadralaba	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Ponana (Ponana)	2045770	BOLD:AAY9212(8)	1	8	yes	yes
-Hespenedra_chilensis	Hespenedra chilensis	species	6LRM2	Hespenedra chilensis	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Hespenedra chilensis	2036509		0	0	no	yes
-Empoasca_fabae	Empoasca fabae	species	6F92R	Empoasca (Empoasca) fabae	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Empoasca (Empoasca)	8222044	BOLD:AAG2868(1529);BOLD:AAG2873(32);BOLD:AHO1475(18);BOLD:ABY1519(1);BOLD:AHO1476(1)	5	1581	yes	yes
-Dalbulus_maidis	Dalbulus maidis	species	33ZBX	Dalbulus maidis	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Dalbulus maidis	2040958	BOLD:AEW9845(51)	1	51	yes	yes
+Centrotus_cornutus	Centrotus cornutus	species	SBPK	Centrotus cornutus	accepted	variant	high	Membracidae	Hemiptera	Insecta	Arthropoda	Centrotus cornutus	bcdm	BOLD:ACP8681(13);BOLD:AEI2248(5);BOLD:AFL3958(2);BOLD:ADU3463(1)	4	21	yes	yes
+Nessorhinus_gibberulus	Nessorhinus gibberulus	species	478SQ	Nessorhinus gibberulus	accepted	variant	high	Membracidae	Hemiptera	Insecta	Arthropoda	Nessorhinus gibberulus	bcdm		0	0	no	yes
+Stictocephala_bisonia	Stictocephala bisonia	species	52JY7	Stictocephala bisonia	accepted	variant	high	Membracidae	Hemiptera	Insecta	Arthropoda	Stictocephala bisonia	bcdm	BOLD:AAI7113(2)	1	2	yes	yes
+Campylenchia_latipes	Campylenchia latipes	species				higherrank						Campylenchia latipes	bcdm		0	0	no	yes
+Llanquihuea_pilosa	Llanquihuea pilosa	species	3VQMH	Llanquihuea pilosa	accepted	variant	high	Melizoderidae	Hemiptera	Insecta	Arthropoda	Llanquihuea pilosa	bcdm		0	0	no	yes
+Holdgatiella_chepuensis	Holdgatiella chepuensis	species	3M837	Holdgatiella chepuensis	accepted	variant	high	Melizoderidae	Hemiptera	Insecta	Arthropoda	Holdgatiella chepuensis	bcdm		0	0	no	yes
+Ulopa_reticulata	Ulopa reticulata	species	7DGVK	Ulopa reticulata	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Ulopa reticulata	bcdm	BOLD:AEI3586(6);BOLD:ACX9889(2);BOLD:AFH4889(1)	3	9	yes	yes
+Agallia_constricta	Agallia constricta	species	8JNNL	Agallia constricta	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Agallia constricta	bcdm	BOLD:AAG2871(17)	1	17	yes	yes
+Graphocephala_fennahi	Graphocephala fennahi	species	L26TX	Graphocephala fennahi	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Graphocephala fennahi	bcdm	BOLD:AAG2909(19)	1	19	yes	yes
+Vidanoana_flavomaculata	Vidanoana flavomaculata	species	5BD9B	Vidanoana flavomaculata	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Vidanoana flavomaculata	bcdm		0	0	no	yes
+Ponana_quadralaba	Ponana quadralaba	species	8JYG7	Ponana (Ponana) quadralaba	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Ponana (Ponana)	bcdm	BOLD:AAY9212(8)	1	8	yes	yes
+Hespenedra_chilensis	Hespenedra chilensis	species	6LRM2	Hespenedra chilensis	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Hespenedra chilensis	bcdm		0	0	no	yes
+Empoasca_fabae	Empoasca fabae	species	6F92R	Empoasca (Empoasca) fabae	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Empoasca (Empoasca)	bcdm	BOLD:AAG2868(1533);BOLD:AAG2873(32);BOLD:AHO1475(18);BOLD:ABY1519(1);BOLD:ACM4860(1);BOLD:AHO1476(1)	6	1586	yes	yes
+Dalbulus_maidis	Dalbulus maidis	species	33ZBX	Dalbulus maidis	accepted	variant	high	Cicadellidae	Hemiptera	Insecta	Arthropoda	Dalbulus maidis	bcdm	BOLD:AEW9845(52)	1	52	yes	yes
 Mapuchea_sp	Mapuchea	genus															no	yes
-Prosapia_bicincta	Prosapia bicincta	species	4MV2V	Prosapia bicincta	accepted	variant	high	Ischnorhinidae	Hemiptera	Insecta	Arthropoda	Prosapia bicincta	2017564	BOLD:AAF6131(5)	1	5	yes	yes
-Cercopis_vulnerata	Cercopis vulnerata	species	5XKBY	Cercopis vulnerata	accepted	variant	high	Cercopidae	Hemiptera	Insecta	Arthropoda	Cercopis vulnerata	2015870	BOLD:AAZ8612(10);BOLD:AAG2919(2)	2	12	yes	yes
-Philaenus_spumarius	Philaenus spumarius	species	VHYG5	Philaenus spumarius	accepted	variant	high	Aphrophoridae	Hemiptera	Insecta	Arthropoda	Philaenus spumarius	2015986	BOLD:AAB1850(281)	1	281	yes	yes
-Aphrophora_alni	Aphrophora alni	species	FKF2	Aphrophora (Aphrophora) alni	accepted	variant	high	Aphrophoridae	Hemiptera	Insecta	Arthropoda	Aphrophora (Aphrophora)	2015470	BOLD:ACB7644(474);BOLD:AAZ2091(306);BOLD:ACR5174(28);BOLD:ADP5304(14);BOLD:ADJ5812(2);BOLD:ADT4559(1);BOLD:AEE6925(1)	7	826	yes	yes
-Tibicen_dorsata	Tibicen dorsata	species	8J7MC	Tibicen dorsatus	synonym	variant	medium	Cicadidae	Hemiptera	Insecta	Arthropoda	Tibicen dorsatus	4406728		0	0	no	yes
-Okanagana_villosa	Okanagana villosa	species	6SJ3B	Okanagana villosa	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Okanagana villosa	4778703	BOLD:ABU7326(1);BOLD:AHA1251(1)	2	2	yes	yes
-Acanalonia_conica	Acanalonia conica	species	8SSP	Acanalonia conica	accepted	variant	high	Acanaloniidae	Hemiptera	Insecta	Arthropoda	Acanalonia conica	2064543	BOLD:AAJ5015(153)	1	153	yes	yes
-Metcalfa_pruinosa	Metcalfa pruinosa	species	73DYH	Metcalfa pruinosa	accepted	variant	high	Flatidae	Hemiptera	Insecta	Arthropoda	Metcalfa pruinosa	2068865	BOLD:AAG4399(1395);BOLD:ABW2936(30);BOLD:AAO4033(14);BOLD:ADJ9881(12);BOLD:ADL0749(1)	5	1452	yes	yes
-Caliscelis_bonelli	Caliscelis bonelli	species	V5CWL	Caliscelis bonelli	synonym	variant	medium	Caliscelidae	Hemiptera	Insecta	Arthropoda	Caliscelis bonelli	2057931		0	0	no	yes
-Bruchomorpha_oculata	Bruchomorpha oculata	species	5WSP4	Bruchomorpha oculata	accepted	variant	high	Caliscelidae	Hemiptera	Insecta	Arthropoda	Bruchomorpha oculata	2057831	BOLD:ACA9039(2)	1	2	yes	yes
+Prosapia_bicincta	Prosapia bicincta	species	4MV2V	Prosapia bicincta	accepted	variant	high	Ischnorhinidae	Hemiptera	Insecta	Arthropoda	Prosapia bicincta	bcdm	BOLD:AAF6131(5)	1	5	yes	yes
+Cercopis_vulnerata	Cercopis vulnerata	species	5XKBY	Cercopis vulnerata	accepted	variant	high	Cercopidae	Hemiptera	Insecta	Arthropoda	Cercopis vulnerata	bcdm	BOLD:AAZ8612(10);BOLD:AAG2919(2);BOLD:ABV4901(2)	3	14	yes	yes
+Philaenus_spumarius	Philaenus spumarius	species	VHYG5	Philaenus spumarius	accepted	variant	high	Aphrophoridae	Hemiptera	Insecta	Arthropoda	Philaenus spumarius	bcdm	BOLD:AAB1850(320)	1	320	yes	yes
+Aphrophora_alni	Aphrophora alni	species	FKF2	Aphrophora (Aphrophora) alni	accepted	variant	high	Aphrophoridae	Hemiptera	Insecta	Arthropoda	Aphrophora (Aphrophora)	bcdm	BOLD:ACB7644(476);BOLD:AAZ2091(310);BOLD:ACR5174(29);BOLD:ADP5304(15);BOLD:ADJ5812(2);BOLD:ADT4559(1);BOLD:AEE6925(1)	7	834	yes	yes
+Tibicen_dorsata	Tibicen dorsata	species	8J7MC	Tibicen dorsatus	synonym	variant	medium	Cicadidae	Hemiptera	Insecta	Arthropoda	Tibicen dorsatus	bcdm		0	0	no	yes
+Okanagana_villosa	Okanagana villosa	species	6SJ3B	Okanagana villosa	accepted	variant	high	Cicadidae	Hemiptera	Insecta	Arthropoda	Okanagana villosa	bcdm	BOLD:ABU7326(1);BOLD:AHA1251(1);BOLD:AHO6681(1)	3	3	yes	yes
+Acanalonia_conica	Acanalonia conica	species	8SSP	Acanalonia conica	accepted	variant	high	Acanaloniidae	Hemiptera	Insecta	Arthropoda	Acanalonia conica	bcdm	BOLD:AAJ5015(153)	1	153	yes	yes
+Metcalfa_pruinosa	Metcalfa pruinosa	species	73DYH	Metcalfa pruinosa	accepted	variant	high	Flatidae	Hemiptera	Insecta	Arthropoda	Metcalfa pruinosa	bcdm	BOLD:AAG4399(1999);BOLD:AAO4033(14);BOLD:AHV8121(10)	3	2023	yes	yes
+Caliscelis_bonelli	Caliscelis bonelli	species	V5CWL	Caliscelis bonelli	synonym	variant	medium	Caliscelidae	Hemiptera	Insecta	Arthropoda	Caliscelis bonelli	bcdm		0	0	no	yes
+Bruchomorpha_oculata	Bruchomorpha oculata	species	5WSP4	Bruchomorpha oculata	accepted	variant	high	Caliscelidae	Hemiptera	Insecta	Arthropoda	Bruchomorpha oculata	bcdm	BOLD:ACA9039(2)	1	2	yes	yes
 Ladella_sp	Ladella	genus															no	yes
-Dictyophara_europaea	Dictyophara europaea	species	35V77	Dictyophara (Dictyophara) europaea	accepted	variant	high	Dictyopharidae	Hemiptera	Insecta	Arthropoda	Dictyophara (Dictyophara)	2052889	BOLD:ADJ8496(7);BOLD:AFS2294(2)	2	9	yes	yes
-Phylloscelis_atra	Phylloscelis atra	species	6VFKY	Phylloscelis atra	accepted	variant	high	Dictyopharidae	Hemiptera	Insecta	Arthropoda	Phylloscelis atra	2053663		0	0	no	yes
-Taractellus_chilensis	Taractellus chilensis	species	54TSR	Taractellus chilensis	accepted	variant	high	Achilidae	Hemiptera	Insecta	Arthropoda	Taractellus chilensis	2053205		0	0	no	yes
-Cyrpoptus_belfragei	Cyrpoptus belfragei	species	6BWJG	Cyrpoptus belfragei	accepted	variant	high	Fulgoridae	Hemiptera	Insecta	Arthropoda	Cyrpoptus belfragei	2065292		0	0	no	yes
-Nilaparvata_lugens	Nilaparvata lugens	species	73ZPN	Nilaparvata lugens	accepted	variant	high	Delphacidae	Hemiptera	Insecta	Arthropoda	Nilaparvata lugens	2056616	BOLD:ACA8955(464)	1	464	yes	yes
-Idiosystatus_acutiusculus	Idiosystatus acutiusculus	species	3PDNS	Idiosystatus acutiusculus	accepted	variant	high	Delphacidae	Hemiptera	Insecta	Arthropoda	Idiosystatus acutiusculus	2056734		0	0	no	yes
-Oliarus_placitus	Oliarus placitus	species	9Y7RP	Oliarus placitus	synonym	variant	medium	Cixiidae	Hemiptera	Insecta	Arthropoda	Oliarus placitus	2052480		0	0	no	yes
-Tachycixius_pilosus	Tachycixius pilosus	species	54CBP	Tachycixius (Tachycixius) pilosus	accepted	variant	high	Cixiidae	Hemiptera	Insecta	Arthropoda	Tachycixius (Tachycixius)	2059763	BOLD:ACR2175(175)	1	175	yes	yes
-Xenophyes_metoponcus	Xenophyes metoponcus	species	BWGR6	Xenophyes metoponcus	accepted	variant	high	Peloridiidae	Hemiptera	Insecta	Arthropoda	Xenophyes metoponcus	2079481		0	0	no	yes
-Xenophysella_greensladeae	Xenophysella greensladeae	species	5CB57	Xenophysella greensladeae	accepted	variant	high	Peloridiidae	Hemiptera	Insecta	Arthropoda	Xenophysella greensladeae	2079434		0	0	no	yes
-Peloridium_hammoniorum	Peloridium hammoniorum	species	76DQ8	Peloridium hammoniorum	accepted	variant	high	Peloridiidae	Hemiptera	Insecta	Arthropoda	Peloridium hammoniorum	2079451		0	0	no	yes
-Acutapsis_umbonifera	Acutapsis umbonifera	species				higherrank						Acutapsis umbonifera			0	0	no	yes
-Chrysomphalus_aonidum	Chrysomphalus aonidum	species	5Z22C	Chrysomphalus aonidum	accepted	variant	high	Diaspididae	Hemiptera	Insecta	Arthropoda	Chrysomphalus aonidum	2083434		0	0	no	yes
-Unaspis_euonymi	Unaspis euonymi	species	7DHRT	Unaspis euonymi	accepted	variant	high	Diaspididae	Hemiptera	Insecta	Arthropoda	Unaspis euonymi	2088426	BOLD:AAF4964(27)	1	27	yes	yes
-Dactylopius_confuses	Dactylopius confuses	species	VQXDP	Dactylopius confuses	synonym	variant	medium	Dactylopiidae	Hemiptera	Insecta	Arthropoda	Dactylopius confuses	2082235		0	0	no	yes
+Dictyophara_europaea	Dictyophara europaea	species	35V77	Dictyophara (Dictyophara) europaea	accepted	variant	high	Dictyopharidae	Hemiptera	Insecta	Arthropoda	Dictyophara (Dictyophara)	bcdm	BOLD:ADJ8496(7);BOLD:AFS2294(2)	2	9	yes	yes
+Phylloscelis_atra	Phylloscelis atra	species	6VFKY	Phylloscelis atra	accepted	variant	high	Dictyopharidae	Hemiptera	Insecta	Arthropoda	Phylloscelis atra	bcdm	BOLD:ACJ6419(2)	1	2	yes	yes
+Taractellus_chilensis	Taractellus chilensis	species	54TSR	Taractellus chilensis	accepted	variant	high	Achilidae	Hemiptera	Insecta	Arthropoda	Taractellus chilensis	bcdm		0	0	no	yes
+Cyrpoptus_belfragei	Cyrpoptus belfragei	species	6BWJG	Cyrpoptus belfragei	accepted	variant	high	Fulgoridae	Hemiptera	Insecta	Arthropoda	Cyrpoptus belfragei	bcdm		0	0	no	yes
+Nilaparvata_lugens	Nilaparvata lugens	species	73ZPN	Nilaparvata lugens	accepted	variant	high	Delphacidae	Hemiptera	Insecta	Arthropoda	Nilaparvata lugens	bcdm	BOLD:ACA8955(768);BOLD:AHT3962(1)	2	769	yes	yes
+Idiosystatus_acutiusculus	Idiosystatus acutiusculus	species	3PDNS	Idiosystatus acutiusculus	accepted	variant	high	Delphacidae	Hemiptera	Insecta	Arthropoda	Idiosystatus acutiusculus	bcdm		0	0	no	yes
+Oliarus_placitus	Oliarus placitus	species	9Y7RP	Oliarus placitus	synonym	variant	medium	Cixiidae	Hemiptera	Insecta	Arthropoda	Oliarus placitus	bcdm		0	0	no	yes
+Tachycixius_pilosus	Tachycixius pilosus	species	54CBP	Tachycixius (Tachycixius) pilosus	accepted	variant	high	Cixiidae	Hemiptera	Insecta	Arthropoda	Tachycixius (Tachycixius)	bcdm	BOLD:ACR2175(176)	1	176	yes	yes
+Xenophyes_metoponcus	Xenophyes metoponcus	species	BWGR6	Xenophyes metoponcus	accepted	variant	high	Peloridiidae	Hemiptera	Insecta	Arthropoda	Xenophyes metoponcus	bcdm		0	0	no	yes
+Xenophysella_greensladeae	Xenophysella greensladeae	species	5CB57	Xenophysella greensladeae	accepted	variant	high	Peloridiidae	Hemiptera	Insecta	Arthropoda	Xenophysella greensladeae	bcdm		0	0	no	yes
+Peloridium_hammoniorum	Peloridium hammoniorum	species	76DQ8	Peloridium hammoniorum	accepted	variant	high	Peloridiidae	Hemiptera	Insecta	Arthropoda	Peloridium hammoniorum	bcdm		0	0	no	yes
+Acutapsis_umbonifera	Acutapsis umbonifera	species				higherrank						Acutapsis umbonifera	bcdm		0	0	no	yes
+Chrysomphalus_aonidum	Chrysomphalus aonidum	species	5Z22C	Chrysomphalus aonidum	accepted	variant	high	Diaspididae	Hemiptera	Insecta	Arthropoda	Chrysomphalus aonidum	bcdm		0	0	no	yes
+Unaspis_euonymi	Unaspis euonymi	species	7DHRT	Unaspis euonymi	accepted	variant	high	Diaspididae	Hemiptera	Insecta	Arthropoda	Unaspis euonymi	bcdm	BOLD:AAF4964(27)	1	27	yes	yes
+Dactylopius_confuses	Dactylopius confuses	species	VQXDP	Dactylopius confuses	synonym	variant	medium	Dactylopiidae	Hemiptera	Insecta	Arthropoda	Dactylopius confuses	bcdm		0	0	no	yes
 Coccus_sp	Coccus	genus															no	yes
-Ceroplastes_cirripediformis	Ceroplastes cirripediformis	species	T3Z2	Ceroplastes cirripediformis	accepted	variant	high	Coccidae	Hemiptera	Insecta	Arthropoda	Ceroplastes cirripediformis	2092293	BOLD:AGE3971(2)	1	2	yes	yes
+Ceroplastes_cirripediformis	Ceroplastes cirripediformis	species	T3Z2	Ceroplastes cirripediformis	accepted	variant	high	Coccidae	Hemiptera	Insecta	Arthropoda	Ceroplastes cirripediformis	bcdm	BOLD:ADV9141(3);BOLD:AGE3971(2)	2	5	yes	yes
 Aclerda_sp	Aclerda	genus															no	yes
-Trionymus_caricis	Trionymus caricis	species	58W9N	Trionymus caricis	accepted	variant	high	Pseudococcidae	Hemiptera	Insecta	Arthropoda	Trionymus caricis	2096452		0	0	no	yes
-Planococcus_citri	Planococcus citri	species	4JK9T	Planococcus citri	accepted	variant	high	Pseudococcidae	Hemiptera	Insecta	Arthropoda	Planococcus citri	2095382	BOLD:AAC5730(41);BOLD:ACE8487(1)	2	42	yes	yes
-Schizaphis_graminum	Schizaphis graminum	species	8PJTD	Schizaphis (Schizaphis) graminum	accepted	variant	high	Aphididae	Hemiptera	Insecta	Arthropoda	Schizaphis (Schizaphis)	2075920	BOLD:AAA8811(151);BOLD:ABV9069(65);BOLD:ACI4702(56);BOLD:AAA8813(46);BOLD:ACM4851(6);BOLD:ACB8543(3);BOLD:ADT9700(1)	7	328	yes	yes
-Uroleucon_ambrosiae	Uroleucon ambrosiae	species	VGBS6	Uroleucon (Lambersius) ambrosiae	accepted	variant	high	Aphididae	Hemiptera	Insecta	Arthropoda	Uroleucon (Lambersius)	2070443	BOLD:ABY4768(1)	1	1	yes	yes
-Prociphilus_tesselatus	Prociphilus tesselatus	species	4MNJR	Prociphilus tesselatus	synonym	variant	medium	Aphididae	Hemiptera	Insecta	Arthropoda	Prociphilus tesselatus	2069645		0	0	no	yes
-Tuberolachnus_salignus	Tuberolachnus salignus	species	BYK7X	Tuberolachnus (Tuberolachnus) salignus	accepted	variant	high	Aphididae	Hemiptera	Insecta	Arthropoda	Tuberolachnus (Tuberolachnus)	2073733	BOLD:AAF6109(189);BOLD:AHL6924(1)	2	190	yes	yes
-Essigella_californica	Essigella californica	species	6GT3C	Essigella californica	accepted	variant	high	Aphididae	Hemiptera	Insecta	Arthropoda	Essigella californica	2075334	BOLD:AAI4968(1701);BOLD:AFJ5537(1)	2	1702	yes	yes
-Daktulosphaira_vitifoliae	Daktulosphaira vitifoliae	species	33YQK	Daktulosphaira vitifoliae	accepted	variant	high	Phylloxeridae	Hemiptera	Insecta	Arthropoda	Daktulosphaira vitifoliae	2049540	BOLD:AAC3947(144);BOLD:AAC3948(39)	2	183	yes	yes
-Trioza_urticae	Trioza urticae	species	7D6SY	Trioza urticae	accepted	variant	high	Triozidae	Hemiptera	Insecta	Arthropoda	Trioza urticae	2014543	BOLD:ACD5782(915)	1	915	yes	yes
-Acanthocasuarina_muellerianae	Acanthocasuarina muellerianae	species	64D7C	Acanthocasuarina muellerianae	accepted	variant	high	Triozidae	Hemiptera	Insecta	Arthropoda	Acanthocasuarina muellerianae	7750377		0	0	no	yes
-Diaphorina_citri	Diaphorina citri	species	35BY4	Diaphorina citri	accepted	variant	high	Liviidae	Hemiptera	Insecta	Arthropoda	Diaphorina citri	2013240	BOLD:AAT8865(71)	1	71	yes	yes
-Heteropsylla_cubana	Heteropsylla cubana	species	3LCR8	Heteropsylla cubana	accepted	variant	high	Psyllidae	Hemiptera	Insecta	Arthropoda	Heteropsylla cubana	2013611	BOLD:ADE5020(460);BOLD:ADV5515(3)	2	463	yes	yes
-Psyllopsis_faxinicola	Psyllopsis faxinicola	species				higherrank						Psyllopsis faxinicola	2013571		0	0	no	yes
-Macrohomotoma_gladiata	Macrohomotoma gladiata	species	3X5DQ	Macrohomotoma gladiata	accepted	variant	high	Homotomidae	Hemiptera	Insecta	Arthropoda	Macrohomotoma gladiata	2012355		0	0	no	yes
-Pachypsylla_celtidismamma	Pachypsylla celtidismamma	species	4BTYB	Pachypsylla celtidismamma	accepted	variant	high	Aphalaridae	Hemiptera	Insecta	Arthropoda	Pachypsylla celtidismamma	2014065	BOLD:ACF6309(19)	1	19	yes	yes
-Aphalara_polygoni	Aphalara polygoni	species	5VMCX	Aphalara polygoni	accepted	variant	medium	Aphalaridae	Hemiptera	Insecta	Arthropoda	Aphalara polygoni	2013151	BOLD:ACY0265(2);BOLD:AFL6229(1)	2	3	yes	yes
-Glycaspis_brimblecombei	Glycaspis brimblecombei	species	6KL9M	Glycaspis brimblecombei	accepted	variant	high	Aphalaridae	Hemiptera	Insecta	Arthropoda	Glycaspis brimblecombei	10328886	BOLD:AEE1754(49)	1	49	yes	yes
-Trialeurodes_vaporariorum	Trialeurodes vaporariorum	species	7CP5X	Trialeurodes vaporariorum	accepted	variant	high	Aleyrodidae	Hemiptera	Insecta	Arthropoda	Trialeurodes vaporariorum	2012131	BOLD:AAD4032(1420);BOLD:ADH8523(1)	2	1421	yes	yes
-Franklinothrips_vespiformis	Franklinothrips vespiformis	species	6JMJY	Franklinothrips vespiformis	accepted	variant	high	Aeolothripidae	Thysanoptera	Insecta	Arthropoda	Franklinothrips vespiformis	1420972	BOLD:ACD8336(99)	1	99	yes	yes
-Orothrips_kelloggi	Orothrips kelloggi	species	757KZ	Orothrips kelloggi	synonym	variant	medium	Aeolothripidae	Thysanoptera	Insecta	Arthropoda	Orothrips kelloggi	1421023		0	0	no	yes
-Erythrothrips_arizonae	Erythrothrips arizonae	species	3BFPG	Erythrothrips arizonae	accepted	variant	high	Aeolothripidae	Thysanoptera	Insecta	Arthropoda	Erythrothrips arizonae	1420963		0	0	no	yes
-Cycadothrips_chadwicki	Cycadothrips chadwicki	species	32RZD	Cycadothrips chadwicki	accepted	variant	high	Aeolothripidae	Thysanoptera	Insecta	Arthropoda	Cycadothrips chadwicki	4801326	BOLD:AAM8058(37);BOLD:ACD5784(10);BOLD:ADK7797(10);BOLD:ADJ7652(6);BOLD:ADK7798(3)	5	66	yes	yes
-Frankliniella_cephalica	Frankliniella cephalica	species	6JKS7	Frankliniella cephalica	accepted	variant	high	Thripidae	Thysanoptera	Insecta	Arthropoda	Frankliniella cephalica	1420648	BOLD:AEI2753(2)	1	2	yes	yes
-Frankliniella_occidentalis	Frankliniella occidentalis	species	6JKTR	Frankliniella occidentalis	accepted	variant	high	Thripidae	Thysanoptera	Insecta	Arthropoda	Frankliniella occidentalis	1420648	BOLD:ACZ4231(2856);BOLD:AAB8717(1252);BOLD:ACB4865(98);BOLD:ACL2814(3);BOLD:AFT7130(2);BOLD:AGB7328(1)	6	4212	yes	yes
-Thrips_palmi	Thrips palmi	species	56MHW	Thrips palmi	accepted	variant	high	Thripidae	Thysanoptera	Insecta	Arthropoda	Thrips palmi	1420882	BOLD:AAE7913(323);BOLD:AAN2747(197);BOLD:ACY9134(4);BOLD:ACI0120(2);BOLD:AFR9267(2);BOLD:ADM3086(1);BOLD:AFT0359(1);BOLD:AFT0360(1);BOLD:AFT0361(1);BOLD:AFT0362(1);BOLD:AGX6883(1);BOLD:AGY0291(1)	12	535	yes	yes
-Gynaikothrips_ficorum	Gynaikothrips ficorum	species	3HVZS	Gynaikothrips ficorum	accepted	variant	high	Phlaeothripidae	Thysanoptera	Insecta	Arthropoda	Gynaikothrips ficorum	1420184	BOLD:AAG2811(10);BOLD:AAM8067(3);BOLD:ADW1897(1);BOLD:ADW1898(1)	4	15	yes	yes
-Lachesilla_contraforcepeta	Lachesilla contraforcepeta	species	6NR97	Lachesilla contraforcepeta	accepted	variant	high	Lachesillidae	Psocodea	Insecta	Arthropoda	Lachesilla contraforcepeta	1031591	BOLD:ABA6546(474);BOLD:ADL2251(1)	2	475	yes	yes
-Lachesilla_abiesicola	Lachesilla abiesicola	species	3RNC6	Lachesilla abiesicola	accepted	variant	high	Lachesillidae	Psocodea	Insecta	Arthropoda	Lachesilla abiesicola	1031591		0	0	no	yes
-Elipsocus_kuriliensis	Elipsocus kuriliensis	species	6F5K8	Elipsocus kuriliensis	accepted	variant	high	Elipsocidae	Psocodea	Insecta	Arthropoda	Elipsocus kuriliensis	1031650		0	0	no	yes
-Mesopsocus_unipunctatus	Mesopsocus unipunctatus	species	425LW	Mesopsocus unipunctatus	accepted	variant	high	Mesopsocidae	Psocodea	Insecta	Arthropoda	Mesopsocus unipunctatus	4987923	BOLD:AAP4631(116);BOLD:AAP4637(19);BOLD:ADD7143(3);BOLD:AEB2074(2);BOLD:AGO3725(2);BOLD:AEB2075(1)	6	143	yes	yes
-Peripsocus_phaeopterus	Peripsocus phaeopterus	species	4F3NW	Peripsocus phaeopterus	accepted	variant	high	Peripsocidae	Psocodea	Insecta	Arthropoda	Peripsocus phaeopterus	1031571	BOLD:ACN1569(5)	1	5	yes	yes
-Ectopsocus_briggsi	Ectopsocus briggsi	species	38R33	Ectopsocus briggsi	accepted	variant	high	Ectopsocidae	Psocodea	Insecta	Arthropoda	Ectopsocus briggsi	1031392	BOLD:AAN8452(745)	1	745	yes	yes
-Matsumuraiella_radiopicta	Matsumuraiella radiopicta	species	3YF3J	Matsumuraiella radiopicta	accepted	variant	high	Dasydemellidae	Psocodea	Insecta	Arthropoda	Matsumuraiella radiopicta	4395466		0	0	no	yes
-Graphopsocus_cruciatus	Graphopsocus cruciatus	species	6KT56	Graphopsocus cruciatus	accepted	variant	high	Stenopsocidae	Psocodea	Insecta	Arthropoda	Graphopsocus cruciatus	1031691	BOLD:ACB0984(1559);BOLD:ACA2933(419);BOLD:ACD8541(4)	3	1982	yes	yes
-Amphipsocus_japonicus	Amphipsocus japonicus	species	D58S	Amphipsocus japonicus	accepted	variant	high	Amphipsocidae	Psocodea	Insecta	Arthropoda	Amphipsocus japonicus	4395306		0	0	no	yes
-Valenzuela_badiostigma	Valenzuela badiostigma	species	7F9JT	Valenzuela badiostigma	accepted	variant	high	Caeciliusidae	Psocodea	Insecta	Arthropoda	Valenzuela badiostigma	1031708		0	0	no	yes
-Longivalvus_nubilus	Longivalvus nubilus	species	3VYVX	Longivalvus nubilus	accepted	variant	high	Psocidae	Psocodea	Insecta	Arthropoda	Longivalvus nubilus	4399768		0	0	no	yes
-Ptycta_johnsoni	Ptycta johnsoni	species	4QB8S	Ptycta johnsoni	accepted	variant	high	Psocidae	Psocodea	Insecta	Arthropoda	Ptycta johnsoni	1031442		0	0	no	yes
-Neoblaste_papillosus	Neoblaste papillosus	species	46BJB	Neoblaste papillosus	synonym	variant	medium	Psocidae	Psocodea	Insecta	Arthropoda	Neoblaste papillosus	4398564		0	0	no	yes
-Hemipsocus_chroloticus	Hemipsocus chroloticus	species				higherrank						Hemipsocus chroloticus	1031544		0	0	no	yes
+Trionymus_caricis	Trionymus caricis	species	58W9N	Trionymus caricis	accepted	variant	high	Pseudococcidae	Hemiptera	Insecta	Arthropoda	Trionymus caricis	bcdm		0	0	no	yes
+Planococcus_citri	Planococcus citri	species	4JK9T	Planococcus citri	accepted	variant	high	Pseudococcidae	Hemiptera	Insecta	Arthropoda	Planococcus citri	bcdm	BOLD:AAC5730(52);BOLD:ACE8487(1)	2	53	yes	yes
+Schizaphis_graminum	Schizaphis graminum	species	8PJTD	Schizaphis (Schizaphis) graminum	accepted	variant	high	Aphididae	Hemiptera	Insecta	Arthropoda	Schizaphis (Schizaphis)	bcdm	BOLD:AAA8811(156);BOLD:ABV9069(73);BOLD:ACI4702(56);BOLD:AAA8813(46);BOLD:ACM4851(6);BOLD:ACB8543(3);BOLD:ADT9700(1);BOLD:AHV9849(1)	8	342	yes	yes
+Uroleucon_ambrosiae	Uroleucon ambrosiae	species	VGBS6	Uroleucon (Lambersius) ambrosiae	accepted	variant	high	Aphididae	Hemiptera	Insecta	Arthropoda	Uroleucon (Lambersius)	bcdm	BOLD:ABY4768(2)	1	2	yes	yes
+Prociphilus_tesselatus	Prociphilus tesselatus	species	4MNJR	Prociphilus tesselatus	synonym	variant	medium	Aphididae	Hemiptera	Insecta	Arthropoda	Prociphilus tesselatus	bcdm		0	0	no	yes
+Tuberolachnus_salignus	Tuberolachnus salignus	species	BYK7X	Tuberolachnus (Tuberolachnus) salignus	accepted	variant	high	Aphididae	Hemiptera	Insecta	Arthropoda	Tuberolachnus (Tuberolachnus)	bcdm	BOLD:AAF6109(201);BOLD:AHL6924(1)	2	202	yes	yes
+Essigella_californica	Essigella californica	species	6GT3C	Essigella californica	accepted	variant	high	Aphididae	Hemiptera	Insecta	Arthropoda	Essigella californica	bcdm	BOLD:AAI4968(1703);BOLD:AFJ5537(1)	2	1704	yes	yes
+Daktulosphaira_vitifoliae	Daktulosphaira vitifoliae	species	33YQK	Daktulosphaira vitifoliae	accepted	variant	high	Phylloxeridae	Hemiptera	Insecta	Arthropoda	Daktulosphaira vitifoliae	bcdm	BOLD:AAC3947(150);BOLD:AAC3948(40)	2	190	yes	yes
+Trioza_urticae	Trioza urticae	species	7D6SY	Trioza urticae	accepted	variant	high	Triozidae	Hemiptera	Insecta	Arthropoda	Trioza urticae	bcdm	BOLD:ACD5782(941)	1	941	yes	yes
+Acanthocasuarina_muellerianae	Acanthocasuarina muellerianae	species	64D7C	Acanthocasuarina muellerianae	accepted	variant	high	Triozidae	Hemiptera	Insecta	Arthropoda	Acanthocasuarina muellerianae	bcdm		0	0	no	yes
+Diaphorina_citri	Diaphorina citri	species	35BY4	Diaphorina citri	accepted	variant	high	Liviidae	Hemiptera	Insecta	Arthropoda	Diaphorina citri	bcdm	BOLD:AAT8865(234)	1	234	yes	yes
+Heteropsylla_cubana	Heteropsylla cubana	species	3LCR8	Heteropsylla cubana	accepted	variant	high	Psyllidae	Hemiptera	Insecta	Arthropoda	Heteropsylla cubana	bcdm	BOLD:ADE5020(477);BOLD:ADV5515(3)	2	480	yes	yes
+Psyllopsis_faxinicola	Psyllopsis faxinicola	species				higherrank						Psyllopsis faxinicola	bcdm		0	0	no	yes
+Macrohomotoma_gladiata	Macrohomotoma gladiata	species	3X5DQ	Macrohomotoma gladiata	accepted	variant	high	Homotomidae	Hemiptera	Insecta	Arthropoda	Macrohomotoma gladiata	bcdm	BOLD:AFT7601(1)	1	1	yes	yes
+Pachypsylla_celtidismamma	Pachypsylla celtidismamma	species	4BTYB	Pachypsylla celtidismamma	accepted	variant	high	Aphalaridae	Hemiptera	Insecta	Arthropoda	Pachypsylla celtidismamma	bcdm	BOLD:ACF6309(24)	1	24	yes	yes
+Aphalara_polygoni	Aphalara polygoni	species	5VMCX	Aphalara polygoni	accepted	variant	medium	Aphalaridae	Hemiptera	Insecta	Arthropoda	Aphalara polygoni	bcdm	BOLD:ACY0265(2);BOLD:AFL6229(1)	2	3	yes	yes
+Glycaspis_brimblecombei	Glycaspis brimblecombei	species	6KL9M	Glycaspis brimblecombei	accepted	variant	high	Aphalaridae	Hemiptera	Insecta	Arthropoda	Glycaspis brimblecombei	bcdm	BOLD:AEE1754(213)	1	213	yes	yes
+Trialeurodes_vaporariorum	Trialeurodes vaporariorum	species	7CP5X	Trialeurodes vaporariorum	accepted	variant	high	Aleyrodidae	Hemiptera	Insecta	Arthropoda	Trialeurodes vaporariorum	bcdm	BOLD:AAD4032(1646);BOLD:ADH8523(1);BOLD:AHS3422(1)	3	1648	yes	yes
+Franklinothrips_vespiformis	Franklinothrips vespiformis	species	6JMJY	Franklinothrips vespiformis	accepted	variant	high	Aeolothripidae	Thysanoptera	Insecta	Arthropoda	Franklinothrips vespiformis	bcdm	BOLD:ACD8336(103)	1	103	yes	yes
+Orothrips_kelloggi	Orothrips kelloggi	species	757KZ	Orothrips kelloggi	synonym	variant	medium	Aeolothripidae	Thysanoptera	Insecta	Arthropoda	Orothrips kelloggi	bcdm		0	0	no	yes
+Erythrothrips_arizonae	Erythrothrips arizonae	species	3BFPG	Erythrothrips arizonae	accepted	variant	high	Aeolothripidae	Thysanoptera	Insecta	Arthropoda	Erythrothrips arizonae	bcdm		0	0	no	yes
+Cycadothrips_chadwicki	Cycadothrips chadwicki	species	32RZD	Cycadothrips chadwicki	accepted	variant	high	Aeolothripidae	Thysanoptera	Insecta	Arthropoda	Cycadothrips chadwicki	bcdm	BOLD:AAM8058(37);BOLD:ACD5784(10);BOLD:ADK7797(10);BOLD:ADJ7652(6);BOLD:ADK7798(3)	5	66	yes	yes
+Frankliniella_cephalica	Frankliniella cephalica	species	6JKS7	Frankliniella cephalica	accepted	variant	high	Thripidae	Thysanoptera	Insecta	Arthropoda	Frankliniella cephalica	bcdm	BOLD:AEI2753(55)	1	55	yes	yes
+Frankliniella_occidentalis	Frankliniella occidentalis	species	6JKTR	Frankliniella occidentalis	accepted	variant	high	Thripidae	Thysanoptera	Insecta	Arthropoda	Frankliniella occidentalis	bcdm	BOLD:ACZ4231(2874);BOLD:AAB8717(1349);BOLD:ACB4865(100);BOLD:ACL2814(3);BOLD:AFT7130(2);BOLD:AAE7913(1);BOLD:AGB7328(1)	7	4330	yes	yes
+Thrips_palmi	Thrips palmi	species	56MHW	Thrips palmi	accepted	variant	high	Thripidae	Thysanoptera	Insecta	Arthropoda	Thrips palmi	bcdm	BOLD:AAE7913(415);BOLD:AAN2747(258);BOLD:ACY9134(4);BOLD:ACI0120(2);BOLD:ACJ1053(2);BOLD:AFR9267(2);BOLD:ADM3086(1);BOLD:AFT0359(1);BOLD:AFT0360(1);BOLD:AFT0361(1);BOLD:AFT0362(1);BOLD:AGX6883(1);BOLD:AGY0291(1)	13	690	yes	yes
+Gynaikothrips_ficorum	Gynaikothrips ficorum	species	3HVZS	Gynaikothrips ficorum	accepted	variant	high	Phlaeothripidae	Thysanoptera	Insecta	Arthropoda	Gynaikothrips ficorum	bcdm	BOLD:AAG2811(13);BOLD:AAM8067(3);BOLD:ADW1897(1);BOLD:ADW1898(1)	4	18	yes	yes
+Lachesilla_contraforcepeta	Lachesilla contraforcepeta	species	6NR97	Lachesilla contraforcepeta	accepted	variant	high	Lachesillidae	Psocodea	Insecta	Arthropoda	Lachesilla contraforcepeta	bcdm	BOLD:ABA6546(474);BOLD:ADL2251(1)	2	475	yes	yes
+Lachesilla_abiesicola	Lachesilla abiesicola	species	3RNC6	Lachesilla abiesicola	accepted	variant	high	Lachesillidae	Psocodea	Insecta	Arthropoda	Lachesilla abiesicola	bcdm		0	0	no	yes
+Elipsocus_kuriliensis	Elipsocus kuriliensis	species	6F5K8	Elipsocus kuriliensis	accepted	variant	high	Elipsocidae	Psocodea	Insecta	Arthropoda	Elipsocus kuriliensis	bcdm		0	0	no	yes
+Mesopsocus_unipunctatus	Mesopsocus unipunctatus	species	425LW	Mesopsocus unipunctatus	accepted	variant	high	Mesopsocidae	Psocodea	Insecta	Arthropoda	Mesopsocus unipunctatus	bcdm	BOLD:AAP4631(116);BOLD:AAP4637(19);BOLD:ADD7143(3);BOLD:ACY7068(2);BOLD:AEB2074(2);BOLD:AGO3725(2);BOLD:AEB2075(1)	7	145	yes	yes
+Peripsocus_phaeopterus	Peripsocus phaeopterus	species	4F3NW	Peripsocus phaeopterus	accepted	variant	high	Peripsocidae	Psocodea	Insecta	Arthropoda	Peripsocus phaeopterus	bcdm	BOLD:ACN1569(5)	1	5	yes	yes
+Ectopsocus_briggsi	Ectopsocus briggsi	species	38R33	Ectopsocus briggsi	accepted	variant	high	Ectopsocidae	Psocodea	Insecta	Arthropoda	Ectopsocus briggsi	bcdm	BOLD:AAN8452(748)	1	748	yes	yes
+Matsumuraiella_radiopicta	Matsumuraiella radiopicta	species	3YF3J	Matsumuraiella radiopicta	accepted	variant	high	Dasydemellidae	Psocodea	Insecta	Arthropoda	Matsumuraiella radiopicta	bcdm		0	0	no	yes
+Graphopsocus_cruciatus	Graphopsocus cruciatus	species	6KT56	Graphopsocus cruciatus	accepted	variant	high	Stenopsocidae	Psocodea	Insecta	Arthropoda	Graphopsocus cruciatus	bcdm	BOLD:ACB0984(1559);BOLD:ACA2933(419);BOLD:ACD8541(4)	3	1982	yes	yes
+Amphipsocus_japonicus	Amphipsocus japonicus	species	D58S	Amphipsocus japonicus	accepted	variant	high	Amphipsocidae	Psocodea	Insecta	Arthropoda	Amphipsocus japonicus	bcdm		0	0	no	yes
+Valenzuela_badiostigma	Valenzuela badiostigma	species	7F9JT	Valenzuela badiostigma	accepted	variant	high	Caeciliusidae	Psocodea	Insecta	Arthropoda	Valenzuela badiostigma	bcdm		0	0	no	yes
+Longivalvus_nubilus	Longivalvus nubilus	species	3VYVX	Longivalvus nubilus	accepted	variant	high	Psocidae	Psocodea	Insecta	Arthropoda	Longivalvus nubilus	bcdm		0	0	no	yes
+Ptycta_johnsoni	Ptycta johnsoni	species	4QB8S	Ptycta johnsoni	accepted	variant	high	Psocidae	Psocodea	Insecta	Arthropoda	Ptycta johnsoni	bcdm		0	0	no	yes
+Neoblaste_papillosus	Neoblaste papillosus	species	46BJB	Neoblaste papillosus	synonym	variant	medium	Psocidae	Psocodea	Insecta	Arthropoda	Neoblaste papillosus	bcdm		0	0	no	yes
+Hemipsocus_chroloticus	Hemipsocus chroloticus	species				higherrank						Hemipsocus chroloticus	bcdm		0	0	no	yes
 Bertkauia_sp	Bertkauia	genus															no	yes
-Heterocaecilius_solocipennis	Heterocaecilius solocipennis	species	3L7WY	Heterocaecilius solocipennis	accepted	variant	high	Pseudocaeciliidae	Psocodea	Insecta	Arthropoda	Heterocaecilius solocipennis	4397549		0	0	no	yes
+Heterocaecilius_solocipennis	Heterocaecilius solocipennis	species	3L7WY	Heterocaecilius solocipennis	accepted	variant	high	Pseudocaeciliidae	Psocodea	Insecta	Arthropoda	Heterocaecilius solocipennis	bcdm		0	0	no	yes
 Aaroniella_sp	Aaroniella	genus															no	yes
-Echinophthirius_horridus	Echinophthirius horridus	species	38JRQ	Echinophthirius horridus	accepted	variant	high	Echinophthiriidae	Psocodea	Insecta	Arthropoda	Echinophthirius horridus	1032505		0	0	no	yes
-Pediculus_humanus	Pediculus humanus	species	6TWLT	Pediculus humanus	accepted	variant	high	Pediculidae	Psocodea	Insecta	Arthropoda	Pediculus humanus			0	0	no	yes
-Haematomyzus_elephantis	Haematomyzus elephantis	species	3J87X	Haematomyzus elephantis	accepted	variant	high	Haematomyzidae	Psocodea	Insecta	Arthropoda	Haematomyzus elephantis	1032450	BOLD:ADX2565(1)	1	1	yes	yes
-Geomydoecus_ewingi	Geomydoecus ewingi	species	BWQKF	Geomydoecus (Geomydoecus) ewingi	accepted	variant	high	Trichodectidae	Psocodea	Insecta	Arthropoda	Geomydoecus (Geomydoecus)	4804974		0	0	no	yes
-Columbicola_columbae	Columbicola columbae	species	XC8Y	Columbicola columbae	accepted	variant	high	Philopteridae	Psocodea	Insecta	Arthropoda	Columbicola columbae	1032068		0	0	no	yes
-Campanulotes_compar	Campanulotes compar	species	QCCW	Campanulotes compar	synonym	variant	low	Philopteridae	Psocodea	Insecta	Arthropoda	Campanulotes compar	1032195		0	0	no	yes
+Echinophthirius_horridus	Echinophthirius horridus	species	38JRQ	Echinophthirius horridus	accepted	variant	high	Echinophthiriidae	Psocodea	Insecta	Arthropoda	Echinophthirius horridus	bcdm		0	0	no	yes
+Pediculus_humanus	Pediculus humanus	species	6TWLT	Pediculus humanus	accepted	variant	high	Pediculidae	Psocodea	Insecta	Arthropoda	Pediculus humanus	bcdm	BOLD:AAA1556(422);BOLD:AAA1558(115);BOLD:AAA1557(67);BOLD:ACR6059(2)	4	606	yes	yes
+Haematomyzus_elephantis	Haematomyzus elephantis	species	3J87X	Haematomyzus elephantis	accepted	variant	high	Haematomyzidae	Psocodea	Insecta	Arthropoda	Haematomyzus elephantis	bcdm	BOLD:ADX2565(1)	1	1	yes	yes
+Geomydoecus_ewingi	Geomydoecus ewingi	species	BWQKF	Geomydoecus (Geomydoecus) ewingi	accepted	variant	high	Trichodectidae	Psocodea	Insecta	Arthropoda	Geomydoecus (Geomydoecus)	bcdm		0	0	no	yes
+Columbicola_columbae	Columbicola columbae	species	XC8Y	Columbicola columbae	accepted	variant	high	Philopteridae	Psocodea	Insecta	Arthropoda	Columbicola columbae	bcdm		0	0	no	yes
+Campanulotes_compar	Campanulotes compar	species	QCCW	Campanulotes compar	synonym	variant	low	Philopteridae	Psocodea	Insecta	Arthropoda	Campanulotes compar	bcdm		0	0	no	yes
 Craspedorrhynchus_sp	Craspedorrhynchus	genus															no	yes
-Menopon_gallinae	Menopon gallinae	species	3ZRBH	Menopon gallinae	accepted	variant	high	Menoponidae	Psocodea	Insecta	Arthropoda	Menopon gallinae	1032772		0	0	no	yes
-Liposcelis_bostrychophila	Liposcelis bostrychophila	species	3VB7K	Liposcelis bostrychophila	accepted	variant	high	Liposcelididae	Psocodea	Insecta	Arthropoda	Liposcelis bostrychophila	1031505	BOLD:ACO1391(11);BOLD:ACJ9529(7);BOLD:ACD6793(2)	3	20	yes	yes
+Menopon_gallinae	Menopon gallinae	species	3ZRBH	Menopon gallinae	accepted	variant	high	Menoponidae	Psocodea	Insecta	Arthropoda	Menopon gallinae	bcdm		0	0	no	yes
+Liposcelis_bostrychophila	Liposcelis bostrychophila	species	3VB7K	Liposcelis bostrychophila	accepted	variant	high	Liposcelididae	Psocodea	Insecta	Arthropoda	Liposcelis bostrychophila	bcdm	BOLD:ACJ9529(33);BOLD:ACO1391(12);BOLD:ACD6793(3)	3	48	yes	yes
 Embidopsocus_sp	Embidopsocus	genus															no	yes
-Badonnelia_titei	Badonnelia titei	species	KBVM	Badonnelia titei	accepted	variant	high		Psocodea	Insecta	Arthropoda	Badonnelia titei	4400960		0	0	no	yes
-Stimulopalpus_japonicus	Stimulopalpus japonicus	species	52QNF	Stimulopalpus japonicus	accepted	variant	high	Amphientomidae	Psocodea	Insecta	Arthropoda	Stimulopalpus japonicus	1031744	BOLD:ACR1602(3)	1	3	yes	yes
-Echmepteryx_hageni	Echmepteryx hageni	species	KZZVQ	Echmepteryx (Echmepteryx) hageni	accepted	variant	high	Lepidopsocidae	Psocodea	Insecta	Arthropoda	Echmepteryx (Echmepteryx)	1031789	BOLD:AAP4625(1185)	1	1185	yes	yes
-Cerobasis_guestfalica	Cerobasis guestfalica	species	SZN8	Cerobasis guestfalica	accepted	variant	high	Trogiidae	Psocodea	Insecta	Arthropoda	Cerobasis guestfalica	1031678	BOLD:ACX1465(2581);BOLD:ACP6722(179);BOLD:ACC1744(177);BOLD:AAN8448(137);BOLD:ACX1466(1)	5	3075	yes	yes
-Osmylus_fulvicephalus	Osmylus fulvicephalus	species	75BZH	Osmylus fulvicephalus	accepted	variant	high	Osmylidae	Neuroptera	Insecta	Arthropoda	Osmylus fulvicephalus	2097149	BOLD:AAU3322(31)	1	31	yes	yes
-Euroleon_nostras	Euroleon nostras	species	3D28R	Euroleon nostras	accepted	variant	high	Myrmeleontidae	Neuroptera	Insecta	Arthropoda	Euroleon nostras	2097891	BOLD:AAV7116(22);BOLD:AAH2241(1);BOLD:AEG2871(1)	3	24	yes	yes
-Corydalus_cornutus	Corydalus cornutus	species	YPR7	Corydalus cornutus	accepted	variant	high	Corydalidae	Megaloptera	Insecta	Arthropoda	Corydalus cornutus	1729931	BOLD:AAE4042(9)	1	9	yes	yes
-Inocellia_crassicornis	Inocellia crassicornis	species	3PQG8	Inocellia crassicornis	accepted	variant	high	Inocelliidae	Raphidioptera	Insecta	Arthropoda	Inocellia crassicornis	2007219	BOLD:ACT3826(4);BOLD:ACF8844(3)	2	7	yes	yes
-Xanthostigma_xanthostigma	Xanthostigma xanthostigma	species	5C8HN	Xanthostigma xanthostigma	accepted	variant	high	Raphidiidae	Raphidioptera	Insecta	Arthropoda	Xanthostigma xanthostigma	2006721	BOLD:ACJ9850(10)	1	10	yes	yes
-Aleochara_curtula	Aleochara curtula	species	BMR6	Aleochara (Aleochara) curtula	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Aleochara (Aleochara)	1040722	BOLD:AAJ2741(41);BOLD:AGD0769(1)	2	42	yes	yes
-Tribolium_castaneum	Tribolium castaneum	species	TLNGJ	Tribolium castaneum	accepted	variant	low	Tenebrionidae	Coleoptera	Insecta	Arthropoda	Tribolium castaneum	1045823	BOLD:AAH8019(235)	1	235	yes	yes
-Gyrinus_marinus	Gyrinus marinus	species	P64R7	Gyrinus marinus	accepted	variant	low	Gyrinidae	Coleoptera	Insecta	Arthropoda	Gyrinus marinus	7877186	BOLD:ACE2661(14)	1	14	yes	yes
-Orussus_abietinus	Orussus abietinus	species	QY37D	Orussus abietinus	accepted	variant	low	Orussidae	Hymenoptera	Insecta	Arthropoda	Orussus abietinus	3259201	BOLD:AAW9645(10);BOLD:AAY5681(5)	2	15	yes	yes
-Acromyrmex_echinatior	Acromyrmex echinatior	species	CLDZB	Acromyrmex echinatior	synonym	variant	medium	Formicidae	Hymenoptera	Insecta	Arthropoda	Acromyrmex echinatior	1320640		0	0	no	yes
-Tenthredo_koehleri	Tenthredo koehleri	species	THLY5	Tenthredo koehleri	synonym	variant	low	Tenthredinidae	Hymenoptera	Insecta	Arthropoda	Tenthredo koehleri	7567423	BOLD:AAZ9499(19)	1	19	yes	yes
-Timema_cristinae	Timema cristinae	species	56Z65	Timema cristinae	accepted	variant	high	Timematidae	Phasmida	Insecta	Arthropoda	Timema cristinae	1415353	BOLD:ACH5185(25);BOLD:ACH5187(25);BOLD:ACH5186(21)	3	71	yes	no
-Peruphasma_schultei	Peruphasma schultei	species	6V6Z3	Peruphasma schultei	accepted	variant	high	Pseudophasmatidae	Phasmida	Insecta	Arthropoda	Peruphasma schultei	1414923	BOLD:AGK5783(1)	1	1	yes	no
-Aposthonia_japonica	Aposthonia japonica	species	8N8HZ	Aposthonia japonica	accepted	variant	high	Oligotomidae	Embioptera	Insecta	Arthropoda	Aposthonia japonica	1031181	BOLD:ACI0179(1)	1	1	yes	no
+Badonnelia_titei	Badonnelia titei	species	KBVM	Badonnelia titei	accepted	variant	high		Psocodea	Insecta	Arthropoda	Badonnelia titei	bcdm		0	0	no	yes
+Stimulopalpus_japonicus	Stimulopalpus japonicus	species	52QNF	Stimulopalpus japonicus	accepted	variant	high	Amphientomidae	Psocodea	Insecta	Arthropoda	Stimulopalpus japonicus	bcdm	BOLD:ACR1602(4)	1	4	yes	yes
+Echmepteryx_hageni	Echmepteryx hageni	species	KZZVQ	Echmepteryx (Echmepteryx) hageni	accepted	variant	high	Lepidopsocidae	Psocodea	Insecta	Arthropoda	Echmepteryx (Echmepteryx)	bcdm	BOLD:AAP4625(1185)	1	1185	yes	yes
+Cerobasis_guestfalica	Cerobasis guestfalica	species	SZN8	Cerobasis guestfalica	accepted	variant	high	Trogiidae	Psocodea	Insecta	Arthropoda	Cerobasis guestfalica	bcdm	BOLD:ACX1465(2593);BOLD:ACP6722(180);BOLD:ACC1744(178);BOLD:AAN8448(138);BOLD:ACX1466(1)	5	3090	yes	yes
+Osmylus_fulvicephalus	Osmylus fulvicephalus	species	75BZH	Osmylus fulvicephalus	accepted	variant	high	Osmylidae	Neuroptera	Insecta	Arthropoda	Osmylus fulvicephalus	bcdm	BOLD:AAU3322(33)	1	33	yes	yes
+Euroleon_nostras	Euroleon nostras	species	3D28R	Euroleon nostras	accepted	variant	high	Myrmeleontidae	Neuroptera	Insecta	Arthropoda	Euroleon nostras	bcdm	BOLD:AAV7116(22);BOLD:AEG2871(2);BOLD:AAH2241(1)	3	25	yes	yes
+Corydalus_cornutus	Corydalus cornutus	species	YPR7	Corydalus cornutus	accepted	variant	high	Corydalidae	Megaloptera	Insecta	Arthropoda	Corydalus cornutus	bcdm	BOLD:AAE4042(11)	1	11	yes	yes
+Inocellia_crassicornis	Inocellia crassicornis	species	3PQG8	Inocellia crassicornis	accepted	variant	high	Inocelliidae	Raphidioptera	Insecta	Arthropoda	Inocellia crassicornis	bcdm	BOLD:ACT3826(4);BOLD:ACF8844(3)	2	7	yes	yes
+Xanthostigma_xanthostigma	Xanthostigma xanthostigma	species	5C8HN	Xanthostigma xanthostigma	accepted	variant	high	Raphidiidae	Raphidioptera	Insecta	Arthropoda	Xanthostigma xanthostigma	bcdm	BOLD:ACJ9850(10)	1	10	yes	yes
+Aleochara_curtula	Aleochara curtula	species	BMR6	Aleochara (Aleochara) curtula	accepted	variant	high	Staphylinidae	Coleoptera	Insecta	Arthropoda	Aleochara (Aleochara)	bcdm	BOLD:AAJ2741(41);BOLD:AGD0769(1)	2	42	yes	yes
+Tribolium_castaneum	Tribolium castaneum	species	TLNGJ	Tribolium castaneum	accepted	variant	low	Tenebrionidae	Coleoptera	Insecta	Arthropoda	Tribolium castaneum	bcdm	BOLD:AAH8019(276)	1	276	yes	yes
+Gyrinus_marinus	Gyrinus marinus	species	P64R7	Gyrinus marinus	accepted	variant	low	Gyrinidae	Coleoptera	Insecta	Arthropoda	Gyrinus marinus	bcdm	BOLD:ACE2661(14)	1	14	yes	yes
+Orussus_abietinus	Orussus abietinus	species	QY37D	Orussus abietinus	accepted	variant	low	Orussidae	Hymenoptera	Insecta	Arthropoda	Orussus abietinus	bcdm	BOLD:AAW9645(11);BOLD:AAY5681(5)	2	16	yes	yes
+Acromyrmex_echinatior	Acromyrmex echinatior	species	CLDZB	Acromyrmex echinatior	synonym	variant	medium	Formicidae	Hymenoptera	Insecta	Arthropoda	Acromyrmex echinatior	bcdm		0	0	no	yes
+Tenthredo_koehleri	Tenthredo koehleri	species	THLY5	Tenthredo koehleri	synonym	variant	low	Tenthredinidae	Hymenoptera	Insecta	Arthropoda	Tenthredo koehleri	bcdm	BOLD:AAZ9499(20)	1	20	yes	yes
+Timema_cristinae	Timema cristinae	species	56Z65	Timema cristinae	accepted	variant	high	Timematidae	Phasmida	Insecta	Arthropoda	Timema cristinae	bcdm	BOLD:ACH5185(25);BOLD:ACH5187(25);BOLD:ACH5186(21)	3	71	yes	no
+Peruphasma_schultei	Peruphasma schultei	species	6V6Z3	Peruphasma schultei	accepted	variant	high	Pseudophasmatidae	Phasmida	Insecta	Arthropoda	Peruphasma schultei	bcdm	BOLD:AGK5783(1)	1	1	yes	no
+Aposthonia_japonica	Aposthonia japonica	species	8N8HZ	Aposthonia japonica	accepted	variant	high	Oligotomidae	Embioptera	Insecta	Arthropoda	Aposthonia japonica	bcdm	BOLD:ACI0179(1)	1	1	yes	no
 Tanzaniophasma_sp	Tanzaniophasma	genus															no	no
-Galloisiana_yuasai	Galloisiana yuasai	species	3F6Z2	Galloisiana yuasai	accepted	variant	high	Grylloblattidae	Notoptera	Insecta	Arthropoda	Galloisiana yuasai	1407028		0	0	no	no
-Zootermopsis_nevadensis	Zootermopsis nevadensis	species	5D7JS	Zootermopsis nevadensis	accepted	variant	high	Archotermopsidae	Blattodea	Insecta	Arthropoda	Zootermopsis nevadensis	2007388	BOLD:AEH2264(9);BOLD:AAK0102(1)	2	10	yes	no
-Cryptocercus_wrighti	Cryptocercus wrighti	species	6BMDZ	Cryptocercus wrighti	accepted	variant	high	Cryptocercidae	Blattodea	Insecta	Arthropoda	Cryptocercus wrighti	2000730		0	0	no	no
-Blaberus_atropos	Blaberus atropos	species	5WKGG	Blaberus atropos	accepted	variant	high	Blaberidae	Blattodea	Insecta	Arthropoda	Blaberus atropos	8263833		0	0	no	no
-Mantis_religiosa	Mantis religiosa	species	3XWJS	Mantis religiosa	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Mantis religiosa	4394789	BOLD:AAF4833(78)	1	78	yes	no
-Metallyticus_splendidus	Metallyticus splendidus	species	42B3C	Metallyticus splendidus	accepted	variant	high	Metallyticidae	Mantodea	Insecta	Arthropoda	Metallyticus splendidus	1406783		0	0	no	no
+Galloisiana_yuasai	Galloisiana yuasai	species	3F6Z2	Galloisiana yuasai	accepted	variant	high	Grylloblattidae	Notoptera	Insecta	Arthropoda	Galloisiana yuasai	bcdm		0	0	no	no
+Zootermopsis_nevadensis	Zootermopsis nevadensis	species	5D7JS	Zootermopsis nevadensis	accepted	variant	high	Archotermopsidae	Blattodea	Insecta	Arthropoda	Zootermopsis nevadensis	bcdm	BOLD:AEH2264(9);BOLD:ADC6457(3);BOLD:AAK0102(1)	3	13	yes	no
+Cryptocercus_wrighti	Cryptocercus wrighti	species	6BMDZ	Cryptocercus wrighti	accepted	variant	high	Cryptocercidae	Blattodea	Insecta	Arthropoda	Cryptocercus wrighti	bcdm		0	0	no	no
+Blaberus_atropos	Blaberus atropos	species	5WKGG	Blaberus atropos	accepted	variant	high	Blaberidae	Blattodea	Insecta	Arthropoda	Blaberus atropos	bcdm		0	0	no	no
+Mantis_religiosa	Mantis religiosa	species	3XWJS	Mantis religiosa	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Mantis religiosa	bcdm	BOLD:AAF4833(80)	1	80	yes	no
+Metallyticus_splendidus	Metallyticus splendidus	species	42B3C	Metallyticus splendidus	accepted	variant	high	Metallyticidae	Mantodea	Insecta	Arthropoda	Metallyticus splendidus	bcdm		0	0	no	no
 Gryllotalpa_sp	Gryllotalpa	genus															no	no
-Tetrix_subulata	Tetrix subulata	species	7C4BK	Tetrix subulata	accepted	variant	high	Tetrigidae	Orthoptera	Insecta	Arthropoda	Tetrix subulata	1681026	BOLD:AAY6671(25);BOLD:AAC3440(17);BOLD:AAG2982(2);BOLD:ACJ7497(1)	4	45	yes	no
-Perla_marginata	Perla marginata	species	4F6BH	Perla marginata	accepted	variant	high	Perlidae	Plecoptera	Insecta	Arthropoda	Perla marginata	2001220	BOLD:AAL2357(82);BOLD:AAL2358(1)	2	83	yes	no
+Tetrix_subulata	Tetrix subulata	species	7C4BK	Tetrix subulata	accepted	variant	high	Tetrigidae	Orthoptera	Insecta	Arthropoda	Tetrix subulata	bcdm	BOLD:AAY6671(25);BOLD:AAC3440(17);BOLD:AAG2982(2);BOLD:ACJ7497(1)	4	45	yes	no
+Perla_marginata	Perla marginata	species	4F6BH	Perla marginata	accepted	variant	high	Perlidae	Plecoptera	Insecta	Arthropoda	Perla marginata	bcdm	BOLD:AAL2357(88);BOLD:AAL2358(23)	2	111	yes	no
 Leuctra_sp	Leuctra	genus															no	no
-Apachyus_charteceus	Apachyus charteceus	species				higherrank						Apachyus charteceus	4394182		0	0	no	no
-Forficula_auricularia	Forficula auricularia	species	6JGYS	Forficula auricularia	accepted	variant	high	Forficulidae	Dermaptera	Insecta	Arthropoda	Forficula auricularia	1419844	BOLD:AAG9897(109);BOLD:AAE0456(18);BOLD:ACD4765(1);BOLD:AEK6060(1);BOLD:AGD8678(1)	5	130	yes	no
-Zorotypus_caudelli	Zorotypus caudelli	species	8N2YG	Zorotypus (Zorotypus) caudelli	synonym	variant	medium	Spiralizoridae	Zoraptera	Insecta	Arthropoda	Zorotypus (Zorotypus)	1406991		0	0	no	no
-Epiophlebia_superstes	Epiophlebia superstes	species	6G7K2	Epiophlebia superstes	accepted	variant	high	Epiophlebiidae	Odonata	Insecta	Arthropoda	Epiophlebia superstes	1421304	BOLD:ADQ2561(2);BOLD:ACQ3585(1)	2	3	yes	no
-Cordulegaster_boltoni	Cordulegaster boltoni	species	YC5X	Cordulegaster boltonii	accepted	variant	high	Cordulegastridae	Odonata	Insecta	Arthropoda	Cordulegaster boltonii	1421157	BOLD:AAJ5773(50);BOLD:ACQ2278(2)	2	52	yes	no
-Calopteryx_splendens	Calopteryx splendens	species	Q2M4	Calopteryx splendens	accepted	variant	high	Calopterygidae	Odonata	Insecta	Arthropoda	Calopteryx splendens	1427007	BOLD:ADC4648(40);BOLD:AEE6019(1)	2	41	yes	no
+Apachyus_charteceus	Apachyus charteceus	species				higherrank						Apachyus charteceus	bcdm		0	0	no	no
+Forficula_auricularia	Forficula auricularia	species	6JGYS	Forficula auricularia	accepted	variant	high	Forficulidae	Dermaptera	Insecta	Arthropoda	Forficula auricularia	bcdm	BOLD:AAG9897(129);BOLD:AAE0456(48);BOLD:ACD4765(8);BOLD:AEK6060(1);BOLD:AGD8678(1)	5	187	yes	no
+Zorotypus_caudelli	Zorotypus caudelli	species	8N2YG	Zorotypus (Zorotypus) caudelli	synonym	variant	medium	Spiralizoridae	Zoraptera	Insecta	Arthropoda	Zorotypus (Zorotypus)	bcdm		0	0	no	no
+Epiophlebia_superstes	Epiophlebia superstes	species	6G7K2	Epiophlebia superstes	accepted	variant	high	Epiophlebiidae	Odonata	Insecta	Arthropoda	Epiophlebia superstes	bcdm	BOLD:ADQ2561(2);BOLD:AHU3723(2);BOLD:ACQ3585(1)	3	5	yes	no
+Cordulegaster_boltoni	Cordulegaster boltoni	species	YC5X	Cordulegaster boltonii	accepted	variant	high	Cordulegastridae	Odonata	Insecta	Arthropoda	Cordulegaster boltonii	bcdm	BOLD:AAJ5773(50);BOLD:ACQ2278(2)	2	52	yes	no
+Calopteryx_splendens	Calopteryx splendens	species	Q2M4	Calopteryx splendens	accepted	variant	high	Calopterygidae	Odonata	Insecta	Arthropoda	Calopteryx splendens	bcdm	BOLD:ADC4648(40);BOLD:AEE6019(1)	2	41	yes	no
 Baetis_sp	Baetis	genus															no	no
 Eurylophella_sp	Eurylophella	genus															no	no

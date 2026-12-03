@@ -1,68 +1,68 @@
 tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
-Orestes_mouhotii	Orestes mouhotii	species	6STNZ	Orestes mouhotii	accepted	variant	high	Heteropterygidae	Phasmida	Insecta	Arthropoda	Orestes mouhotii			0	0	no	no
-Gratidia_madagassa	Gratidia madagassa	species	3HBG2	Gratidia madagassa	synonym	variant	medium	Bacillidae	Phasmida	Insecta	Arthropoda	Gratidia madagassa	1410546		0	0	no	no
-Timema_christinae	Timema christinae	species				higherrank						Timema christinae	1415353		0	0	no	no
-Haploembia_palaui	Haploembia palaui	species	3JMLT	Haploembia palaui	accepted	variant	high	Oligotomidae	Embioptera	Insecta	Arthropoda	Haploembia palaui	1030907		0	0	no	no
-Antipaluria_urichi	Antipaluria urichi	species	F27Q	Antipaluria urichi	accepted	variant	high	Clothodidae	Embioptera	Insecta	Arthropoda	Antipaluria urichi	1031223		0	0	no	no
-Schultesia_lampyridiformis	Schultesia lampyridiformis	species	SQGKR	Schultesia lampyridiformis	accepted	variant	high	Blaberidae	Blattodea	Insecta	Arthropoda	Schultesia lampyridiformis	1994610	BOLD:ADX4484(1)	1	1	yes	no
+Orestes_mouhotii	Orestes mouhotii	species	6STNZ	Orestes mouhotii	accepted	variant	high	Heteropterygidae	Phasmida	Insecta	Arthropoda	Orestes mouhotii	bcdm	BOLD:ACH9880(1)	1	1	yes	no
+Gratidia_madagassa	Gratidia madagassa	species	3HBG2	Gratidia madagassa	synonym	variant	medium	Bacillidae	Phasmida	Insecta	Arthropoda	Gratidia madagassa	bcdm		0	0	no	no
+Timema_christinae	Timema christinae	species				higherrank						Timema christinae	bcdm		0	0	no	no
+Haploembia_palaui	Haploembia palaui	species	3JMLT	Haploembia palaui	accepted	variant	high	Oligotomidae	Embioptera	Insecta	Arthropoda	Haploembia palaui	bcdm		0	0	no	no
+Antipaluria_urichi	Antipaluria urichi	species	F27Q	Antipaluria urichi	accepted	variant	high	Clothodidae	Embioptera	Insecta	Arthropoda	Antipaluria urichi	bcdm	BOLD:AHR9442(1)	1	1	yes	no
+Schultesia_lampyridiformis	Schultesia lampyridiformis	species	SQGKR	Schultesia lampyridiformis	accepted	variant	high	Blaberidae	Blattodea	Insecta	Arthropoda	Schultesia lampyridiformis	bcdm	BOLD:ADX4484(1)	1	1	yes	no
 Symploce_sp	Symploce	genus															no	no
-Sundablatta_sexpunctata	Sundablatta sexpunctata	species	53G6D	Sundablatta sexpunctata	accepted	variant	high	Pseudophyllodromiidae	Blattodea	Insecta	Arthropoda	Sundablatta sexpunctata	1997854		0	0	no	no
+Sundablatta_sexpunctata	Sundablatta sexpunctata	species	53G6D	Sundablatta sexpunctata	accepted	variant	high	Pseudophyllodromiidae	Blattodea	Insecta	Arthropoda	Sundablatta sexpunctata	bcdm		0	0	no	no
 Cryptocercus_sp	Cryptocercus	genus															no	no
-Mastotermes_darwiniensis	Mastotermes darwiniensis	species	72V7M	Mastotermes darwiniensis	accepted	variant	high	Mastotermitidae	Blattodea	Insecta	Arthropoda	Mastotermes darwiniensis	8367731	BOLD:AAF1149(4)	1	4	yes	no
-Zootermopsis_nevadis	Zootermopsis nevadis	species				higherrank						Zootermopsis nevadis	2007388		0	0	no	no
-Periplaneta_americana	Periplaneta americana	species	4F34V	Periplaneta americana	accepted	variant	high	Blattidae	Blattodea	Insecta	Arthropoda	Periplaneta americana	1993899	BOLD:ABX6270(277);BOLD:AAB8495(182);BOLD:AAY8739(73)	3	532	yes	no
-Orthodera_novaezealandiae	Orthodera novaezealandiae	species	6T97X	Orthodera novaezealandiae	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Orthodera novaezealandiae	1405111	BOLD:AAH3582(8)	1	8	yes	yes
-Choeradodis_rhombicollis	Choeradodis rhombicollis	species	5XYNR	Choeradodis rhombicollis	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Choeradodis rhombicollis	1405196		0	0	no	yes
-Phasmomantis_sumichrasti	Phasmomantis sumichrasti	species	4FX2J	Phasmomantis sumichrasti	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Phasmomantis sumichrasti	1405063	BOLD:ACM9232(2);BOLD:ACM9231(1)	2	3	yes	yes
-Oxyopsis_gracilis	Oxyopsis gracilis	species	75HHG	Oxyopsis gracilis	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Oxyopsis gracilis			0	0	no	yes
-Stagmatoptera_biocellata	Stagmatoptera biocellata	species	4ZGQX	Stagmatoptera biocellata	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Stagmatoptera biocellata	1406074	BOLD:ADX0181(4)	1	4	yes	yes
-Hagiotata_hofmanni	Hagiotata hofmanni	species				higherrank						Hagiotata hofmanni	1405527		0	0	no	yes
-Sphodromantis_lineola	Sphodromantis lineola	species	4Z28D	Sphodromantis lineola	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Sphodromantis lineola	1404839	BOLD:AAZ5465(63);BOLD:ADX1878(1)	2	64	yes	yes
-Hierodula_patellifera	Hierodula patellifera	species	3LVNG	Hierodula patellifera	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Hierodula patellifera	8263753	BOLD:ACD7790(21)	1	21	yes	yes
-Rhombodera_basalis	Rhombodera basalis	species	VGKD3	Rhombodera basalis	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Rhombodera basalis	1404613	BOLD:AAX9150(1)	1	1	yes	yes
-Omomantis_zebrata	Omomantis zebrata	species	49DHM	Omomantis zebrata	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Omomantis zebrata	1405408		0	0	no	yes
-Mantis_religiosa	Mantis religiosa	species	3XWJS	Mantis religiosa	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Mantis religiosa	4394789	BOLD:AAF4833(78)	1	78	yes	yes
-Popa_spurca	Popa spurca	species	78868	Popa spurca	accepted	variant	high	Deroplatyidae	Mantodea	Insecta	Arthropoda	Popa spurca	1405800	BOLD:AAY3190(1);BOLD:ADW0669(1)	2	2	yes	yes
-Danuria_thunbergi	Danuria thunbergi	species	344KC	Danuria (Danuria) thunbergi	accepted	variant	high	Deroplatyidae	Mantodea	Insecta	Arthropoda	Danuria (Danuria)	1405087		0	0	no	yes
-Pseudempusa_pinnapavonis	Pseudempusa pinnapavonis	species	4NM9F	Pseudempusa pinnapavonis	accepted	variant	high	Deroplatyidae	Mantodea	Insecta	Arthropoda	Pseudempusa pinnapavonis	1405224	BOLD:AEI4750(1)	1	1	yes	yes
+Mastotermes_darwiniensis	Mastotermes darwiniensis	species	72V7M	Mastotermes darwiniensis	accepted	variant	high	Mastotermitidae	Blattodea	Insecta	Arthropoda	Mastotermes darwiniensis	bcdm	BOLD:AAF1149(6)	1	6	yes	no
+Zootermopsis_nevadis	Zootermopsis nevadis	species				higherrank						Zootermopsis nevadis	bcdm		0	0	no	no
+Periplaneta_americana	Periplaneta americana	species	4F34V	Periplaneta americana	accepted	variant	high	Blattidae	Blattodea	Insecta	Arthropoda	Periplaneta americana	bcdm	BOLD:ABX6270(631);BOLD:AAB8495(341);BOLD:AAY8739(74)	3	1046	yes	no
+Orthodera_novaezealandiae	Orthodera novaezealandiae	species	6T97X	Orthodera novaezealandiae	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Orthodera novaezealandiae	bcdm	BOLD:AAH3582(12)	1	12	yes	yes
+Choeradodis_rhombicollis	Choeradodis rhombicollis	species	5XYNR	Choeradodis rhombicollis	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Choeradodis rhombicollis	bcdm		0	0	no	yes
+Phasmomantis_sumichrasti	Phasmomantis sumichrasti	species	4FX2J	Phasmomantis sumichrasti	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Phasmomantis sumichrasti	bcdm	BOLD:ACM9232(2);BOLD:ACM9231(1)	2	3	yes	yes
+Oxyopsis_gracilis	Oxyopsis gracilis	species	75HHG	Oxyopsis gracilis	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Oxyopsis gracilis	bcdm		0	0	no	yes
+Stagmatoptera_biocellata	Stagmatoptera biocellata	species	4ZGQX	Stagmatoptera biocellata	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Stagmatoptera biocellata	bcdm	BOLD:ADX0181(4)	1	4	yes	yes
+Hagiotata_hofmanni	Hagiotata hofmanni	species				higherrank						Hagiotata hofmanni	bcdm		0	0	no	yes
+Sphodromantis_lineola	Sphodromantis lineola	species	4Z28D	Sphodromantis lineola	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Sphodromantis lineola	bcdm	BOLD:AAZ5465(63);BOLD:ADX1878(2);BOLD:AAF4833(1)	3	66	yes	yes
+Hierodula_patellifera	Hierodula patellifera	species	3LVNG	Hierodula patellifera	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Hierodula patellifera	bcdm	BOLD:ACD7790(61)	1	61	yes	yes
+Rhombodera_basalis	Rhombodera basalis	species	VGKD3	Rhombodera basalis	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Rhombodera basalis	bcdm	BOLD:AAX9150(1)	1	1	yes	yes
+Omomantis_zebrata	Omomantis zebrata	species	49DHM	Omomantis zebrata	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Omomantis zebrata	bcdm		0	0	no	yes
+Mantis_religiosa	Mantis religiosa	species	3XWJS	Mantis religiosa	accepted	variant	high	Mantidae	Mantodea	Insecta	Arthropoda	Mantis religiosa	bcdm	BOLD:AAF4833(80)	1	80	yes	yes
+Popa_spurca	Popa spurca	species	78868	Popa spurca	accepted	variant	high	Deroplatyidae	Mantodea	Insecta	Arthropoda	Popa spurca	bcdm	BOLD:AAY3190(1);BOLD:ACP8599(1);BOLD:ACP8600(1);BOLD:ACR2750(1);BOLD:ADW0669(1)	5	5	yes	yes
+Danuria_thunbergi	Danuria thunbergi	species	344KC	Danuria (Danuria) thunbergi	accepted	variant	high	Deroplatyidae	Mantodea	Insecta	Arthropoda	Danuria (Danuria)	bcdm		0	0	no	yes
+Pseudempusa_pinnapavonis	Pseudempusa pinnapavonis	species	4NM9F	Pseudempusa pinnapavonis	accepted	variant	high	Deroplatyidae	Mantodea	Insecta	Arthropoda	Pseudempusa pinnapavonis	bcdm	BOLD:AEI4750(1)	1	1	yes	yes
 Euchomenella_sp	Euchomenella	genus															no	yes
-Deroplatys_lobata	Deroplatys lobata	species	34YGR	Deroplatys lobata	accepted	variant	high	Deroplatyidae	Mantodea	Insecta	Arthropoda	Deroplatys lobata	1405414		0	0	no	yes
-Idolomantis_diabolica	Idolomantis diabolica	species	3PDTG	Idolomantis diabolica	accepted	variant	high	Empusidae	Mantodea	Insecta	Arthropoda	Idolomantis diabolica	1406691		0	0	no	yes
-Empusa_pennata	Empusa pennata	species	39LPH	Empusa pennata	accepted	variant	high	Empusidae	Mantodea	Insecta	Arthropoda	Empusa pennata	1406718	BOLD:AEE8583(11);BOLD:AAX7436(1)	2	12	yes	yes
-Creobroter_pictipennis	Creobroter pictipennis	species	6BCXS	Creobroter pictipennis	accepted	variant	high	Hymenopodidae	Mantodea	Insecta	Arthropoda	Creobroter pictipennis	1406377		0	0	no	yes
-Theopropus_elegans	Theopropus elegans	species	56CG4	Theopropus elegans	accepted	variant	high	Hymenopodidae	Mantodea	Insecta	Arthropoda	Theopropus elegans	1406528	BOLD:ADX8073(2)	1	2	yes	yes
-Hymenopus_coronatus	Hymenopus coronatus	species	3NKX4	Hymenopus coronatus	accepted	variant	high	Hymenopodidae	Mantodea	Insecta	Arthropoda	Hymenopus coronatus	8293882		0	0	no	yes
-Ephestiasula_pictipes	Ephestiasula pictipes	species	8P9L7	Ephestiasula pictipes	synonym	variant	medium	Hymenopodidae	Mantodea	Insecta	Arthropoda	Ephestiasula pictipes	1406455		0	0	no	yes
+Deroplatys_lobata	Deroplatys lobata	species	34YGR	Deroplatys lobata	accepted	variant	high	Deroplatyidae	Mantodea	Insecta	Arthropoda	Deroplatys lobata	bcdm		0	0	no	yes
+Idolomantis_diabolica	Idolomantis diabolica	species	3PDTG	Idolomantis diabolica	accepted	variant	high	Empusidae	Mantodea	Insecta	Arthropoda	Idolomantis diabolica	bcdm		0	0	no	yes
+Empusa_pennata	Empusa pennata	species	39LPH	Empusa pennata	accepted	variant	high	Empusidae	Mantodea	Insecta	Arthropoda	Empusa pennata	bcdm	BOLD:AEE8583(11);BOLD:AAX7436(1)	2	12	yes	yes
+Creobroter_pictipennis	Creobroter pictipennis	species	6BCXS	Creobroter pictipennis	accepted	variant	high	Hymenopodidae	Mantodea	Insecta	Arthropoda	Creobroter pictipennis	bcdm		0	0	no	yes
+Theopropus_elegans	Theopropus elegans	species	56CG4	Theopropus elegans	accepted	variant	high	Hymenopodidae	Mantodea	Insecta	Arthropoda	Theopropus elegans	bcdm	BOLD:ADX8073(2)	1	2	yes	yes
+Hymenopus_coronatus	Hymenopus coronatus	species	3NKX4	Hymenopus coronatus	accepted	variant	high	Hymenopodidae	Mantodea	Insecta	Arthropoda	Hymenopus coronatus	bcdm		0	0	no	yes
+Ephestiasula_pictipes	Ephestiasula pictipes	species	8P9L7	Ephestiasula pictipes	synonym	variant	medium	Hymenopodidae	Mantodea	Insecta	Arthropoda	Ephestiasula pictipes	bcdm		0	0	no	yes
 Acromantis_sp	Acromantis	genus															no	yes
-Phyllothelys_werneri	Phyllothelys werneri	species	77H85	Phyllothelys werneri	accepted	variant	high	Hymenopodidae	Mantodea	Insecta	Arthropoda	Phyllothelys werneri	1405831	BOLD:AGK5418(2);BOLD:AEN4577(1)	2	3	yes	yes
-Phyllocrania_paradoxa	Phyllocrania paradoxa	species	77FZN	Phyllocrania paradoxa	accepted	variant	high	Hymenopodidae	Mantodea	Insecta	Arthropoda	Phyllocrania paradoxa	1406422	BOLD:AGD2370(1)	1	1	yes	yes
-Sibylla_pretiosa	Sibylla pretiosa	species	4X6NG	Sibylla (Sibylla) pretiosa	accepted	variant	high	Hymenopodidae	Mantodea	Insecta	Arthropoda	Sibylla (Sibylla)	1406865	BOLD:AAN0116(2);BOLD:ADC5959(2)	2	4	yes	yes
-Harpagomantis_tricolor	Harpagomantis tricolor	species	3JSBS	Harpagomantis tricolor	accepted	variant	high	Galinthiadidae	Mantodea	Insecta	Arthropoda	Harpagomantis tricolor	1406502		0	0	no	yes
+Phyllothelys_werneri	Phyllothelys werneri	species	77H85	Phyllothelys werneri	accepted	variant	high	Hymenopodidae	Mantodea	Insecta	Arthropoda	Phyllothelys werneri	bcdm	BOLD:AGK5418(2);BOLD:AEN4577(1)	2	3	yes	yes
+Phyllocrania_paradoxa	Phyllocrania paradoxa	species	77FZN	Phyllocrania paradoxa	accepted	variant	high	Hymenopodidae	Mantodea	Insecta	Arthropoda	Phyllocrania paradoxa	bcdm	BOLD:ABX3908(4);BOLD:ABX3909(3);BOLD:AGD2370(1)	3	8	yes	yes
+Sibylla_pretiosa	Sibylla pretiosa	species	4X6NG	Sibylla (Sibylla) pretiosa	accepted	variant	high	Hymenopodidae	Mantodea	Insecta	Arthropoda	Sibylla (Sibylla)	bcdm	BOLD:AAN0116(3);BOLD:ADC5959(2)	2	5	yes	yes
+Harpagomantis_tricolor	Harpagomantis tricolor	species	3JSBS	Harpagomantis tricolor	accepted	variant	high	Galinthiadidae	Mantodea	Insecta	Arthropoda	Harpagomantis tricolor	bcdm		0	0	no	yes
 Parasphendale_sp	Parasphendale	genus															no	yes
-Miomantis_binotata	Miomantis binotata	species	43L33	Miomantis binotata	accepted	variant	high	Miomantidae	Mantodea	Insecta	Arthropoda	Miomantis binotata	1404710		0	0	no	yes
-Cheddikulama_straminea	Cheddikulama straminea	species				higherrank						Cheddikulama straminea	1405778		0	0	no	yes
-Oxyothespis_dumonti	Oxyothespis dumonti	species	75HHK	Oxyothespis dumonti	accepted	variant	high	Toxoderidae	Mantodea	Insecta	Arthropoda	Oxyothespis dumonti	1406146		0	0	no	yes
-Ameles_decolor	Ameles decolor	species	CQQR	Ameles decolor	accepted	variant	high	Amelidae	Mantodea	Insecta	Arthropoda	Ameles decolor	1405341		0	0	no	yes
-Heterochaeta_occidentalis	Heterochaeta occidentalis	species	3L852	Heterochaeta occidentalis	accepted	variant	high	Toxoderidae	Mantodea	Insecta	Arthropoda	Heterochaeta occidentalis			0	0	no	yes
-Pseudogalepsus_nigricoxa	Pseudogalepsus nigricoxa	species	4NWZ5	Pseudogalepsus nigricoxa	accepted	variant	high	Eremiaphilidae	Mantodea	Insecta	Arthropoda	Pseudogalepsus nigricoxa	1404401		0	0	no	yes
-Eremiaphila_braueri	Eremiaphila braueri	species	6GDZM	Eremiaphila braueri	accepted	variant	high	Eremiaphilidae	Mantodea	Insecta	Arthropoda	Eremiaphila braueri	1404075		0	0	no	yes
-Gonatista_grisea	Gonatista grisea	species	3GTZX	Gonatista grisea	accepted	variant	high	Epaphroditidae	Mantodea	Insecta	Arthropoda	Gonatista grisea	1406951	BOLD:ACA2458(7)	1	7	yes	yes
+Miomantis_binotata	Miomantis binotata	species	43L33	Miomantis binotata	accepted	variant	high	Miomantidae	Mantodea	Insecta	Arthropoda	Miomantis binotata	bcdm		0	0	no	yes
+Cheddikulama_straminea	Cheddikulama straminea	species				higherrank						Cheddikulama straminea	bcdm		0	0	no	yes
+Oxyothespis_dumonti	Oxyothespis dumonti	species	75HHK	Oxyothespis dumonti	accepted	variant	high	Toxoderidae	Mantodea	Insecta	Arthropoda	Oxyothespis dumonti	bcdm		0	0	no	yes
+Ameles_decolor	Ameles decolor	species	CQQR	Ameles decolor	accepted	variant	high	Amelidae	Mantodea	Insecta	Arthropoda	Ameles decolor	bcdm	BOLD:ACR2527(10)	1	10	yes	yes
+Heterochaeta_occidentalis	Heterochaeta occidentalis	species	3L852	Heterochaeta occidentalis	accepted	variant	high	Toxoderidae	Mantodea	Insecta	Arthropoda	Heterochaeta occidentalis	bcdm		0	0	no	yes
+Pseudogalepsus_nigricoxa	Pseudogalepsus nigricoxa	species	4NWZ5	Pseudogalepsus nigricoxa	accepted	variant	high	Eremiaphilidae	Mantodea	Insecta	Arthropoda	Pseudogalepsus nigricoxa	bcdm		0	0	no	yes
+Eremiaphila_braueri	Eremiaphila braueri	species	6GDZM	Eremiaphila braueri	accepted	variant	high	Eremiaphilidae	Mantodea	Insecta	Arthropoda	Eremiaphila braueri	bcdm		0	0	no	yes
+Gonatista_grisea	Gonatista grisea	species	3GTZX	Gonatista grisea	accepted	variant	high	Epaphroditidae	Mantodea	Insecta	Arthropoda	Gonatista grisea	bcdm	BOLD:ACA2458(7)	1	7	yes	yes
 Humbertiella_sp	Humbertiella	genus															no	yes
-Telomantis_lamperti	Telomantis lamperti	species	558QZ	Telomantis lamperti	accepted	variant	high	Chroicopteridae	Mantodea	Insecta	Arthropoda	Telomantis lamperti	1405191		0	0	no	yes
-Amorphoscelis_pulchra	Amorphoscelis pulchra	species	CXP8	Amorphoscelis pulchra	accepted	variant	high	Amorphoscelidae	Mantodea	Insecta	Arthropoda	Amorphoscelis pulchra	1403506	BOLD:ADR8247(3);BOLD:AHJ8129(2);BOLD:AHN0654(1)	3	6	yes	yes
-Nilomantis_floweri	Nilomantis floweri	species	73ZRS	Nilomantis floweri	accepted	variant	high	Nanomantidae	Mantodea	Insecta	Arthropoda	Nilomantis floweri	1404041	BOLD:AEH5897(23)	1	23	yes	yes
-Tropidomantis_tenera	Tropidomantis tenera	species	59BTP	Tropidomantis tenera	accepted	variant	high	Nanomantidae	Mantodea	Insecta	Arthropoda	Tropidomantis tenera	1404054	BOLD:ACN6559(3);BOLD:AAM4467(2);BOLD:AAM4465(1);BOLD:AAM4466(1)	4	7	yes	yes
+Telomantis_lamperti	Telomantis lamperti	species	558QZ	Telomantis lamperti	accepted	variant	high	Chroicopteridae	Mantodea	Insecta	Arthropoda	Telomantis lamperti	bcdm		0	0	no	yes
+Amorphoscelis_pulchra	Amorphoscelis pulchra	species	CXP8	Amorphoscelis pulchra	accepted	variant	high	Amorphoscelidae	Mantodea	Insecta	Arthropoda	Amorphoscelis pulchra	bcdm	BOLD:ADR8247(3);BOLD:AHJ8129(2);BOLD:ACO2535(1);BOLD:AHN0654(1)	4	7	yes	yes
+Nilomantis_floweri	Nilomantis floweri	species	73ZRS	Nilomantis floweri	accepted	variant	high	Nanomantidae	Mantodea	Insecta	Arthropoda	Nilomantis floweri	bcdm	BOLD:AEH5897(61)	1	61	yes	yes
+Tropidomantis_tenera	Tropidomantis tenera	species	59BTP	Tropidomantis tenera	accepted	variant	high	Nanomantidae	Mantodea	Insecta	Arthropoda	Tropidomantis tenera	bcdm	BOLD:ACN6559(3);BOLD:AHV8489(2);BOLD:AAM4465(1);BOLD:AAM4466(1);BOLD:AAM4467(1)	5	8	yes	yes
 Paraoxypilus_sp	Paraoxypilus	genus															no	yes
-Thesprotia_graminis	Thesprotia graminis	species	7C8NF	Thesprotia graminis	accepted	variant	high	Thespidae	Mantodea	Insecta	Arthropoda	Thesprotia graminis	1403651		0	0	no	yes
-Acontista_multicolor	Acontista multicolor	species	9H98	Acontista multicolor	accepted	variant	high	Acanthopidae	Mantodea	Insecta	Arthropoda	Acontista multicolor	1404187	BOLD:AGN9261(1)	1	1	yes	yes
+Thesprotia_graminis	Thesprotia graminis	species	7C8NF	Thesprotia graminis	accepted	variant	high	Thespidae	Mantodea	Insecta	Arthropoda	Thesprotia graminis	bcdm		0	0	no	yes
+Acontista_multicolor	Acontista multicolor	species	9H98	Acontista multicolor	accepted	variant	high	Acanthopidae	Mantodea	Insecta	Arthropoda	Acontista multicolor	bcdm	BOLD:AGN9261(1)	1	1	yes	yes
 Acanthops_sp	Acanthops	genus															no	yes
-Orthoderella_ornata	Orthoderella ornata	species	6T8VY	Orthoderella ornata	accepted	variant	high	Photinaidae	Mantodea	Insecta	Arthropoda	Orthoderella ornata	1405550	BOLD:AAU5957(2)	1	2	yes	yes
+Orthoderella_ornata	Orthoderella ornata	species	6T8VY	Orthoderella ornata	accepted	variant	high	Photinaidae	Mantodea	Insecta	Arthropoda	Orthoderella ornata	bcdm	BOLD:AAU5957(2)	1	2	yes	yes
 Liturgusa_sp	Liturgusa	genus															no	yes
-Brunneria_borealis	Brunneria borealis	species	NFXX	Brunneria borealis	accepted	variant	high	Coptopterygidae	Mantodea	Insecta	Arthropoda	Brunneria borealis	1405824		0	0	no	yes
-Metallyticus_splendidus	Metallyticus splendidus	species	42B3C	Metallyticus splendidus	accepted	variant	high	Metallyticidae	Mantodea	Insecta	Arthropoda	Metallyticus splendidus	1406783		0	0	no	yes
+Brunneria_borealis	Brunneria borealis	species	NFXX	Brunneria borealis	accepted	variant	high	Coptopterygidae	Mantodea	Insecta	Arthropoda	Brunneria borealis	bcdm		0	0	no	yes
+Metallyticus_splendidus	Metallyticus splendidus	species	42B3C	Metallyticus splendidus	accepted	variant	high	Metallyticidae	Mantodea	Insecta	Arthropoda	Metallyticus splendidus	bcdm		0	0	no	yes
 Mantoida_sp_	Mantoida	genus															no	no
 Chaeteessa_sp	Chaeteessa	genus															no	no
 Mantophasma_sp	Mantophasma	genus															no	no
 Tanzaniophasma_sp	Tanzaniophasma	genus															no	no
-Grylloblatta_bifratrilecta	Grylloblatta bifratrilecta	species	3HG2F	Grylloblatta bifratrilecta	accepted	variant	high	Grylloblattidae	Notoptera	Insecta	Arthropoda	Grylloblatta bifratrilecta	1407042		0	0	no	no
-Galloisiana_yuasai	Galloisiana yuasai	species	3F6Z2	Galloisiana yuasai	accepted	variant	high	Grylloblattidae	Notoptera	Insecta	Arthropoda	Galloisiana yuasai	1407028		0	0	no	no
+Grylloblatta_bifratrilecta	Grylloblatta bifratrilecta	species	3HG2F	Grylloblatta bifratrilecta	accepted	variant	high	Grylloblattidae	Notoptera	Insecta	Arthropoda	Grylloblatta bifratrilecta	bcdm		0	0	no	no
+Galloisiana_yuasai	Galloisiana yuasai	species	3F6Z2	Galloisiana yuasai	accepted	variant	high	Grylloblattidae	Notoptera	Insecta	Arthropoda	Galloisiana yuasai	bcdm		0	0	no	no
