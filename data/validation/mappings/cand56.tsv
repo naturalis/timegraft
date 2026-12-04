@@ -1,0 +1,141 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+IM-2019-38703_Capulidae_Capulus_danieli	Capulus danieli	species	QTVN	Capulus danieli	accepted	variant	high	Capulidae	Littorinimorpha	Gastropoda	Mollusca	Capulus danieli	bcdm	BOLD:AHV1979(4)	1	4	yes	no
+IM-2009-158643_Ficidae_Ficus_sp	Ficus	genus															no	no
+BAU-2406-13_Triviidae_Trivia_arctica	Trivia arctica	species	595W8	Trivia arctica	accepted	variant	high	Triviidae	Littorinimorpha	Gastropoda	Mollusca	Trivia arctica	bcdm	BOLD:ACW9612(13)	1	13	yes	no
+IM-2019-25022_Personidae_Distorsio_anus	Distorsio anus	species	6DCBV	Distorsio anus	accepted	variant	high	Personidae	Littorinimorpha	Gastropoda	Mollusca	Distorsio anus	bcdm		0	0	no	no
+IM-2013-491352_Cymatiidae_Argobuccinum_pustulosum	Argobuccinum pustulosum	species	GH6D	Argobuccinum pustulosum	accepted	variant	high	Cymatiidae	Littorinimorpha	Gastropoda	Mollusca	Argobuccinum pustulosum	bcdm	BOLD:ADE1752(4)	1	4	yes	no
+IM-2013-745832_Cymatiidae_Cymatium_femorale	Cymatium femorale	species	335V9	Cymatium femorale	accepted	variant	high	Cymatiidae	Littorinimorpha	Gastropoda	Mollusca	Cymatium femorale	bcdm		0	0	no	no
+IM-2013-671282_Ranellidae_Ranella_olearium	Ranella olearium	species	4RF52	Ranella olearium	accepted	variant	high	Ranellidae	Littorinimorpha	Gastropoda	Mollusca	Ranella olearium	bcdm	BOLD:ADM7438(1)	1	1	yes	no
+IM-2013-416062_Laubierinidae_Akibumia_orientalis	Akibumia orientalis	species	65V78	Akibumia orientalis	accepted	variant	high	Laubierinidae	Littorinimorpha	Gastropoda	Mollusca	Akibumia orientalis	bcdm	BOLD:ADM7647(1);BOLD:AHE3584(1)	2	2	yes	no
+IM-2007-365592_Charoniidae_Charonia_lampas	Charonia lampas	species	TPFQ	Charonia lampas	accepted	variant	high	Charoniidae	Littorinimorpha	Gastropoda	Mollusca	Charonia lampas	bcdm	BOLD:ACX9733(4);BOLD:ADM9145(1)	2	5	yes	no
+IM-2013-632672_Tonnidae_Eudolium_crosseanum	Eudolium crosseanum	species	6GV3N	Eudolium crosseanum	accepted	variant	high	Tonnidae	Littorinimorpha	Gastropoda	Mollusca	Eudolium crosseanum	bcdm	BOLD:ADM8648(2)	1	2	yes	no
+IM-2013-567842_Tonnidae_Tonna_galea	Tonna galea	species	7CHZS	Tonna galea	accepted	variant	high	Tonnidae	Littorinimorpha	Gastropoda	Mollusca	Tonna galea	bcdm	BOLD:ACB8731(11);BOLD:ACG8540(5)	2	16	yes	no
+ZMB-924472_Bursidae_Aspa_marginata	Aspa marginata	species	5VTXQ	Aspa marginata	accepted	variant	high	Bursidae	Littorinimorpha	Gastropoda	Mollusca	Aspa marginata	bcdm	BOLD:ACP8410(3)	1	3	yes	no
+IM-2013-569623_Bursidae_Marsupina_bufo	Marsupina bufo	species	3Y9PM	Marsupina bufo	accepted	variant	high	Bursidae	Littorinimorpha	Gastropoda	Mollusca	Marsupina bufo	bcdm	BOLD:AEE3990(3)	1	3	yes	no
+IM-2009-78352_Cassidae_Galeodea_echinophora	Galeodea echinophora	species	3F3LC	Galeodea echinophora	accepted	variant	high	Cassidae	Littorinimorpha	Gastropoda	Mollusca	Galeodea echinophora	bcdm	BOLD:ACY8866(9);BOLD:AEK0629(1)	2	10	yes	no
+IM-2009-23317-12_Cassidae_Phalium_glaucum	Phalium glaucum	species	4FRS3	Phalium glaucum	accepted	variant	high	Cassidae	Littorinimorpha	Gastropoda	Mollusca	Phalium glaucum	bcdm	BOLD:AHE8710(2);BOLD:ADM6994(1)	2	3	yes	no
+BAU-12652_Cancellariidae_Admete_viridula	Admete viridula	species	CN88X	Admete viridula	accepted	variant	high	Cancellariidae	Neogastropoda	Gastropoda	Mollusca	Admete viridula	bcdm	BOLD:AAN9496(3);BOLD:AAN9495(2);BOLD:ADD3512(1);BOLD:ADT7578(1);BOLD:ADZ1430(1);BOLD:AHL4004(1)	6	9	yes	yes
+IM-2013-692903_Cancellariidae_Africotriton_adelphum	Africotriton adelphum	species	65GD2	Africotriton adelphum	accepted	variant	high	Cancellariidae	Neogastropoda	Gastropoda	Mollusca	Africotriton adelphum	bcdm		0	0	no	yes
+IM-2013-434923_Cancellariidae_Sydaphera_cf_boucheti	Sydaphera	genus															no	yes
+IM-2013-445552_Marginellonidae_Marginellona_gigas	Marginellona gigas	species	3Y5XD	Marginellona gigas	accepted	variant	high	Marginellonidae	Neogastropoda	Gastropoda	Mollusca	Marginellona gigas	bcdm	BOLD:ADZ5637(1)	1	1	yes	yes
+IM-2013-53193_Cystiscidae_Canalispira_sp	Canalispira	genus															no	yes
+IM-2019-183623_Cystiscidae_Gibberula_miliaria	Gibberula miliaria	species	6KFXK	Gibberula miliaria	accepted	variant	high	Cystiscidae	Neogastropoda	Gastropoda	Mollusca	Gibberula miliaria	bcdm		0	0	no	yes
+IM-2013-627432_Cystiscidae_Intelcystiscus_mariae	Intelcystiscus mariae	species	3PSS3	Intelcystiscus mariae	synonym	variant	medium	Plesiocystiscidae	Neogastropoda	Gastropoda	Mollusca	Intelcystiscus mariae	bcdm		0	0	no	yes
+IM-2013-695372_Marginellidae_Serrata_tuii	Serrata tuii	species	4WXF5	Serrata tuii	accepted	variant	high	Marginellidae	Neogastropoda	Gastropoda	Mollusca	Serrata tuii	bcdm	BOLD:ADZ5289(1)	1	1	yes	yes
+IM-2013-437133_Marginellidae_Marginella_sergioi	Marginella sergioi	species	6R5MF	Marginella sergioi	accepted	variant	high	Marginellidae	Neogastropoda	Gastropoda	Mollusca	Marginella sergioi	bcdm	BOLD:ADZ3485(1)	1	1	yes	yes
+IM-2013-596942_Volutidae_Calliotectum_sp	Calliotectum	genus															no	yes
+IM-2009-94963_Volutidae_Afriathleta_semirugata	Afriathleta semirugata	species	B6J4H	Afriathleta semirugata	synonym	variant	medium	Volutidae	Neogastropoda	Gastropoda	Mollusca	Afriathleta semirugata	bcdm		0	0	no	yes
+IM-2019-98282_Volutidae_Lyria_deliciosa	Lyria deliciosa	species	3WTHZ	Lyria deliciosa	accepted	variant	high	Volutidae	Neogastropoda	Gastropoda	Mollusca	Lyria deliciosa	bcdm		0	0	no	yes
+IM-2013-724822_Volutidae_Enaeta_sp	Enaeta	genus															no	yes
+IM-2019-226153_Volutidae_Amoria_undulata	Amoria undulata	species	CX2W	Amoria undulata	accepted	variant	high	Volutidae	Neogastropoda	Gastropoda	Mollusca	Amoria undulata	bcdm		0	0	no	yes
+IM-2013-596582_Ptychatractidae_Exilioidea_costulata	Exilioidea costulata	species	6HL9S	Exilioidea costulata	accepted	variant	high	Volutomitridae	Neogastropoda	Gastropoda	Mollusca	Exilioidea costulata	bcdm		0	0	no	yes
+AMS-C5570241_Volutomitridae_Paradmete_sp	Paradmete	genus															no	yes
+IM-2013-615043_Volutomitridae_Microvoluta_intermedia	Microvoluta intermedia	species	439W3	Microvoluta intermedia	accepted	variant	high	Volutomitridae	Neogastropoda	Gastropoda	Mollusca	Microvoluta intermedia	bcdm		0	0	no	yes
+IM-2019-216703_Ptychatractidae_Exilia_hilgendorfi	Exilia hilgendorfi	species	6HKY7	Exilia hilgendorfi	accepted	variant	high	Ptychatractidae	Neogastropoda	Gastropoda	Mollusca	Exilia hilgendorfi	bcdm	BOLD:AAO8642(14)	1	14	yes	yes
+IM-2013-614083_Costellariidae_Ceratoxancus_auratiunculus	Ceratoxancus auratiunculus	species				higherrank						Ceratoxancus auratiunculus	bcdm		0	0	no	yes
+IM-2013-406362_Costellariidae_Tosapusia_isaoi	Tosapusia isaoi	species	7CJVW	Tosapusia isaoi	accepted	variant	high	Costellariidae	Neogastropoda	Gastropoda	Mollusca	Tosapusia isaoi	bcdm		0	0	no	yes
+IM-2019-62363_Costellariidae_Pusia_ebenus	Pusia ebenus	species	6WP3T	Pusia (Ebenomitra) ebenus	synonym	variant	medium	Costellariidae	Neogastropoda	Gastropoda	Mollusca	Pusia (Ebenomitra)	bcdm		0	0	no	yes
+IM-2013-501782_Columbariidae_Columbarium_sp	Columbarium	genus															no	yes
+IM-2007-434383_Columbariidae_Fustifusus_sp	Fustifusus	genus															no	yes
+IM-2013-139602_Muricidae_Phyllocoma_convoluta	Phyllocoma convoluta	species	4H673	Phyllocoma convoluta	accepted	variant	high	Muricidae	Neogastropoda	Gastropoda	Mollusca	Phyllocoma convoluta	bcdm		0	0	no	yes
+IM-2019-123882_Muricidae_Muricopsis_cristata	Muricopsis cristata	species	44MXN	Muricopsis cristata	accepted	variant	high	Muricidae	Neogastropoda	Gastropoda	Mollusca	Muricopsis cristata	bcdm	BOLD:AAX3098(1)	1	1	yes	yes
+IM-2009-146752_Muricidae_Ergalatax_contracta	Ergalatax contracta	species	6GHVD	Ergalatax contracta	accepted	variant	high	Muricidae	Neogastropoda	Gastropoda	Mollusca	Ergalatax contracta	bcdm	BOLD:ACB7809(32);BOLD:AHL5971(9);BOLD:AEI9588(2)	3	43	yes	yes
+IM-2013-177992_Muricidae_Coralliophila_violacea	Coralliophila violacea	species	5ZZHX	Coralliophila violacea	accepted	variant	high	Muricidae	Neogastropoda	Gastropoda	Mollusca	Coralliophila violacea	bcdm	BOLD:ACX1734(195);BOLD:ADR5004(94);BOLD:ADR6344(23);BOLD:ADR4219(17);BOLD:ADR3892(15);BOLD:ACX1432(4);BOLD:ADR6343(4);BOLD:ADS0037(4);BOLD:ACI0885(1);BOLD:ACI7794(1);BOLD:ADR4217(1);BOLD:ADR4218(1);BOLD:ADR5401(1);BOLD:ADR7214(1);BOLD:AGE2444(1);BOLD:AGE9192(1);BOLD:AHK8216(1)	17	365	yes	yes
+IM-2013-97272_Benthobiidae_Fusulculus_crenatus	Fusulculus crenatus	species	6JTJ5	Fusulculus crenatus	accepted	variant	high	Benthobiidae	Neogastropoda	Gastropoda	Mollusca	Fusulculus crenatus	bcdm		0	0	no	yes
+IM-2013-551302_Ancillariidae_Ancilla_kaviengensis	Ancilla kaviengensis	species	DM7J	Ancilla kaviengensis	accepted	variant	high	Ancillariidae	Neogastropoda	Gastropoda	Mollusca	Ancilla kaviengensis	bcdm		0	0	no	yes
+Hors-MNHN-Kantor-23_Ancillariidae_Eburna_glabrata	Eburna glabrata	species	38D9X	Eburna glabrata	accepted	variant	high	Ancillariidae	Neogastropoda	Gastropoda	Mollusca	Eburna glabrata	bcdm		0	0	no	yes
+IM-2019-90932_Bellolividae_Belloliva_cf_exquisita	Belloliva	genus															no	yes
+IM-2007-392662_Olividae_Calyptoliva_bbugeae	Calyptoliva bbugeae	species	Q6V9	Calyptoliva bbugeae	accepted	variant	high	Olividae	Neogastropoda	Gastropoda	Mollusca	Calyptoliva bbugeae	bcdm		0	0	no	yes
+IM-2013-520022_Olividae_Agaronia_acuminata	Agaronia acuminata	species	6625K	Agaronia acuminata	accepted	variant	high	Olividae	Neogastropoda	Gastropoda	Mollusca	Agaronia acuminata	bcdm		0	0	no	yes
+IM-2019-226363_Olividae_Oliva_cf_ozodona	Oliva	genus															no	yes
+IM-2013-425383_Olividae_Olivella_cf_floralia	Olivella	genus															no	yes
+IM-2019-13453_Babyloniidae_Babylonia_japonica	Babylonia japonica	species	67YQJ	Babylonia japonica	accepted	variant	high	Babyloniidae	Neogastropoda	Gastropoda	Mollusca	Babylonia japonica	bcdm	BOLD:ADR1853(4);BOLD:AGN6012(2)	2	6	yes	yes
+IM-2013-518002_Harpidae_Harpa_sp	Harpa	genus															no	yes
+IM-2019-216673_Harpidae_Austroharpa_cf_learorum	Austroharpa	genus															no	yes
+WAMS990302_Turbinellidae_Tudivasum_westrale	Tudivasum westrale	species	7TGR5	Tudivasum westrale	accepted	variant	high	Vasidae	Neogastropoda	Gastropoda	Mollusca	Tudivasum westrale	bcdm		0	0	no	yes
+IM-2019-24742_Turbinellidae_Vasum_turbinellus	Vasum turbinellus	species	7FJXC	Vasum turbinellus	accepted	variant	high	Vasidae	Neogastropoda	Gastropoda	Mollusca	Vasum turbinellus	bcdm	BOLD:ACX7608(5)	1	5	yes	yes
+IM-2013-445161_Belomitridae_Belomitra_sp	Belomitra	genus															no	yes
+IM-2009-188563_Belomitridae_Belomitra_paschalis	Belomitra paschalis	species	LBCK	Belomitra paschalis	accepted	variant	high	Belomitridae	Neogastropoda	Gastropoda	Mollusca	Belomitra paschalis	bcdm		0	0	no	yes
+IM-2009-297553_Dolicholatiridae_Dolicholatirus_spiceri	Dolicholatirus spiceri	species	375C5	Dolicholatirus spiceri	accepted	variant	high	Dolicholatiridae	Neogastropoda	Gastropoda	Mollusca	Dolicholatirus spiceri	bcdm		0	0	no	yes
+IM-2013-40323_Dolicholatiridae_Crassicantharus_noumeensis	Crassicantharus noumeensis	species	Z6HV	Crassicantharus noumeensis	accepted	variant	high	Dolicholatiridae	Neogastropoda	Gastropoda	Mollusca	Crassicantharus noumeensis	bcdm	BOLD:ADJ7705(3)	1	3	yes	yes
+IM-2013-682533_Dolicholatiridae_Gen_sp	Gen	genus															no	yes
+IM-2013-624212_Columbellidae_Pleurifera_suzannae	Pleurifera suzannae	species	77PZM	Pleurifera suzannae	synonym	variant	medium	Columbellidae	Neogastropoda	Gastropoda	Mollusca	Pleurifera suzannae	bcdm		0	0	no	yes
+IM-2009-150631_Columbellidae_Pyrene_aff_punctata	Pyrene	genus															no	yes
+IM-2013-569571_Columbellidae_Anachis_lyrata	Anachis lyrata	species	DBFT	Anachis lyrata	accepted	variant	high	Columbellidae	Neogastropoda	Gastropoda	Mollusca	Anachis lyrata	bcdm	BOLD:ADB7925(2)	1	2	yes	yes
+NTNU-721453_Buccinidae_Liomesus_ovum	Liomesus ovum	species	3V6R6	Liomesus ovum	accepted	variant	high	Liomesidae	Neogastropoda	Gastropoda	Mollusca	Liomesus ovum	bcdm	BOLD:ADG3161(1)	1	1	yes	yes
+Buc2301_Prosiphonidae_Cavineptunea_sp	Cavineptunea	genus															no	yes
+Buc2281_Prosiphonidae_Chlanidota_signeana	Chlanidota signeana	species				higherrank						Chlanidota signeana	bcdm		0	0	no	yes
+IM-2013-780172_Colidae_Colus_holboelli	Colus holboelli	species	CHXXK	Colus holboelli	synonym	exact	medium	Colidae	Neogastropoda	Gastropoda	Mollusca	Colus holboelli	bcdm	BOLD:ADE3313(3)	1	3	yes	yes
+Delongueville-23_Buccinidae_Troschelia_berniciensis	Troschelia berniciensis	species	7CX3F	Troschelia berniciensis	accepted	variant	high	Colidae	Neogastropoda	Gastropoda	Mollusca	Troschelia berniciensis	bcdm		0	0	no	yes
+IM-2007-346401_Colubrariidae_Kanamarua_adonis	Kanamarua adonis	species	3R252	Kanamarua adonis	accepted	variant	high	Colubrariidae	Neogastropoda	Gastropoda	Mollusca	Kanamarua adonis	bcdm	BOLD:AEF2592(1)	1	1	yes	yes
+IM-2013-318321_Colubrariidae_Cumia_reticulata	Cumia reticulata	species				higherrank						Cumia reticulata	bcdm	BOLD:AAR9876(1)	1	1	yes	yes
+Buc1801_Eosiphonidae_Aulacofusus_hiranoi	Aulacofusus hiranoi	species	5W9TR	Aulacofusus hiranoi	accepted	variant	high	Buccinidae	Neogastropoda	Gastropoda	Mollusca	Aulacofusus hiranoi	bcdm	BOLD:AHV3945(1)	1	1	yes	yes
+IM-2013-197511_Eosiphonidae_Eosipho_sp	Eosipho	genus															no	yes
+IM-2009-237251_Nassariidae_Cyllene_lamarcki	Cyllene lamarcki	species	33522	Cyllene lamarcki	accepted	variant	high	Cyllenidae	Neogastropoda	Gastropoda	Mollusca	Cyllene lamarcki	bcdm	BOLD:ADR4363(1)	1	1	yes	yes
+Buc1931_Chauvetiidae_Chauvetia_mamillata	Chauvetia mamillata	species	TQXX	Chauvetia mamillata	accepted	variant	high	Chauvetiidae	Neogastropoda	Gastropoda	Mollusca	Chauvetia mamillata	bcdm		0	0	no	yes
+IM-2013-618831_Nassariidae_Phos_monsecourorum	Phos monsecourorum	species	7SPL7	Phos monsecourorum	accepted	variant	high	Nassariidae	Neogastropoda	Gastropoda	Mollusca	Phos monsecourorum	bcdm		0	0	no	yes
+IM-2009-223071_Nassariidae_Nassarius_obvelatus	Nassarius obvelatus	species	7S9RH	Nassarius obvelatus	accepted	variant	high	Nassariidae	Neogastropoda	Gastropoda	Mollusca	Nassarius obvelatus	bcdm		0	0	no	yes
+IM-2013-714051_Melongenidae_Melongena_melongena	Melongena melongena	species	3ZMYP	Melongena melongena	accepted	variant	high	Melongenidae	Neogastropoda	Gastropoda	Mollusca	Melongena melongena	bcdm	BOLD:AAX4772(2)	1	2	yes	yes
+IM-2013-571961_Melongenidae_Pugilina_morio	Pugilina morio	species	4QFZB	Pugilina morio	accepted	variant	high	Melongenidae	Neogastropoda	Gastropoda	Mollusca	Pugilina morio	bcdm		0	0	no	yes
+IM-2007-326611_Prodotiidae_Clivipollia_pulchra	Clivipollia pulchra	species	5ZC3Z	Clivipollia pulchra	accepted	variant	high	Prodotiidae	Neogastropoda	Gastropoda	Mollusca	Clivipollia pulchra	bcdm	BOLD:AEI4130(2);BOLD:AAJ0744(1)	2	3	yes	yes
+IM-2007-327091_Prodotiidae_Caducifer_truncata	Caducifer truncata	species	C4XB2	Caducifer truncata	synonym	exact	medium	Prodotiidae	Neogastropoda	Gastropoda	Mollusca	Caducifer truncata	bcdm		0	0	no	yes
+IM-2019-13442_Pseudolividae_Triumphis_distorta	Triumphis distorta	species	595SX	Triumphis distorta	accepted	variant	high	Triumphidae	Neogastropoda	Gastropoda	Mollusca	Triumphis distorta	bcdm		0	0	no	yes
+IM-2009-146021_Pisaniidae_Cantharus_sp	Cantharus	genus															no	yes
+IM-2019-41301_Pisaniidae_Pisania_striata	Pisania striata	species	4J8GW	Pisania striata	accepted	variant	high	Pisaniidae	Neogastropoda	Gastropoda	Mollusca	Pisania striata	bcdm	BOLD:AAY3750(1)	1	1	yes	yes
+IM-2013-564831_Fasciolariidae_Aristofusus_benjamini	Aristofusus benjamini	species	GPJM	Aristofusus benjamini	accepted	variant	high	Fasciolariidae	Neogastropoda	Gastropoda	Mollusca	Aristofusus benjamini	bcdm		0	0	no	yes
+IM-2007-324871_Fasciolariidae_Peristernia_nassatula	Peristernia nassatula	species	4F4Y5	Peristernia nassatula	accepted	variant	high	Fasciolariidae	Neogastropoda	Gastropoda	Mollusca	Peristernia nassatula	bcdm	BOLD:AAL2418(3);BOLD:AAY2120(1)	2	4	yes	yes
+IM-2013-195591_Fasciolariidae_Fasciolaria_tulipa	Fasciolaria tulipa	species	3DVTC	Fasciolaria tulipa	accepted	variant	high	Fasciolariidae	Neogastropoda	Gastropoda	Mollusca	Fasciolaria tulipa	bcdm		0	0	no	yes
+IM-2009-240103_Buccinanopsidae_Buccinastrum_deforme	Buccinastrum deforme	species	8KSLW	Buccinastrum deforme	accepted	variant	high	Buccinanopsidae	Neogastropoda	Gastropoda	Mollusca	Buccinastrum deforme	bcdm		0	0	no	yes
+IM-2013-406893_Busyconidae_Busycotypus_canaliculatus	Busycotypus canaliculatus	species	NYSQ	Busycotypus canaliculatus	accepted	variant	high	Busyconidae	Neogastropoda	Gastropoda	Mollusca	Busycotypus canaliculatus	bcdm	BOLD:ADF2634(1)	1	1	yes	yes
+Buc1851_Cominellidae_Cominella_glandiformis	Cominella glandiformis	species	XF5S	Cominella glandiformis	accepted	variant	high	Cominellidae	Neogastropoda	Gastropoda	Mollusca	Cominella glandiformis	bcdm	BOLD:AHR5714(9)	1	9	yes	yes
+IM-2009-78753_Austrosiphonidae_Antarctoneptunea_aurora	Antarctoneptunea aurora	species	66XQJ	Antarctoneptunea aurora	accepted	variant	high	Austrosiphonidae	Neogastropoda	Gastropoda	Mollusca	Antarctoneptunea aurora	bcdm	BOLD:ADR2530(2)	1	2	yes	yes
+IM-2019-50021_Tudiclidae_Euthria_cornea	Euthria cornea	species	6HJH6	Euthria cornea	accepted	variant	high	Tudiclidae	Neogastropoda	Gastropoda	Mollusca	Euthria cornea	bcdm	BOLD:AEF2319(2);BOLD:AHU2901(1)	2	3	yes	yes
+Buc1781_Retimohniidae_Retimohnia_bella	Retimohnia bella	species	794FJ	Retimohnia bella	accepted	variant	high	Retimohniidae	Neogastropoda	Gastropoda	Mollusca	Retimohnia bella	bcdm		0	0	no	yes
+IM-2009-112711_Buccinidae_Siphonalia_spadicea	Siphonalia spadicea	species	4XPB2	Siphonalia spadicea	synonym	variant	medium	Fasciolariidae	Neogastropoda	Gastropoda	Mollusca	Siphonalia spadicea	bcdm	BOLD:AAJ7043(1);BOLD:AAO6204(1)	2	2	yes	yes
+Buc1721_Buccinidae_Metajapelion_adelphicus	Metajapelion adelphicus	species	8M496	Metajapelion adelphicus	accepted	variant	high	Buccinidae	Neogastropoda	Gastropoda	Mollusca	Metajapelion adelphicus	bcdm		0	0	no	yes
+Buc2091_Buccinidae_Bathyancistrolepis_trochoideum	Bathyancistrolepis trochoideum	species	KWGT	Bathyancistrolepis trochoidea	accepted	variant	high	Buccinidae	Neogastropoda	Gastropoda	Mollusca	Bathyancistrolepis trochoidea	bcdm		0	0	no	yes
+Buc1741_Buccinidae_Japelion_hirasei	Japelion hirasei	species	3QLW3	Japelion hirasei	accepted	variant	high	Buccinidae	Neogastropoda	Gastropoda	Mollusca	Japelion hirasei	bcdm	BOLD:AFS5698(1);BOLD:AHT8773(1)	2	2	yes	yes
+AORI-YK42111_Buccinidae_Plicifusus_rhyssus	Plicifusus rhyssus	species	4KFYY	Plicifusus rhyssus	accepted	variant	high	Buccinidae	Neogastropoda	Gastropoda	Mollusca	Plicifusus rhyssus	bcdm	BOLD:AHS9568(1)	1	1	yes	yes
+IM-2013-780101_Buccinidae_Neptunea_despecta	Neptunea despecta	species	4742Z	Neptunea despecta	accepted	variant	high	Buccinidae	Neogastropoda	Gastropoda	Mollusca	Neptunea despecta	bcdm	BOLD:ABV9665(6);BOLD:AHJ0452(3);BOLD:ADO4112(2)	3	11	yes	yes
+IM-2009-77853_Buccinidae_Buccinum_undatum	Buccinum undatum	species	NLPP	Buccinum undatum	accepted	variant	high	Buccinidae	Neogastropoda	Gastropoda	Mollusca	Buccinum undatum	bcdm	BOLD:ABW0382(260);BOLD:AAJ8519(55);BOLD:AEV3114(8);BOLD:AHJ6776(2)	4	325	yes	yes
+Buc1041_Buccinidae_Pyrulofusus_dexius	Pyrulofusus dexius	species	78Q3X	Pyrulofusus dexius	accepted	variant	high	Buccinidae	Neogastropoda	Gastropoda	Mollusca	Pyrulofusus dexius	bcdm	BOLD:ADE2816(1)	1	1	yes	yes
+IM-2019-13423_Turbinellidae_Turbinella_pyrum	Turbinella pyrum	species	59MSM	Turbinella pyrum	accepted	variant	high	Turbinellidae	Neogastropoda	Gastropoda	Mollusca	Turbinella pyrum	bcdm	BOLD:ACS3270(19)	1	19	yes	yes
+IM-2013-520731_Pyramimitridae_Teremitra_efatensis	Teremitra efatensis	species	55F97	Teremitra efatensis	accepted	variant	high	Pyramimitridae	Neogastropoda	Gastropoda	Mollusca	Teremitra efatensis	bcdm		0	0	no	yes
+IM-2013-406581_Charitodoronidae_Charitodoron_sp	Charitodoron	genus															no	yes
+IM-2019-22393_Mitridae_Eumitra_apheles	Eumitra apheles	species	6GX7Q	Eumitra apheles	accepted	variant	high	Mitridae	Neogastropoda	Gastropoda	Mollusca	Eumitra apheles	bcdm		0	0	no	yes
+IM-2019-16671_Mitridae_Isara_rhodia	Isara rhodia	species	BSBDG	Isara rhodia	accepted	variant	high	Mitridae	Neogastropoda	Gastropoda	Mollusca	Isara rhodia	bcdm		0	0	no	yes
+IM-2013-406391_Mitridae_Mitra_mitra	Mitra mitra	species	43Q9X	Mitra mitra	accepted	variant	high	Mitridae	Neogastropoda	Gastropoda	Mollusca	Mitra mitra	bcdm	BOLD:ACT4869(2)	1	2	yes	yes
+IM-2013-502151_Cochlespiridae_Sibogasyrinx_cf_pyramidalis	Sibogasyrinx	genus															no	yes
+IM-2013-616571_Cochlespiridae_Comispira_mai	Comispira mai	species	XF7V	Comispira mai	accepted	variant	high	Cochlespiridae	Neogastropoda	Gastropoda	Mollusca	Comispira mai	bcdm		0	0	no	yes
+IM-2009-170993_Marshallenidae_Marshallena_philippinarum	Marshallena philippinarum	species	3Y95C	Marshallena philippinarum	accepted	variant	high	Marshallenidae	Neogastropoda	Gastropoda	Mollusca	Marshallena philippinarum	bcdm		0	0	no	yes
+IM-2013-433151_Conorbidae_Benthofascis_pseudobiconica	Benthofascis pseudobiconica	species	LHVB	Benthofascis pseudobiconica	accepted	variant	high	Conorbidae	Neogastropoda	Gastropoda	Mollusca	Benthofascis pseudobiconica	bcdm		0	0	no	yes
+IM-2009-293771_Borsoniidae_Tomopleura_cf_nivea	Tomopleura	genus															no	yes
+IM-2013-604551_Borsoniidae_Borsonella_sp	Borsonella	genus															no	yes
+IM-2013-693431_Conidae_Profundiconus_cf_neocaledonicus	Profundiconus	genus															no	yes
+IM-2013-477691_Conidae_Pygmaeconus_traillii	Pygmaeconus traillii	species	4QNTW	Pygmaeconus traillii	accepted	variant	high	Conidae	Neogastropoda	Gastropoda	Mollusca	Pygmaeconus traillii	bcdm	BOLD:AAB2834(1);BOLD:ADF3694(1)	2	2	yes	yes
+IM-2019-164923_Borsoniidae_Drilliola_loprestiana	Drilliola loprestiana	species	37NWK	Drilliola loprestiana	synonym	variant	medium	Borsoniidae	Neogastropoda	Gastropoda	Mollusca	Drilliola loprestiana	bcdm		0	0	no	yes
+IM-2009-64711_Borsoniidae_Typhlomangelia_polythele	Typhlomangelia polythele	species	59WVJ	Typhlomangelia polythele	accepted	variant	high	Borsoniidae	Neogastropoda	Gastropoda	Mollusca	Typhlomangelia polythele	bcdm		0	0	no	yes
+C-5717463_Bouchetispiridae_Bouchetispira_ponderi	Bouchetispira ponderi	species	7QD2W	Bouchetispira ponderi	accepted	variant	high	Bouchetispiridae	Neogastropoda	Gastropoda	Mollusca	Bouchetispira ponderi	bcdm	BOLD:AHV3070(2)	1	2	yes	yes
+IM-2019-180963_Mitromorphidae_Mitromorpha_columbellaria	Mitromorpha columbellaria	species	43RDY	Mitromorpha columbellaria	accepted	variant	high	Mitromorphidae	Neogastropoda	Gastropoda	Mollusca	Mitromorpha columbellaria	bcdm		0	0	no	yes
+IM-2013-680573_Clathurellidae_Clathurella_sp	Clathurella	genus															no	yes
+IM-2013-687363_Clathurellidae_Glyphostoma_rostratum	Glyphostoma rostratum	species	3GGX4	Glyphostoma rostrata	accepted	variant	high	Clathurellidae	Neogastropoda	Gastropoda	Mollusca	Glyphostoma rostrata	bcdm		0	0	no	yes
+IM-2009-190421_Raphitomidae_Glaciotomella_sp	Glaciotomella	genus															no	yes
+IM-2019-17683_Raphitomidae_Cyrillia_linearis	Cyrillia linearis	species	7QZC4	Cyrillia linearis	accepted	variant	high	Raphitomidae	Neogastropoda	Gastropoda	Mollusca	Cyrillia linearis	bcdm	BOLD:AEC1020(53);BOLD:ACH5100(1);BOLD:AHW2245(1)	3	55	yes	yes
+IM-2013-693011_Raphitomidae_Leiosyrinx_immedicata	Leiosyrinx immedicata	species	6P6TC	Leiosyrinx immedicata	accepted	variant	high	Raphitomidae	Neogastropoda	Gastropoda	Mollusca	Leiosyrinx immedicata	bcdm		0	0	no	yes
+IM-2013-558941_Mangeliidae_Oenopota_inequita	Oenopota inequita	species	7SDJP	Oenopota inequita	synonym	variant	medium	Mangeliidae	Neogastropoda	Gastropoda	Mollusca	Oenopota inequita	bcdm		0	0	no	yes
+IM-2013-849221_Mangeliidae_Eucithara_sp	Eucithara	genus															no	yes
+IM-2009-189631_Clavatulidae_Pagodaturris_molengraaffi	Pagodaturris molengraaffi	species	4BZJ3	Pagodaturris molengraaffi	accepted	variant	high	Clavatulidae	Neogastropoda	Gastropoda	Mollusca	Pagodaturris molengraaffi	bcdm		0	0	no	yes
+IM-2013-573431_Clavatulidae_Turricula_javana	Turricula javana	species	59QH9	Turricula javana	accepted	variant	high	Clavatulidae	Neogastropoda	Gastropoda	Mollusca	Turricula javana	bcdm	BOLD:ADL3858(4);BOLD:ACV8315(3);BOLD:AEE0808(2);BOLD:AHS2945(1)	4	10	yes	yes
+IM-2009-249711_Fusiturridae_Fusiturris_similis	Fusiturris similis	species	9WPSK	Fusiturris similis	accepted	variant	high	Fusiturridae	Neogastropoda	Gastropoda	Mollusca	Fusiturris similis	bcdm	BOLD:ADC8723(2)	1	2	yes	yes
+IM-2009-180413_Horaiclavidae_Carinapex_sp	Carinapex	genus															no	yes
+IM-2013-55231_Horaiclavidae_Graciliclava_costata	Graciliclava costata	species	3H589	Graciliclava costata	accepted	variant	high	Horaiclavidae	Neogastropoda	Gastropoda	Mollusca	Graciliclava costata	bcdm		0	0	no	yes
+IM-2013-433033_Turridae_Thielesyrinx_chilensis	Thielesyrinx chilensis	species	CPT45	Thielesyrinx chilensis	accepted	variant	high	Turridae	Neogastropoda	Gastropoda	Mollusca	Thielesyrinx chilensis	bcdm		0	0	no	yes
+IM-2013-557941_Turridae_Turris_babylonia	Turris babylonia	species	7CYXF	Turris babylonia	accepted	variant	high	Turridae	Neogastropoda	Gastropoda	Mollusca	Turris babylonia	bcdm	BOLD:AAW8734(4);BOLD:ACQ7328(2)	2	6	yes	yes
+IM-2013-523241_Terebridae_Pellifronia_jungi	Pellifronia jungi	species	76BQX	Pellifronia jungi	accepted	variant	high	Terebridae	Neogastropoda	Gastropoda	Mollusca	Pellifronia jungi	bcdm	BOLD:AAI0767(13)	1	13	yes	yes
+IM-2013-522041_Terebridae_Terebra_subulata	Terebra subulata	species	7BS48	Terebra subulata	accepted	variant	high	Terebridae	Neogastropoda	Gastropoda	Mollusca	Terebra subulata	bcdm	BOLD:AAD4150(17)	1	17	yes	yes
+IM-2013-568441_Pseudomelatomidae_Leucosyrinx_verrillii	Leucosyrinx verrillii	species	6Q66L	Leucosyrinx verrillii	accepted	variant	high	Antiplanidae	Neogastropoda	Gastropoda	Mollusca	Leucosyrinx verrillii	bcdm	BOLD:ADL3208(14)	1	14	yes	yes
+IM-2013-558871_Pseudomelatomidae_Antiplanes_sanctiioannis	Antiplanes sanctiioannis	species	F2FQ	Antiplanes sanctiioannis	accepted	variant	high	Antiplanidae	Neogastropoda	Gastropoda	Mollusca	Antiplanes sanctiioannis	bcdm		0	0	no	yes
+IM-2013-520881_Drilliidae_Drillia_poecila	Drillia poecila	species	6DL8Q	Drillia poecila	accepted	variant	high	Drilliidae	Neogastropoda	Gastropoda	Mollusca	Drillia poecila	bcdm		0	0	no	yes
+IM-2013-731273_Drilliidae_Decoradrillia_pulchella	Decoradrillia pulchella	species	6CFPW	Decoradrillia pulchella	accepted	variant	high	Drilliidae	Neogastropoda	Gastropoda	Mollusca	Decoradrillia pulchella	bcdm		0	0	no	yes
+IM-2013-687851_Pseudomelatomidae_Comitas_murrawolga	Comitas murrawolga	species	XF98	Comitas murrawolga	accepted	variant	high	Pseudomelatomidae	Neogastropoda	Gastropoda	Mollusca	Comitas murrawolga	bcdm		0	0	no	yes
+IM-2013-548863_Pseudomelatomidae_Crassispira_cerithina	Crassispira cerithina	species	Z6R5	Crassispira cerithina	accepted	variant	high	Pseudomelatomidae	Neogastropoda	Gastropoda	Mollusca	Crassispira cerithina	bcdm	BOLD:AAE8203(33);BOLD:AAE8204(10)	2	43	yes	yes

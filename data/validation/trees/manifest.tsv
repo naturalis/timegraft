@@ -89,9 +89,16 @@ cand48	zenodo	20053825	ReadMe.txt	CC-BY-4.0	downloaded, not committed	repository
 cand48	zenodo	20053825	Supplementary_Material.zip	CC-BY-4.0	committed (extracted)	repository scan
 cand49	zenodo	24530241	Cucujiformia_Zenodo_data.zip	CC-BY-4.0	committed (extracted)	repository scan
 cand36	dryad	10.5061/dryad.d51c5b00j			no tree in deposit	supplementary figures and tables only
+cand36	figshare	12363953	FinalTrees.zip	CC-BY-4.0	committed (MCC.withlabs.final.nex)	dated tree of Quattrini et al. 2020, cited by the article's Table S1
+cand36	figshare	12363953	BEAST_xml.zip	CC-BY-4.0	downloaded, not committed	calibrations transcribed into calibrations.tsv
 cand29	dryad	10.5061/dryad.d51c5b0hf	output.zip	CC0-1.0	committed (extracted)	repository scan; dated trees are in the analysis output
 cand41	dryad	10.5061/dryad.65492qt	Supplementary_Archive_2.zip	CC0-1.0	committed (extracted)	repository scan
 cand29	zenodo	19323803	scripts.zip	MIT	downloaded, not committed	BEAST 2 inputs: fossil tip ages and priors, transcribed to trees/cand29/calibrations.tsv (#176)
 cand41	zenodo	4008604	Supplementary_Archive_2.zip	CC0-1.0	downloaded, not committed	Zenodo copy of the Dryad deposit; Phas_beast.61.xml read for trees/cand41/calibrations.tsv (#176)
 cand42	dryad	10.5061/dryad.hqbzkh1zd	Supplement.pdf	CC0-1.0	downloaded, not committed	calibration fossils, transcribed to trees/cand42/calibrations.tsv (#176)
 cand47	dryad	10.5061/dryad.121b453	SequenceDataMatrices.zip	CC0-1.0	downloaded, not committed	BEAST 2 inputs; Crematogastrini_BEAST2_50best-CP_37part.xml (sha256 d1988a712650a0e2aba32151b00636e7f4d4f0974a6538eefb6807ff5f5f7c5d) read by calibration_overlap.py (#176)
+cand56	zenodo	17379154	SData6.5_Final_Neo900_mcmctree_dated.tre	CC-BY-4.0	committed	900-locus chronogram, the one scored
+cand56	zenodo	17379154	SData6.4_Final_Neo200_mcmctree_dated.tre	CC-BY-4.0	committed	200-locus chronogram
+cand56	zenodo	17379154	SData6.3_topology_w_calibrations.tre	CC-BY-4.0	committed	MCMCTree input with B() bounds
+cand56	zenodo	17379154	SData6.1_allNEO_calibrations_ed.txt	CC-BY-4.0	committed	calibration list
+cand56	zenodo	17379154	Supplementary_table1_ZENODO_version_v3.xlsx	CC-BY-4.0	downloaded, not committed	specimen table

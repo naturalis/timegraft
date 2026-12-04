@@ -101,6 +101,30 @@ def lathrobium(label):
     return binomial(tokens)
 
 
+def respelled(parse, fixes):
+    """parse(), after correcting misspelt tip labels (label -> label), as listed in the tree's SOURCE.md."""
+    def run(label):
+        return parse(fixes.get(label, label))
+    return run
+
+
+def neogastropod(label):
+    """'IM-2019-38703_Capulidae_Capulus_danieli': voucher with batch digit, family, genus, epithet (cand56)."""
+    parts = label.split('_')
+    return strict('_'.join(parts[2:])) if len(parts) > 2 else ('', 'unparsed')
+
+
+CAND36_FIXES = {  # misspellings in the deposited tip labels (#179)
+    'Alicia_sansibaransis': 'Alicia_sansibarensis', 'Sagartia_troglodites': 'Sagartia_troglodytes',
+    'Porites_divaracata': 'Porites_divaricata', 'Siderastrea_siderans': 'Siderastrea_siderea',
+    'Agaricia_lamarki': 'Agaricia_lamarcki', 'Meandrina_menadrites': 'Meandrina_meandrites',
+    'Pocillipora_damicornis': 'Pocillopora_damicornis', 'Discosoma_santahelenae': 'Discosoma_sanctaehelenae',
+    'Cerianthemorphe_brasiliensis': 'Ceriantheomorphe_brasiliensis',
+    'Telestula_n._sp.': 'Telestula_sp.', 'Anthomastinae_n._sp.': 'Anthomastinae_sp.',  # undescribed
+    'cf._Thecopsammia_sp.': 'Thecopsammia_sp.',
+}
+
+
 def strict(label):
     """generic(), but undescribed taxa stay at genus: an epithet that is not plain lower-case letters
     ('Pseliastis_PhebaliumAusWA') or a placeholder genus ('genus13_MelaleucaAusSA') is not a species.
@@ -249,6 +273,8 @@ INGROUP = {
     'cand50': ('clade', lambda r: r['col_family'] == 'Agamidae'),
     'cand52': ('clade', lambda r: r['col_phylum'] in FUNGAL_PHYLA),
     'cand53': ('clade', lambda r: r['col_class'] == 'Agaricomycetes'),
+    'cand36': ('clade', lambda r: r['col_class'] in ('Anthozoa', 'Octocorallia', 'Hexacorallia')),
+    'cand56': ('clade', lambda r: r['col_order'] == 'Neogastropoda'),
 }
 
 
@@ -315,6 +341,12 @@ TREES = {
     # Supplementary Table 1 and Methods, see SOURCE.md
     'cand53': dict(tree='cand53/Genome_MolClock_mcmctree_FigTree.tre', schema='nexus-utree', marker='ITS',
                    kingdom='Fungi', context={'class': 'Agaricomycetes'}, parse=coded('cand53/tip_key.tsv', 0, 1)),
+    # dated tree found through the article's own supplement (#179, 4 December 2026)
+    'cand36': dict(tree='cand36/MCC.withlabs.final.nex', schema='nexus', marker='COI', kingdom='Animalia',
+                   context={'phylum': 'Cnidaria'}, parse=respelled(strict, CAND36_FIXES)),
+    # third-phylum search (#179, 4 December 2026): the 900-locus chronogram, the one the article reports first
+    'cand56': dict(tree='cand56/SData6.5_Final_Neo900_mcmctree_dated.tre', schema='nexus-utree', marker='COI',
+                   kingdom='Animalia', context={'order': 'Neogastropoda', 'class': 'Gastropoda'}, parse=neogastropod),
 }
 
 COLUMNS = ('tip', 'name', 'name_rank', 'col_id', 'col_name', 'col_status', 'col_match_type', 'col_confidence',

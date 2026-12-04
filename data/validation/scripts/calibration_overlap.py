@@ -87,6 +87,8 @@ LINEAGE_CHECK = {
     'cand16': {'order': {'Gobiiformes', 'Apogoniformes', 'Kurtiformes', 'Beryciformes', 'Holocentriformes'}},
     'cand17': {'order': {'Characiformes'}},
     'cand33': {'order': {'Odonata', 'Ephemeroptera'}},
+    'cand36': {'phylum': {'Cnidaria'}},
+    'cand56': {'class': {'Gastropoda'}},
     'cand37': {'class': {'Ophiuroidea', 'Asteroidea', 'Echinoidea', 'Holothuroidea', 'Crinoidea'}},
     'cand43': {'order': {'Diptera'}},
     'cand45': {'order': {'Lepidoptera'}},
@@ -146,6 +148,12 @@ CALIBRATED = {
                    dated_unit=1),
     'cand41': dict(kind='paper', dated='cand41/Phas_beast.61.all.me.reduced.tre', dated_schema='nexus', dated_unit=1),
     'cand52': dict(kind='paper', dated='cand52/Lutzoni_fungi_timetree.nex', dated_schema='nexus', dated_unit=1),
+    # BEAST priors on sample codes (ANT13a), transcribed to tip names by the monophyletic clades they define (#179)
+    'cand36': dict(kind='paper', dated='cand36/MCC.withlabs.final.nex', dated_schema='nexus', dated_unit=1),
+    # MCMCTree input with B() bounds on sample codes; dated tips add a batch digit and the name (#179)
+    'cand56': dict(kind='mcmctree', calib='cand56/SData6.3_topology_w_calibrations.tre', unit=1,
+                   dated='cand56/SData6.5_Final_Neo900_mcmctree_dated.tre', dated_schema='nexus-utree', dated_unit=1,
+                   tip_key='cand56/input_to_dated_tips.tsv'),
     # input tree of the IQ2MC/MCMCTree run AA_Sub_RF_Mixture/BSS_1, with rootBBB skew-t priors (#176)
     'cand44': dict(kind='mcmctree', calib='cand44/mcmctree_input_AA_BSS1.nwk', unit=1,
                    dated='cand44/FigTree_AA_BSS1.tre', dated_schema='nexus-utree', dated_unit=1),
