@@ -10,13 +10,13 @@ Judgement of the metrics declared in [`GATE.md`](GATE.md) ([#141](https://github
 | 1b | The same, test set alone | report | 16 orders in 4 phyla | recorded |
 | 2a | Independent ITS reference trees, tiers A and B | reported, however few | 3 trees (cand21, cand52, cand53) | **passed** |
 | 2b | The same, tier P | report | 0 trees in hand | recorded |
-| 3 | Polytomy comparison (#135), framing chosen | reported, and the framing chosen | comparison reported; framing not yet chosen | **open** |
+| 3 | Polytomy comparison (#135), framing chosen | reported, and the framing chosen | comparison reported; conditional framing chosen on 4 December 2026 | **passed** |
 | 4 | Case-study plan (#139; reworded 4 December 2026) | plan documented and selection criteria fixed | plan merged (PR #186) | **passed** |
 | 5 | Rights and licences (#140) | permission, or the fallback chosen, by 31 January 2027 | terms recorded, permission requested, fallback written down | **pending** until TimeTree answers or 31 January 2027 |
 | 6 | Pipeline fixes #136, #137, #138 | all three merged | merged (PRs #182, #183, #184) | **passed** |
-| 7 | Durations of the remaining phases | report | see below | recorded, to be confirmed |
+| 7 | Durations of the remaining phases | report | unchanged | recorded, confirmed |
 
-**The gate is not passed.** Under the decision rule of `GATE.md`, metric 3 has no fallback and metric 5 is not yet judged. Phase 2 starts anyway, by decision of Rutger Vos on 4 December 2026 (see "Starting phase 2" below), with the condition that nothing is released before metric 5 is settled.
+**The gate is passed provisionally.** Every metric but 5 is passed or recorded. Metric 5 cannot be judged before TimeTree answers or 31 January 2027. Phase 2 starts now, by decision of Rutger Vos on 4 December 2026 (see "Starting phase 2" below), with the condition that nothing is released before metric 5 is settled. The gate is passed in full when metric 5 is recorded here.
 
 ## Metrics
 
@@ -46,9 +46,7 @@ The comparison is reported ([`data/iberia/baseline/README.md`](../../iberia/base
 - **Standing on the comparison alone:** for Faith's PD across samples spanning many genera, a polytomy tree at timegraft's crown ages ranks samples almost exactly as timegraft does (ρ ≥ 0.96), so the work is not pitched on alpha PD rankings; crown ages and their intervals are what separates a good genus-level tree from a poor one; absolute PD is a property of the release, not the headline.
 - **Conditional on [#159](https://github.com/naturalis/timegraft/issues/159):** within congener-rich genera only the barcode subtrees resolve PD and MPD, which is where grafting, beta diversity and the case studies belong, but only if #159 shows the subtrees to be accurate enough against independent trees. If not, the pitch narrows to crown ages and their intervals.
 
-On 4 December 2026 Rutger Vos decided to close #135 with the framing choice made conditional on #159. The framing is therefore **not yet chosen**, and `GATE.md` gives metric 3 no fallback. #159 depends on the BOLD build for its full results, but a dry run on the Iberian reference run is part of it and could report in phase 2.
-
-**Open decision:** either adopt the conditional framing above as the choice now, with #159 deciding between its two branches when it reports; or keep metric 3 open until the Iberian dry run of #159.
+**Decision (Rutger Vos, 4 December 2026):** the conditional framing above is the choice. The work is not pitched on alpha PD rankings; it is pitched on crown ages and their intervals, and, if #159 shows the genus subtrees to be accurate enough against independent trees, on grafting and beta diversity within congener-rich groups. When #159 reports (its Iberian dry run in phase 2, its full results on the BOLD build in phase 3), it decides between the two branches; that outcome is recorded in the roadmap and in #159, and does not reopen this gate.
 
 ### 4. Case-study plan (#139)
 
@@ -76,13 +74,10 @@ Phase 1 was planned at about two months. Its work was done by 4 December 2026, e
 - the rights decide whether phase 5 can release trees at all, not how long phases 2 to 4 take;
 - #159 needs the BOLD build for its full results, so the framing may only be settled in phase 3.
 
-**To be confirmed by Rutger Vos:** the durations of phases 2 to 4 unchanged.
+**Confirmed by Rutger Vos on 4 December 2026:** the durations of phases 2 to 4 are unchanged.
 
 ## Starting phase 2
 
-`GATE.md` says phase 2 starts when the gate is passed. On 4 December 2026 Rutger Vos decided to start phase 2 now, with metrics 3 and 5 open:
+`GATE.md` says phase 2 starts when the gate is passed. On 4 December 2026 Rutger Vos decided to start phase 2 now, with metric 5 pending: metric 5 governs what may be released, not what may be built. Tree sets (#129) and sequence handling (#130) are built and tested in the repository, and **nothing with TimeTree-derived ages is released** before metric 5 is settled.
 
-- metric 5 governs what may be released, not what may be built; tree sets (#129) and sequence handling (#130) are built and tested in the repository, and **nothing with TimeTree-derived ages is released** before metric 5 is settled;
-- metric 3 concerns the pitch of the paper, which phase 2 does not depend on.
-
-This report is updated when metric 3 is decided and when metric 5 is judged; the gate is passed when both are recorded here.
+This report is updated when metric 5 is judged (a reminder is set for 15 January 2027); the gate is then passed in full, or the fallback of `docs/technical/licences.md` is applied and recorded here.
