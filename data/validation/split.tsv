@@ -27,7 +27,7 @@ cand31	B	COI	Arthropoda	Malacostraca	Atyidae: Caridella group	test	pending	only 
 cand32	B	COI	Arthropoda	Ostracoda	Cypridinidae	test	pending	only ostracod tree
 cand33	A	COI	Arthropoda	Insecta	Odonata	test	pending	tier A; first Odonata tree
 cand35	B	COI	Annelida	Clitellata	earthworms	test	pending	only annelid tree
-cand36	B	COI	Cnidaria	Anthozoa	Anthozoa	test	pending	only cnidarian tree
+cand36	A	COI	Cnidaria	Anthozoa	Anthozoa	test	in hand	only cnidarian tree
 cand37	A	COI	Echinodermata	Ophiuroidea	Ophiuroidea	test	pending	tier A; only brittle-star tree
 cand38	C	COI	Echinodermata	Echinoidea	Echinoidea	test	dropped	dropped 4 December 2026: COI in the dated matrix (Gate 0 file)
 cand39	B	COI	Arthropoda	Arachnida	Scorpiones	test	pending	only scorpion tree
@@ -45,3 +45,4 @@ cand50	B	COI	Chordata	Squamata	Agamidae	test	pending	only squamate tree
 cand52	B	ITS	Fungi		Fungi (kingdom)	calibration	pending	second kingdom-level fungal tree after cand21
 cand53	B	ITS	Basidiomycota	Agaricomycetes	Agaricomycetes	test	pending	largest Agaricomycetes tree
 cand54	B	ITS	Basidiomycota	Agaricomycetes	Boletaceae	calibration	pending	Agaricomycetes already has two test trees (cand19, cand53)
+cand56	B	COI	Mollusca	Gastropoda	Neogastropoda	test	in hand	only Neogastropoda and only mollusc tree in hand; assigned 4 December 2026 (Gate 0 file)

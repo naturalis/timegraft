@@ -138,6 +138,14 @@ cand45 (Sphingidae, Couch et al. 2026) is dropped from the calibration set (#176
 
 cand38 (Echinoidea, Mongiardino Koch et al. 2025) is dropped from the test set (#176). Its total-evidence matrix includes five Sanger loci, COI among them (Figure 1 and Methods of the article), so the tree fails the criterion of no test marker in the dated matrix and is tier C. No score of cand38 existed. It was the only sea urchin tree; Echinoidea has no tree in either set after this.
 
+### Change, 4 December 2026: cand56 assigned
+
+cand56 (Neogastropoda, Fedosov et al. 2026) was found in the third-phylum search (#179) and is assigned to the **test** set: it is the only Neogastropoda tree and the only mollusc tree in hand (rule 5). Its trees were downloaded and its calibrations compared with TimeTree before this assignment; no score of it exists. cand36 (Anthozoa), already in the test set, moves from tier B to tier A now that its fossils are confirmed; its set does not change.
+
+| Set | id | Tree | Tier | Marker | Reason |
+| --- | --- | --- | --- | --- | --- |
+| test | cand56 | Neogastropoda (Gastropoda) | B | COI | only Neogastropoda and only mollusc tree in hand |
+
 ## What scoring must report apart (for #132)
 
 Declared here so that #132 cannot choose after the fact:

@@ -356,7 +356,7 @@ Trees found later are assigned by the same rules and added to the Gate 0 file in
 
 | Set | Trees |
 | --- | --- |
-| Test | cand29, cand30, cand31, cand32, cand33, cand35, cand36, cand37, cand39, cand40, cand41, cand42, cand44, cand47, cand48, cand50, cand53 (cand38 was assigned here and dropped on 4 December 2026: COI in the dated matrix) |
+| Test | cand29, cand30, cand31, cand32, cand33, cand35, cand36, cand37, cand39, cand40, cand41, cand42, cand44, cand47, cand48, cand50, cand53, cand56 (cand38 was assigned here and dropped on 4 December 2026: COI in the dated matrix; cand56 added on 4 December 2026, #179) |
 | Calibration | cand43, cand46, cand49, cand52, cand54 (cand34 was assigned here and dropped on 2 December 2026: calibrated only on cand33's ages; cand45 dropped on 3 December 2026: secondary calibrations only) |
 
 Within Insecta, which already has trees in both sets, the rules say nothing about individual trees. There the rules are applied per order: an order with a single tree puts it in the test set (rules 2 and 5), and an order with several trees gets at least one in each set (rule 3), the largest or tier A tree going to the test set. Kingdom-level and class-level fungal trees are treated alike: cand52 joins the calibration set because cand21 is already a test tree at the same depth, and cand54 because Agaricomycetes already has cand19 and cand53 as test trees. This reading of the rules within a class was approved on 2 December 2026.
