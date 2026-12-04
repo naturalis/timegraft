@@ -32,7 +32,7 @@ Seven epics carry the plan, one per phase or part. Each ends in a gate written d
 
 ```mermaid
 flowchart TD
-    P1["Phase 1, about 2 months<br/>Ready to build (#128)<br/>independent test trees, polytomy comparison,<br/>case-study samples, rights, pipeline fixes"]
+    P1["Phase 1, about 2 months<br/>Ready to build (#128)<br/>independent test trees, polytomy comparison,<br/>case-study plan, rights, pipeline fixes"]
     G0{{"Gate 0: framing chosen, test trees fixed,<br/>rights settled or fallback chosen"}}
     P2["Phase 2, about 3 to 4 months<br/>Tree sets (#129) and sequence handling (#130)<br/>on Iberia and an eDentity subset;<br/>per-class thresholds and backbone dating (#131)"]
     G1{{"Gate 1: freeze; settings tagged before whole-database<br/>trees are built or scored"}}
@@ -96,7 +96,7 @@ What could change the plan comes first: whether independent test trees exist, wh
 | [#136](https://github.com/naturalis/timegraft/issues/136) | E0.3 Keep the plausibility test and the barcode cap on past a root-to-tip of 0.15 |
 | [#137](https://github.com/naturalis/timegraft/issues/137) | E0.4 Constants register: every threshold, its value and its origin |
 | [#138](https://github.com/naturalis/timegraft/issues/138) | E0.5 Manuscript: methods and numbers of the current pipeline |
-| [#139](https://github.com/naturalis/timegraft/issues/139) | E0.6 Case-study samples: CBMA and eDentity (replaces [#23](https://github.com/naturalis/timegraft/issues/23)) |
+| [#139](https://github.com/naturalis/timegraft/issues/139) | E0.6 Case-study plan: CBMA and eDentity, input format, design, selection criteria ([plan](../science/case-studies.md); replaces [#23](https://github.com/naturalis/timegraft/issues/23)) |
 | [#140](https://github.com/naturalis/timegraft/issues/140) | E0.7 Rights and licences for released trees; decision by 31 January 2027 |
 | [#141](https://github.com/naturalis/timegraft/issues/141) | E0.8 Gate 0 |
 
@@ -162,8 +162,11 @@ What could change the plan comes first: whether independent test trees exist, wh
 
 ## Part 6: case studies ([#134](https://github.com/naturalis/timegraft/issues/134))
 
+The plan for both cases, fixed before any case-study data is seen, is in [case studies](../science/case-studies.md) ([#139](https://github.com/naturalis/timegraft/issues/139)).
+
 | Issue | Topic |
 | --- | --- |
+| [#185](https://github.com/naturalis/timegraft/issues/185) | E6.0 Case-study data intake: CBMA samples and eDentity subproject |
 | [#169](https://github.com/naturalis/timegraft/issues/169) | E6.1 CBMA case study: coastal and aquatic meiofauna, COI |
 | [#170](https://github.com/naturalis/timegraft/issues/170) | E6.2 eDentity case study: soil fungi, ITS |
 

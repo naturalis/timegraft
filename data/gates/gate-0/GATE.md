@@ -4,7 +4,7 @@ Declared on 1 December 2026 for [#141](https://github.com/naturalis/timegraft/is
 
 ## What the gate decides
 
-Whether phase 1 has delivered what phase 2 builds on: independent test trees fixed before any score exists, the framing of the work chosen, the case-study samples agreed, the rights for released trees settled or a fallback chosen, and the current pipeline consistent with its documentation.
+Whether phase 1 has delivered what phase 2 builds on: independent test trees fixed before any score exists, the framing of the work chosen, the case-study plan documented, the rights for released trees settled or a fallback chosen, and the current pipeline consistent with its documentation.
 
 ## Decision rule
 
@@ -21,7 +21,7 @@ Gate 0 is not a single pass or fail. Each *must* metric either passes, or its st
 | 2a | Independent reference trees for ITS (#24): qualifying trees of tiers A and B | reported, however few | ITS is released without an accuracy claim | must | known: 1 when declared |
 | 2b | The same for tier P (fungal trees with ITS among several loci) | reported, however few | none | report | known: 0 when declared |
 | 3 | Polytomy comparison (#135) | reported, and the framing chosen (alpha PD, or grafting, intervals and beta diversity) | no fallback: the gate is not passed until the comparison is reported and the framing chosen, whatever the result | must | blind |
-| 4 | Case-study samples, CBMA and eDentity (#139) | agreed and documented | the case study moves to a later phase; the BOLD build does not wait | must | blind |
+| 4 | Case-study plan, CBMA and eDentity (#139); reworded on 4 December 2026, see below | plan documented and selection criteria fixed | the case study moves to a later phase; the BOLD build does not wait | must | blind |
 | 5 | Rights and licences for released trees (#140) | permission, or the fallback chosen, by 31 January 2027 | switch to the fallback | must | blind |
 | 6 | Pipeline fixes: #136 (plausibility test and barcode cap), #137 (constants register), #138 (methods and numbers of the current pipeline) | all three merged | no whole-database build | must | blind |
 | 7 | Durations of the remaining phases, revisited (roadmap) | none | | report | blind |
@@ -147,6 +147,10 @@ cand56 (Neogastropoda, Fedosov et al. 2026) was found in the third-phylum search
 | test | cand56 | Neogastropoda (Gastropoda) | A | COI | only Neogastropoda and only mollusc tree in hand |
 
 cand56 is tier A (decision by Rutger Vos, 4 December 2026): all 18 node calibrations are fossil bounds, and the secondary root maximum (200 Ma) does not make it tier B. Its set does not change.
+
+### Change, 4 December 2026: metric 4 reworded
+
+Metric 4 read "Case-study samples, CBMA and eDentity (#139): agreed and documented". It now reads "plan documented and selection criteria fixed" (decision by Rutger Vos, 4 December 2026). The samples cannot be agreed in phase 1: the CBMA samples come with Jorge Moutinho's visit in early spring 2027, and the eDentity subproject is chosen with Vincent Merckx when the work is closer. #139 now fixes the plan (input format, minimum design, taxon scope, selection criteria) before any case-study data is seen; getting the data in is #185, which phase 2 does not wait for. #139 had not reported when this change was made, and no case-study data was in hand. The consequence if it fails is unchanged.
 
 ## What scoring must report apart (for #132)
 
