@@ -91,6 +91,10 @@ def saturation_factor(distance: float, plateau: float, cap: float = 0.9) -> floa
     plateau. Without the cap the factor was infinite from the plateau on,
     which switched off the "too old" half of the plausibility test and the
     barcode cap (#79) for exactly the oldest, most divergent genera.
+
+    0.9 is a convention, not an estimate: on the Iberian reference run caps
+    from 0.8 to 0.99 change no crown age. #83 is to derive it from a
+    per-class plateau and its uncertainty, or record why 0.9 stays.
     """
     if not 0 < cap < 1:
         raise ValueError(f"the saturation cap is a fraction of the plateau between 0 and 1, not {cap!r}")
