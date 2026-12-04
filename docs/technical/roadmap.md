@@ -90,6 +90,8 @@ What could change the plan comes first: whether independent test trees exist, wh
 | Issue | Topic |
 | --- | --- |
 | [#24](https://github.com/naturalis/timegraft/issues/24) | E0.1 Select fresh, independent reference trees and declare the test set; the step most likely to fail, above all for fungi |
+| [#176](https://github.com/naturalis/timegraft/issues/176) | E0.1b Complete the reference-tree records: calibrations from the papers, missing trees, unverified fields (done: COI metric 1a at 13 orders in 2 phyla) |
+| [#179](https://github.com/naturalis/timegraft/issues/179) | E0.1c Third phylum for Gate 0 metric 1a, and other gaps in the COI reference set |
 | [#135](https://github.com/naturalis/timegraft/issues/135) | E0.2 Polytomy comparison on the Iberian reference run: what genus-level subtrees add |
 | [#136](https://github.com/naturalis/timegraft/issues/136) | E0.3 Keep the plausibility test and the barcode cap on past a root-to-tip of 0.15 |
 | [#137](https://github.com/naturalis/timegraft/issues/137) | E0.4 Constants register: every threshold, its value and its origin |
@@ -191,7 +193,7 @@ The review of 21 November 2026 (commit 0c47d9d) listed twelve points a referee w
 
 | # | Finding | Status | Dealt with in |
 | --- | --- | --- | --- |
-| 1 | No external ground truth; tuned and tested on the same Iberian data | Open | [#24](https://github.com/naturalis/timegraft/issues/24), [#132](https://github.com/naturalis/timegraft/issues/132) |
+| 1 | No external ground truth; tuned and tested on the same Iberian data | Open | [#24](https://github.com/naturalis/timegraft/issues/24), [#176](https://github.com/naturalis/timegraft/issues/176), [#179](https://github.com/naturalis/timegraft/issues/179), [#132](https://github.com/naturalis/timegraft/issues/132) |
 | 2 | Unclear what barcodes add: genus crowns hold 10 to 37% of Faith's PD (1 to 20 units per genus) in an uncommitted analysis of the run before the consistency layer | Regenerated on the reference run: 9, 17, 32 and 62% at 1, 2, 5 and 20 units per genus. A star at timegraft's crown age ranks samples of many genera as timegraft does (ρ ≥ 0.96 for Faith's PD); within single genera only the barcode subtree ranks them ([results](../../data/iberia/baseline/README.md)). Accuracy within genera open | [#135](https://github.com/naturalis/timegraft/issues/135), [#159](https://github.com/naturalis/timegraft/issues/159) |
 | 3 | Crown-age validation partly circular: the midpoint is scored against TimeTree crowns, about half of them teleosts (128 of 262) | Open | [#157](https://github.com/naturalis/timegraft/issues/157), [#158](https://github.com/naturalis/timegraft/issues/158) |
 | 4 | The saturation factor becomes infinite at a root-to-tip of 0.15, switching off the "too old" check and the barcode cap for 50 of 1,039 genera; 21 TimeTree crowns sit below the barcode minimum, as the code documents | Open | [#136](https://github.com/naturalis/timegraft/issues/136), [#83](https://github.com/naturalis/timegraft/issues/83) |
