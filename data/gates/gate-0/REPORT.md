@@ -16,7 +16,7 @@ Judgement of the metrics declared in [`GATE.md`](GATE.md) ([#141](https://github
 | 6 | Pipeline fixes #136, #137, #138 | all three merged | merged (PRs #182, #183, #184) | **passed** |
 | 7 | Durations of the remaining phases | report | unchanged | recorded, confirmed |
 
-**The gate is passed provisionally.** Every metric but 5 is passed or recorded. Metric 5 cannot be judged before TimeTree answers or 31 January 2027. Phase 2 starts now, by decision of Rutger Vos on 4 December 2026 (see "Starting phase 2" below), with the condition that nothing is released before metric 5 is settled. The gate is passed in full when metric 5 is recorded here.
+**The gate is not yet passed.** Every metric but 5 is passed or recorded; metric 5 cannot be judged before TimeTree answers or 31 January 2027. Phase 2 starts now under the change of 4 December 2026 in `GATE.md`, which allows it while metric 5 is pending, provided nothing with TimeTree-derived ages is released (see "Starting phase 2" below). The gate is passed when metric 5 is recorded here.
 
 ## Metrics
 
@@ -34,7 +34,7 @@ Metric 2b: 0 qualifying of 0 in hand:
 
 - **1a passes.** The 17 orders are in Arthropoda (Coleoptera, Decapoda, Diptera, Hemiptera, Hymenoptera, Mantodea, Odonata, Orthoptera, Scorpiones), Chordata (Apogoniformes, Characiformes, Gobiiformes, Squamata), Cnidaria (Malacalcyonacea, Scleractinia, Scleralcyonacea) and Mollusca (Neogastropoda). When the gate was declared, 4 orders in 2 phyla were known; the threshold was not set to them. The third and fourth phyla came from the search of #179.
 - **1b:** the test set alone covers 16 of them; Characiformes is in the calibration set only.
-- **2a passes**, as a reported count: three ITS trees qualify. cand52 is tier B on the reading that 5.8S without ITS1 or ITS2 is not ITS in the dated matrix (#176). ITS can be released with an accuracy claim, limited to what these three trees cover.
+- **2a passes**, as a reported count: three ITS trees qualify. cand52 is tier B on the reading that 5.8S without ITS1 or ITS2 is not ITS in the dated matrix (#176). cand52 is in the calibration set, which is never scored (`GATE.md`), so an accuracy claim for ITS can rest only on the two qualifying test trees, cand21 and cand53, and is limited to what they cover.
 - **2b:** no tier P tree is in hand (cand20, cand25 and cand26 are assigned to the test set but not downloaded).
 
 What this does not show: these are counts of trees that may be scored, not scores. No reference tree has been scored against timegraft (#132).
@@ -78,6 +78,6 @@ Phase 1 was planned at about two months. Its work was done by 4 December 2026, e
 
 ## Starting phase 2
 
-`GATE.md` says phase 2 starts when the gate is passed. On 4 December 2026 Rutger Vos decided to start phase 2 now, with metric 5 pending: metric 5 governs what may be released, not what may be built. Tree sets (#129) and sequence handling (#130) are built and tested in the repository, and **nothing with TimeTree-derived ages is released** before metric 5 is settled.
+`GATE.md` says phase 2 starts when the gate is passed. Its change of 4 December 2026 (decision by Rutger Vos) allows phase 2 to start while metric 5 is pending, as long as every other *must* metric has passed, which they have: metric 5 governs what may be released, not what may be built. Tree sets (#129) and sequence handling (#130) are built and tested in the repository, and **nothing with TimeTree-derived ages is released** before metric 5 is settled.
 
 This report is updated when metric 5 is judged (a reminder is set for 15 January 2027); the gate is then passed in full, or the fallback of `docs/technical/licences.md` is applied and recorded here.
