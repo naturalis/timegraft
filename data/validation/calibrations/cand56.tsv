@@ -1,0 +1,20 @@
+calibration	prior	window_kind	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
+B(100.5,200)	B(100.5,200.0)	two-sided	100.50	200.00	176.50	140	Akibumia;Argobuccinum;Aspa;Capulus;Charonia;Cymatium;Distorsio;Eudolium;Ficus;Galeodea;Marsupina;Phalium;Ranella;Tonna;T	Admete;Afriathleta;Africotriton;Agaronia;Amoria;Anachis;Ancilla;Antarctoneptunea;Antiplanes;Aristofusus;Aulacofusus;Aust	genus	171.96	115.3605	228.5670	4	4	yes	4.54	
+B(100.5,113)	B(100.5,113.0)	two-sided	100.50	113.00	109.96	12	Distorsio	Akibumia;Argobuccinum;Aspa;Charonia;Cymatium;Eudolium;Galeodea;Marsupina;Phalium;Ranella;Tonna	genus								TimeTree has no age for this split
+B(41.2,47.8)	B(41.2,47.8)	two-sided	41.20	47.80	43.21	2	Aspa	Marsupina	genus								TimeTree has no age for this split
+B(66.0,72.1)	B(66.0,72.1)	two-sided	66.00	72.10	67.87	2	Galeodea	Phalium	genus								TimeTree has no age for this split
+B(95.0,105.0)	B(95.0,105.0)	two-sided	95.00	105.00	98.48	3	Admete	Africotriton;Sydaphera	genus								TimeTree has no age for this split
+B(61.6,66.0)	B(61.6,66.0)	two-sided	61.60	66.00	64.19	5	Canalispira;Gibberula	Intelcystiscus;Marginella;Serrata	genus								TimeTree has no age for this split
+B(66.0,72.1)	B(66.0,72.1)	two-sided	66.00	72.10	70.60	5	Calliotectum	Afriathleta;Amoria;Enaeta;Lyria	genus								TimeTree has no age for this split
+B(61.6,66.0)	B(61.6,66.0)	two-sided	61.60	66.00	63.77	2	Paradmete	Microvoluta	genus								TimeTree has no age for this split
+B(61.6,66.0)	B(61.6,66.0)	two-sided	61.60	66.00	63.81	2	Columbarium	Fustifusus	genus								TimeTree has no age for this split
+B(66.0,70.0)	B(66.0,70.0)	two-sided	66.00	70.00	68.41	4	Phyllocoma	Coralliophila;Ergalatax;Muricopsis	genus								no NCBI ids for one side of the node
+B(61.6,72.1)	B(61.6,72.1)	two-sided	61.60	72.10	67.80	2	Ancilla	Eburna	genus								no NCBI ids for one side of the node
+B(61.6,66.0)	B(61.6,66.0)	two-sided	61.60	66.00	63.56	3	Agaronia	Oliva;Olivella	genus								TimeTree has no age for this split
+B(61.6,66.0)	B(61.6,66.0)	two-sided	61.60	66.00	63.78	2	Harpa	Austroharpa	genus								no NCBI ids for one side of the node
+B(66,72.1)	B(66.0,72.1)	two-sided	66.00	72.10	69.47	2	Dolicholatirus	Crassicantharus	genus								TimeTree has no age for this split
+B(61.6,66.0)	B(61.6,66.0)	two-sided	61.60	66.00	63.48	3	Pleurifera	Anachis;Pyrene	genus								no NCBI ids for one side of the node
+B(47.8,56.0)	B(47.8,56.0)	two-sided	47.80	56.00	50.88	2	Melongena	Pugilina	genus								TimeTree has no age for this split
+B(41.2,47.8)	B(41.2,47.8)	two-sided	41.20	47.80	42.84	2	Isara	Mitra	genus								TimeTree has no age for this split
+B(61.6,66.0)	B(61.6,66.0)	two-sided	61.60	66.00	63.77	2	Sibogasyrinx	Comispira	genus								TimeTree has no age for this split
+B(57.0,58.0)	B(57.0,58.0)	two-sided	57.00	58.00	57.49	2	Profundiconus	Pygmaeconus	genus								TimeTree has no age for this split

@@ -1,0 +1,19 @@
+#root B	100.5	200 
+#B	IM-2019-2502-batch2_Personidae_Distorsio_anus IM-2013-74583-batch2_Cymatiidae_Cymatium_femorale 100.5 113
+#B	ZMB-92447-batch2_Bursidae_Aspa_marginata	IM-2013-56962-batch3_Bursidae_Marsupina_bufo 41.2 47.8
+#B	IM-2009-7835-batch2_Cassidae_Galeodea_echinophora	IM-2009-23317-1-batch2_Cassidae_Phalium_glaucum 66.0 72.1
+#B	BAU-1265-batch2_Cancellariidae_Admete_viridula	IM-2013-43492-batch3_Cancellariidae_Sydaphera_cf_boucheti 95.0 105.0
+#B	IM-2013-59694-batch2_Volutidae_Calliotectum_sp	IM-2019-22615-batch3_Volutidae_Amoria_undulata 66.0 72.1
+#B	IM-2013-5319-batch3_Cystiscidae_Canalispira_sp	IM-2013-43713-batch3_Marginellidae_Marginella_sergioi 61.6 66.0
+#B	AMS-C557024-batch1_Volutomitridae_Paradmete_sp	IM-2013-61504-batch3_Volutomitridae_Microvoluta_intermedia 61.6 66.0
+#B	IM-2013-50178-batch2_Columbariidae_Columbarium_sp	IM-2007-43438-batch3_Columbariidae_Fustifusus_sp 61.6 66.0
+#B	IM-2013-13960-batch2_Muricidae_Phyllocoma_convoluta	IM-2013-17799-batch2_Muricidae_Coralliophila_violacea 66.0 70.0
+#B	IM-2013-55130-batch2_Ancillariidae_Ancilla_kaviengensis	Hors-MNHN-Kantor-2-batch3_Ancillariidae_Eburna_glabrata 61.6 72.1
+#B	IM-2013-52002-batch2_Olividae_Agaronia_acuminata	IM-2019-22636-batch3_Olividae_Oliva_cf_ozodona 61.6 66.0
+#B	IM-2013-51800-batch2_Harpidae_Harpa_sp	IM-2019-21667-batch3_Harpidae_Austroharpa_cf_learorum 61.6 66.0
+#B	IM-2009-29755-batch3_Dolicholatiridae_Dolicholatirus_spiceri	IM-2013-4032-batch3_Dolicholatiridae_Crassicantharus_noumeensis 66 72.1
+#B	IM-2013-71405-batch1_Melongenidae_Melongena_melongena	IM-2013-57196-batch1_Melongenidae_Pugilina_morio 47.8 56.0
+#B	IM-2013-62421-batch2_Columbellidae_Pleurifera_suzannae	IM-2013-56957-batch1_Columbellidae_Anachis_lyrata 61.6 66.0
+#B	IM-2019-1667-batch1_Mitridae_Isara_rhodia	IM-2013-40639-batch1_Mitridae_Mitra_mitra 41.2 47.8
+#B	IM-2013-50215-batch1_Cochlespiridae_Sibogasyrinx_cf_pyramidalis	IM-2013-61657-batch1_Cochlespiridae_Comispira_mai 61.6 66.0
+#B	IM-2013-69343-batch1_Conidae_Profundiconus_cf_neocaledonicus	IM-2013-47769-batch1_Conidae_Pygmaeconus_traillii 57.0 58.0

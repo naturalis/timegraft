@@ -27,3 +27,4 @@ cand49	COI	134	97	91	81	37	0.60	134	81	0.60	316691	BOLD data package BOLD_Public
 cand50	COI	62	62	62	29	10	0.47	55	24	0.44	316691	BOLD data package BOLD_Public.30-Oct-2026.parquet
 cand52	ITS	212	206	203	146	45	0.69	197	139	0.71	316691	GBIF UNITE checklist (UNITE 10 SHs)
 cand53	ITS	105	99	99	83	27	0.79	100	79	0.79	316691	GBIF UNITE checklist (UNITE 10 SHs)
+cand56	COI	140	112	109	38	23	0.27	125	28	0.22	316691	GBIF iBOL dataset (subset of BOLD public records; lower bound)
