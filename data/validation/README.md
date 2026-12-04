@@ -157,7 +157,7 @@ State after #176 (3 December 2026); the tasks of that issue, in order of their e
 3. **Remaining dated trees**: authors are not asked (decision of 3 December 2026), so candidates whose deposit has no dated tree (cand07, cand11, cand32, cand54) stay unavailable unless a tree turns up in a publisher supplement. A rerun of the crinoid dating (cand15) from its deposited inputs remains possible.
 4. **Fill the unverified fields** from the papers' full texts. No row of a tree that counts at Gate 0 has one left; 16 rows of trees that do not count still do.
 5. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them. None of the three has a dated tree in hand.
-6. **Search again** (#179) for a third phylum at Gate 0. Done 4 December 2026, see [Third-phylum search](#third-phylum-search-179): cand36 (Cnidaria) and cand56 (Mollusca) are in hand; their count waits on a mapping against the BOLD data package.
+6. **Search again** (#179) for a third phylum at Gate 0. Done 4 December 2026, see [Third-phylum search](#third-phylum-search-179): cand36 (Cnidaria) and cand56 (Mollusca) count, and metric 1a passes.
 
 ## Tree files
 
@@ -329,7 +329,7 @@ Searched on 4 December 2026 for fresh, fossil-calibrated, COI-free dated trees i
 | Frandsen et al. 2024 | Trichoptera, 207 species | Not fresh: input of synthesis 16.1 (ot_2701) |
 | García-Girón et al. 2024 | aquatic insect orders, genera | Sanger supermatrix at genus level; not taken further |
 
-What remains: map cand36 and cand56 against the BOLD data package (done locally, see below) and rerun `gate0_metric1.py`. If Neogastropoda keeps at least 20 mapped ingroup tips, Mollusca is the third phylum; cand36 may add Cnidaria. Ephemeroptera and peracarid crustaceans gave no fresh, dated, COI-free tree in this pass.
+Outcome (4 December 2026, BOLD data package): cand56 gives Neogastropoda 43 mapped ingroup tips and cand36 gives three anthozoan orders (43, 39 and 21), so metric 1a reaches 17 orders in 4 phyla. Ephemeroptera and peracarid crustaceans gave no fresh, dated, COI-free tree in this pass.
 
 The BOLD data package is not in the cloud session. The mapping is run where it is, with `python3 -I data/validation/scripts/map_tips.py data/validation CACHE.json --only cand36,cand56 --bcdm BOLD_Public.30-Oct-2026.parquet`, and the resulting `mappings/` files are pushed to the branch of #179.
 
@@ -363,10 +363,10 @@ Within Insecta, which already has trees in both sets, the rules say nothing abou
 
 ## Gate 0 count
 
-Recounted on 3 December 2026 (#176) with `scripts/gate0_metric1.py`, which applies the conditions of the Gate 0 file to the records here: tier A or B, tree in hand, independence record complete (a calibration check run, or its absence explained), not dropped, and at least 20 ingroup tips per order mapped to BINs from a BOLD data package (COI), or at least 20 ingroup tips mapped to UNITE species hypotheses (ITS).
+Recounted on 4 December 2026 (#179; first count 3 December 2026, #176) with `scripts/gate0_metric1.py`, which applies the conditions of the Gate 0 file to the records here: tier A or B, tree in hand, independence record complete (a calibration check run, or its absence explained), not dropped, and at least 20 ingroup tips per order mapped to BINs from a BOLD data package (COI), or at least 20 ingroup tips mapped to UNITE species hypotheses (ITS).
 
 ```
-Metric 1a (calibration and test sets): 13 orders in 2 phyla
+Metric 1a (calibration and test sets): 17 orders in 4 phyla
   Arthropoda	Coleoptera	cand03 (33 tips, test), cand49 (78 tips, calibration)
   Arthropoda	Decapoda	cand31 (50 tips, test)
   Arthropoda	Diptera	cand44 (24 tips, test)
@@ -380,14 +380,18 @@ Metric 1a (calibration and test sets): 13 orders in 2 phyla
   Chordata	Characiformes	cand17 (28 tips, calibration)
   Chordata	Gobiiformes	cand16 (181 tips, test)
   Chordata	Squamata	cand50 (24 tips, test)
-Metric 1b (test set alone): 12 orders in 2 phyla
+  Cnidaria	Malacalcyonacea	cand36 (43 tips, test)
+  Cnidaria	Scleractinia	cand36 (39 tips, test)
+  Cnidaria	Scleralcyonacea	cand36 (21 tips, test)
+  Mollusca	Neogastropoda	cand56 (43 tips, test)
+Metric 1b (test set alone): 16 orders in 4 phyla
 Waiting on an incomplete record (orders not yet counted): 0
 Metric 2a: 3 qualifying of 3 in hand: cand21, cand52, cand53
 Metric 2b: 0 qualifying of 0 in hand: 
 ```
 
-- **Metric 1a fails its phylum condition**: 13 orders, at least 10, but in 2 phyla, not 3. The count of 14 orders before #176 was an upper bound; Lepidoptera is lost with cand45, and Decapoda now counts through cand31. The nearest third phylum is now Mollusca (cand56, Neogastropoda: 28 ingroup tips mapped through GBIF's copy of the BOLD records, a lower bound), then Cnidaria (cand36, up to 17 per order); neither counts until mapped against the BOLD data package. See [Third-phylum search](#third-phylum-search-179). If no third phylum is found, the consequence in the Gate 0 file applies: the accuracy claim is narrowed to the orders of the test set.
-- **Metric 1b**: 12 orders in 2 phyla.
+- **Metric 1a passes**: 17 orders in 4 phyla, against at least 10 in at least 3. Cnidaria counts through cand36 (Malacalcyonacea, Scleractinia, Scleralcyonacea) and Mollusca through cand56 (Neogastropoda), both mapped against the BOLD data package on 4 December 2026 (#179). Before #179 the count was 13 orders in 2 phyla.
+- **Metric 1b**: 16 orders in 4 phyla.
 - **Metric 2a**: three ITS trees qualify (cand21, cand52 and the cand53 genome tree). cand52 stays tier B on the reading that 126 bp of 5.8S without ITS1 or ITS2 is not ITS in the dated matrix.
 - **Metric 2b**: no tier P tree is in hand.
 
