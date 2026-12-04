@@ -108,10 +108,10 @@ n_misplaced_units	253	units of a genus among its outgroup
 n_misplaced_genera	150	genera with such units
 n_root_alternatives	118	genera with more than one plausible root
 n_root_crown_varies	11	of which the crown varies by more than 25%
-crown_share_1	9	share of Faith's PD in genus crowns, 1 units per genus, % (baseline/results/crown_share.tsv)
-crown_share_2	17	share of Faith's PD in genus crowns, 2 units per genus, % (baseline/results/crown_share.tsv)
-crown_share_5	32	share of Faith's PD in genus crowns, 5 units per genus, % (baseline/results/crown_share.tsv)
-crown_share_20	62	share of Faith's PD in genus crowns, 20 units per genus, % (baseline/results/crown_share.tsv)
+crown_share_1	9	share of Faith's PD inside genus crowns, 1 units per genus, %
+crown_share_2	17	share of Faith's PD inside genus crowns, 2 units per genus, %
+crown_share_5	32	share of Faith's PD inside genus crowns, 5 units per genus, %
+crown_share_20	62	share of Faith's PD inside genus crowns, 20 units per genus, %
 pd_lower_1	0	Faith's PD with every crown at its lower bound, 1 units per genus: mean change against the tree, % (lower: down; upper: up)
 rho_lower_1	1.00	rank correlation of sample PD
 pd_upper_1	0	Faith's PD with every crown at its upper bound, 1 units per genus: mean change against the tree, % (lower: down; upper: up)

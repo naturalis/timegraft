@@ -18,9 +18,10 @@ Sources, all committed:
 The run was made before the saturation cap of #136. Crown age decisions are therefore recomputed with the
 current code from each genus's provenance (root-to-tip, rate, stem, TimeTree crown, units, species), which
 is all a decision depends on; the crown ages are checked to be those of the run, and the bounds are those of
-the current code (#136 changed the upper bound of 11 genera, no crown age). Faith's PD at the crown bounds is
-computed on trees rebuilt from the backbone and the genus subtrees, each subtree scaled to its bound, with
-the tree code and sample designs of ``data/iberia/baseline/baseline.py`` (#135).
+the current code (#136 changed the upper bound of 11 genera, no crown age). The share of Faith's PD inside genus
+crowns, and Faith's PD at the crown bounds, are computed on trees rebuilt from the archive's backbone and genus
+subtrees (for the bounds, each subtree scaled to its bound), with the tree code and sample designs of
+``data/iberia/baseline/baseline.py`` (#135).
 """
 
 from __future__ import annotations
@@ -347,11 +348,6 @@ def compute() -> Numbers:
     n.add("n_root_crown_varies", fmt(len(varied)), "of which the crown varies by more than 25%")
 
     # ------------------------------------------------------------------ diversity
-    share = {(int(r["units_per_genus"]), r["tree"]): float(r["share_mean"])
-             for r in csv.DictReader(open(ROOT / "data/iberia/baseline/results/crown_share.tsv"), delimiter="\t")}
-    for k in (1, 2, 5, 20):
-        n.add(f"crown_share_{k}", f"{100 * share[(k, 'timegraft')]:.0f}", f"share of Faith's PD in genus crowns, "
-              f"{k} units per genus, % (baseline/results/crown_share.tsv)")
     inputs = bl.Inputs(run)
     designs = bl.draw_all(list(inputs.unit_genus), inputs.unit_genus)
 
@@ -368,6 +364,11 @@ def compute() -> Numbers:
         return content
 
     point = inputs.timegraft()
+    # share of Faith's PD inside genus crowns, as baseline.py measures it (#135), but computed here from the archive
+    for k, design in bl.BY_UNITS.items():
+        pd, inside, _ = bl.alpha(point, designs[design][:PD_DRAWS])
+        n.add(f"crown_share_{k}", f"{100 * np.mean(inside / pd):.0f}",
+              f"share of Faith's PD inside genus crowns, {k} units per genus, %")
     trees = {"lower": inputs.build("lower", scaled("lower")), "upper": inputs.build("upper", scaled("upper"))}
     one = []
     for k, design in ((1, bl.DESIGNS[1]), (2, bl.EXTRA[0]), (5, bl.DESIGNS[2])):
