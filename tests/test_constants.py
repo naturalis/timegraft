@@ -41,3 +41,17 @@ def test_no_text_in_the_origins_is_cut_off_as_a_comment():
     import re
     for n, line in enumerate(constants.ORIGINS.read_text().splitlines(), 1):
         assert not re.match(r'\s+(basis|next|since|where|name|value): [^"\'].* #', line), f"line {n}: quote it"
+
+
+def test_a_value_changed_after_the_cutoff_and_restored_counts_as_after():
+    assert constants.classify(0.9, 0.9, run_began_by_cutoff=True) == "before"
+    assert constants.classify(0.9, 0.9, run_began_by_cutoff=False) == "after"  # changed, then restored
+    assert constants.classify(0.9, 0.8, run_began_by_cutoff=False) == "after"
+    assert constants.classify(0.9, None, run_began_by_cutoff=False) == "after"  # new since
+
+
+def test_history_mismatches_give_a_nonzero_exit(monkeypatch):
+    monkeypatch.setattr(constants, "history", lambda config, entries: ["n_shards: iberia 'after' in the register"])
+    assert constants.main(["--history"]) == 1
+    monkeypatch.setattr(constants, "history", lambda config, entries: [])
+    assert constants.main(["--history"]) == 0

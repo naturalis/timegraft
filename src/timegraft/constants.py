@@ -172,8 +172,17 @@ def render(config: dict, entries: dict, fixed: list) -> str:
     return "\n".join(out) + "\n"
 
 
+def classify(value, value_at_cutoff, run_began_by_cutoff: bool) -> str:
+    """``before`` only if the value is that of the cutoff and has not changed since; else ``after``."""
+    return "before" if value == value_at_cutoff and run_began_by_cutoff else "after"
+
+
 def history(config: dict, entries: dict) -> list[str]:
-    """Compare ``iberia`` and ``since`` with the git history of config.yaml (needs the full history)."""
+    """Compare ``iberia`` and ``since`` with the git history of config.yaml (needs the full history).
+
+    A value is ``before`` when it is the value at the cutoff and the unbroken run of commits that carry it
+    began at or before the cutoff, so that a value changed after it and later restored counts as ``after``.
+    """
     yaml = _yaml()
 
     def at(commit: str) -> dict:
@@ -191,7 +200,11 @@ def history(config: dict, entries: dict) -> list[str]:
         since = None
         for commit, settings in versions:
             since = (since or commit) if settings.get(path) == value else None
-        iberia = "before" if before.get(path) == value else "after"
+        # before: the same value at the cutoff, and unchanged since; a value changed after the cutoff and later
+        # restored has the same value there but a later run of commits, and counts as after
+        unchanged = since is not None and subprocess.run(
+            ["git", "-C", str(ROOT), "merge-base", "--is-ancestor", since, BEFORE_IBERIA]).returncode == 0
+        iberia = classify(value, before.get(path), unchanged)
         if entry.get("iberia") != iberia:
             found.append(f"{path}: iberia {entry.get('iberia')!r} in the register, {iberia!r} by the history")
         if iberia == "before" and str(entry.get("since")) != since:
@@ -213,8 +226,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     config, entries, fixed = load()
     if args.history:
-        print("\n".join(history(config, entries)))
-        return 0
+        found = history(config, entries)
+        print("\n".join(found) or "iberia and since agree with the git history")
+        return 1 if found else 0
     found = problems(config, entries)
     if args.check:
         if PAGE.read_text() != render(config, entries, fixed):
