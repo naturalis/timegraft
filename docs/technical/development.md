@@ -94,6 +94,7 @@ Unit tests do not show what a change does to a real tree. Changes that can move 
 ## Documentation
 
 - Technical documentation in `docs/technical`, scientific in `docs/science`, the manuscript in `docs/manuscript`.
+- A numeric setting added to or changed in `config/config.yaml` needs an entry in `docs/technical/constants.yaml` (value, origin, before or after Iberia, issue, effect, basis); then regenerate the [constants register](constants.md) with `python -m timegraft.constants`. `tests/test_constants.py` fails until both are done. `python -m timegraft.constants --history` checks `iberia` and `since` against the git history (needs the full history, not a shallow clone).
 - Diagrams are Mermaid code blocks, which GitHub renders. Regenerate the workflow graph with `snakemake --rulegraph mermaid-js` after changing rules, and update `running.md`.
 
 ## How work is organised
