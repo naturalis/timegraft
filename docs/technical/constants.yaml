@@ -1,0 +1,639 @@
+# Where each numeric setting of config/config.yaml comes from (#137).
+#
+# Hand-kept. docs/technical/constants.md is generated from this file and config/config.yaml:
+#     python -m timegraft.constants            # write the page
+#     python -m timegraft.constants --check    # what tests/test_constants.py checks
+#     python -m timegraft.constants --history  # compare `iberia` and `since` with the git history
+# The test fails when a numeric setting has no entry here, when an entry names a setting that no longer
+# exists, when `value` differs from the configuration, or when the page is out of date. So a new or changed
+# value needs its origin stated here, not only in the configuration.
+#
+# Fields:
+#   value   the value in config/config.yaml (checked)
+#   stage   the part of the pipeline it belongs to; the page has one table per stage, in this order
+#   origin  literature: taken from published values or standards
+#           measured: chosen by measuring alternatives (on the Iberian run, simulations or injected errors)
+#           convention: a judgement, possibly checked afterwards but not chosen by measurement
+#           technical: compute, data versions or reproducibility; does not change results by design
+#   iberia  before: the value was in the configuration before the first Iberian results (6 November 2026,
+#           commit 319ebb0, the last one before them) and has not changed since
+#           after: set or changed later, with the Iberian results in view; this says nothing about whether
+#           it was tuned on them (see origin and basis)
+#   since   the issue (or, before issues, the commit) that set the current value
+#   effect  tree: shapes the default tree or its ages; diagnostic: only recorded or reported with the
+#           defaults; optional: used only with a non-default option; compute: run time or resources only
+#   basis   why this value, and the evidence, briefly
+#   next    issues that are to calibrate or revisit it (optional)
+
+constants:
+  # ---- records and representatives
+  max_records_per_unit:
+    value: 50
+    stage: Records and representatives
+    origin: convention
+    iberia: before
+    since: ebd481d
+    effect: tree
+    basis: Records considered when choosing a unit's medoid; bounds the cost of the medoid for large BINs
+  genus_agreement:
+    value: 0.8
+    stage: Records and representatives
+    origin: convention
+    iberia: before
+    since: ebd481d
+    effect: tree
+    basis: Share of a unit's records that must agree on its genus; below it the unit has no usable genus and is placed instead
+  markers.coi.filter.min_length:
+    value: 200
+    stage: Records and representatives
+    origin: convention
+    iberia: before
+    since: ebd481d
+    effect: tree
+    basis: About a third of the 658 bp barcode region; shorter records carry too few sites for a distance
+  markers.coi.filter.max_ambiguous:
+    value: 0.01
+    stage: Records and representatives
+    origin: convention
+    iberia: before
+    since: ebd481d
+    effect: tree
+    basis: At most 1% ambiguous bases, about six in a full barcode
+  markers.coi.filter.genetic_code:
+    value: 5
+    stage: Records and representatives
+    origin: literature
+    iberia: before
+    since: ebd481d
+    effect: tree
+    basis: NCBI translation table 5, the invertebrate mitochondrial code; only the fallback since codes are resolved per record from the taxonomy (#22)
+  markers.its.filter.min_length:
+    value: 100
+    stage: Records and representatives
+    origin: convention
+    iberia: before
+    since: ebd481d
+    effect: tree
+    basis: ITS only; well below the length of ITS1 or ITS2 alone
+  markers.its.filter.max_ambiguous:
+    value: 0.01
+    stage: Records and representatives
+    origin: convention
+    iberia: before
+    since: ebd481d
+    effect: tree
+    basis: ITS only; as for COI
+
+  # ---- screening of units
+  markers.coi.screening.margin:
+    value: 0.02
+    stage: Screening of units
+    origin: convention
+    iberia: after
+    since: "#38"
+    effect: tree
+    basis: "Set at 2% identity in #38; checked with injected mislabels in #55, where it caught 89% of units given the name of another genus of their family, with about two correct units set aside for every five caught; not varied to choose it"
+    next: "#83"
+  markers.coi.screening.min_identity:
+    value: 0.8
+    stage: Screening of units
+    origin: convention
+    iberia: after
+    since: "#38"
+    effect: tree
+    basis: "Set in #38; the per-class suggestions of #55 range from 0.80 to 0.89 and caught mislabels no more often, so the default stayed; 0.85 would set aside 15% of units against 4.6%"
+    next: "#83"
+  markers.coi.screening.query_cov:
+    value: 0.7
+    stage: Screening of units
+    origin: convention
+    iberia: after
+    since: "#38"
+    effect: tree
+    basis: Share of a representative that must align in the all-against-all search
+  markers.coi.screening.deep_maxaccepts:
+    value: 100
+    stage: Screening of units
+    origin: measured
+    iberia: after
+    since: "#55"
+    effect: tree
+    basis: Second search where the first ten hits are all of one side; on the Iberian run it changed 175 decisions, mostly units that were other_genus only for lack of a congener hit
+  markers.coi.screening.deep_congener_cap:
+    value: 20
+    stage: Screening of units
+    origin: measured
+    iberia: after
+    since: "#85"
+    effect: tree
+    basis: Mainly run time; on the Iberian run screening went from 298 to 204 s and 5 of 24,882 decisions changed, all at the margin
+  markers.coi.screening.translation.min_changed_codons:
+    value: 8
+    stage: Screening of units
+    origin: convention
+    iberia: after
+    since: "#55"
+    effect: diagnostic
+    basis: numt_like is only flagged with the default translation.action flag; thresholds checked on simulated nuclear copies (#55)
+    next: "#83"
+  markers.coi.screening.translation.max_nonsynonymous_share:
+    value: 0.5
+    stage: Screening of units
+    origin: convention
+    iberia: after
+    since: "#55"
+    effect: diagnostic
+    basis: As min_changed_codons; more than half of the changed codons alter the amino acid
+    next: "#83"
+  markers.coi.screening.rate_outlier_z:
+    value: 3.5
+    stage: Screening of units
+    origin: literature
+    iberia: after
+    since: "#55"
+    effect: tree
+    basis: "The usual cut-off for the modified z-score (Iglewicz and Hoaglin 1993); units beyond it leave their genus subtree since #73, which chose that action on the Iberian run, not the value; flags units in 29% of assessed genera"
+    next: "#83"
+
+  # ---- backbone: topology and queries
+  backbone_build.per_side:
+    value: 2
+    stage: Backbone topology and TimeTree queries
+    origin: convention
+    iberia: before
+    since: 4f8f888
+    effect: tree
+    basis: Genera per child clade sent to TimeTree for each node; a query budget
+  backbone_build.species_per_genus:
+    value: 3
+    stage: Backbone topology and TimeTree queries
+    origin: convention
+    iberia: before
+    since: d791130
+    effect: tree
+    basis: Species ids sent with each genus, as TimeTree misses many genera; a query budget
+  backbone_build.col.release:
+    value: 316691
+    stage: Backbone topology and TimeTree queries
+    origin: technical
+    iberia: after
+    since: "#48"
+    effect: tree
+    basis: ChecklistBank key of COL26.10 XR, pinned so that runs are reproducible; an alias such as 3LXR would follow the latest release
+  backbone_build.col.workers:
+    value: 4
+    stage: Backbone topology and TimeTree queries
+    origin: technical
+    iberia: after
+    since: "#48"
+    effect: compute
+    basis: Concurrent ChecklistBank queries
+  backbone_build.crown_query.min_sampled:
+    value: 2
+    stage: Backbone topology and TimeTree queries
+    origin: convention
+    iberia: after
+    since: "#54"
+    effect: tree
+    basis: Two species are the fewest that define a crown; with fewer sampled species the global crown of the genus is asked
+  backbone_build.anchoring.share:
+    value: 0.5
+    stage: Backbone topology and TimeTree queries
+    origin: convention
+    iberia: after
+    since: "#51"
+    effect: tree
+    basis: The definition of a majority; the anchor clade holds more than half of the genus's species
+  backbone_build.anchoring.min_species:
+    value: 3
+    stage: Backbone topology and TimeTree queries
+    origin: convention
+    iberia: after
+    since: "#51"
+    effect: tree
+    basis: With fewer species there is no majority to speak of, and the MRCA is kept
+  backbone_build.anchoring.min_sampled:
+    value: 2
+    stage: Backbone topology and TimeTree queries
+    origin: convention
+    iberia: after
+    since: "#51"
+    effect: tree
+    basis: As crown_query.min_sampled
+  backbone_build.concordance.max_share:
+    value: 0.0
+    stage: Backbone topology and TimeTree queries
+    origin: convention
+    iberia: after
+    since: "#49"
+    effect: tree
+    basis: "The barcode-neighbour check fails only when none of a genus's cross-genus hits is in a phylum of its backbone sisters; on the Iberian run only Onchidella was flagged at every threshold tried, and injected errors were caught (#56, #71)"
+    next: "#83"
+  backbone_build.concordance.min_hits:
+    value: 5
+    stage: Backbone topology and TimeTree queries
+    origin: convention
+    iberia: after
+    since: "#49"
+    effect: tree
+    basis: Hits needed before the barcode-neighbour check is made
+    next: "#83"
+  backbone_build.concordance.min_flags:
+    value: 2
+    stage: Backbone topology and TimeTree queries
+    origin: convention
+    iberia: after
+    since: "#49"
+    effect: tree
+    basis: Two of three independent checks must fail to flag a genus (and so re-anchor it); the lineage check alone suffices at class level (#71)
+    next: "#83"
+
+  # ---- backbone: ages
+  backbone_build.ages.fit.sigma_floor:
+    value: 0.1
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#52"
+    effect: tree
+    basis: Even a well-studied node is not known to better than about 10%; the fit was evaluated on held-out TimeTree ages and injected noise, not tuned
+    next: "#145"
+  backbone_build.ages.fit.sigma_single:
+    value: 0.5
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#52"
+    effect: tree
+    basis: A single study estimate is taken to be good to about a factor 1.65 either way
+    next: "#145"
+  backbone_build.ages.fit.higher_taxa_factor:
+    value: 2.0
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#52"
+    effect: tree
+    basis: Ages through enclosing taxa date the node only indirectly
+    next: "#145"
+  backbone_build.ages.fit.taxonomy_only_factor:
+    value: 1.5
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#52"
+    effect: tree
+    basis: A node no source tree supports may not exist as dated
+    next: "#145"
+  backbone_build.ages.fit.huber_k:
+    value: 1.5
+    stage: Backbone ages
+    origin: literature
+    iberia: after
+    since: "#52"
+    effect: tree
+    basis: A usual tuning constant of the Huber estimator (1.345 to 1.5), which TimeTree itself uses to summarise study estimates
+    next: "#145"
+  backbone_build.ages.fit.outlier_z:
+    value: 3.0
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#52"
+    effect: diagnostic
+    basis: Calibrations beyond three sigma are reported as outliers; the down-weighting is set by huber_k
+  backbone_build.ages.fit.min_gap:
+    value: 0.01
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#52"
+    effect: tree
+    basis: Each edge between calibrated nodes is at least 1% of the older age, so that no branch has zero length
+  backbone_build.ages.requery.z_trigger:
+    value: 2.0
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#53"
+    effect: diagnostic
+    basis: "Re-query is a diagnostic since #86 (requery.mode classify); no age depends on it"
+  backbone_build.ages.requery.ratio_trigger:
+    value: 1.5
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#53"
+    effect: diagnostic
+    basis: As z_trigger
+  backbone_build.ages.requery.move:
+    value: 1.25
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#53"
+    effect: diagnostic
+    basis: A re-query age within this factor of the first counts as the same
+  backbone_build.ages.requery.attempts:
+    value: 3
+    stage: Backbone ages
+    origin: technical
+    iberia: after
+    since: "#53"
+    effect: diagnostic
+    basis: Query budget for disjoint pick sets
+  backbone_build.ages.timetree_time.factor:
+    value: 1.5
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#108"
+    effect: tree
+    basis: Where TimeTree's raw and adjusted times differ by more than this, the adjusted one calibrates; on the Iberian run 17 of 387 calibrations, with unchanged robustness to noise; the options were measured, the factor was not varied
+    next: "#145"
+  backbone_build.ages.timetree_time.sigma_factor:
+    value: 3.0
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#108"
+    effect: optional
+    basis: Only with timetree_time.use downweight
+  backbone_build.ages.node_check.probes:
+    value: 3
+    stage: Backbone ages
+    origin: technical
+    iberia: after
+    since: "#108"
+    effect: diagnostic
+    basis: Query budget; the node check only reports with the default mode report (#108)
+    next: "#123"
+
+  # ---- genus trees
+  rooting.n_outgroup:
+    value: 10
+    stage: Genus trees
+    origin: measured
+    iberia: after
+    since: "#19"
+    effect: tree
+    basis: Ten units over the nearest sister clades, with tolerant rooting, rooted all 300 simulated genera and all 184 Iberian genera that failed strict rooting; compared with other outgroup choices, not with other counts
+    next: "#149"
+  rooting.outgroup_levels:
+    value: 3
+    stage: Genus trees
+    origin: measured
+    iberia: after
+    since: "#19"
+    effect: tree
+    basis: As n_outgroup
+    next: "#149"
+  markers.its.distance.k:
+    value: 8
+    stage: Genus trees
+    origin: convention
+    iberia: before
+    since: ebd481d
+    effect: tree
+    basis: ITS only; k-mer length of the alignment-free distance
+    next: "#113"
+  markers.coi.dating.seq_length:
+    value: 658
+    stage: Genus trees
+    origin: literature
+    iberia: before
+    since: 2d90e18
+    effect: optional
+    basis: Length of the COI barcode region (Folmer); only for LSD2's variance model, and MPL is the default
+  markers.its.dating.seq_length:
+    value: 500
+    stage: Genus trees
+    origin: convention
+    iberia: before
+    since: 2d90e18
+    effect: optional
+    basis: ITS only; a typical ITS length, only for LSD2
+
+  # ---- crown ages
+  markers.coi.crown_age.rate:
+    value: 0.0115
+    stage: Crown ages
+    origin: literature
+    iberia: before
+    since: ebd481d
+    effect: tree
+    basis: Per lineage per Myr (about 2.3% pairwise), within COI rates calibrated on splits of about 3 Ma (0.007 in Alpheus, Knowlton and Weigt 1998; 0.016 to 0.026 in Arctic invertebrates, Loeza-Quintana et al. 2019); rates fitted per class on Iberia were rejected (#18); also sets placement heights
+    next: "#83, #145"
+  markers.coi.crown_age.cap_fraction:
+    value: 0.9
+    stage: Crown ages
+    origin: convention
+    iberia: before
+    since: ebd481d
+    effect: tree
+    basis: A crown is never older than 0.9 of its stem, so that the stem branch keeps a length
+    next: "#144"
+  markers.coi.crown_age.plausibility.rate_factor:
+    value: 10
+    stage: Crown ages
+    origin: convention
+    iberia: after
+    since: "#54"
+    effect: tree
+    basis: An order of magnitude, after the slow mitochondrial evolution of sponges and anthozoans against insects; no published value was taken, and it was set while the Iberian run was in view, not tuned on it
+    next: "#83"
+  markers.coi.crown_age.plausibility.saturation:
+    value: 0.15
+    stage: Crown ages
+    origin: measured
+    iberia: after
+    since: "#54"
+    effect: tree
+    basis: About where the mean root-to-tip distances of the oldest Iberian genera level off; one value for all COI
+    next: "#83"
+  markers.coi.crown_age.plausibility.saturation_cap:
+    value: 0.9
+    stage: Crown ages
+    origin: convention
+    iberia: after
+    since: "#136"
+    effect: tree
+    basis: Keeps the saturation factor finite (2.56 beyond 0.9 of the plateau); caps from 0.8 to 0.99 change no crown age on the reference run, so the data could not choose it
+    next: "#83"
+  markers.coi.crown_age.plausibility.young_factor:
+    value: 3
+    stage: Crown ages
+    origin: convention
+    iberia: after
+    since: "#54"
+    effect: tree
+    basis: A TimeTree crown more than three times younger than the barcode age is not used; the default rate is already a fast one
+    next: "#83"
+  markers.its.crown_age.fraction:
+    value: 0.5
+    stage: Crown ages
+    origin: convention
+    iberia: before
+    since: ebd481d
+    effect: tree
+    basis: ITS only; no reliable ITS rate, so the crown is half the stem age where TimeTree has none; on Iberian COI genera this predicted TimeTree crowns nearly as well as the barcodes
+    next: "#113, #155"
+  markers.its.crown_age.cap_fraction:
+    value: 0.9
+    stage: Crown ages
+    origin: convention
+    iberia: before
+    since: ebd481d
+    effect: tree
+    basis: ITS only; as for COI
+
+  # ---- placement
+  markers.coi.placement.match_identity:
+    value: 0.97
+    stage: Placement
+    origin: convention
+    iberia: before
+    since: 41d2e22
+    effect: tree
+    basis: The usual 3% OTU threshold; an ASV at or above it counts as the unit it matches
+    next: "#21"
+  markers.coi.placement.place_identity:
+    value: 0.8
+    stage: Placement
+    origin: convention
+    iberia: before
+    since: 41d2e22
+    effect: tree
+    basis: Below it an ASV is not placed; at 80% the attachment age is already about 9 Ma
+    next: "#21"
+  markers.coi.placement.query_cov:
+    value: 0.9
+    stage: Placement
+    origin: convention
+    iberia: before
+    since: 41d2e22
+    effect: tree
+    basis: Share of the ASV that must align
+  markers.coi.placement.maxaccepts:
+    value: 20
+    stage: Placement
+    origin: technical
+    iberia: before
+    since: 41d2e22
+    effect: tree
+    basis: Hits kept per query in the VSEARCH search
+  markers.coi.placement.stem_fraction:
+    value: 0.5
+    stage: Placement
+    origin: convention
+    iberia: after
+    since: "#38"
+    effect: tree
+    basis: Set-aside units that match nothing go halfway along their genus's stem; this raises Faith's PD of samples with five units per genus by 8%
+    next: "#144"
+  markers.its.placement.match_identity:
+    value: 0.97
+    stage: Placement
+    origin: convention
+    iberia: before
+    since: 41d2e22
+    effect: tree
+    basis: ITS only; as for COI
+    next: "#21"
+  markers.its.placement.place_identity:
+    value: 0.8
+    stage: Placement
+    origin: convention
+    iberia: before
+    since: 41d2e22
+    effect: tree
+    basis: ITS only; as for COI
+    next: "#21"
+  markers.its.placement.query_cov:
+    value: 0.8
+    stage: Placement
+    origin: convention
+    iberia: before
+    since: 41d2e22
+    effect: tree
+    basis: ITS only; lower than for COI, as ITS lengths vary more
+  markers.its.placement.maxaccepts:
+    value: 20
+    stage: Placement
+    origin: technical
+    iberia: before
+    since: 41d2e22
+    effect: tree
+    basis: ITS only; as for COI
+  markers.its.placement.terminal_fraction:
+    value: 0.5
+    stage: Placement
+    origin: convention
+    iberia: before
+    since: 41d2e22
+    effect: tree
+    basis: ITS only; without a reliable rate an ASV is attached halfway along its nearest unit's terminal edge
+    next: "#21"
+
+  # ---- validation and compute
+  validation.per_stratum:
+    value: 200
+    stage: Validation and compute
+    origin: technical
+    iberia: before
+    since: 3d8a824
+    effect: diagnostic
+    basis: Pairs sampled per stratum for the distance validation
+  validation.seed:
+    value: 1
+    stage: Validation and compute
+    origin: technical
+    iberia: before
+    since: 3d8a824
+    effect: diagnostic
+    basis: Random seed of that sample
+  validation.methods.kmer.k:
+    value: 8
+    stage: Validation and compute
+    origin: convention
+    iberia: before
+    since: 3d8a824
+    effect: diagnostic
+    basis: k-mer length of the alignment-free distance in the validation
+  n_shards:
+    value: 4
+    stage: Validation and compute
+    origin: technical
+    iberia: before
+    since: ebd481d
+    effect: compute
+    basis: Parallel shards of genera (8 in config/iberia.yaml)
+
+# Constants fixed in the code that shape the tree. Not settable, and not checked by the test: listed so
+# that the register is complete for a reader, and to be moved into the configuration when one is calibrated.
+fixed:
+  - name: Largest distance
+    value: "2.0"
+    where: "`distances.DEFAULT_MAX_DISTANCE`"
+    origin: convention
+    basis: Distance given to a pair that is saturated or for which K2P is undefined
+  - name: Species per TimeTree crown query
+    value: "12"
+    where: "`otol_static.crown_ages(max_species)`, `otol_static.lookup_ids(n_species)`"
+    origin: technical
+    basis: Species ids sent for the global crown of a genus, and with a genus for backbone queries; a query budget
+  - name: First screening search
+    value: "10 hits"
+    where: "`screen_units.py` (`screening.maxaccepts`, not in `config.yaml`)"
+    origin: technical
+    basis: VSEARCH hits kept per unit before the second search of deep_maxaccepts
+  - name: Smallest genus for the rate-outlier check
+    value: "4 units"
+    where: "`build.rate_outliers(min_units)`"
+    origin: convention
+    basis: Fewer units give no robust spread
+  - name: Robust standard deviation
+    value: "1.4826 × MAD"
+    where: "`build.rate_outliers`"
+    origin: literature
+    basis: The factor that makes the median absolute deviation consistent with the standard deviation under normality

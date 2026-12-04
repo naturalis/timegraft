@@ -8,7 +8,7 @@ snakemake --cores 8 --configfile config/config.yaml my_run.yaml
 
 Nested blocks are merged, so a second file only needs the keys it changes.
 
-Many defaults were set by judgement and checked only on the Iberian COI run. A register of every constant, with its origin and whether it was set before or after looking at the Iberian results, is [#137](https://github.com/naturalis/timegraft/issues/137); calibrating thresholds per class on groups set aside for calibration is [#83](https://github.com/naturalis/timegraft/issues/83).
+Many defaults were set by judgement and checked only on the Iberian COI run. The [constants register](constants.md) lists every numeric setting with its value, its origin (literature, measured, convention or technical), whether it was set before or after the first Iberian results, and whether it shapes the default tree ([#137](https://github.com/naturalis/timegraft/issues/137)). Calibrating thresholds per class on groups set aside for calibration is [#83](https://github.com/naturalis/timegraft/issues/83).
 
 ## Inputs
 
