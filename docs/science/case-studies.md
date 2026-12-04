@@ -47,19 +47,19 @@ The question is not whether there is an ecological effect but whether phylogenet
 
 | Case | Minimum | Better |
 | --- | --- | --- |
-| CBMA | 4 to 5 positions along the stream (upstream, at the farm, two or three distances downstream), each with at least 3 biological replicates: about 15 to 25 samples | A second season, which tests whether a pattern holds: about 30 to 50 samples |
-| eDentity | One contrast or gradient of the subproject, with at least 3 replicates per level: about 20 to 40 samples | More levels of the same gradient rather than more subprojects |
+| CBMA | At least 4 positions along the stream (upstream, at the farm, and at least two distances downstream), each with at least 3 biological replicates, and at least 15 samples in all | A second season, which tests whether a pattern holds: about 30 to 50 samples |
+| eDentity | One contrast or gradient of the subproject with at least 3 levels, each with at least 3 replicates, and at least 20 samples in all; a contrast of two levels qualifies only with at least 10 replicates per level | More levels of the same gradient rather than more subprojects |
 
-Jorge's existing design decides most of the CBMA numbers; the plan only asks that it meets the minimum. Computing cost does not limit the number of samples: the trees are pruned, not built per case.
+The minimum is the floor that criterion 6 checks: a design below it fails that criterion. Jorge's existing design decides most of the CBMA numbers; the plan only asks that it meets the minimum. Computing cost does not limit the number of samples: the trees are pruned, not built per case.
 
 ## Selection criteria
 
 Fixed here before any case-study data is seen. A case, or an eDentity subproject, is used when it meets all of them; where it meets them only in part, #185 records which and why it is used anyway.
 
 1. **A question with an expected direction**, where species-level measures are known to fall short. For CBMA: Jorge's species diversity measures did not separate the positions along the stream well. A phylogenetic hypothesis is that the farm's effluent filters out whole lineages, giving phylogenetic clustering (low MPD for a given richness) below the farm and recovery downstream. A case is useful whether or not this holds, as long as the comparison is fixed before the data are analysed.
-2. **Data where the tree can make a difference**: a substantial share of ASVs in genera with several units in the samples, or with no genus match. Both shares are measured on the ASV table against the dry-run tree before the case is committed to, and reported whatever they are.
+2. **Data where the tree can make a difference**: at least a quarter of the ASVs either belong to a genus that has at least two units, or matched ASVs, in the same sample, or match no genus and are placed. The share is counted per ASV over the whole ASV table, matched and placed against the dry-run tree, before the case is committed to; the same share weighted by reads, and the two parts separately, are reported alongside it. The threshold of a quarter is a convention, set here before any data is seen: with two units per genus, genus crowns already hold 17% of Faith's PD on the Iberian reference run (#135).
 3. **A comparison fixed in advance**, in #169 or #170, before the data are analysed, and reported whatever its outcome.
-4. **Usable data**: no embargo that outlasts the paper, permission to deposit at least the ASV tables and sample metadata, and complete metadata (the `samples.tsv` columns above).
+4. **Usable data**: no embargo that outlasts the paper, permission to deposit the ASV sequences (`asvs.fasta`), the ASV table and the sample metadata, since the analysis cannot be reproduced without the sequences, and complete metadata (the `samples.tsv` columns above).
 5. **Independent of development**: samples used to set or tune timegraft's ITS settings ([#113](https://github.com/naturalis/timegraft/issues/113)) are not the samples of the case study. Either the case study uses another eDentity subproject than the development work, or the samples are split before either starts, and the split is recorded.
 6. **A design that meets the minimum** in "How many samples" above.
 
@@ -67,7 +67,7 @@ Fixed here before any case-study data is seen. A case, or an eDentity subproject
 
 To be filled in with Vincent Merckx in #185, one row per candidate subproject. The number of candidates is not yet known.
 
-| Subproject | Question and expected direction (1) | Share of ASVs in congener-rich genera, and without a genus match (2) | Terms: embargo, deposit (4) | Used for ITS development? (5) | Design: levels × replicates (6) | Use? |
+| Subproject | Question and expected direction (1) | Share of ASVs in genera with at least two units per sample, or without a genus match; at least a quarter (2) | Terms: embargo, deposit (4) | Used for ITS development? (5) | Design: levels × replicates (6) | Use? |
 | --- | --- | --- | --- | --- | --- | --- |
 | | | | | | | |
 
