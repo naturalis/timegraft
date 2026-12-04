@@ -98,7 +98,7 @@ What could change the plan comes first: whether independent test trees exist, wh
 | [#138](https://github.com/naturalis/timegraft/issues/138) | E0.5 Manuscript: methods and numbers of the current pipeline |
 | [#139](https://github.com/naturalis/timegraft/issues/139) | E0.6 Case-study plan: CBMA and eDentity, input format, design, selection criteria ([plan](../science/case-studies.md); replaces [#23](https://github.com/naturalis/timegraft/issues/23)) |
 | [#140](https://github.com/naturalis/timegraft/issues/140) | E0.7 Rights and licences for released trees; decision by 31 January 2027 ([licences and rights](licences.md)) |
-| [#141](https://github.com/naturalis/timegraft/issues/141) | E0.8 Gate 0 |
+| [#141](https://github.com/naturalis/timegraft/issues/141) | E0.8 Gate 0 ([declaration](../../data/gates/gate-0/GATE.md), [report](../../data/gates/gate-0/REPORT.md): not yet passed: all metrics passed or recorded except 5 (rights), pending until TimeTree answers or 31 January 2027; framing chosen, conditional on #159; phase 2 started on 4 December 2026 under a dated change to the gate file, with nothing released before metric 5 is settled) |
 
 ## Part 1: tree sets, not a point estimate ([#129](https://github.com/naturalis/timegraft/issues/129))
 
