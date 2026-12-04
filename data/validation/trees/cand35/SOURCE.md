@@ -33,3 +33,7 @@ Ages in Ma (PhyloBayes); root about 300 to 410 Ma depending on the matrix.
 - Four chains for each of three matrices (75% occupancy unfiltered, and without the unidentified Haplotaxidae, with all sites or gappy sites removed). The matrix the paper prefers has to be read from the paper before scoring.
 - Calibrations to be read from the paper (`DetailedMethods.docx` in the deposit).
 - Selected in the repository scan of 1 December 2026; see `candidates.tsv` for tier, data and calibrations.
+
+## Calibrations
+
+`calibrations.tsv` transcribes the three calibrations from the Methods of the article (3 December 2026). The Methods describe the leech cocoon calibration both as a minimum age and as a hard upper bound; it is recorded as the 201 Ma minimum with a truncated Cauchy prior, as PhyloBayes implements it. The comparison with TimeTree is in `../../calibrations/cand35.tsv`.

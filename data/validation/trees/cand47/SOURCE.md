@@ -25,3 +25,7 @@ Ages in Ma (BEAST 2); root about 82 to 86 Ma.
 - Four MCC trees, each from a different set of 50 UCE loci (best clock-like by two criteria, and two random sets).
 - 155 tips.
 - Selected in the repository scan of 1 December 2026; see `candidates.tsv` for tier, data and calibrations.
+
+## Calibrations
+
+The calibrations are read from the BEAST 2 input of the run scored here, `Crematogastrini_BEAST2_50best-CP_37part.xml` in `SequenceDataMatrices.zip` of the Dryad deposit (4 December 2026; not committed). Six of the seven priors have `useOriginate="true"` and so sit on the stem of their genus. The comparison with TimeTree is in `../../calibrations/cand47.tsv`.

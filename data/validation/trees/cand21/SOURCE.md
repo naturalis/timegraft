@@ -29,3 +29,7 @@ Not committed: alignments, gene trees, model adequacy tests and the per-node pro
 - Tips are genome species across all of Fungi, with plants, animals and other eukaryotes as outgroups (e.g. `Atha`, *Arabidopsis thaliana*). Prune everything outside Fungi.
 - Useful for class and order depths only (see `candidates.tsv`); within-family sampling is a handful of genomes at most.
 - This study is in OpenTree's phylesystem (`ot_3138`) but not in synthesis 16.1.
+
+## Calibrations
+
+`calibrations.tsv` transcribes the calibrations of the 'Default' analysis from Supplementary Information 1 of the article (MOESM4, 3 December 2026): each node is the MRCA of the two species the source names; calibrations on the same node (5 and 6, 7A and 7B, 22A and 22B, 24A and 24B) are joined into one window; 7A and 7B name different pairs that resolve to the same node in the dated tree. The 17 relative constraints from gene transfers are not node ages and are not listed. The comparison with TimeTree is in `../../calibrations/cand21.tsv`.

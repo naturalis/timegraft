@@ -22,3 +22,7 @@ Ages in Ma (BEAST 2); root 130.5 Ma.
 - The deposit README calls it the time-calibrated Bayesian tree; the calibrations are not described in the deposit and have to be read from the paper.
 - Tip labels are species plus voucher (`Caridina_babaulti_ZMB32149_1`); several species have more than one tip.
 - Selected in the repository scan of 1 December 2026; see `candidates.tsv` for tier, data and calibrations.
+
+## Calibrations
+
+`calibrations.tsv` transcribes the calibrations from the article (PDF supplied on 3 December 2026). The comparison with TimeTree is in `../../calibrations/cand31.tsv`.

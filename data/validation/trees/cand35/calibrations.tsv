@@ -1,0 +1,4 @@
+calibration	node	taxa	clade	tree	kind	fossil	prior	low	high	source
+leech_cocoon	crown	Lumbriculus_variegatus;Eisenia_andrei_SRA_paired;Maoridrilus_wilkini			fossil	oldest leech cocoon (Late Triassic, 201 Ma)	201 Ma with truncated Cauchy (p = 0.1, c = 1); the article calls it both a minimum and a hard upper bound	201.00		Anderson et al. 2017, Methods; Lumbriculidae + Hirudinea vs Crassiclitellata
+Hormogastridae	crown	Hormogaster_elisae_SRA_Paired;Hemigastrodrilus_monicae;Vignysa_popi			secondary	earlier molecular dating calibrated on the separation of the Corso-Sardinian microplate	uniform 67-97	67.00	97.00	Anderson et al. 2017, Methods; deepest divergence in Hormogastridae
+root	root				root prior	Sirius Passet polychaetes (crown Annelida minimum, used as root maximum)	uniform 201-520	201.00	520.00	Anderson et al. 2017, Methods

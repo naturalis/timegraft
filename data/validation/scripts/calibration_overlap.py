@@ -1,16 +1,18 @@
 """Compare each reference tree's calibrations with TimeTree's age for the same node.
 
-Usage: python3 -I calibration_overlap.py VALIDATION_DIR CACHE.json BEAST_XML_DIR
+Usage: python3 -I calibration_overlap.py VALIDATION_DIR CACHE.json BEAST_XML_DIR [--only ID,ID,...]
 
-Run from the repository root. BEAST_XML_DIR holds the BEAST 2 input files of
+Run from the repository root. With --only, just the trees named are rerun and their rows in
+calibrations/summary.tsv replaced; the other rows are kept. BEAST_XML_DIR holds the BEAST 2 input files of
 the trees calibrated in BEAST, named <id>.xml (they are large, so they are read
 from the download cache rather than committed). Writes
 VALIDATION_DIR/calibrations/<id>.tsv per tree and calibrations/summary.tsv.
 
 For every calibrated node:
 
-- the calibration as stated (MCMCTree bounds in the input tree, or the BEAST
-  MRCA prior) and its central 95% window in Ma;
+- the calibration as stated (MCMCTree bounds in the input tree, the BEAST MRCA
+  prior, or a row of trees/<id>/calibrations.tsv transcribed from the paper or a
+  deposited input file) and its central 95% window in Ma;
 - the age the published tree gives the node (posterior mean or MCC height),
   where a dated tree is deposited;
 - TimeTree's age and interval for the split at that node, and the number of
@@ -92,6 +94,14 @@ LINEAGE_CHECK = {
     'cand48': {'order': {'Coleoptera'}},
     'cand49': {'order': {'Coleoptera'}},
     'cand50': {'order': {'Squamata'}},
+    'cand29': {'family': {'Cicadidae'}},
+    'cand44': {'order': {'Diptera'}},
+    'cand39': {'class': {'Arachnida', 'Merostomata'}},
+    'cand10': {'order': {'Hymenoptera'}},
+    'cand02': {'order': {'Coleoptera'}},
+    'cand47': {'family': {'Formicidae'}},
+    'cand31': {'order': {'Decapoda'}},
+    'cand41': {'class': {'Insecta'}},
 }
 
 CALIBRATED = {
@@ -128,6 +138,27 @@ CALIBRATED = {
                    parse=cucujiformia),
     'cand50': dict(kind='beast', dated='cand50/50RELEC_50UCE_BEAST2_50mil_10burn.tre', dated_schema='nexus',
                    dated_unit=1),
+    # calibrations transcribed from the papers or from deposited input files into trees/<id>/calibrations.tsv
+    # (#176, 3 December 2026); the dated tree is the one map_tips.py maps unless a row names its own
+    'cand21': dict(kind='paper', dated='cand21/default.timetree.tree.combined', dated_schema='nexus', dated_unit=1),
+    'cand29': dict(kind='paper', dated=None, dated_schema='nexus', dated_unit=1),
+    'cand35': dict(kind='paper', dated='cand35/75-noHap-allsites-chain1.chronogram.tre', dated_schema='newick',
+                   dated_unit=1),
+    'cand41': dict(kind='paper', dated='cand41/Phas_beast.61.all.me.reduced.tre', dated_schema='nexus', dated_unit=1),
+    'cand52': dict(kind='paper', dated='cand52/Lutzoni_fungi_timetree.nex', dated_schema='nexus', dated_unit=1),
+    # input tree of the IQ2MC/MCMCTree run AA_Sub_RF_Mixture/BSS_1, with rootBBB skew-t priors (#176)
+    'cand44': dict(kind='mcmctree', calib='cand44/mcmctree_input_AA_BSS1.nwk', unit=1,
+                   dated='cand44/FigTree_AA_BSS1.tre', dated_schema='nexus-utree', dated_unit=1),
+    'cand39': dict(kind='paper', dated='cand39/mcmc_correlated.tre', dated_schema='nexus-utree', dated_unit=100),
+    # genome-scale chronogram; tips are JGI genome codes, named through trees/cand53/tip_key.tsv (#176)
+    'cand53': dict(kind='mcmctree', calib='cand53/Genome_MolClock_mcmctree_input_tree.tree', unit=100,
+                   dated='cand53/Genome_MolClock_mcmctree_FigTree.tre', dated_schema='nexus-utree', dated_unit=100),
+    # BEAST 2 input of the UCE-50-best-CP run, from SequenceDataMatrices.zip on Dryad (#176)
+    'cand47': dict(kind='beast', dated='cand47/UCE-50-best-CP_MCC_tree.tre', dated_schema='nexus', dated_unit=1),
+    'cand02': dict(kind='paper', dated='cand02/Manticorini_time_tree.tre', dated_schema='nexus', dated_unit=1),
+    'cand10': dict(kind='paper', dated='cand10/Figtree_run1.tre', dated_schema='nexus-utree', dated_unit=100),
+    'cand31': dict(kind='paper', dated='cand31/BI_reduced90.tre', dated_schema='nexus', dated_unit=1),
+    'cand42': dict(kind='paper', dated='cand42/dating_analyses_1.tre', dated_schema='nexus-utree', dated_unit=100),
 }
 
 COLUMNS = ('calibration', 'prior', 'window_kind', 'window_low', 'window_high', 'tree_age', 'n_tips', 'side_a', 'side_b',
@@ -146,6 +177,13 @@ def mcmctree_bounds(label: str, unit: float):
         lo = float(m.group(1)) * unit if m.group(1) else None
         hi = float(m.group(2)) * unit if m.group(2) else None
         return label, lo, hi
+    m = re.match(r"\s*(ST|SN)\s*\(([^)]*)\)", label)
+    if m:
+        # skew-t ST(location, scale, shape, df) or skew-normal SN(location, scale, shape), as made by
+        # data-driven priors (rootBBB); central 95% by simulation with a fixed seed
+        args = [float(x) for x in m.group(2).split(',') if x.strip()]
+        lo, hi = skew_window(*args)
+        return f'{m.group(1)}({",".join(map(str, args))})', lo * unit, hi * unit
     m = re.match(r"\s*([BLU])\s*\(([^)]*)\)", label)
     if not m:
         return None
@@ -155,6 +193,18 @@ def mcmctree_bounds(label: str, unit: float):
     if kind == 'L':
         return f'L({",".join(map(str, args))})', args[0] * unit, None
     return f'U({",".join(map(str, args))})', None, args[0] * unit
+
+
+def skew_window(xi, omega, alpha, df=None, n=1_000_000):
+    """2.5% and 97.5% quantiles of Azzalini's skew-normal, or skew-t with df degrees of freedom."""
+    import numpy as np
+    rng = np.random.default_rng(176)
+    delta = alpha / math.sqrt(1 + alpha * alpha)
+    z = delta * np.abs(rng.standard_normal(n)) + math.sqrt(1 - delta * delta) * rng.standard_normal(n)
+    if df:
+        z = z / np.sqrt(rng.chisquare(df, n) / df)
+    lo, hi = np.percentile(xi + omega * z, [2.5, 97.5])
+    return float(lo), float(hi)
 
 
 def mcmctree_tree(path: Path):
@@ -232,8 +282,38 @@ def beast_calibrations(path: Path):
             out.append(dict(name=d.get('id'), prior='topology constraint only', low=None, high=None, taxa=taxa))
             continue
         prior, lo, hi = beast_window(dist)
-        out.append(dict(name=d.get('id'), prior=prior, low=lo, high=hi, taxa=taxa))
+        # useOriginate="true" puts the prior on the stem: the parent of the taxa's MRCA (#176)
+        stem = (d.get('useOriginate') or '').lower() == 'true'
+        out.append(dict(name=d.get('id'), prior=prior + (' on the stem (useOriginate)' if stem else ''),
+                        low=lo, high=hi, taxa=taxa, stem=stem))
     return out
+
+
+def paper_calibrations(path: Path):
+    """Rows of trees/<id>/calibrations.tsv. Columns: calibration; node (crown: the MRCA of the taxa or clade,
+    stem: its parent, root: the root of the tree, origin or unplaced: not a node of the tree); taxa (tip
+    labels, ';'); clade (a COL rank and value from mappings/<id>.tsv such as col_order=Boletales, values
+    joined by '|', '+tip=LABEL' to add a tip and '+-tip=LABEL' to leave one out); tree (a dated tree other than the default); kind; fossil;
+    prior; low and high in Ma; source."""
+    out = []
+    with open(path) as fh:
+        for r in csv.DictReader(fh, delimiter='\t'):
+            out.append(dict(name=r['calibration'], prior=r['prior'],
+                            low=float(r['low']) if r['low'] else None, high=float(r['high']) if r['high'] else None,
+                            taxa=[t for t in r['taxa'].split(';') if t], clade=r['clade'], node=r['node'],
+                            tree=r['tree'], kind=r['kind'], fossil=r['fossil']))
+    return out
+
+
+def clade_taxa(base: Path, cid: str, spec: str):
+    """Tip labels for a clade given as 'col_order=A|B+tip=X+tip=Y', from the tree's tip mapping."""
+    parts = spec.split('+')
+    rank, values = parts[0].split('=', 1)
+    values = set(values.split('|'))
+    with open(base / 'mappings' / f'{cid}.tsv') as fh:
+        taxa = [r['tip'] for r in csv.DictReader(fh, delimiter='\t') if r.get(rank) in values]
+    drop = {p.split('=', 1)[1] for p in parts[1:] if p.startswith('-tip=')}
+    return [t for t in taxa if t not in drop] + [p.split('=', 1)[1] for p in parts[1:] if p.startswith('tip=')]
 
 
 # --- trees --------------------------------------------------------------------------------------------
@@ -321,11 +401,14 @@ def main():
     cache = JsonCache(sys.argv[2])
     xml_dir = Path(sys.argv[3])
     map_tips.TREES_DIR = base / 'trees'
+    only = set(sys.argv[sys.argv.index('--only') + 1].split(',')) if '--only' in sys.argv else None
     tt = TimeTree(cache)
     out = base / 'calibrations'
     out.mkdir(exist_ok=True)
     summary = []
     for cid, spec in CALIBRATED.items():
+        if only and cid not in only:
+            continue
         tspec = map_tips.TREES.get(cid, {})
         parse = spec.get('parse') or tspec['parse']
         kingdom = spec.get('kingdom') or tspec['kingdom']
@@ -340,11 +423,15 @@ def main():
                     key = {r['input_tree_tip']: r['dated_tree_tip'] for r in csv.DictReader(fh, delimiter='\t')}
                 for cal in cals:
                     cal['taxa'] = [key.get(t, t) for t in cal['taxa']]
+        elif spec['kind'] == 'paper':
+            cals = paper_calibrations(base / 'trees' / cid / 'calibrations.tsv')
+            topo = None
         else:
             cals = beast_calibrations(xml_dir / f'{cid}.xml')
             topo = None
         dated = load(base / 'trees' / spec['dated'], spec['dated_schema']) if spec.get('dated') else None
         reference = dated or topo
+        trees = {}
         rows = []
         for cal in cals:
             row = dict.fromkeys(COLUMNS, '')
@@ -354,7 +441,37 @@ def main():
                        window_kind=('two-sided' if cal['low'] is not None and cal['high'] is not None else
                                     'minimum' if cal['low'] is not None else
                                     'maximum' if cal['high'] is not None else 'none'))
-            node, present = mrca(reference, cal['taxa'])
+            if spec['kind'] == 'paper':
+                if cal['fossil']:
+                    row['note'] = f'{cal["kind"]}: {cal["fossil"]}'
+                if cal['node'] in ('origin', 'unplaced'):
+                    row['note'] = '; '.join(filter(None, [row['note'], 'origin prior, not a node of the dated tree'
+                                                          if cal['node'] == 'origin' else 'node not identified']))
+                    rows.append(row)
+                    continue
+                if cal['tree']:
+                    if cal['tree'] not in trees:
+                        trees[cal['tree']] = load(base / 'trees' / cal['tree'], spec['dated_schema'])
+                    dated = trees[cal['tree']]
+                taxa = cal['taxa'] + (clade_taxa(base, cid, cal['clade']) if cal['clade'] else [])
+                if cal['node'] == 'root':
+                    node, present = dated.seed_node, [lf.taxon.label for lf in dated.leaf_node_iter()]
+                elif len(taxa) == 1:
+                    leaf = dated.find_node_with_taxon_label(taxa[0])
+                    node, present = (leaf, taxa) if leaf is not None else (None, [])
+                    if node is not None and cal['node'] == 'stem':
+                        node = node.parent_node
+                else:
+                    node, present = mrca(dated, taxa)
+                    if node is not None and cal['node'] == 'stem':
+                        node = node.parent_node
+                    missing = sorted(set(taxa) - set(present))
+                    if missing:
+                        row['note'] = '; '.join(filter(None, [row['note'], f'not in the tree: {";".join(missing)[:80]}']))
+            else:
+                node, present = mrca(reference, cal['taxa'])
+                if node is not None and cal.get('stem'):
+                    node = node.parent_node
             row['n_tips'] = len(present)
             if node is None:
                 row['note'] = 'calibration taxa not found in the reference tree'
@@ -364,7 +481,7 @@ def main():
                 row['tree_age'] = f'{node.age * spec["dated_unit"]:.2f}'
             kids = node.child_nodes()
             if len(kids) < 2:
-                row['note'] = 'calibrated node has a single child'
+                row['note'] = '; '.join(filter(None, [row['note'], 'calibrated node has a single child']))
                 rows.append(row)
                 continue
             a = [lf.taxon.label for lf in kids[0].leaf_iter()]
@@ -372,14 +489,14 @@ def main():
             rank, ia, ib, la, lb = query_sides(a, b, parse, resolver, kingdom, context)
             row.update(side_a=la, side_b=lb, query_rank=rank)
             if not ia or not ib:
-                row['note'] = 'no NCBI ids for one side of the node'
+                row['note'] = '; '.join(filter(None, [row['note'], 'no NCBI ids for one side of the node']))
                 rows.append(row)
                 continue
             age = tt.split_age([ia, ib])
             ev = tt.evidence(ia + ib)
             cache.save()
             if age is None:
-                row['note'] = 'TimeTree has no age for this split'
+                row['note'] = '; '.join(filter(None, [row['note'], 'TimeTree has no age for this split']))
                 rows.append(row)
                 continue
             row.update(tt_age=f'{age:.2f}', tt_ci_low=ev.get('ci_low', ''), tt_ci_high=ev.get('ci_high', ''),
@@ -405,6 +522,10 @@ def main():
                             rejected_names=';'.join(sorted(set(resolver.rejected)))[:300]))
         print(f'{cid}: {len(rows)} calibrations, {len(dated_cals)} with a TimeTree age, '
               f'{summary[-1]["tt_in_window"]} inside the window, {summary[-1]["tt_outside"]} outside', flush=True)
+    if only and (out / 'summary.tsv').exists():
+        with open(out / 'summary.tsv') as fh:
+            kept = [r for r in csv.DictReader(fh, delimiter='\t') if r['id'] not in only]
+        summary = sorted(kept + summary, key=lambda r: r['id'])
     with open(out / 'summary.tsv', 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=list(summary[0]), delimiter='\t', lineterminator='\n')
         w.writeheader()

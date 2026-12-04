@@ -130,6 +130,14 @@ A tree found later is assigned by the rules above and added here, in a commit of
 
 cand34 (*Orthetrum*, Libellulidae) is dropped from the calibration set. Its deposit, downloaded on 2 December 2026 before any score existed, shows that it was calibrated only with node ages taken from cand33 (Newton et al. 2026), a tree in the test set. Calibrating on it would carry a test tree's ages into the thresholds. It fails the calibration criterion of #24 (secondary calibrations only) and is tier C.
 
+### Change, 3 December 2026: cand45 dropped
+
+cand45 (Sphingidae, Couch et al. 2026) is dropped from the calibration set (#176). The README of its Dryad deposit describes the calibrated input tree as holding "secondary calibrations", so the tree fails the calibration criterion of #24 (secondary calibrations only) and is tier C. The deposited input tree also cannot be the one that was run: it repeats five windows, one of them the root window (76.05 to 102.5 Ma) on an internal node the dated tree puts at 41 Ma. No score of cand45 existed. Lepidoptera has no tree in hand in either set after this; cand11 remains its test tree.
+
+### Change, 4 December 2026: cand38 dropped
+
+cand38 (Echinoidea, Mongiardino Koch et al. 2025) is dropped from the test set (#176). Its total-evidence matrix includes five Sanger loci, COI among them (Figure 1 and Methods of the article), so the tree fails the criterion of no test marker in the dated matrix and is tier C. No score of cand38 existed. It was the only sea urchin tree; Echinoidea has no tree in either set after this.
+
 ## What scoring must report apart (for #132)
 
 Declared here so that #132 cannot choose after the fact:

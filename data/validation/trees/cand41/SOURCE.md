@@ -22,3 +22,7 @@ Ages in Ma (BEAST); root 211.2 Ma.
 - 61 tips: 38 Phasmatodea and polyneopteran outgroups. Prune the outgroups before scoring.
 - Calibrations to be read from the paper and the archive README.
 - Selected in the repository scan of 1 December 2026; see `candidates.tsv` for tier, data and calibrations.
+
+## Calibrations
+
+`calibrations.tsv` is read from the deposited BEAST 1 input file `Phas_beast.61.xml` (Supplementary Archive 2, from the Zenodo copy of the Dryad deposit, record 4008604, 3 December 2026), not from the article: two calibrations sit on other nodes than Table 1 of the article says (*Echinosomicus* on crown Phasmatodea rather than Euphasmatodea, *Eophyllium* on *Bacillus* + *Phyllium*). Windows are the central 95% of the exponential priors. The comparison with TimeTree is in `../../calibrations/cand41.tsv`.

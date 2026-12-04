@@ -1,0 +1,8 @@
+calibration	prior	window_kind	window_low	window_high	tree_age	n_tips	side_a	side_b	query_rank	tt_age	tt_ci_low	tt_ci_high	tt_studies	tt_estimates	tt_in_window	tree_minus_tt	note
+Carebara.prior	LogNormal(M=2.77, S=0.51, offset=36.0) on the stem (useOriginate)	two-sided	41.87	79.36	56.04	6	Carebara	Diplomorium	genus	93.20			1	1	no	-37.16	
+Cataulacus.prior	LogNormal(M=3.0, S=0.59, offset=20.0) on the stem (useOriginate)	two-sided	26.32	83.84	58.14	4	Atopomyrmex	Cataulacus	genus	57.06	40.2080	73.9096	3	3	yes	1.08	
+Nesomyrmex.prior	LogNormal(M=3.2, S=0.52, offset=15.0) on the stem (useOriginate)	two-sided	23.85	82.98	40.87	2	Nesomyrmex	Nesomyrmex	species	45.04	33.7746	56.3076	2	2	yes	-4.17	
+Orthocrema.prior	LogNormal(M=2.55, S=0.27, offset=15.0)	two-sided	22.54	36.74	23.56	6	Crematogaster	Crematogaster	species	22.73	19.0337	26.4352	2	2	yes	0.83	
+Pristomyrmex.prior	LogNormal(M=2.3, S=0.7, offset=42.0) on the stem (useOriginate)	two-sided	44.53	81.33	52.11	3	Pristomyrmex	Perissomyrmex	genus								TimeTree has no age for this split
+Temnothorax.prior	LogNormal(M=2.77, S=0.51, offset=36.0) on the stem (useOriginate)	two-sided	41.87	79.36	47.85	4	Formicoxenus;Harpagoxenus;Leptothorax	Temnothorax	genus	47.13	42.7963	51.4622	6	6	yes	0.72	
+Tetramorium.prior	LogNormal(M=2.77, S=0.51, offset=36.0) on the stem (useOriginate)	two-sided	41.87	79.36	55.78	12	Calyptomyrmex	Strongylognathus;Tetramorium	genus	49.79			2	2	yes	5.99	
