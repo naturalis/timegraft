@@ -47,7 +47,7 @@ The dated tree is written to `results/toy/timegraft.tre`. To run on your own dat
 
 ## Documentation
 
-- **Technical** - [Installation](docs/technical/installation.md) · [Configuration](docs/technical/configuration.md) · [Constants](docs/technical/constants.md) · [Running and outputs](docs/technical/running.md) · [Development](docs/technical/development.md) · [Roadmap](docs/technical/roadmap.md)
+- **Technical** - [Installation](docs/technical/installation.md) · [Configuration](docs/technical/configuration.md) · [Constants](docs/technical/constants.md) · [Licences](docs/technical/licences.md) · [Running and outputs](docs/technical/running.md) · [Development](docs/technical/development.md) · [Roadmap](docs/technical/roadmap.md)
 - **Scientific** - [Background](docs/science/background.md) · [Prior art](docs/science/prior-art.md) · [How it works](docs/science/how-it-works.md) · [Assumptions and limitations](docs/science/limitations.md) · [First results](docs/science/results/2026-11-iberia.md) · [Benchmark](data/iberia/consistency/benchmark/REPORT.md)
 - **Manuscript** - [Draft preprint](docs/manuscript/manuscript.md)
 
@@ -57,6 +57,6 @@ A preprint is in preparation ([draft](docs/manuscript/manuscript.md)). Until the
 
 ## Licence
 
-Code: [Apache-2.0](LICENSE). Trees and tables produced by timegraft: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+Code: [Apache-2.0](LICENSE). Trees and tables produced by timegraft: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) for timegraft's own contributions. They build on sources with their own terms: UNITE and the Catalogue of Life (CC BY 4.0, attribution required), the Open Tree of Life (CC0), BOLD, and TimeTree, whose terms do not allow its data or their transformations to be redistributed without permission. The TimeTree answers cached in this repository, and the node ages derived from them, are published while TimeTree's permission is requested ([#140](https://github.com/naturalis/timegraft/issues/140)). Details, and the fallback if permission does not come: [licences and rights](docs/technical/licences.md).
 
 Developed at the [Naturalis Biodiversity Center](https://www.naturalis.nl). The design includes lessons learned from [bactria](https://github.com/naturalis/barcode-constrained-phylogeny), [evospaice](https://github.com/naturalis/evospaice), and [MDDB-phylogeny](https://github.com/naturalis/MDDB-phylogeny).

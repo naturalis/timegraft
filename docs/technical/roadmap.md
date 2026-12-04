@@ -97,7 +97,7 @@ What could change the plan comes first: whether independent test trees exist, wh
 | [#137](https://github.com/naturalis/timegraft/issues/137) | E0.4 Constants register: every threshold, its value and its origin |
 | [#138](https://github.com/naturalis/timegraft/issues/138) | E0.5 Manuscript: methods and numbers of the current pipeline |
 | [#139](https://github.com/naturalis/timegraft/issues/139) | E0.6 Case-study plan: CBMA and eDentity, input format, design, selection criteria ([plan](../science/case-studies.md); replaces [#23](https://github.com/naturalis/timegraft/issues/23)) |
-| [#140](https://github.com/naturalis/timegraft/issues/140) | E0.7 Rights and licences for released trees; decision by 31 January 2027 |
+| [#140](https://github.com/naturalis/timegraft/issues/140) | E0.7 Rights and licences for released trees; decision by 31 January 2027 ([licences and rights](licences.md)) |
 | [#141](https://github.com/naturalis/timegraft/issues/141) | E0.8 Gate 0 |
 
 ## Part 1: tree sets, not a point estimate ([#129](https://github.com/naturalis/timegraft/issues/129))
