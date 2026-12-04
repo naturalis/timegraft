@@ -31,7 +31,7 @@ Each section below is **the record of its own stage**: it was measured on the pi
 | `concordance/` (#49) | the screening (#55, #85) and the lineage check flagging on its own (#71) |
 | `reanchor/` (#50), `anchoring/` (#51) | re-anchoring within the target family (#70), with the genus's own species (#69) found by name (#101) |
 | `agefit/` (#52), `requery/` (#53) | the re-anchoring changes; re-query only as a diagnostic (#86); TimeTree's adjusted times, and the node check recorded but not applied (#108) |
-| `crowns/` (#54) | the species sent to TimeTree (#69, #101) and the barcode cap on midpoint crowns (#79) |
+| `crowns/` (#54) | the species sent to TimeTree (#69, #101), the barcode cap on midpoint crowns (#79) and the finite saturation factor (#136) |
 | `screening/` (#55) | the cheaper second search (#85); rate outliers set aside in the genus stage (#73) |
 | `benchmark/` (#56) | each later gate run (`results_73/` to `results_108/`), the latest being `results_108/gate/` |
 | `rooting/` (#75), `options/` (#73) | the defaults chosen in #73, and #79, #101 and #108 |
@@ -381,3 +381,45 @@ Which part of the layer makes the backbone ages robust ([#80](https://github.com
 - **No effect:** the crown queries of #54 (identical backbones), and the COL identifiers of #48, which are as robust as OTT's or slightly less (5c 1.255 against 1.238).
 
 So the fit, no better than precedence on held-out ages (4a), is the main source of the layer's robustness, and stays.
+
+## Saturation cap (#136)
+
+The saturation factor of the plausibility test (#54) and the barcode cap (#79) was infinite from a mean root-to-tip distance of 0.15 (the plateau) on, so neither check applied to the oldest, most divergent genera ([#136](https://github.com/naturalis/timegraft/issues/136)). It now stays at its value at `saturation_cap` (0.9) of the plateau from there on: -ln(0.1)/0.9 = 2.56, so a crown may be at most 25.6 times the barcode age. Measured on the reference run (`../iberia-reference.tar.gz`), current.
+
+`saturation/compare.py` recomputes the crown age decision of all 1,039 genus subtrees from their provenance (root-to-tip, rate, stem age, TimeTree crown, units and species), which is all the decision depends on; with the infinite factor it reproduces the run for every genus. It then compares candidate forms against the run:
+
+```bash
+mkdir -p results/iberia && tar xzf data/iberia/iberia-reference.tar.gz -C results/iberia
+PYTHONPATH=src python data/iberia/consistency/saturation/compare.py results/iberia data/iberia/consistency/saturation
+```
+
+| Form | Factor beyond the plateau | Crown age or source changes | Upper bound changes |
+| --- | --- | --- | --- |
+| cap at 0.8 of the plateau | 2.01 | 0 | 41 |
+| **cap at 0.9 (adopted)** | 2.56 | 0 | 11 |
+| cap at 0.95 | 3.15 | 0 | 2 |
+| cap at 0.99 | 4.65 | 0 | 0 |
+| smooth ceiling, f M / (f + M - 1), M = 2.56 | 2.56 | 15 | 322 |
+| smooth ceiling, M = 4.65 | 4.65 | 14 | 283 |
+
+(`saturation/forms.tsv`.) A cap leaves the factor below it as it was; a smooth ceiling lowers it at every distance and changes 14 or 15 crowns of genera far from the plateau (*Marthasterias*, *Aaptos*, *Sipunculus* and others), which is not what the issue is about. Among the caps no crown changes at all. For each genus at or above 0.9 of the plateau, `compare.py` also finds the largest constant saturation factor at which its crown age or source would change, by running the full decision at factors from 30 down to 0.05; this follows the branch that actually chooses the crown, including whether the barcode cap applies at all. No crown changes at any factor of 1 or more, and the factor is never below 1. The largest such threshold is 0.65 (*Polygordius*, a midpoint of 78.6 Ma already below its barcode bound; at 0.65 the bound reaches the midpoint), the median 0.35. For these genera the crown age therefore does not depend on the saturation factor at all: only an allowance below about 6.5 times the barcode age, that is a smaller `rate_factor`, would move one. Three genera change at no factor: *Gammarus* and *Niphargus* take their crown from the literature table, and the units of *Stephanocyathus* lump species, so the barcode cap does not apply, while its TimeTree crown is too young to be used. A TimeTree verdict can flip without moving the crown: *Proasellus*'s TimeTree crown (190 Ma, 15.6 times its barcode age) becomes implausible below a factor of 1.56, but it is above the stem cap and was never the bound, so its crown stays the midpoint against the stem. The cap at 0.9 is the issue's proposal: over the last tenth of the curve the factor is set more by the plateau chosen than by the data (2.56 at 0.9 of it, 4.65 at 0.99, 6.9 at 0.999), and a genus beyond the plateau shows that the plateau is not its own. It remains a convention: [#83](https://github.com/naturalis/timegraft/issues/83) is to derive the cap from a per-class plateau and its uncertainty (for example, holding the factor flat from the lower confidence limit of the plateau), or record why 0.9 stays.
+
+`saturation/genera.tsv` lists the 101 genera at or above 0.9 of the plateau (41 at or above it; 6 of those have a TimeTree crown: those of *Ephydatia*, *Siphonaria*, *Joeropsis* and *Cepaea* stay plausible, that of *Stephanocyathus* stays too young to be used, and *Gammarus* takes its crown from the literature table), with the allowance before and after, the crown age and its source before and after (all equal), the upper bound before and after, the decision in words, the largest constant factor at which its crown would change, and the crown it would then get. The upper bound changes in 11 genera, which narrows `faith_pd_crown_max` for them:
+
+| Genus | Root-to-tip | Stem (Ma) | Barcode age (Ma) | Crown (Ma, unchanged) | Upper bound before | After |
+| --- | --- | --- | --- | --- | --- | --- |
+| *Scalibregma* | 0.1668 | 491.29 | 14.51 | 80.09 | 442.16 (stem) | 371.14 (barcodes) |
+| *Odostomia* | 0.1644 | 466.35 | 14.30 | 77.47 | 419.72 (stem) | 365.82 (barcodes) |
+| *Omalogyra* | 0.1529 | 466.35 | 13.29 | 74.70 | 419.72 (stem) | 340.14 (barcodes) |
+| *Pelagia* | 0.1508 | 385.19 | 13.12 | 67.43 | 346.68 (stem) | 335.54 (barcodes) |
+| *Ophelina* | 0.1487 | 399.13 | 12.93 | 68.16 | 359.22 (stem) | 330.90 (barcodes) |
+| *Thracia* | 0.1465 | 363.14 | 12.74 | 64.52 | 326.83 (stem) | 325.90 (barcodes) |
+| *Poecilochaetus* | 0.1457 | 568.23 | 12.67 | 80.50 | 463.46 (barcodes) | 324.15 (barcodes) |
+| *Rissoella* | 0.1417 | 466.35 | 12.32 | 71.91 | 377.50 (barcodes) | 315.24 (barcodes) |
+| *Polycirrus* | 0.1390 | 568.23 | 12.09 | 78.63 | 341.29 (barcodes) | 309.33 (barcodes) |
+| *Polygordius* | 0.1390 | 568.23 | 12.09 | 78.62 | 340.72 (barcodes) | 309.22 (barcodes) |
+| *Onchidella* | 0.1352 | 466.35 | 11.76 | 70.25 | 302.14 (barcodes) | 300.80 (barcodes) |
+
+The first six are at or beyond the plateau and were bounded by the stem only; the other five were already bounded by the barcodes, with a factor between 2.56 and 2.68 that the cap lowers slightly.
+
+Not covered: the crown ages over a genus's other plausible roots (`crown_age_min`, `crown_age_max`), which need the genus trees and were not recomputed. They use the same decision, and given the margin above (no crown changes at any saturation factor of 1 or more), are unlikely to change. The issue expects the share of genera at the plateau to be larger at whole-database scale, where insect genera are older and faster-evolving; the plateau per class is [#83](https://github.com/naturalis/timegraft/issues/83).

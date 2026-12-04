@@ -18,15 +18,52 @@ ON = {"enabled": True, "rate_factor": 10, "saturation": 0.15}
 def test_saturation_factor():
     assert saturation_factor(0.0, 0.15) == 1.0
     assert saturation_factor(0.0133, 0.15) == pytest.approx(1.047, abs=1e-3)  # saturation hides almost nothing
-    assert saturation_factor(0.137, 0.15) == pytest.approx(2.678, abs=1e-3)
-    assert saturation_factor(0.15, 0.15) == math.inf
-    # grows with distance
-    assert saturation_factor(0.05, 0.15) < saturation_factor(0.1, 0.15) < saturation_factor(0.14, 0.15)
+    assert saturation_factor(0.13, 0.15) == pytest.approx(2.325, abs=1e-3)
+    # grows with distance, up to the cap
+    assert saturation_factor(0.05, 0.15) < saturation_factor(0.1, 0.15) < saturation_factor(0.13, 0.15)
+
+
+def test_saturation_factor_is_finite_at_and_above_the_plateau():
+    # #136: from 0.9 of the plateau on, the factor stays at -ln(0.1) / 0.9
+    at_cap = -math.log(0.1) / 0.9
+    assert at_cap == pytest.approx(2.558, abs=1e-3)
+    for d in (0.135, 0.137, 0.1499, 0.15, 0.16, 0.3, 10.0):
+        assert math.isfinite(saturation_factor(d, 0.15))
+        assert saturation_factor(d, 0.15) == pytest.approx(at_cap)
+    # continuous at the cap, and below it as before
+    assert saturation_factor(0.135 - 1e-9, 0.15) == pytest.approx(at_cap)
+    assert saturation_factor(0.137, 0.15, cap=0.95) == pytest.approx(2.678, abs=1e-3)
+    assert saturation_factor(0.2, 0.15, cap=0.99) == pytest.approx(-math.log(0.01) / 0.99)
+    for bad in (0, 1, 1.5):
+        with pytest.raises(ValueError):
+            saturation_factor(0.1, 0.15, cap=bad)
+
+
+def test_too_old_check_and_barcode_cap_work_beyond_the_plateau():
+    # a genus beyond the plateau (d 0.2, barcode age 17.4 Ma at 0.0115): before #136 any TimeTree crown passed
+    rate, d = 0.0115, 0.2
+    kw = dict(method="rate", rate=rate, estimate="timetree_midpoint")
+    old = crown_age("G", 2000.0, _tree(d), {}, plausibility=ON, suggested={"G": 1000.0}, **kw)
+    assert old.plausibility == "implausible" and old.source == "midpoint_timetree_demoted"
+    assert old.ratio_allowed == pytest.approx(10 * -math.log(0.1) / 0.9) and old.saturation_capped
+    assert "saturation factor at its cap" in crown_decision(old, "sampled")
+    ok = crown_age("G", 2000.0, _tree(d), {}, plausibility=ON, suggested={"G": 300.0}, **kw)
+    assert ok.plausibility == "plausible" and ok.source == "timetree"
+    # with only the stem above it, the barcodes bound the crown too
+    capped = crown_age("G", 2000.0, _tree(d), {}, plausibility={**ON, "barcode_cap": True}, **kw)
+    assert capped.upper_source == "barcodes" and math.isfinite(capped.upper)
+    assert capped.upper == pytest.approx(d / rate * 10 * -math.log(0.1) / 0.9)
+    assert capped.saturation_capped and "below the barcode cap" in crown_decision(capped)
+    # the midpoint against the stem (177 Ma) is within it; it is not moved
+    assert capped.source == "midpoint" and capped.age == pytest.approx(math.sqrt(d / rate * 1800.0))
+    # below the cap nothing is flagged
+    young = crown_age("G", 2000.0, _tree(0.05), {}, plausibility=ON, suggested={"G": 10.0}, **kw)
+    assert not young.saturation_capped and "saturation" not in crown_decision(young)
 
 
 @pytest.mark.parametrize("tt, barcode, d, verdict", [
     (69.05, 1.16, 0.0133, "implausible"),   # Ruditapes in the analysis: 59 times the barcode age at 1.3%
-    (443.7, 11.93, 0.137, "implausible"),   # Haliclona: 37 times, saturation allows about 27
+    (443.7, 11.93, 0.137, "implausible"),   # Haliclona: 37 times, saturation allows about 26 (capped, #136)
     (193.1, 8.12, 0.0934, "implausible"),   # Hydra
     (20.0, 5.0, 0.05, "plausible"),         # a typical genus: four times the barcode minimum
     (60.0, 5.0, 0.14, "plausible"),         # near saturation, much older crowns are possible

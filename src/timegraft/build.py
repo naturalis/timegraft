@@ -288,7 +288,19 @@ _OPEN = {"sp", "spp", "cf", "aff", "nr", "gr", "complex", "indet"}
 
 
 def crown_decision(crown, basis: str = "") -> str:
-    """How the crown age was decided, in words, for the provenance table (#54)."""
+    """How the crown age was decided, in words, for the provenance table (#54).
+
+    Where the saturation factor of the plausibility test or the barcode cap
+    was at its cap (#136), that is added: the genus is at or near the
+    saturation plateau, and the allowance is the finite one of the cap.
+    """
+    text = _crown_decision(crown, basis)
+    if getattr(crown, "saturation_capped", False):
+        text += "; saturation factor at its cap"
+    return text
+
+
+def _crown_decision(crown, basis: str = "") -> str:
     tt = f"timetree[{basis}]" if basis else "timetree"
     upper = {"timetree": tt, "stem": "stem cap", "table": "table max",
              "barcodes": "barcode cap"}.get(crown.upper_source, crown.upper_source)

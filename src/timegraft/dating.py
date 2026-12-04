@@ -51,6 +51,8 @@ class CrownAge:
     plausibility: str = ""
     timetree_ratio: float | None = None
     ratio_allowed: float | None = None
+    # the saturation factor of the test or the barcode cap was at its cap (#136): the genus is at or near the plateau
+    saturation_capped: bool = False
 
 
 def mean_root_to_tip(tree: dendropy.Tree) -> float:
@@ -74,30 +76,50 @@ def _table_entry(value) -> dict[str, float | None]:
     return {"age": float(value), "min": None, "max": None}
 
 
-def saturation_factor(distance: float, plateau: float) -> float:
+def saturation_factor(distance: float, plateau: float, cap: float = 0.9) -> float:
     """How much larger the true distance can be than ``distance`` if distances saturate at ``plateau``.
 
     With saturation as d = plateau * (1 - exp(-D / plateau)), the true
     distance is D = -plateau * ln(1 - d / plateau); the factor is D / d. It
     is near 1 for small distances, where saturation cannot hide age, and
-    unbounded as the distance nears the plateau.
+    grows without bound as the distance nears the plateau.
+
+    The factor is kept finite (#136): from ``cap`` times the plateau on, it
+    stays at its value there, -ln(1 - cap) / cap (2.56 for 0.9). A genus at
+    or beyond the plateau shows that the plateau, fitted to the Iberian
+    genera, is not its own; it is treated as if it were at ``cap`` of its own
+    plateau. Without the cap the factor was infinite from the plateau on,
+    which switched off the "too old" half of the plausibility test and the
+    barcode cap (#79) for exactly the oldest, most divergent genera.
+
+    0.9 is a convention, not an estimate: on the Iberian reference run caps
+    from 0.8 to 0.99 change no crown age. #83 is to derive it from a
+    per-class plateau and its uncertainty, or record why 0.9 stays.
     """
+    if not 0 < cap < 1:
+        raise ValueError(f"the saturation cap is a fraction of the plateau between 0 and 1, not {cap!r}")
     if distance <= 0:
         return 1.0
-    if distance >= plateau:
-        return math.inf
+    distance = min(distance, cap * plateau)
     return -plateau * math.log(1 - distance / plateau) / distance
 
 
+def saturation_capped(distance: float, plateau: float, cap: float = 0.9) -> bool:
+    """Whether :func:`saturation_factor` is at its cap for this distance (#136)."""
+    return distance >= cap * plateau
+
+
 def timetree_plausibility(timetree_age: float, barcode_age: float, distance: float, rate_factor: float = 10.0,
-                          plateau: float = 0.15, young_factor: float = 3.0) -> tuple[str, float, float]:
+                          plateau: float = 0.15, young_factor: float = 3.0,
+                          cap: float = 0.9) -> tuple[str, float, float]:
     """Can the barcodes be this young if the crown is as old as TimeTree says? (#54)
 
     The age from the barcodes (mean root-to-tip distance over the rate) is a
     minimum, too young for two reasons: the genus may evolve more slowly than
     the rate (up to ``rate_factor`` times; COI rates differ by about an
     order of magnitude between sponges or anthozoans and insects), and
-    distances saturate (``saturation_factor``). A TimeTree crown older than
+    distances saturate (``saturation_factor``, finite from ``cap`` of the
+    plateau on; #136). A TimeTree crown older than
     both together allow is ``implausible``. The other way round, the barcode
     age can only be too old if the genus evolves faster than the rate; a
     TimeTree crown more than ``young_factor`` times younger than the barcode
@@ -106,7 +128,7 @@ def timetree_plausibility(timetree_age: float, barcode_age: float, distance: flo
     (``plausible`` otherwise), the ratio and the largest ratio allowed.
     """
     ratio = timetree_age / barcode_age if barcode_age > 0 else math.inf
-    allowed = rate_factor * saturation_factor(distance, plateau)
+    allowed = rate_factor * saturation_factor(distance, plateau, cap)
     if ratio > allowed:
         return "implausible", ratio, allowed
     if young_factor and ratio < 1 / young_factor:
@@ -179,7 +201,9 @@ def crown_age(
     (``plausibility.barcode_cap``, method ``rate``; #79): the upper bound is
     then the smaller of ``cap_fraction`` of the stem age and the barcode age
     times ``rate_factor`` and the saturation factor (``upper_source``
-    ``barcodes``). The midpoint is still that of the barcode age and the stem
+    ``barcodes``). The saturation factor is finite (``saturation_cap``,
+    0.9 of the plateau; #136), so both checks also apply to genera at or
+    beyond the plateau; ``saturation_capped`` records where it was at its cap. The midpoint is still that of the barcode age and the stem
     bound, moved down to the barcode bound only where it lies above it
     (``midpoint_barcode_max``): the barcode bound is a worst case, and
     midpoints centred on it came out too young against TimeTree. The crown dated is that of the sampled units, so a genus
@@ -218,12 +242,17 @@ def crown_age(
 
     test = {}
     plausibility = dict(plausibility or {})
+    plateau = float(plausibility.get("saturation", 0.15))
+    sat_cap = float(plausibility.get("saturation_cap", 0.9))
+    distance = mean_root_to_tip(tree)
     if method == "rate" and tt is not None and plausibility.get("enabled", True) and plausibility:
-        verdict, ratio, allowed = timetree_plausibility(tt, own, mean_root_to_tip(tree),
+        verdict, ratio, allowed = timetree_plausibility(tt, own, distance,
                                                         float(plausibility.get("rate_factor", 10.0)),
-                                                        float(plausibility.get("saturation", 0.15)),
-                                                        float(plausibility.get("young_factor", 3.0)))
-        test = dict(plausibility=verdict, timetree_ratio=ratio, ratio_allowed=allowed)
+                                                        plateau,
+                                                        float(plausibility.get("young_factor", 3.0)),
+                                                        sat_cap)
+        test = dict(plausibility=verdict, timetree_ratio=ratio, ratio_allowed=allowed,
+                    saturation_capped=saturation_capped(distance, plateau, sat_cap))
     # a TimeTree crown far younger than the barcodes is no bound at all: its species did not span the crown
     tt_bound = None if test.get("plausibility") == "implausible_young" else tt
 
@@ -246,8 +275,8 @@ def crown_age(
     if (upper_source == "stem" and not tabled and method == "rate" and plausibility
             and plausibility.get("enabled", True)
             and plausibility.get("barcode_cap", False) and not lumped and own > 0):
-        allowed = float(plausibility.get("rate_factor", 10.0)) * saturation_factor(
-            mean_root_to_tip(tree), float(plausibility.get("saturation", 0.15)))
+        allowed = float(plausibility.get("rate_factor", 10.0)) * saturation_factor(distance, plateau, sat_cap)
+        test["saturation_capped"] = test.get("saturation_capped", False) or saturation_capped(distance, plateau, sat_cap)
         if own * allowed < upper:
             upper, upper_source = own * allowed, "barcodes"
     suffix = {"stem": "capped", "timetree": "timetree_max", "table": "table_max", "barcodes": "barcode_max"}[upper_source]
