@@ -94,3 +94,4 @@ cand41	dryad	10.5061/dryad.65492qt	Supplementary_Archive_2.zip	CC0-1.0	committed
 cand29	zenodo	19323803	scripts.zip	MIT	downloaded, not committed	BEAST 2 inputs: fossil tip ages and priors, transcribed to trees/cand29/calibrations.tsv (#176)
 cand41	zenodo	4008604	Supplementary_Archive_2.zip	CC0-1.0	downloaded, not committed	Zenodo copy of the Dryad deposit; Phas_beast.61.xml read for trees/cand41/calibrations.tsv (#176)
 cand42	dryad	10.5061/dryad.hqbzkh1zd	Supplement.pdf	CC0-1.0	downloaded, not committed	calibration fossils, transcribed to trees/cand42/calibrations.tsv (#176)
+cand47	dryad	10.5061/dryad.121b453	SequenceDataMatrices.zip	CC0-1.0	downloaded, not committed	BEAST 2 inputs; Crematogastrini_BEAST2_50best-CP_37part.xml (sha256 d1988a712650a0e2aba32151b00636e7f4d4f0974a6538eefb6807ff5f5f7c5d) read by calibration_overlap.py (#176)

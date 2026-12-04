@@ -99,6 +99,7 @@ LINEAGE_CHECK = {
     'cand39': {'class': {'Arachnida', 'Merostomata'}},
     'cand10': {'order': {'Hymenoptera'}},
     'cand02': {'order': {'Coleoptera'}},
+    'cand47': {'family': {'Formicidae'}},
     'cand31': {'order': {'Decapoda'}},
     'cand41': {'class': {'Insecta'}},
 }
@@ -152,6 +153,8 @@ CALIBRATED = {
     # genome-scale chronogram; tips are JGI genome codes, named through trees/cand53/tip_key.tsv (#176)
     'cand53': dict(kind='mcmctree', calib='cand53/Genome_MolClock_mcmctree_input_tree.tree', unit=100,
                    dated='cand53/Genome_MolClock_mcmctree_FigTree.tre', dated_schema='nexus-utree', dated_unit=100),
+    # BEAST 2 input of the UCE-50-best-CP run, from SequenceDataMatrices.zip on Dryad (#176)
+    'cand47': dict(kind='beast', dated='cand47/UCE-50-best-CP_MCC_tree.tre', dated_schema='nexus', dated_unit=1),
     'cand02': dict(kind='paper', dated='cand02/Manticorini_time_tree.tre', dated_schema='nexus', dated_unit=1),
     'cand10': dict(kind='paper', dated='cand10/Figtree_run1.tre', dated_schema='nexus-utree', dated_unit=100),
     'cand31': dict(kind='paper', dated='cand31/BI_reduced90.tre', dated_schema='nexus', dated_unit=1),
@@ -279,7 +282,10 @@ def beast_calibrations(path: Path):
             out.append(dict(name=d.get('id'), prior='topology constraint only', low=None, high=None, taxa=taxa))
             continue
         prior, lo, hi = beast_window(dist)
-        out.append(dict(name=d.get('id'), prior=prior, low=lo, high=hi, taxa=taxa))
+        # useOriginate="true" puts the prior on the stem: the parent of the taxa's MRCA (#176)
+        stem = (d.get('useOriginate') or '').lower() == 'true'
+        out.append(dict(name=d.get('id'), prior=prior + (' on the stem (useOriginate)' if stem else ''),
+                        low=lo, high=hi, taxa=taxa, stem=stem))
     return out
 
 
@@ -464,6 +470,8 @@ def main():
                         row['note'] = '; '.join(filter(None, [row['note'], f'not in the tree: {";".join(missing)[:80]}']))
             else:
                 node, present = mrca(reference, cal['taxa'])
+                if node is not None and cal.get('stem'):
+                    node = node.parent_node
             row['n_tips'] = len(present)
             if node is None:
                 row['note'] = 'calibration taxa not found in the reference tree'
