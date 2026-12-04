@@ -10,6 +10,7 @@ The documentation has three parts.
 | [Configuration](technical/configuration.md) | The configuration file: inputs, marker plug-ins, every setting |
 | [Running and outputs](technical/running.md) | Running the workflow, the Snakemake DAG, output files, run times |
 | [Constants register](technical/constants.md) | Every numeric setting: value, origin, whether it was set before or after the first Iberian results, and whether it shapes the tree |
+| [Licences and rights](technical/licences.md) | The terms of each source (TimeTree, Open Tree of Life, UNITE, Catalogue of Life, BOLD), what the repository holds from TimeTree, the licence of outputs, and the fallback |
 | [Evidence and provenance](technical/provenance.md) | The evidence kept with the backbone, the TimeTree cache format, and a migration note for code that reads the outputs |
 | [Development](technical/development.md) | Code layout, modules, plug-in points, extending, testing, conventions |
 | [Roadmap](technical/roadmap.md) | Where the project is going (dated tree sets for all of BOLD and UNITE), the epics and gates that get it there, and where each known weakness is dealt with |
