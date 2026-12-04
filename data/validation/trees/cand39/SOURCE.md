@@ -29,4 +29,4 @@ Ages in units of 100 Myr (MCMCTree, correlated rates); root 5.31, i.e. 531 Ma.
 
 ## Calibrations
 
-`calibrations.tsv` places the nodes of Table S5 on the dated tree (3 December 2026): by COL order or family from `mappings/cand39.tsv`, or by named tips. Stem Iurida is the crown scorpion node (Buthida + Iurida). Scorpionoidea is taken as the COL families Scorpionidae, Hormuridae and Diplocentridae. Crown Liphistiidae cannot be placed: the tree has one liphistiid. The comparison with TimeTree is in `../../calibrations/cand39.tsv`.
+`calibrations.tsv` places the nodes of Table S5 on the dated tree (3 December 2026): by named tips (since 4 December 2026 every node of more than one tip lists its tips explicitly, because COL places 23 tips in no order). Stem Iurida is the crown scorpion node (Buthida + Iurida). Scorpionoidea is taken as Scorpionidae, Hormuridae and Diplocentridae, Bothriuridae left out. Crown Liphistiidae cannot be placed: the tree has one liphistiid. The comparison with TimeTree is in `../../calibrations/cand39.tsv`.

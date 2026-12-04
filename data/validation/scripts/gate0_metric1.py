@@ -9,8 +9,9 @@ A tree qualifies (data/gates/gate-0/GATE.md, conditions 1 to 5) when:
 - its independence record is complete: the calibration check was run or its absence explained,
   which candidates.tsv records by a calibration_check that does not start with 'not done';
 - it is not dropped in split.tsv;
-- for COI, at least 20 ingroup tips map to a BIN, counted per order (the BINs come from the BOLD data
-  package, as mappings/summary.tsv records); for ITS, the tree maps to UNITE species hypotheses.
+- for COI, at least 20 ingroup tips map to a BIN, counted per order, with BINs from a BOLD data package
+  (`unit_source` in mappings/summary.tsv; a mapping from GBIF's partial iBOL copy does not count); for
+  ITS, at least 20 ingroup tips map to UNITE species hypotheses.
 
 An order counts once, however many trees cover it. Trees that would count but for an incomplete record are
 listed apart, with the orders they would add.
@@ -53,10 +54,13 @@ def main():
             continue
         if m['marker'] == 'ITS':
             metric = '2a' if c['tier'] in ('A', 'B') else '2b' if c['tier'] == 'P' else None
-            if metric:
+            if metric and int(m['ingroup_mapped'] or 0) >= MIN_TIPS:
                 its[metric].append((cid, complete))
             continue
         if c['tier'] not in ('A', 'B'):
+            continue
+        if not m['unit_source'].startswith('BOLD data package'):
+            print(f'{cid}: COI mapping not from a BOLD data package ({m["unit_source"]}); not counted')
             continue
         for key, n in orders(base, cid).items():
             target = counted if complete else pending

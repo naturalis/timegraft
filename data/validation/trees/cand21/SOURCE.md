@@ -32,4 +32,4 @@ Not committed: alignments, gene trees, model adequacy tests and the per-node pro
 
 ## Calibrations
 
-`calibrations.tsv` transcribes the calibrations of the 'Default' analysis from Supplementary Information 1 of the article (MOESM4, 3 December 2026): each node is the MRCA of the two species the source names; calibrations on the same pair (5 and 6, 22A and 22B, 24A and 24B) are joined into one window. The 17 relative constraints from gene transfers are not node ages and are not listed. The comparison with TimeTree is in `../../calibrations/cand21.tsv`.
+`calibrations.tsv` transcribes the calibrations of the 'Default' analysis from Supplementary Information 1 of the article (MOESM4, 3 December 2026): each node is the MRCA of the two species the source names; calibrations on the same node (5 and 6, 7A and 7B, 22A and 22B, 24A and 24B) are joined into one window; 7A and 7B name different pairs that resolve to the same node in the dated tree. The 17 relative constraints from gene transfers are not node ages and are not listed. The comparison with TimeTree is in `../../calibrations/cand21.tsv`.
