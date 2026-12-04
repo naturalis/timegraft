@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/naturalis/timegraft/actions/workflows/ci.yml/badge.svg)](https://github.com/naturalis/timegraft/actions/workflows/ci.yml)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
-[![Output data: CC0](https://img.shields.io/badge/output%20data-CC0%201.0-lightgrey.svg)](https://creativecommons.org/publicdomain/zero/1.0/)
+[![Output data: CC BY-SA 4.0 (COI), CC BY 4.0 (ITS)](https://img.shields.io/badge/output%20data-CC%20BY--SA%204.0%20(COI)%20%7C%20CC%20BY%204.0%20(ITS)-lightgrey.svg)](docs/technical/licences.md)
 [![Python ≥ 3.10](https://img.shields.io/badge/python-%E2%89%A5%203.10-3776ab.svg?logo=python&logoColor=white)](pyproject.toml)
 [![Snakemake ≥ 8](https://img.shields.io/badge/snakemake-%E2%89%A5%208-039475.svg)](https://snakemake.readthedocs.io)
 [![Open issues](https://img.shields.io/github/issues/naturalis/timegraft.svg)](https://github.com/naturalis/timegraft/issues)
@@ -57,6 +57,6 @@ A preprint is in preparation ([draft](docs/manuscript/manuscript.md)). Until the
 
 ## Licence
 
-Code: [Apache-2.0](LICENSE). Trees and tables produced by timegraft: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) for timegraft's own contributions. They build on sources with their own terms: UNITE and the Catalogue of Life (CC BY 4.0, attribution required), the Open Tree of Life (CC0), BOLD, and TimeTree, whose terms do not allow its data or their transformations to be redistributed without permission. The TimeTree answers cached in this repository, and the node ages derived from them, are published while TimeTree's permission is requested ([#140](https://github.com/naturalis/timegraft/issues/140)). Details, and the fallback if permission does not come: [licences and rights](docs/technical/licences.md).
+Code: [Apache-2.0](LICENSE). Trees and tables built from BOLD (COI): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as BOLD's data packages require. Built from UNITE (ITS): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Outputs that hold no source data: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The sources' terms: BOLD (CC BY-SA 4.0), UNITE and the Catalogue of Life (CC BY 4.0), the Open Tree of Life (CC0), and TimeTree, whose terms do not allow its data or their transformations to be redistributed without permission. The TimeTree answers cached in this repository, and the node ages derived from them, are published while TimeTree's permission is requested ([#140](https://github.com/naturalis/timegraft/issues/140)). Details, and the fallback if permission does not come: [licences and rights](docs/technical/licences.md).
 
 Developed at the [Naturalis Biodiversity Center](https://www.naturalis.nl). The design includes lessons learned from [bactria](https://github.com/naturalis/barcode-constrained-phylogeny), [evospaice](https://github.com/naturalis/evospaice), and [MDDB-phylogeny](https://github.com/naturalis/MDDB-phylogeny).

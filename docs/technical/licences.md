@@ -10,7 +10,7 @@ What timegraft takes from each source, under which terms, and what that means fo
 | **Open Tree of Life** (synthesis 16.1, OTT 3.7.3) | The topology above genus level; the taxonomy for matching | "Where not limited by pre-existing terms of use, all data are published with a CC0 public domain dedication" ([data rights](https://tree.opentreeoflife.org/about/licenses)) | No restriction. Cite the synthesis and OTT |
 | **UNITE** (releases such as 19.02.2025) | ITS reference sequences and species hypotheses | CC BY 4.0 (DataCite record of the release DOI) | Reuse, redistribution and derived works are allowed with attribution. Released ITS trees cite the UNITE release by its DOI |
 | **Catalogue of Life** (COL XR, such as COL26.10 XR) | Identifiers and classification for matching across sources | CC BY 4.0, "unless otherwise indicated" | As for UNITE: attribution, with the release DOI |
-| **BOLD** (BCDM data packages) | COI records, BINs and taxonomy | No licence found: the DataCite records of the data packages have no rights statement, and the data-packages page states none | To be confirmed: the `datapackage.json` of the package, and with the Centre for Biodiversity Genomics (Guelph) through BGE+ Task 5.3. Until then, released trees cite the package by its DOI |
+| **BOLD** (BCDM data packages, such as 02-OCT-2026) | COI records, BINs and taxonomy | CC BY-SA 4.0, as stated on each data package's page (for example [doi.org/10.5883/DP-BOLD_Public.02-Oct-2026](https://doi.org/10.5883/DP-BOLD_Public.02-Oct-2026)); the DataCite records of the packages carry no rights statement | Reuse, redistribution and adapted material are allowed with attribution, but adapted material has to be shared under CC BY-SA 4.0 (or a compatible licence), without further restrictions. Released COI trees, and tables built from BOLD records, are therefore CC BY-SA 4.0. Confirm with the Centre for Biodiversity Genomics (Guelph), through BGE+ Task 5.3, how they see trees built from the packages |
 
 ## What the repository holds from TimeTree
 
@@ -30,7 +30,7 @@ Files named `timetree` under `data/validation/trees/` (cand21, cand52) are the a
 The full TimeTree dataset was requested from info@timetree.org on 23 November 2026, without a reply so far. Sudhir Kumar has been asked as well; he was supportive and is discussing it with Blair Hedges. A narrower request is now being made:
 
 1. to keep publishing the cached TimeTree answers of a run, so that the run can be repeated and checked without querying TimeTree again;
-2. to release trees whose node ages are derived from TimeTree answers (fitted, interpolated and bounded, as `docs/technical/provenance.md` describes), with TimeTree cited in each release and in the metadata of every tree.
+2. to release trees whose node ages are derived from TimeTree answers (fitted, interpolated and bounded, as `docs/technical/provenance.md` describes), with TimeTree cited in each release and in the metadata of every tree, under the licence the trees need: CC BY-SA 4.0 for COI trees (BOLD's ShareAlike condition), CC BY 4.0 for ITS trees.
 
 The answer is recorded in #140 and here. The decision on the fallback is due by 31 January 2027 (Gate 0, [#141](https://github.com/naturalis/timegraft/issues/141), metric 5).
 
@@ -38,11 +38,15 @@ The answer is recorded in #140 and here. The decision on the fallback is due by 
 
 **Code:** Apache-2.0.
 
-**Trees and tables**, until TimeTree has answered:
+**Trees and tables.** Whether a tree built from barcodes counts as adapted material under a Creative Commons licence is not settled; timegraft takes the cautious reading that it does. Until TimeTree has answered:
 
-- timegraft's own contributions (topology within genera, provenance, diagnostics, diversity tables) are dedicated to the public domain under CC0 1.0;
-- they are built on material under other terms, which stay with it: the attribution of UNITE and the Catalogue of Life (CC BY 4.0), and TimeTree's terms for ages derived from its answers. Each release names the sources, their versions and DOIs, and their terms ([#154](https://github.com/naturalis/timegraft/issues/154));
-- no tree with ages derived from TimeTree is released outside this repository without TimeTree's permission.
+- **COI (built from BOLD):** trees and tables are released under **CC BY-SA 4.0**, as BOLD's ShareAlike condition requires, with attribution to BOLD (the data package DOI), the Catalogue of Life and the Open Tree of Life. This includes the records and run outputs in `data/iberia/`, which were declared CC0 before 4 December 2026.
+- **ITS (built from UNITE):** trees and tables are released under **CC BY 4.0**, with attribution to UNITE (the release DOI) and the Catalogue of Life.
+- **timegraft's own outputs that hold no source data** (diagnostics, benchmarks on simulated data) stay CC0 1.0.
+- Each release names the sources, their versions and DOIs, and their terms ([#154](https://github.com/naturalis/timegraft/issues/154)).
+- No tree with ages derived from TimeTree is released outside this repository without TimeTree's permission.
+
+**BOLD and TimeTree together.** CC BY-SA 4.0 does not allow further restrictions on adapted material. A COI tree whose ages derive from TimeTree can therefore only be released if TimeTree's permission allows those ages to be shared under CC BY-SA 4.0 as part of the tree. A permission that, for instance, forbids commercial use or further redistribution would not be enough. The request to TimeTree says so.
 
 When TimeTree answers, this section is updated, and with it the README and the release metadata.
 
