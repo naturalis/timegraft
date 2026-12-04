@@ -1,0 +1,25 @@
+{
+  "run": "data/iberia/iberia-reference.tar.gz",
+  "seed": 6,
+  "alpha_draws": 1000,
+  "beta_draws": 200,
+  "b2_replicates": 100,
+  "within": {
+    "min_units": 50,
+    "size": 10,
+    "draws": 100,
+    "beta_draws": 50,
+    "genera": 104
+  },
+  "units": 23150,
+  "genera": 1186,
+  "subtrees": 1039,
+  "seconds": 3664,
+  "check": {
+    "faith_pd": 1.2365568955014368e-08,
+    "mpd": 7.672394955024237e-09,
+    "unifrac_unweighted": 4.2632495311778484e-09,
+    "unifrac_weighted": 4.543103504506263e-09,
+    "phylosor": 5.990797691257654e-09
+  }
+}

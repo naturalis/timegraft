@@ -1,0 +1,17 @@
+units_per_genus	design	tree	share_mean	share_q025	share_q975	basis
+1	100 genera, one unit each	timegraft	0.0860	0.0742	0.0980	over samples
+1	100 genera, one unit each	B1	0.0860	0.0742	0.0980	over samples
+1	100 genera, one unit each	B1h	0.1928	0.1645	0.2225	over samples
+1	100 genera, one unit each	B2	0.0860	0.0860	0.0860	mean over samples, then 2.5 and 97.5% over 100 trees
+2	100 genera, two units each	timegraft	0.1682	0.1503	0.1872	over samples
+2	100 genera, two units each	B1	0.1797	0.1622	0.1992	over samples
+2	100 genera, two units each	B1h	0.3618	0.3267	0.3959	over samples
+2	100 genera, two units each	B2	0.1625	0.1620	0.1629	mean over samples, then 2.5 and 97.5% over 100 trees
+5	100 genera, five units each	timegraft	0.3154	0.2893	0.3445	over samples
+5	100 genera, five units each	B1	0.3715	0.3450	0.4021	over samples
+5	100 genera, five units each	B1h	0.5913	0.5549	0.6246	over samples
+5	100 genera, five units each	B2	0.2830	0.2811	0.2848	mean over samples, then 2.5 and 97.5% over 100 trees
+20	100 genera, twenty units each	timegraft	0.6213	0.5926	0.6496	over samples
+20	100 genera, twenty units each	B1	0.7230	0.7025	0.7433	over samples
+20	100 genera, twenty units each	B1h	0.8609	0.8439	0.8753	over samples
+20	100 genera, twenty units each	B2	0.5268	0.5232	0.5315	mean over samples, then 2.5 and 97.5% over 100 trees
