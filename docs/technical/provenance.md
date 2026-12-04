@@ -8,7 +8,7 @@ None of these columns changes a result. With the same inputs and the same cache,
 
 TimeTree answers are cached in `backbone_build.cache` under keys `mrca:<id>+<id>+...` (NCBI ids, sorted).
 
-**Terms.** TimeTree's terms allow its data to be used for personal research and teaching, and do not allow its data or their transformations to be redistributed without permission. The caches in this repository (`data/iberia/timetree_cache.json`, `data/iberia/consistency/benchmark/timetree_cache.json.gz`) and the TimeTree ages in the run archives are published while TimeTree's permission to do so is requested; if it is declined, they are removed ([#140](https://github.com/naturalis/timegraft/issues/140), [licences and rights](licences.md)). A cache built by a user's own run is for that user's research; it should not be shared publicly without the same permission.
+**Terms.** TimeTree's terms allow its data to be used for personal research and teaching, and do not allow its data or their transformations to be redistributed without permission. The caches in this repository (`data/iberia/timetree_cache.json`, `data/iberia/consistency/benchmark/timetree_cache.json.gz`) and the TimeTree ages in the run archives are kept so that the published runs can be repeated, are not offered under any licence, and may not be redistributed outside the repository while TimeTree's permission is requested; if it is declined, they are removed ([#140](https://github.com/naturalis/timegraft/issues/140), [licences and rights](licences.md)). A cache built by a user's own run is for that user's research; it should not be shared publicly without the same permission.
 
 | Version | Entry | Written by |
 | --- | --- | --- |

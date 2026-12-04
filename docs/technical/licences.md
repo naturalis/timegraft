@@ -40,11 +40,11 @@ The answer is recorded in #140 and here. The decision on the fallback is due by 
 
 **Trees and tables.** Whether a tree built from barcodes counts as adapted material under a Creative Commons licence is not settled; timegraft takes the cautious reading that it does. Until TimeTree has answered:
 
-- **COI (built from BOLD):** trees and tables are released under **CC BY-SA 4.0**, as BOLD's ShareAlike condition requires, with attribution to BOLD (the data package DOI), the Catalogue of Life and the Open Tree of Life. This includes the records and run outputs in `data/iberia/`, which were declared CC0 before 4 December 2026.
+- **COI (built from BOLD):** trees and tables are released under **CC BY-SA 4.0**, as BOLD's ShareAlike condition requires, with attribution to BOLD (the data package DOI), the Catalogue of Life and the Open Tree of Life. In `data/iberia/` this covers the outputs that hold no TimeTree data, which were declared CC0 before 4 December 2026; the BOLD input records stay under the package's own licence (also CC BY-SA 4.0), and the TimeTree material there falls under the last bullet.
 - **ITS (built from UNITE):** trees and tables are released under **CC BY 4.0**, with attribution to UNITE (the release DOI) and the Catalogue of Life.
 - **timegraft's own outputs that hold no source data** (diagnostics, benchmarks on simulated data) stay CC0 1.0.
 - Each release names the sources, their versions and DOIs, and their terms ([#154](https://github.com/naturalis/timegraft/issues/154)).
-- No tree with ages derived from TimeTree is released outside this repository without TimeTree's permission.
+- **TimeTree material** (cached answers, TimeTree's ages, and trees whose ages derive from them) is not offered under any licence until TimeTree has granted permission. The copies in this repository are kept only so that the published runs can be repeated, and may not be redistributed outside it.
 
 **BOLD and TimeTree together.** CC BY-SA 4.0 does not allow further restrictions on adapted material. A COI tree whose ages derive from TimeTree can therefore only be released if TimeTree's permission allows those ages to be shared under CC BY-SA 4.0 as part of the tree. A permission that, for instance, forbids commercial use or further redistribution would not be enough. The request to TimeTree says so.
 
@@ -52,9 +52,9 @@ When TimeTree answers, this section is updated, and with it the README and the r
 
 ## Fallback
 
-If permission does not come by 31 January 2027, timegraft is released without TimeTree data:
+Unless TimeTree has granted permission on compatible terms by 31 January 2027, timegraft is released without TimeTree data. This covers no answer, a refusal, and a permission with conditions the trees cannot carry (such as one that is incompatible with CC BY-SA 4.0 for COI trees):
 
-1. **The pipeline, not the trees.** Each release ships the code, the configuration, the provenance format and a build script that queries TimeTree with the user's own requests and caches the answers locally. A user who rebuilds gets the same tree as the authors, up to changes in TimeTree's answers, which the provenance shows.
+1. **The pipeline, not the trees.** Each release ships the code, the configuration, the provenance format and a build script that queries TimeTree with the user's own requests and caches the answers locally. A user who rebuilds with the same inputs and source versions (the BOLD data package or UNITE release, Open Tree synthesis and OTT, Catalogue of Life release) gets the same tree as the authors, up to changes in TimeTree's answers. A change in any of these can change the result; the provenance records each version and each TimeTree answer, so differences can be traced.
 2. **A list of queries, not answers.** The release lists the TimeTree queries a build makes (the identifier sets of `mrca:` keys), so that a rebuild can be checked for completeness without publishing the answers.
 3. **Ages from elsewhere where licences allow.** Backbone nodes covered by published timetrees with open licences (CC0 or CC BY) can be dated from those instead, with the rest interpolated as now. The reference trees of `data/validation/` are not used for this, since they are kept for testing (#24). This is a different tree, and would be reported as such.
 4. **Repository caches.** The caches and run archives listed above are removed from the current tree.

@@ -1,6 +1,11 @@
 # Iberian run, November 2026
 
-**Licence.** The records here are taken from a BOLD data package (CC BY-SA 4.0), and the run outputs are built from them, so this folder is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with attribution to BOLD, the Catalogue of Life and the Open Tree of Life. The TimeTree answers it holds (`timetree_cache.json`, and TimeTree's ages in the run archives) are published while TimeTree's permission is requested; see [licences and rights](../../docs/technical/licences.md).
+**Licences.** This folder holds material under different terms ([licences and rights](../../docs/technical/licences.md)):
+
+- **Input records** (`records.tsv.gz` and the other record tables) are taken from a BOLD data package and stay under its licence, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); cite the package by its DOI.
+- **Outputs built from them that hold no TimeTree data** (units, screening, genus lists, diagnostics) are shared under CC BY-SA 4.0, with attribution to BOLD, the Catalogue of Life and the Open Tree of Life.
+- **TimeTree material**, that is the caches (`timetree_cache.json`, `consistency/benchmark/timetree_cache.json.gz`), TimeTree's ages in the tables and run archives, and the dated trees whose ages derive from them, is **not offered under any licence**. It is kept here only so that the published runs can be repeated, while TimeTree is asked for permission (#140). It may not be redistributed outside this repository until that permission is granted.
+- **Scripts** stay under the repository's licence, Apache-2.0.
 
 Inputs and outputs of the timegraft runs on genera of western Iberia, described in `docs/science/results/2026-11-iberia.md` and used in the manuscript. Kept in the repository so that the published numbers can be checked and rebuilt.
 
