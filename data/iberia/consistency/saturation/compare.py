@@ -16,7 +16,8 @@ Candidate forms, each against the infinite factor of the run:
 
 Writes ``forms.tsv`` (per form: genera whose crown age or source changes, and whose upper bound changes),
 ``genera.tsv`` (every genus at or above 0.9 of the plateau, with the allowance before and after, the
-decision, and the smallest factor at which its decision would change) and prints a summary.
+decision, and the largest constant factor at which its crown age or source would change, found by scanning
+the full decision, with the crown it would then get) and prints a summary.
 """
 
 import csv
@@ -65,19 +66,43 @@ def smooth(m):
     return factor
 
 
-def decide(factor):
+def decide_one(r, factor):
     with mock.patch.object(dating, "saturation_factor", factor):
-        got = {}
-        for r in rows:
-            d, rate, stem = float(r["root_to_tip"]), float(r["rate"]), float(r["stem_age"])
-            tree = dendropy.Tree.get(data=f"(A:{d},B:{d});", schema="newick", rooting="force-rooted")
-            got[r["genus"]] = dating.crown_age(
-                r["genus"], stem, tree, known, method=crown_cfg["method"], rate=rate,
-                cap_fraction=crown_cfg["cap_fraction"],
-                suggested={r["genus"]: float(r["timetree_crown"])} if r["timetree_crown"] else {},
-                timetree_bound=crown_cfg["timetree_bound"], estimate=crown_cfg["estimate"], plausibility=plaus,
-                n_units=int(r["n_units"]), n_species=int(r["n_species"]) if r["n_species"] else None)
-        return got
+        d, rate, stem = float(r["root_to_tip"]), float(r["rate"]), float(r["stem_age"])
+        tree = dendropy.Tree.get(data=f"(A:{d},B:{d});", schema="newick", rooting="force-rooted")
+        return dating.crown_age(
+            r["genus"], stem, tree, known, method=crown_cfg["method"], rate=rate,
+            cap_fraction=crown_cfg["cap_fraction"],
+            suggested={r["genus"]: float(r["timetree_crown"])} if r["timetree_crown"] else {},
+            timetree_bound=crown_cfg["timetree_bound"], estimate=crown_cfg["estimate"], plausibility=plaus,
+            n_units=int(r["n_units"]), n_species=int(r["n_species"]) if r["n_species"] else None)
+
+
+def decide(factor):
+    return {r["genus"]: decide_one(r, factor) for r in rows}
+
+
+def same(a, b):
+    """The same crown: age and source. A verdict or bound that changes without moving the crown does not count."""
+    return a.source == b.source and abs(a.age - b.age) <= 1e-6
+
+
+# constant factors scanned for the threshold of each genus, from 30 down to 0.05 in steps of 0.01
+SCAN = [round(30 - 0.01 * i, 2) for i in range(int((30 - 0.05) / 0.01) + 1)]
+
+
+def threshold(r, base):
+    """The largest constant saturation factor at which the crown age or source differs from ``base``.
+
+    Found by running the full decision at each factor of ``SCAN``, so it follows the branch that actually chooses
+    the crown and whether the barcode cap applies at all (lumped units, table bounds, a TimeTree upper bound).
+    Returns (factor, the crown there) or (None, None) where no factor down to 0.05 changes it.
+    """
+    for f in SCAN:
+        c = decide_one(r, lambda distance, plateau, cap=None, f=f: 1.0 if distance <= 0 else f)
+        if not same(c, base):
+            return f, c
+    return None, None
 
 
 before = decide(infinite)
@@ -109,14 +134,7 @@ for r in rows:
         continue
     g, b, a = r["genus"], before[r["genus"]], after[r["genus"]]
     own, stem = d / float(r["rate"]), float(r["stem_age"])
-    # the factor below which the decision would change: the TimeTree test flips where rate_factor * F falls below
-    # the ratio; the barcode cap starts to move a stem midpoint where own * rate_factor * F falls below it
-    if b.timetree_ratio is not None and b.plausibility != "implausible_young":
-        critical, what = b.timetree_ratio / RATE_FACTOR, "timetree test"
-    elif b.upper_source == "stem" and b.source == "midpoint":
-        critical, what = math.sqrt(own * crown_cfg["cap_fraction"] * stem) / own / RATE_FACTOR, "barcode cap"
-    else:
-        critical, what = None, ""
+    critical, there = threshold(r, b)
     detail.append({
         "genus": g, "root_to_tip": f"{d:.4f}", "stem_age": f"{stem:.2f}", "barcode_age": f"{own:.2f}",
         "timetree_crown": r["timetree_crown"], "n_units": r["n_units"], "n_species": r["n_species"],
@@ -126,7 +144,8 @@ for r in rows:
         "source_before": b.source, "source_after": a.source,
         "upper_before": f"{b.upper:.2f} ({b.upper_source})", "upper_after": f"{a.upper:.2f} ({a.upper_source})",
         "decision_after": crown_decision(a, r["crown_basis"]),
-        "factor_below_which_it_changes": "" if critical is None else f"{critical:.2f}", "check": what,
+        "factor_below_which_it_changes": "" if critical is None else f"{critical:.2f}",
+        "crown_there": "" if there is None else f"{there.age:.4f} ({there.source})",
     })
 detail.sort(key=lambda x: -float(x["root_to_tip"]))
 for name, table in (("forms.tsv", summary), ("genera.tsv", detail)):
@@ -135,8 +154,11 @@ for name, table in (("forms.tsv", summary), ("genera.tsv", detail)):
         w.writeheader()
         w.writerows(table)
 crit = [(float(x["factor_below_which_it_changes"]), x["genus"]) for x in detail if x["factor_below_which_it_changes"]]
+over_one = [c for c in crit if c[0] >= 1.0]
 print(f"{len(detail)} genera at or above {CAP} of the plateau ({sum(float(x['root_to_tip']) >= PLATEAU for x in detail)}"
       f" at or above it); with the cap at {CAP} the factor is {FINITE(1, PLATEAU, CAP):.3f}; "
       f"crown changes: {sum(x['crown_before'] != x['crown_after'] for x in detail)}; "
-      f"upper bound changes: {sum(x['upper_before'] != x['upper_after'] for x in detail)}; the factor would have to "
-      f"fall below {max(crit)[0]:.2f} ({max(crit)[1]}) to change a decision ({len(crit)} genera with a check that could)")
+      f"upper bound changes: {sum(x['upper_before'] != x['upper_after'] for x in detail)}; a crown changes below a factor "
+      f"of {max(crit)[0]:.2f} ({max(crit)[1]}) at the most; {len(crit)} genera change at some factor down to 0.05, "
+      f"{len(over_one)} of them at a factor of 1 or more (the factor is never below 1): "
+      f"{sorted(over_one, reverse=True)}")
