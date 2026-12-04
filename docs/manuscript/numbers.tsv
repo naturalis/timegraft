@@ -1,0 +1,127 @@
+key	value	what
+n_records	102,794	records in the input
+n_bins	25,166	BINs in the input
+n_genera_input	1,232	genera in the input
+n_rejected	727	records rejected by the filters
+run_minutes	47	wall time of the run, minutes
+n_subtrees	1,039	genus subtrees
+n_single	147	single-unit genera
+n_units_subtrees	23,003	units in genus subtrees
+n_tips	24,924	tips of the final tree
+total_length	643,604	total branch length of the final tree, Ma
+root_age	750	root age, Ma
+n_units_screened	24,882	units screened
+n_aside	1,136	units set aside by screening
+pct_aside	4.6	share of screened units set aside, %
+n_other_genus	692	set aside as closer to another genus
+n_isolated	444	set aside as isolated
+n_kept_whole	56	kept because the whole genus would go
+n_genera_aside	478	genera that lost units to screening
+pct_nearest_congener	92	units whose nearest unit is a congener, %
+n_other_same_family	363	other_genus units whose nearest genus shares its family (and no lower rank)
+n_other_same_order	209	other_genus units whose nearest genus shares its order (and no lower rank)
+n_other_same_class	103	other_genus units whose nearest genus shares its class (and no lower rank)
+n_other_beyond_class	17	other_genus units in another class
+n_numt_like	265	units flagged numt_like
+n_frameshift	243	units flagged with frameshifts
+n_rate_outliers	432	long branches set aside in the genus stage
+n_rate_outlier_genera	244	genera with long branches set aside
+n_placed_total	1,783	units placed after grafting (set aside or without a genus)
+n_placed_nearest	1,253	placed next to their nearest unit
+n_placed_stem	521	placed on the stem of their genus
+n_unplaced	9	not placed
+n_unassigned	215	units without a usable genus
+n_genera_matched	1,218	genera sent to the backbone
+n_in_synthesis	998	genera that are a node of the synthesis
+n_majority	62	attached at the majority clade of their species
+n_mrca	87	attached at the MRCA of their species
+n_taxon	38	attached at an enclosing taxon
+n_unmatched	32	not matched in the taxonomy
+n_reanchored	1	re-anchored
+n_backbone_genera	1,186	genera in the backbone
+n_nodes	784	backbone nodes
+n_tt_direct	315	nodes calibrated by TimeTree directly
+n_tt_higher	72	through enclosing taxa
+n_tt_all	387	nodes with a TimeTree age
+n_interpolated	397	interpolated nodes
+n_unresolved_tt	67	interpolated because TimeTree gives them the age of their ancestor
+n_severe_fit	4	calibrations more than 1.5 times from the fitted age
+n_severe_precedence	23	the same under the precedence rule
+n_adjusted	17	calibrations using TimeTree's adjusted time
+n_check_answers	454	TimeTree answers checked
+n_check_match	318	dating the intended node
+n_check_wider	99	dating a wider node
+n_check_narrower	19	dating a narrower node
+n_requeried	21	nodes re-queried
+n_requery_unresolved	12	of which unresolved
+n_flagged	1	genera flagged by placement concordance
+n_review	2	genera listed for review
+n_crown_timetree	262	crowns from TimeTree
+n_crown_midpoint	748	crowns at the midpoint
+n_crown_demoted	16	TimeTree crowns demoted to a bound
+n_crown_barcode_max	10	midpoints moved to the barcode cap
+n_crown_table	2	crowns from the literature table
+n_crown_capped	1	crowns at 0.9 of the stem
+n_implausible	21	TimeTree crowns too old for the barcodes
+n_implausible_young	6	TimeTree crowns too young, not used
+n_tt_answer	326	genera with a TimeTree crown
+n_tt_sampled	306	of which the crown of the species sampled
+n_tt_global	20	of which the global crown, as a fallback
+n_upper_barcodes	247	crowns bounded by the barcode cap
+median_crown	24.8	median crown age, Ma
+median_crown_tt	19.4	median crown age from TimeTree, Ma
+median_crown_mid	27.4	median midpoint crown age, Ma
+median_span	8.9	median ratio of upper to lower bound
+n_tt_over10	10	TimeTree crowns more than ten times the barcode age
+over10_classes	3 Elasmobranchii, 3 Malacostraca, 2 Demospongiae	their commonest classes
+n_young	19	TimeTree crowns below 5 Ma
+n_old	9	TimeTree crowns above 80 Ma
+rtt_young	0.029	their median root-to-tip distance
+rtt_old	0.127	
+rate_young	0.008	implied rate, crowns below 5 Ma
+rate_old	0.0012	implied rate, crowns above 80 Ma
+class_rates	0.0043 for Teleostei (128 genera), 0.0031 for Malacostraca (41 genera), 0.0046 for Gastropoda (39 genera), 0.0014 for Elasmobranchii (11 genera)	median implied rate per class with at least 10 genera
+rate_elasmobranchii	0.0014	median implied rate of elasmobranchs
+class_rate_below	2 to 8	default rate over the class medians
+n_tt_used	262	genera whose crown TimeTree gives
+agree_mid_median	0.92	mid: median ratio to the TimeTree crown
+agree_mid_within2	75	mid: within a factor 2, %
+agree_lower_median	0.32	lower: median ratio to the TimeTree crown
+agree_lower_within2	26	lower: within a factor 2, %
+agree_half_median	1.54	half: median ratio to the TimeTree crown
+agree_half_within2	63	half: within a factor 2, %
+barcode_gammarus	14	barcode age of Gammarus (root-to-tip over the rate), Ma
+lit_gammarus	61	literature crown age of Gammarus
+stem_gammarus	53	stem age of Gammarus, Ma
+barcode_niphargus	12	barcode age of Niphargus (root-to-tip over the rate), Ma
+lit_niphargus	87	literature crown age of Niphargus
+stem_niphargus	23	stem age of Niphargus, Ma
+barcode_daphnia	11	barcode age of Daphnia (root-to-tip over the rate), Ma
+lit_daphnia	145	literature crown age of Daphnia
+stem_daphnia	179	stem age of Daphnia, Ma
+n_rooted_outgroup	1,039	subtrees rooted on the outgroup
+n_rooted_clade	693	of which with the genus as a clade
+n_wrong_side	346	genera with units on the wrong side of the root
+wrong_median	2	median units on the wrong side
+wrong_max	9	most units on the wrong side
+n_misplaced_units	253	units of a genus among its outgroup
+n_misplaced_genera	150	genera with such units
+n_root_alternatives	118	genera with more than one plausible root
+n_root_crown_varies	11	of which the crown varies by more than 25%
+crown_share_1	9	share of Faith's PD in genus crowns, 1 units per genus, % (baseline/results/crown_share.tsv)
+crown_share_2	17	share of Faith's PD in genus crowns, 2 units per genus, % (baseline/results/crown_share.tsv)
+crown_share_5	32	share of Faith's PD in genus crowns, 5 units per genus, % (baseline/results/crown_share.tsv)
+crown_share_20	62	share of Faith's PD in genus crowns, 20 units per genus, % (baseline/results/crown_share.tsv)
+pd_lower_1	0	Faith's PD with every crown at its lower bound, 1 units per genus: mean change against the tree, % (lower: down; upper: up)
+rho_lower_1	1.00	rank correlation of sample PD
+pd_upper_1	0	Faith's PD with every crown at its upper bound, 1 units per genus: mean change against the tree, % (lower: down; upper: up)
+rho_upper_1	1.00	rank correlation of sample PD
+pd_lower_2	6	Faith's PD with every crown at its lower bound, 2 units per genus: mean change against the tree, % (lower: down; upper: up)
+rho_lower_2	1.00	rank correlation of sample PD
+pd_upper_2	13	Faith's PD with every crown at its upper bound, 2 units per genus: mean change against the tree, % (lower: down; upper: up)
+rho_upper_2	0.97	rank correlation of sample PD
+pd_lower_5	17	Faith's PD with every crown at its lower bound, 5 units per genus: mean change against the tree, % (lower: down; upper: up)
+rho_lower_5	0.96	rank correlation of sample PD
+pd_upper_5	40	Faith's PD with every crown at its upper bound, 5 units per genus: mean change against the tree, % (lower: down; upper: up)
+rho_upper_5	0.87	rank correlation of sample PD
+pd_within_1	1	one unit per genus: largest mean change at either bound, rounded up, at least 1, %
