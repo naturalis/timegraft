@@ -152,6 +152,10 @@ cand56 is tier A (decision by Rutger Vos, 4 December 2026): all 18 node calibrat
 
 Metric 4 read "Case-study samples, CBMA and eDentity (#139): agreed and documented". It now reads "plan documented and selection criteria fixed" (decision by Rutger Vos, 4 December 2026). The samples cannot be agreed in phase 1: the CBMA samples come with Jorge Moutinho's visit in early spring 2027, and the eDentity subproject is chosen with Vincent Merckx when the work is closer. #139 now fixes the plan (input format, minimum design, taxon scope, selection criteria) before any case-study data is seen; getting the data in is #185, which phase 2 does not wait for. #139 had not reported when this change was made, and no case-study data was in hand. The consequence if it fails is unchanged.
 
+### Change, 4 December 2026: phase 2 may start with metric 5 pending
+
+Phase 2 may start before Gate 0 is passed, while metric 5 (rights, #140) is pending, provided every other *must* metric has passed or had its consequence applied (decision by Rutger Vos, 4 December 2026). Metric 5 governs what may be released, not what may be built: until it is judged, no tree, table or other output with ages derived from TimeTree is released outside this repository. Gate 0 itself is passed only when metric 5 is judged, by TimeTree's answer or on 31 January 2027, and recorded in `REPORT.md`; if the fallback applies, it is applied and recorded there. This change was made after metrics 1 to 4, 6 and 7 had been judged, and before metric 5 could be.
+
 ## What scoring must report apart (for #132)
 
 Declared here so that #132 cannot choose after the fact:
