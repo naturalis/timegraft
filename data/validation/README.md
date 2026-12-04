@@ -49,7 +49,7 @@ As #24 says, this makes the trees independent of the synthesis, not fully indepe
 | A | Fresh; dated matrix without the test marker; fossil calibrations; dated tree deposited | 5 |
 | B | Fresh and independent as far as checked, but something is unconfirmed (calibrations, deposit, dating itself), or the tree is a preprint or has few tips. cand04, cand11 and cand15 meet every other A criterion and move to A once a dated tree is in hand, and several trees from the repository scan once their calibrations are read | 36 |
 | P | Fungi only: fresh, fossil-calibrated multi-locus tree with ITS as one of the loci in the dated matrix. Admitted for the ITS test, but scored and reported apart from tiers A and B (partial dependence) | 3 |
-| C | Fails a criterion: COI in the dated matrix (mitogenomes or Sanger sets), most calibrations are secondary, the dated tree is not available, or an earlier version of the study is a synthesis input. Kept as a record, not used | 10 |
+| C | Fails a criterion: COI in the dated matrix (mitogenomes or Sanger sets), most calibrations are secondary, the dated tree is not available, or an earlier version of the study is a synthesis input. Kept as a record, not used | 11 |
 
 Tier is a working label for this pass. The final call per tree is made when the independence record below is complete.
 
@@ -86,7 +86,7 @@ Freshness is "absent" from both lists for every tree below unless stated. "Calib
 | cand33 | Odonata | target enrichment, c. 940 loci | fossils, in the deposited MCMCTree input | All families, 67% of genera; in the phylesystem (ot_3289) |
 | cand34 | *Orthetrum* (Libellulidae) | AHE | secondary only, from cand33 | Tier C: calibrated on a test tree's ages; dropped from the calibration set |
 | cand35 | Crassiclitellata (Annelida) | transcriptomes | leech cocoon minimum, one secondary (Hormogastridae, 67 to 97 Ma), root 201 to 520 Ma | Earthworms |
-| cand36 | Anthozoa (Cnidaria) | UCEs and exons | unverified | 234 species; dated tree not deposited |
+| cand36 | Anthozoa (Cnidaria) | 25 UCE and exon loci dated in BEAST 2 | 6 node priors and a root prior (offsets 16 to 160 Ma, root 520 Ma); fossils not named in the deposit | 234 species; dated tree found on figshare with Quattrini et al. 2020 (#179) |
 | cand37 | Ophiuroidea | exon capture, 273 kbp | fossils | 79 taxa dated in BEAST |
 | cand38 | Echinoidea | transcriptomes, morphology and 5 Sanger loci including COI | 95 fossil tips (FBD), 10 node calibrations | Tier C from 4 December 2026: COI in the dated matrix; dropped from the test set |
 | cand39 | Scorpiones | transcriptomes | 15 fossil nodes and a root maximum (Table S5) | 100 scorpions |
@@ -153,10 +153,10 @@ State after #176 (3 December 2026); the tasks of that issue, in order of their e
 
 1. **Calibrations: done** for every A and B tree in hand on 4 December 2026, from the papers, their supplements and deposited input files (cand02, cand10, cand21, cand29, cand31, cand35, cand39, cand41, cand42, cand44, cand47, cand52, the cand53 genome tree). cand38 turned out to have COI in its dated matrix and is dropped (tier C).
 2. **cand45: done.** Dropped, see the Gate 0 file and `trees/cand45/SOURCE.md`.
-3. **Remaining dated trees**: authors are not asked (decision of 3 December 2026), so candidates whose deposit has no dated tree (cand07, cand11, cand32, cand36, cand54) stay unavailable unless a tree turns up in a publisher supplement. A rerun of the crinoid dating (cand15) from its deposited inputs remains possible.
+3. **Remaining dated trees**: authors are not asked (decision of 3 December 2026), so candidates whose deposit has no dated tree (cand07, cand11, cand32, cand54) stay unavailable unless a tree turns up in a publisher supplement. A rerun of the crinoid dating (cand15) from its deposited inputs remains possible.
 4. **Fill the unverified fields** from the papers' full texts. No row of a tree that counts at Gate 0 has one left; 16 rows of trees that do not count still do.
 5. **Check the calibrations of the tier P trees** (cand20, cand25, cand26) against the same rule as the others, and search for more of them. None of the three has a dated tree in hand.
-6. **Search again** (#179) for a third phylum at Gate 0 (molluscs, annelids, cnidarians or echinoderms with enough barcoded species), and for the other gaps: Trichoptera, Ephemeroptera, peracarid crustaceans and Gastropoda. Not started; without it metric 1a fails its phylum condition.
+6. **Search again** (#179) for a third phylum at Gate 0. Started 4 December 2026, see [Third-phylum search](#third-phylum-search-179): the cand36 dated tree is now in hand, and its count waits on a mapping against the BOLD data package.
 
 ## Tree files
 
@@ -164,8 +164,8 @@ State after #176 (3 December 2026); the tasks of that issue, in order of their e
 
 | Status | Trees |
 | --- | --- |
-| Committed | cand02 (Manticorini), cand03 (*Lathrobium*), cand08 (*Triepeolus*), cand10 (Vespidae), cand16 (Gobiiformes), cand17 (Alestidae), cand21 (Fungi); from the repository scan: cand29 to cand31, cand33, cand35, cand37 to cand50, cand52, cand53 |
-| Deposit without the dated tree | cand11 (Saturniidae: alignments only), cand15 (Crinoidea: MCMCTree inputs only, committed for their calibrations), cand32 (Cypridinidae: scripts and figures only), cand36 (Anthozoa: figures and tables only), cand54 (Boletaceae: genome assemblies only) |
+| Committed | cand02 (Manticorini), cand03 (*Lathrobium*), cand08 (*Triepeolus*), cand10 (Vespidae), cand16 (Gobiiformes), cand17 (Alestidae), cand21 (Fungi); from the repository scan: cand29 to cand31, cand33, cand35 to cand50, cand52, cand53 (cand36 from figshare, found in the third-phylum search) |
+| Deposit without the dated tree | cand11 (Saturniidae: alignments only), cand15 (Crinoidea: MCMCTree inputs only, committed for their calibrations), cand32 (Cypridinidae: scripts and figures only), cand54 (Boletaceae: genome assemblies only) |
 | No deposit found yet | cand01, cand04, cand09, cand12, cand13, cand14, cand19, cand20, cand22, cand25, cand26 |
 | No usable deposit | cand07 (Zenodo record restricted), cand28 (figshare record has no tree) |
 
@@ -306,6 +306,30 @@ Not checked: cand38, tier C since 4 December 2026 (COI in the dated matrix). In 
 
 **Shared fossils, checked by hand.** TimeTree reports no fossils, so the check is against the studies on its list. Floudas et al. 2012 (on the list) calibrated with *Archaeomarasmius leggetti*, *Quatsinoporites cranhamii* and *Paleopyrenomycites devonicus*; cand21 (calibrations 9, 13, 14) and cand52 (nodes B, H, J) use the same three, and so probably does the cand53 genome tree (fossils named in the article, not checked). All three are minimum ages, so they keep a node older than the fossil without pulling it to TimeTree's age. Ward et al. 2015 (on the list) is the source of cand47's seven calibrations (TimeTree falls inside three of its four narrow windows), cand10's root is a secondary age after Perrard et al. 2017 (not on the list; TimeTree's age falls outside the window), and Kawahara et al. 2019 (on the list) is a likely source of cand45's secondary ages; cand45 is dropped. For the other new trees no shared fossil was found among the studies on the list, which is not proof that there is none.
 
+## Third-phylum search (#179)
+
+Searched on 4 December 2026 for fresh, fossil-calibrated, COI-free dated trees in Mollusca, Annelida, Cnidaria and Echinodermata with at least 20 barcoded species in one order, and for the arthropod gaps. Sources: web search, the Dryad, Zenodo and figshare APIs, and the freshness check (`check_fresh.py`) against the lists of 1 December 2026.
+
+| Tree | Group | Outcome |
+| --- | --- | --- |
+| McFadden et al. 2021 with Quattrini et al. 2020 (cand36) | Anthozoa | **In hand.** The article's Dryad Table S1 points to the figshare record of Quattrini et al. 2020, which holds the BEAST MCC tree (238 tips) and the BEAST XML (CC BY 4.0). Tier B until the fossils behind the priors are read from the article. Calibration check run. Mapped through GBIF only: 77 of 234 ingroup tips; Scleractinia 17 of 42, Scleralcyonacea 17 of 25, Malacalcyonacea 16 of 55 |
+| Vaga et al. 2025 | Scleractinia | Not fresh: input of synthesis 16.1 (ot_3066) |
+| O'Hara et al. 2025 (cand55) | Ophiuroidea, 2,699 samples | Tier C: COI is a partition of the dated matrix |
+| Mongiardino Koch et al. 2022 | Echinoidea | Not fresh: input of synthesis 16.1 (ot_3050) |
+| Mongiardino Koch et al. 2023 | Holothuroidea | Not dated; 39 terminals |
+| DeLeo et al. 2024 | Octocorallia | Fresh; dated tree builds on cand36 and adds mtMutS taxa; deposit is 4.4 GB; not taken further |
+| Phuong et al. 2019 | *Conus* (Neogastropoda), 314 species | Fresh, 12 fossil calibrations, exon capture; dated tree only as a PDF figure in the deposit |
+| Abdelkrim et al. 2018 | Conoidea (Neogastropoda) | Fresh; data deposit and dating not yet read (OUP article not reachable from here) |
+| Fedosov et al. 2026 | Neogastropoda, 677 taxa; fossil-calibrated tree of 140 species | Fresh (published July 2026); data availability not yet read (OUP article not reachable from here). Best mollusc lead: neogastropods are well barcoded |
+| Fedosov et al. 2024 | Neogastropoda, 112 taxa | Not dated |
+| Li et al. 2025 | Bivalvia (UCEs) | Not dated at species level |
+| Pfeiffer et al. 2019 (Unioverse) | Unionida | Not dated |
+| Anderson et al. 2017 (cand35) | Crassiclitellata | Already in hand; 10 mapped ingroup tips |
+| Frandsen et al. 2024 | Trichoptera, 207 species | Not fresh: input of synthesis 16.1 (ot_2701) |
+| García-Girón et al. 2024 | aquatic insect orders, genera | Sanger supermatrix at genus level; not taken further |
+
+What remains: map cand36 against the BOLD data package (whether Scleractinia or one of the octocoral orders reaches 20 decides the phylum condition), read the fossils of cand36 from Quattrini et al. 2020, and read the data availability of Fedosov et al. 2026 and Abdelkrim et al. 2018. Ephemeroptera and peracarid crustaceans gave no fresh, dated, COI-free tree in this pass.
+
 ## Calibration and test sets
 
 **Approved on 1 December 2026** (Rutger Vos) and fixed in the Gate 0 file, `data/gates/gate-0/GATE.md` (#141, PR #173). The approval covered the 22 tier A, B and P candidates of the literature searches, including the 15 not yet in hand, so that no tree is assigned after its ages are known. Rules:
@@ -359,7 +383,7 @@ Metric 2a: 3 qualifying of 3 in hand: cand21, cand52, cand53
 Metric 2b: 0 qualifying of 0 in hand: 
 ```
 
-- **Metric 1a fails its phylum condition**: 13 orders, at least 10, but in 2 phyla, not 3. The count of 14 orders before #176 was an upper bound; Lepidoptera is lost with cand45, and Decapoda now counts through cand31. The nearest third phylum is still Echinodermata (cand37, 12 mapped tips per order). If no third phylum is found, the consequence in the Gate 0 file applies: the accuracy claim is narrowed to the orders of the test set.
+- **Metric 1a fails its phylum condition**: 13 orders, at least 10, but in 2 phyla, not 3. The count of 14 orders before #176 was an upper bound; Lepidoptera is lost with cand45, and Decapoda now counts through cand31. The nearest third phylum is now Cnidaria (cand36, up to 17 ingroup tips per order mapped through GBIF's copy of the BOLD records, a lower bound; not counted until mapped against the BOLD data package), then Echinodermata (cand37, 12 mapped tips per order). See [Third-phylum search](#third-phylum-search-179). If no third phylum is found, the consequence in the Gate 0 file applies: the accuracy claim is narrowed to the orders of the test set.
 - **Metric 1b**: 12 orders in 2 phyla.
 - **Metric 2a**: three ITS trees qualify (cand21, cand52 and the cand53 genome tree). cand52 stays tier B on the reading that 126 bp of 5.8S without ITS1 or ITS2 is not ITS in the dated matrix.
 - **Metric 2b**: no tier P tree is in hand.

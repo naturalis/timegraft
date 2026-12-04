@@ -89,6 +89,8 @@ cand48	zenodo	20053825	ReadMe.txt	CC-BY-4.0	downloaded, not committed	repository
 cand48	zenodo	20053825	Supplementary_Material.zip	CC-BY-4.0	committed (extracted)	repository scan
 cand49	zenodo	24530241	Cucujiformia_Zenodo_data.zip	CC-BY-4.0	committed (extracted)	repository scan
 cand36	dryad	10.5061/dryad.d51c5b00j			no tree in deposit	supplementary figures and tables only
+cand36	figshare	12363953	FinalTrees.zip	CC-BY-4.0	committed (MCC.withlabs.final.nex)	dated tree of Quattrini et al. 2020, cited by the article's Table S1
+cand36	figshare	12363953	BEAST_xml.zip	CC-BY-4.0	downloaded, not committed	calibrations transcribed into calibrations.tsv
 cand29	dryad	10.5061/dryad.d51c5b0hf	output.zip	CC0-1.0	committed (extracted)	repository scan; dated trees are in the analysis output
 cand41	dryad	10.5061/dryad.65492qt	Supplementary_Archive_2.zip	CC0-1.0	committed (extracted)	repository scan
 cand29	zenodo	19323803	scripts.zip	MIT	downloaded, not committed	BEAST 2 inputs: fossil tip ages and priors, transcribed to trees/cand29/calibrations.tsv (#176)

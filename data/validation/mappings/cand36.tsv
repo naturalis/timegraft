@@ -1,0 +1,239 @@
+tip	name	name_rank	col_id	col_name	col_status	col_match_type	col_confidence	col_family	col_order	col_class	col_phylum	query_name	gbif_key	units	n_units	n_records	mapped	ingroup
+Plexaurella_nutans	Plexaurella nutans	species	4KFJ5	Plexaurella nutans	accepted	variant	high	Plexaurellidae	Malacalcyonacea	Octocorallia	Cnidaria	Plexaurella nutans	8410945		0	0	no	yes
+Muricella_sp.	Muricella	genus															no	yes
+Pacifigorgia_irene	Pacifigorgia irene	species	4BW5L	Pacifigorgia irene	accepted	variant	high	Gorgoniidae	Malacalcyonacea	Octocorallia	Cnidaria	Pacifigorgia irene	2264005		0	0	no	yes
+Eunicella_tricoronata	Eunicella tricoronata	species	6H9Z8	Eunicella tricoronata	accepted	variant	high	Eunicellidae	Malacalcyonacea	Octocorallia	Cnidaria	Eunicella tricoronata	2263940		0	0	no	yes
+Complexum_monodi	Complexum monodi	species	XGSS	Complexum monodi	accepted	variant	high	Eunicellidae	Malacalcyonacea	Octocorallia	Cnidaria	Complexum monodi	7673907		0	0	no	yes
+Discophyton_rudyi	Discophyton rudyi	species	6CYJJ	Discophyton rudyi	accepted	variant	high	Discophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Discophyton rudyi	2263714		0	0	no	yes
+Keroeides_sp.	Keroeides	genus															no	yes
+Isis_hippuris	Isis hippuris	species	3Q78C	Isis hippuris	accepted	variant	high	Isididae	Malacalcyonacea	Octocorallia	Cnidaria	Isis hippuris	2261726		0	0	no	yes
+Rumphella_sp.	Rumphella	genus															no	yes
+Taiaroa_tauhou	Taiaroa tauhou	species	54K39	Taiaroa tauhou	accepted	variant	high	Taiaroidae	Malacalcyonacea	Octocorallia	Cnidaria	Taiaroa tauhou	2262904		0	0	no	yes
+Astrogorgia_sp.	Astrogorgia	genus															no	yes
+Paramuricea_sp.	Paramuricea	genus															no	yes
+Acanthogorgia_breviflora	Acanthogorgia breviflora	species	8XPT	Acanthogorgia breviflora	accepted	variant	high	Acanthogorgiidae	Malacalcyonacea	Octocorallia	Cnidaria	Acanthogorgia breviflora	2264223		0	0	no	yes
+Bebryce_sp.	Bebryce	genus															no	yes
+Thrombophyton_coronatum	Thrombophyton coronatum	species	56N3M	Thrombophyton coronatum	accepted	variant	high	Acanthogorgiidae	Malacalcyonacea	Octocorallia	Cnidaria	Thrombophyton coronatum	2263702		0	0	no	yes
+Paracis_sp.	Paracis	genus															no	yes
+Eunicea_flexuosa	Eunicea flexuosa	species	3CFDW	Eunicea flexuosa	accepted	variant	high	Plexauridae	Malacalcyonacea	Octocorallia	Cnidaria	Eunicea flexuosa			0	0	no	yes
+Plexaura_kuna	Plexaura kuna	species	4KFHD	Plexaura kuna	accepted	variant	high	Plexauridae	Malacalcyonacea	Octocorallia	Cnidaria	Plexaura kuna	2261358		0	0	no	yes
+Cladiella_pachyclados	Cladiella pachyclados	species	VNBP	Cladiella pachyclados	accepted	variant	high	Cladiellidae	Malacalcyonacea	Octocorallia	Cnidaria	Cladiella pachyclados	2262824	BOLD:ABY4232(9)	1	9	yes	yes
+Muriceopsis_flavida	Muriceopsis flavida	species	742L8	Muriceopsis flavida	accepted	variant	high	Pterogorgiidae	Malacalcyonacea	Octocorallia	Cnidaria	Muriceopsis flavida	2261222		0	0	no	yes
+Subergorgia_rubra	Subergorgia rubra	species	53D4D	Subergorgia rubra	accepted	variant	high	Subergorgiidae	Malacalcyonacea	Octocorallia	Cnidaria	Subergorgia rubra	2262886	BOLD:ACQ1163(3)	1	3	yes	yes
+Annella_mollis	Annella mollis	species	66SNT	Annella mollis	accepted	variant	high	Subergorgiidae	Malacalcyonacea	Octocorallia	Cnidaria	Annella mollis	3250305		0	0	no	yes
+Acrophytum_claviger	Acrophytum claviger	species	9NT9	Acrophytum claviger	accepted	variant	high	Acrophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Acrophytum claviger	4339700		0	0	no	yes
+Leptophyton_benayahui	Leptophyton benayahui	species	3TT8W	Leptophyton benayahui	accepted	variant	high	Leptophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Leptophyton benayahui	2263174	BOLD:ADR6841(2)	1	2	yes	yes
+Tenerodus_fallax	Tenerodus fallax	species	7C369	Tenerodus fallax	accepted	variant	high	Leptophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Tenerodus fallax	9615538		0	0	no	yes
+Corymbophyton_bruuni	Corymbophyton bruuni	species	6B6WQ	Corymbophyton bruuni	accepted	variant	high	Corymbophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Corymbophyton bruuni	9568804		0	0	no	yes
+Ceeceenus_quadrus	Ceeceenus quadrus	species	S2B6	Ceeceenus quadrus	accepted	variant	high	Paralcyoniidae	Malacalcyonacea	Octocorallia	Cnidaria	Ceeceenus quadrus	2261394		0	0	no	yes
+Eunephthya_thyrsoidea	Eunephthya thyrsoidea	species	6GYGR	Eunephthya thyrsoidea	accepted	variant	high	Capnellidae	Malacalcyonacea	Octocorallia	Cnidaria	Eunephthya thyrsoidea	2263214		0	0	no	yes
+Dendronephthya_sinaiensis	Dendronephthya sinaiensis	species	34QXB	Dendronephthya sinaiensis	accepted	variant	high	Nephtheidae	Malacalcyonacea	Octocorallia	Cnidaria	Dendronephthya sinaiensis	2263423	BOLD:ACQ0491(1)	1	1	yes	yes
+Sinularia_brassica	Sinularia brassica	species	4XMC4	Sinularia brassica	accepted	variant	high	Sinulariidae	Malacalcyonacea	Octocorallia	Cnidaria	Sinularia brassica	2262602		0	0	no	yes
+Nephthyigorgia_sp.	Nephthyigorgia	genus															no	yes
+Aquaumbra_klapferi	Aquaumbra klapferi	species	FZL7	Aquaumbra klapferi	accepted	variant	high	Aquaumbridae	Malacalcyonacea	Octocorallia	Cnidaria	Aquaumbra klapferi	8014578		0	0	no	yes
+Sinularia_wanannensis	Sinularia wanannensis	species	85YF6	Sinularia wanannensis	synonym	variant	medium	Sarcophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Sinularia wanannensis	2262602		0	0	no	yes
+Sinularia_acuta	Sinularia acuta	species	4XMBR	Sinularia acuta	synonym	variant	medium	Sarcophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Sinularia acuta	2262602		0	0	no	yes
+Sinularia_penghuensis	Sinularia penghuensis	species	85YDY	Sinularia penghuensis	synonym	variant	medium	Sarcophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Sinularia penghuensis	2262602		0	0	no	yes
+Sinularia_slieringsi	Sinularia slieringsi	species	4XMGP	Sinularia slieringsi	synonym	variant	medium	Sarcophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Sinularia slieringsi	2262602		0	0	no	yes
+Sinularia_lochmodes	Sinularia lochmodes	species	6YQY9	Sinularia lochmodes	synonym	variant	medium	Sarcophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Sinularia lochmodes	2262602		0	0	no	yes
+Sinularia_maxima	Sinularia maxima	species	6YQY7	Sinularia maxima	synonym	variant	medium	Sarcophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Sinularia maxima	2262602		0	0	no	yes
+Sinularia_flexibilis	Sinularia flexibilis	species	4XMDH	Sinularia flexibilis	synonym	variant	medium	Sarcophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Sinularia flexibilis	2262602		0	0	no	yes
+Sarcophyton_trocheliophorum	Sarcophyton trocheliophorum	species	79N56	Sarcophyton trocheliophorum	accepted	variant	high	Sarcophytidae	Malacalcyonacea	Octocorallia	Cnidaria	Sarcophyton trocheliophorum	2262479		0	0	no	yes
+Alcyonium_acaule	Alcyonium acaule	species	BL3Z	Alcyonium acaule	accepted	variant	high	Alcyoniidae	Malacalcyonacea	Octocorallia	Cnidaria	Alcyonium acaule			0	0	no	yes
+Alcyonium_digitatum	Alcyonium digitatum	species	BL4S	Alcyonium digitatum	accepted	variant	high	Alcyoniidae	Malacalcyonacea	Octocorallia	Cnidaria	Alcyonium digitatum			0	0	no	yes
+Alcyonium_haddoni	Alcyonium haddoni	species	BL5J	Alcyonium haddoni	accepted	variant	high	Alcyoniidae	Malacalcyonacea	Octocorallia	Cnidaria	Alcyonium haddoni			0	0	no	yes
+Anthothela_grandiflora	Anthothela grandiflora	species	5VGP2	Anthothela grandiflora	accepted	variant	high	Alcyoniidae	Malacalcyonacea	Octocorallia	Cnidaria	Anthothela grandiflora	2262165		0	0	no	yes
+Malacacanthus_capensis	Malacacanthus capensis	species	3XK6Y	Malacacanthus capensis	accepted	variant	high	Malacacanthidae	Malacalcyonacea	Octocorallia	Cnidaria	Malacacanthus capensis	2262547	BOLD:ACB5387(3)	1	3	yes	yes
+Incrustatus_comauensis	Incrustatus comauensis	species	3PLHL	Incrustatus comauensis	accepted	variant	high	Incrustatidae	Malacalcyonacea	Octocorallia	Cnidaria	Incrustatus comauensis	2260754		0	0	no	yes
+Siphonogorgia_godeffroyi	Siphonogorgia godeffroyi	species	4XPYV	Siphonogorgia godeffroyi	accepted	variant	high	Siphonogorgiidae	Malacalcyonacea	Octocorallia	Cnidaria	Siphonogorgia godeffroyi	2263024		0	0	no	yes
+Nidalia_simpsoni	Nidalia simpsoni	species	73Y4P	Nidalia simpsoni	accepted	variant	high	Nidaliidae	Malacalcyonacea	Octocorallia	Cnidaria	Nidalia simpsoni	2262477	BOLD:ACB6381(1)	1	1	yes	yes
+Azoriella_bayeri	Azoriella bayeri	species	K5VQ	Azoriella bayeri	accepted	variant	high	Cerveridae	Malacalcyonacea	Octocorallia	Cnidaria	Azoriella bayeri	6473422		0	0	no	yes
+Alertigorgia_orientalis	Alertigorgia orientalis	species	BP6Q	Alertigorgia orientalis	accepted	variant	high	Melithaeidae	Malacalcyonacea	Octocorallia	Cnidaria	Alertigorgia orientalis	4882131		0	0	no	yes
+Solenocaulon_sp.	Solenocaulon	genus															no	yes
+Melithaea_erythraea	Melithaea erythraea	species	72XTX	Melithaea erythraea	accepted	variant	high	Melithaeidae	Malacalcyonacea	Octocorallia	Cnidaria	Melithaea erythraea	2261516		0	0	no	yes
+Acanthoaxis_wirtzi	Acanthoaxis wirtzi	species	8TV3	Acanthoaxis wirtzi	accepted	variant	high	Acanthoaxiidae	Malacalcyonacea	Octocorallia	Cnidaria	Acanthoaxis wirtzi	6473469	BOLD:ACI0165(1)	1	1	yes	yes
+Carijoa_riisei	Carijoa riisei	species	RD7D	Carijoa riisei	accepted	variant	high	Carijoidae	Malacalcyonacea	Octocorallia	Cnidaria	Carijoa riisei	4283811	BOLD:ACB4622(18)	1	18	yes	yes
+Tubipora_musica	Tubipora musica	species	59JWB	Tubipora musica	accepted	variant	high	Tubiporidae	Malacalcyonacea	Octocorallia	Cnidaria	Tubipora musica	1002810	BOLD:ACB5440(11)	1	11	yes	yes
+Paratelesto_sp.	Paratelesto	genus															no	yes
+Arula_petunia	Arula petunia	species	H2L4	Arula petunia	accepted	variant	high	Arulidae	Malacalcyonacea	Octocorallia	Cnidaria	Arula petunia	8090106	BOLD:ACH4753(2)	1	2	yes	yes
+Acrossota_amboinensis	Acrossota amboinensis	species	9PRG	Acrossota amboinensis	accepted	variant	high	Acrossotidae	Malacalcyonacea	Octocorallia	Cnidaria	Acrossota amboinensis	4883112	BOLD:ACB4295(2)	1	2	yes	yes
+Paralemnalia_thyrsoides	Paralemnalia thyrsoides	species	4CYD3	Paralemnalia thyrsoides	accepted	variant	high	Lemnaliidae	Malacalcyonacea	Octocorallia	Cnidaria	Paralemnalia thyrsoides	2263116	BOLD:ACB5778(4)	1	4	yes	yes
+Ovabunda_macrospiculata	Ovabunda macrospiculata	species	4B9JB	Ovabunda macrospiculata	accepted	variant	high	Xeniidae	Malacalcyonacea	Octocorallia	Cnidaria	Ovabunda macrospiculata	2263886	BOLD:ACB5118(11)	1	11	yes	yes
+Protodendron_repens	Protodendron repens	species	4N54T	Protodendron repens	accepted	variant	high	Xeniidae	Malacalcyonacea	Octocorallia	Cnidaria	Protodendron repens	2262543	BOLD:ADR2751(1)	1	1	yes	yes
+Anthelia_glauca	Anthelia glauca	species	5VBT2	Anthelia glauca	accepted	variant	high	Xeniidae	Malacalcyonacea	Octocorallia	Cnidaria	Anthelia glauca			0	0	no	yes
+Caementabunda_simplex	Caementabunda simplex	species	P9FD	Caementabunda simplex	accepted	variant	high	Xeniidae	Malacalcyonacea	Octocorallia	Cnidaria	Caementabunda simplex	9758091		0	0	no	yes
+Coelogorgia_palmosa	Coelogorgia palmosa	species	WRWQ	Coelogorgia palmosa	accepted	variant	high	Coelogorgiidae	Malacalcyonacea	Octocorallia	Cnidaria	Coelogorgia palmosa	4339806	BOLD:ACB4131(1)	1	1	yes	yes
+Clavularia_inflata	Clavularia inflata	species	VW3R	Clavularia inflata	accepted	variant	high	Clavulariidae	Malacalcyonacea	Octocorallia	Cnidaria	Clavularia inflata	2260788	BOLD:ACB5752(8)	1	8	yes	yes
+Renilla_muelleri	Renilla muelleri	species	4RS8K	Renilla muelleri	accepted	variant	high	Renillidae	Scleralcyonacea	Octocorallia	Cnidaria	Renilla muelleri	2258825	BOLD:ACB3942(2)	1	2	yes	yes
+Actinoptilum_molle	Actinoptilum molle	species	64PJ8	Actinoptilum molle	accepted	variant	high	Echinoptilidae	Scleralcyonacea	Octocorallia	Cnidaria	Actinoptilum molle	2258813	BOLD:ACM3310(1)	1	1	yes	yes
+Distichoptilum_gracile	Distichoptilum gracile	species	36XSN	Distichoptilum gracile	accepted	variant	high	Protoptilidae	Scleralcyonacea	Octocorallia	Cnidaria	Distichoptilum gracile	2258734	BOLD:ACB6157(15)	1	15	yes	yes
+Virgularia_schultzei	Virgularia schultzei	species	7G5K4	Virgularia schultzei	accepted	variant	high	Virgulariidae	Scleralcyonacea	Octocorallia	Cnidaria	Virgularia schultzei	2258843	BOLD:ACB4335(1)	1	1	yes	yes
+Veretillum_cf._cynomorium	Veretillum	genus															no	yes
+Halipteris_finmarchica	Halipteris finmarchica	species	88BR9	Halipteris finmarchica	synonym	variant	medium	Balticinidae	Scleralcyonacea	Octocorallia	Cnidaria	Halipteris finmarchica	4283770		0	0	no	yes
+Kophobelemnon_sp.	Kophobelemnon	genus															no	yes
+Dichotella_gemmacea	Dichotella gemmacea	species	6CS3H	Dichotella gemmacea	accepted	variant	high	Ellisellidae	Scleralcyonacea	Octocorallia	Cnidaria	Dichotella gemmacea	4882232		0	0	no	yes
+Ellisella_sp.	Ellisella	genus															no	yes
+Parisis_sp.	Parisis	genus															no	yes
+Telestula_n._sp.	Telestula	genus															no	yes
+Erythropodium_caribaeorum	Erythropodium caribaeorum	species	3BFKB	Erythropodium caribaeorum	accepted	variant	high	Erythropodiidae	Scleralcyonacea	Octocorallia	Cnidaria	Erythropodium caribaeorum	2262140	BOLD:ACB4613(6)	1	6	yes	yes
+Homophyton_verrucosum	Homophyton verrucosum	species	3MHHG	Homophyton verrucosum	accepted	variant	high	Spongiodermidae	Scleralcyonacea	Octocorallia	Cnidaria	Homophyton verrucosum	2262173	BOLD:AGX9793(1)	1	1	yes	yes
+Diodogorgia_nodulifera	Diodogorgia nodulifera	species	6D7M2	Diodogorgia nodulifera	accepted	variant	high	Spongiodermidae	Scleralcyonacea	Octocorallia	Cnidaria	Diodogorgia nodulifera	2262109	BOLD:AGX9793(7)	1	7	yes	yes
+Briareum_hamrum	Briareum hamrum	species	5X2QL	Briareum hamrum	accepted	variant	high	Briareidae	Scleralcyonacea	Octocorallia	Cnidaria	Briareum hamrum	2261414	BOLD:AAI8277(5)	1	5	yes	yes
+Ideogorgia_capensis	Ideogorgia capensis	species	893LC	Ideogorgia capensis	accepted	variant	high	Ideogorgiidae	Scleralcyonacea	Octocorallia	Cnidaria	Ideogorgia capensis	3250310	BOLD:AGX9797(1)	1	1	yes	yes
+Anthomastus_sp.	Anthomastus	genus															no	yes
+Pseudoanthomastus_sp._1	Pseudoanthomastus	genus															no	yes
+Pseudoanthomastus_sp._2	Pseudoanthomastus	genus															no	yes
+Anthomastinae_n._sp.	Anthomastinae	genus															no	yes
+Anthomastus_grandiflorus	Anthomastus grandiflorus	species	67DTV	Anthomastus grandiflorus	accepted	variant	high	Coralliidae	Scleralcyonacea	Octocorallia	Cnidaria	Anthomastus grandiflorus	2262458	BOLD:ADM2052(2)	1	2	yes	yes
+Paraminabea_aldersladei	Paraminabea aldersladei	species	4D3FK	Paraminabea aldersladei	accepted	variant	high	Coralliidae	Scleralcyonacea	Octocorallia	Cnidaria	Paraminabea aldersladei	2262433	BOLD:ACH7278(10)	1	10	yes	yes
+Paragorgia_stephencairnsi	Paragorgia stephencairnsi	species	75PW9	Paragorgia stephencairnsi	accepted	variant	high	Coralliidae	Scleralcyonacea	Octocorallia	Cnidaria	Paragorgia stephencairnsi	2262086		0	0	no	yes
+Chelidonisis_aurantiaca_mexicana	Chelidonisis aurantiaca	species	5Y2VM	Chelidonisis aurantiaca	accepted	variant	high	Chelidonisididae	Scleralcyonacea	Octocorallia	Cnidaria	Chelidonisis aurantiaca	2261632	BOLD:AGX9798(2)	1	2	yes	yes
+Parasphaerasclera_aurea	Parasphaerasclera aurea	species	4DCL3	Parasphaerasclera aurea	accepted	variant	high	Parasphaerascleridae	Scleralcyonacea	Octocorallia	Cnidaria	Parasphaerasclera aurea	8380527		0	0	no	yes
+Parasphaerasclera_valdiviae	Parasphaerasclera valdiviae	species	4DCL9	Parasphaerasclera valdiviae	accepted	variant	high	Parasphaerascleridae	Scleralcyonacea	Octocorallia	Cnidaria	Parasphaerasclera valdiviae	8380527		0	0	no	yes
+Heliopora_coerulea	Heliopora coerulea	species	3KBZS	Heliopora coerulea	accepted	variant	high	Helioporidae	Scleralcyonacea	Octocorallia	Cnidaria	Heliopora coerulea	2264327		0	0	no	yes
+Nanipora_cf._kamurai	Nanipora	genus															no	yes
+Dendrobrachia_sarmentosa	Dendrobrachia sarmentosa	species	34NZ7	Dendrobrachia sarmentosa	accepted	variant	high	Dendrobrachiidae	Scleralcyonacea	Octocorallia	Cnidaria	Dendrobrachia sarmentosa	2264191		0	0	no	yes
+Isidoides_armata	Isidoides armata	species	3Q762	Isidoides armata	accepted	variant	high	Isidoidae	Scleralcyonacea	Octocorallia	Cnidaria	Isidoides armata	2262908	BOLD:AGX9791(2)	1	2	yes	yes
+Acanella_sp.	Acanella	genus															no	yes
+Keratoisidinae_sp.	Keratoisidinae	genus															no	yes
+Radicipes_sp.	Radicipes	genus															no	yes
+Chrysogorgia_tricaulis	Chrysogorgia tricaulis	species	5YQC8	Chrysogorgia tricaulis	accepted	variant	high	Chrysogorgiidae	Scleralcyonacea	Octocorallia	Cnidaria	Chrysogorgia tricaulis	2262923	BOLD:AGX9792(9)	1	9	yes	yes
+Candidella_imbricata	Candidella imbricata	species	QLL6	Candidella imbricata	accepted	variant	high	Primnoidae	Scleralcyonacea	Octocorallia	Cnidaria	Candidella imbricata			0	0	no	yes
+Primnoella_chilensis	Primnoella chilensis	species	4MCBR	Primnoella chilensis	accepted	variant	high	Primnoidae	Scleralcyonacea	Octocorallia	Cnidaria	Primnoella chilensis	2262005	BOLD:AGX9788(2)	1	2	yes	yes
+Trichogorgia_capensis	Trichogorgia capensis	species	58CRP	Trichogorgia capensis	accepted	variant	high	Ifalukellidae	Scleralcyonacea	Octocorallia	Cnidaria	Trichogorgia capensis	2263018	BOLD:ACI2409(2)	1	2	yes	yes
+Cornularia_pabloi	Cornularia pabloi	species	6B4L8	Cornularia pabloi	accepted	variant	high	Cornulariidae	Scleralcyonacea	Octocorallia	Cnidaria	Cornularia pabloi	2260743	BOLD:ACH6538(1)	1	1	yes	yes
+Isosicyonis_alba	Isosicyonis alba	species	6MZRS	Isosicyonis alba	accepted	variant	high	Actiniidae	Actiniaria	Anthozoa	Cnidaria	Isosicyonis alba	2256580		0	0	no	yes
+Bolocera_kerguelensis	Bolocera kerguelensis	species	68NT7	Bolocera kerguelensis	accepted	variant	high	Actiniidae	Actiniaria	Anthozoa	Cnidaria	Bolocera kerguelensis			0	0	no	yes
+Stichodactyla_helianthus	Stichodactyla helianthus	species	52J2C	Stichodactyla helianthus	accepted	variant	high	Stichodactylidae	Actiniaria	Anthozoa	Cnidaria	Stichodactyla helianthus	2256991		0	0	no	yes
+Phymanthus_crucifer	Phymanthus crucifer	species	4HDK2	Phymanthus crucifer	accepted	variant	high	Phymanthidae	Actiniaria	Anthozoa	Cnidaria	Phymanthus crucifer	2256133	BOLD:ADC6412(3)	1	3	yes	yes
+Actinostella_sp._nov	Actinostella	genus															no	yes
+Actinostella_flosculifera	Actinostella flosculifera	species	64Q32	Actinostella flosculifera	accepted	variant	high	Actiniidae	Actiniaria	Anthozoa	Cnidaria	Actinostella flosculifera	2256971	BOLD:ADE1524(1)	1	1	yes	yes
+Actiniodea_sp.	Actiniodea	genus															no	yes
+Anthopleura_sp.	Anthopleura	genus															no	yes
+Actinia_equina	Actinia equina	species	9T7Z	Actinia equina	accepted	variant	high	Actiniidae	Actiniaria	Anthozoa	Cnidaria	Actinia equina			0	0	no	yes
+Anthostella_stephensoni	Anthostella stephensoni	species	5VFCZ	Anthostella stephensoni	accepted	variant	high	Actiniidae	Actiniaria	Anthozoa	Cnidaria	Anthostella stephensoni	2256681		0	0	no	yes
+Bunodosoma_granuliferum	Bunodosoma granuliferum	species	695PY	Bunodosoma granuliferum	accepted	variant	high	Actiniidae	Actiniaria	Anthozoa	Cnidaria	Bunodosoma granuliferum	2256486		0	0	no	yes
+Epiactis_georgiana	Epiactis georgiana	species	6FQ5P	Epiactis georgiana	accepted	variant	high	Actiniidae	Actiniaria	Anthozoa	Cnidaria	Epiactis georgiana	2255932		0	0	no	yes
+Stephanthus_antarcticus	Stephanthus antarcticus	species	52CXK	Stephanthus antarcticus	accepted	variant	high	Harenactidae	Actiniaria	Anthozoa	Cnidaria	Stephanthus antarcticus	4339215		0	0	no	yes
+Bunodactis_octoradiata	Bunodactis octoradiata	species	NV9D	Bunodactis octoradiata	accepted	variant	high	Actiniidae	Actiniaria	Anthozoa	Cnidaria	Bunodactis octoradiata	2256686	BOLD:AGB0581(1)	1	1	yes	yes
+Actinostola_sp.	Actinostola	genus															no	yes
+Actinostola_georgiana	Actinostola georgiana	species	64PCD	Actinostola georgiana	accepted	variant	high	Actinostolidae	Actiniaria	Anthozoa	Cnidaria	Actinostola georgiana	2256279		0	0	no	yes
+Sicyonis_sp.	Sicyonis	genus															no	yes
+Stomphia_didemon	Stomphia didemon	species	6ZWFW	Stomphia didemon	accepted	variant	high	Actinostolidae	Actiniaria	Anthozoa	Cnidaria	Stomphia didemon	2256249		0	0	no	yes
+Metridium_senile	Metridium senile	species	42J2K	Metridium senile	accepted	variant	high	Metridiidae	Actiniaria	Anthozoa	Cnidaria	Metridium senile	2255724	BOLD:ACO8622(108)	1	108	yes	yes
+Diadumene_leucolena	Diadumene leucolena	species	358C3	Diadumene leucolena	accepted	variant	high	Diadumenidae	Actiniaria	Anthozoa	Cnidaria	Diadumene leucolena	2255865	BOLD:ACC3633(6)	1	6	yes	yes
+Alicia_sansibaransis	Alicia sansibarensis	species	BS45	Alicia sansibarensis	accepted	variant	high	Aliciidae	Actiniaria	Anthozoa	Cnidaria	Alicia sansibarensis			0	0	no	yes
+Lebrunia_danae	Lebrunia danae	species	3SQXR	Lebrunia danae	synonym	variant	medium	Aliciidae	Actiniaria	Anthozoa	Cnidaria	Lebrunia danae	2257200		0	0	no	yes
+Laviactis_lucida	Laviactis lucida	species	3SNM4	Laviactis lucida	accepted	variant	high	Aiptasiidae	Actiniaria	Anthozoa	Cnidaria	Laviactis lucida	8371382		0	0	no	yes
+Exaiptasia_pallida	Exaiptasia pallida	species	3DJK7	Exaiptasia pallida	synonym	variant	medium	Aiptasiidae	Actiniaria	Anthozoa	Cnidaria	Exaiptasia pallida	7850140		0	0	no	yes
+Bunodeopsis_globulifera	Bunodeopsis globulifera	species	7RR4S	Bunodeopsis globulifera	accepted	variant	high	Boloceroididae	Actiniaria	Anthozoa	Cnidaria	Bunodeopsis globulifera	2256108		0	0	no	yes
+Antipodactis_awii	Antipodactis awii	species	F2GD	Antipodactis awii	synonym	variant	medium	Sagartiidae	Actiniaria	Anthozoa	Cnidaria	Antipodactis awii	5841853		0	0	no	yes
+Sagartia_troglodites	Sagartia troglodytes	species				higherrank						Sagartia troglodytes	2255718	BOLD:ADP7631(1)	1	1	yes	yes
+Galatheanthemum_cf._profundale	Galatheanthemum	genus															no	yes
+Phelliactis_sp.	Phelliactis	genus															no	yes
+Actinauge_richardi	Actinauge richardi	species	9SWG	Actinauge richardi	accepted	variant	high	Hormathiidae	Actiniaria	Anthozoa	Cnidaria	Actinauge richardi	2257568		0	0	no	yes
+Antholoba_achates	Antholoba achates	species	5VDS3	Antholoba achates	accepted	variant	high	Antholobidae	Actiniaria	Anthozoa	Cnidaria	Antholoba achates	2256332	BOLD:ADC6584(4)	1	4	yes	yes
+Edwardsia_timida	Edwardsia timida	species	38TFS	Edwardsia timida	accepted	variant	high	Edwardsiidae	Actiniaria	Anthozoa	Cnidaria	Edwardsia timida			0	0	no	yes
+Nematostella_vectensis	Nematostella vectensis	species	4678Z	Nematostella vectensis	accepted	variant	high	Edwardsiidae	Actiniaria	Anthozoa	Cnidaria	Nematostella vectensis	2255968	BOLD:ADC8244(4)	1	4	yes	yes
+Halcampella_fasciata	Halcampella fasciata	species	6L9PQ	Halcampella fasciata	accepted	variant	high	Halcampoididae	Actiniaria	Anthozoa	Cnidaria	Halcampella fasciata	2255933	BOLD:ADE0667(1);BOLD:AGL8002(1)	2	2	yes	yes
+Synhalcurias_elegans	Synhalcurias elegans	species	53X5M	Synhalcurias elegans	accepted	variant	high	Isactinernidae	Actiniaria	Anthozoa	Cnidaria	Synhalcurias elegans	2255910		0	0	no	yes
+Halcurias_pilatus	Halcurias pilatus	species	6KXRL	Halcurias pilatus	accepted	variant	high	Halcuriidae	Actiniaria	Anthozoa	Cnidaria	Halcurias pilatus	2256978		0	0	no	yes
+Tubastraea_coccinea	Tubastraea coccinea	species	59HVX	Tubastraea coccinea	accepted	variant	high	Dendrophylliidae	Scleractinia	Anthozoa	Cnidaria	Tubastraea coccinea	2259546		0	0	no	yes
+Balanophyllia_elegans	Balanophyllia elegans	species	KG2B	Balanophyllia (Balanophyllia) elegans	accepted	variant	high	Dendrophylliidae	Scleractinia	Anthozoa	Cnidaria	Balanophyllia (Balanophyllia)	2259608	BOLD:AAK0118(22)	1	22	yes	yes
+Enallopsammia_rostrata	Enallopsammia rostrata	species	6F8J5	Enallopsammia rostrata	accepted	variant	high	Dendrophylliidae	Scleractinia	Anthozoa	Cnidaria	Enallopsammia rostrata	11065901	BOLD:ACH2252(3)	1	3	yes	yes
+Enallopsammia_profunda	Enallopsammia profunda	species	39M78	Enallopsammia profunda	accepted	variant	high	Dendrophylliidae	Scleractinia	Anthozoa	Cnidaria	Enallopsammia profunda	11065901	BOLD:AGO0780(1)	1	1	yes	yes
+cf._Thecopsammia_sp.	Thecopsammia	genus															no	yes
+Flabellum_alabastrum	Flabellum alabastrum	species	6J6TG	Flabellum (Ulocyathus) alabastrum	accepted	variant	high	Flabellidae	Scleractinia	Anthozoa	Cnidaria	Flabellum (Ulocyathus)	2260247		0	0	no	yes
+Porites_astreoides	Porites astreoides	species	4LXRY	Porites astreoides	accepted	variant	high	Poritidae	Scleractinia	Anthozoa	Cnidaria	Porites astreoides	3250147	BOLD:AAC9380(9)	1	9	yes	yes
+Porites_panamensis	Porites panamensis	species	6W7XT	Porites panamensis	accepted	variant	high	Poritidae	Scleractinia	Anthozoa	Cnidaria	Porites panamensis	3250147	BOLD:ACE6811(9)	1	9	yes	yes
+Porites_sverdrupi	Porites sverdrupi	species	4LXV4	Porites sverdrupi	accepted	variant	high	Poritidae	Scleractinia	Anthozoa	Cnidaria	Porites sverdrupi	3250147	BOLD:ACE6811(1)	1	1	yes	yes
+Porites_divaracata	Porites divaricata	species	4LXSR	Porites divaricata	accepted	variant	high	Poritidae	Scleractinia	Anthozoa	Cnidaria	Porites divaricata	3250147	BOLD:ACE6811(2)	1	2	yes	yes
+Porites_porites	Porites porites	species	787XT	Porites porites	accepted	variant	high	Poritidae	Scleractinia	Anthozoa	Cnidaria	Porites porites	3250147	BOLD:ACE6811(2)	1	2	yes	yes
+Porites_cf._colonensis	Porites	genus															no	yes
+Porites_cf._porites	Porites	genus															no	yes
+Porites_lobata	Porites lobata	species	4LXTK	Porites lobata	accepted	variant	high	Poritidae	Scleractinia	Anthozoa	Cnidaria	Porites lobata	3250147	BOLD:AAC9380(11)	1	11	yes	yes
+Porites_evermmani	Porites evermmani	species	6W7Y6	Porites evermanni	accepted	variant	high	Poritidae	Scleractinia	Anthozoa	Cnidaria	Porites evermanni	3250147	BOLD:AAC9380(8)	1	8	yes	yes
+Porites_lutea	Porites lutea	species	4LXTL	Porites lutea	accepted	variant	high	Poritidae	Scleractinia	Anthozoa	Cnidaria	Porites lutea	3250147	BOLD:AAC9380(41)	1	41	yes	yes
+Porites_cf._australiensis	Porites	genus															no	yes
+Siderastrea_siderans	Siderastrea siderea	species	4X8QZ	Siderastrea siderea	accepted	variant	high	Rhizangiidae	Scleractinia	Anthozoa	Cnidaria	Siderastrea siderea	2258894	BOLD:AAF4117(4)	1	4	yes	yes
+Acropora_muricata	Acropora muricata	species	9P3S	Acropora muricata	accepted	variant	high	Acroporidae	Scleractinia	Anthozoa	Cnidaria	Acropora muricata			0	0	no	yes
+Acropora_digitifera	Acropora digitifera	species	9NYR	Acropora digitifera	accepted	variant	high	Acroporidae	Scleractinia	Anthozoa	Cnidaria	Acropora digitifera			0	0	no	yes
+Acropora_millepora	Acropora millepora	species	9P3K	Acropora millepora	accepted	variant	high	Acroporidae	Scleractinia	Anthozoa	Cnidaria	Acropora millepora			0	0	no	yes
+Acropora_palmata	Acropora palmata	species	9P48	Acropora palmata	accepted	variant	high	Acroporidae	Scleractinia	Anthozoa	Cnidaria	Acropora palmata			0	0	no	yes
+Acropora_tenuis	Acropora tenuis	species	9P6Z	Acropora tenuis	accepted	variant	high	Acroporidae	Scleractinia	Anthozoa	Cnidaria	Acropora tenuis			0	0	no	yes
+Isopora_cf._brueggemani	Isopora	genus															no	yes
+Montipora_sp._noveau	Montipora	genus															no	yes
+Astreopora_cf._myriophthalma	Astreopora	genus															no	yes
+Agaricia_lamarki	Agaricia lamarcki	species	65M8N	Agaricia lamarcki	accepted	variant	high	Agariciidae	Scleractinia	Anthozoa	Cnidaria	Agaricia lamarcki	2260501		0	0	no	yes
+Pavona_decussata	Pavona decussata	species	6TWFM	Pavona decussata	accepted	variant	high	Agariciidae	Scleractinia	Anthozoa	Cnidaria	Pavona decussata	2260525		0	0	no	yes
+Leptoseris_sp.	Leptoseris	genus															no	yes
+Mussismilia_hispida	Mussismilia hispida	species	44QVD	Mussismilia hispida	accepted	variant	high	Faviidae	Scleractinia	Anthozoa	Cnidaria	Mussismilia hispida	2260319		0	0	no	yes
+Favia_fragum	Favia fragum	species	3DWMB	Favia fragum	accepted	variant	high	Faviidae	Scleractinia	Anthozoa	Cnidaria	Favia fragum	10241599		0	0	no	yes
+Orbicella_annularis	Orbicella annularis	species	74RDV	Orbicella annularis	accepted	variant	high	Merulinidae	Scleractinia	Anthozoa	Cnidaria	Orbicella annularis	3250181		0	0	no	yes
+Orbicella_franksi	Orbicella franksi	species	753DS	Orbicella franksi	accepted	variant	high	Merulinidae	Scleractinia	Anthozoa	Cnidaria	Orbicella franksi	3250181		0	0	no	yes
+Montastraea_cavernosa	Montastraea cavernosa	species	6S26L	Montastraea cavernosa	accepted	variant	high	Montastraeidae	Scleractinia	Anthozoa	Cnidaria	Montastraea cavernosa	2260048		0	0	no	yes
+Phyllangia_americana	Phyllangia americana	species	4H34P	Phyllangia americana	accepted	variant	high	Caryophylliidae	Scleractinia	Anthozoa	Cnidaria	Phyllangia americana	2258994		0	0	no	yes
+Meandrina_menadrites	Meandrina meandrites	species	72WL4	Meandrina meandrites	accepted	variant	high	Meandrinidae	Scleractinia	Anthozoa	Cnidaria	Meandrina meandrites	2259751	BOLD:AAE9587(1)	1	1	yes	yes
+Dendrogyra_cylindrus	Dendrogyra cylindrus	species	34Q9H	Dendrogyra cylindrus	accepted	variant	high	Meandrinidae	Scleractinia	Anthozoa	Cnidaria	Dendrogyra cylindrus	2259743		0	0	no	yes
+Eusmylia_fastigiata	Eusmylia fastigiata	species				higherrank						Eusmylia fastigiata			0	0	no	yes
+Cladocora_sp.	Cladocora	genus															no	yes
+Oculina_varicosa	Oculina varicosa	species	48L5B	Oculina varicosa	accepted	variant	high	Oculinidae	Scleractinia	Anthozoa	Cnidaria	Oculina varicosa	2260549		0	0	no	yes
+Oculina_patagonica	Oculina patagonica	species	48L55	Oculina patagonica	accepted	variant	high	Oculinidae	Scleractinia	Anthozoa	Cnidaria	Oculina patagonica	2260549		0	0	no	yes
+Oculina_robusta	Oculina robusta	species	48L57	Oculina robusta	accepted	variant	high	Oculinidae	Scleractinia	Anthozoa	Cnidaria	Oculina robusta	2260549		0	0	no	yes
+Oculina_cf._varicosa	Oculina	genus															no	yes
+Caryophyllia_arnoldi	Caryophyllia arnoldi	species	RJBB	Caryophyllia (Caryophyllia) arnoldi	accepted	variant	high	Caryophylliidae	Scleractinia	Anthozoa	Cnidaria	Caryophyllia (Caryophyllia)	2259152	BOLD:AGN5716(1)	1	1	yes	yes
+Lophelia_pertusa	Lophelia pertusa	species	3W238	Lophelia pertusa	synonym	variant	medium	Caryophylliidae	Scleractinia	Anthozoa	Cnidaria	Lophelia pertusa	2259223		0	0	no	yes
+Desmophyllum_dianthus	Desmophyllum dianthus	species	353YR	Desmophyllum dianthus	accepted	variant	high	Caryophylliidae	Scleractinia	Anthozoa	Cnidaria	Desmophyllum dianthus	7876869	BOLD:ACD2513(30)	1	30	yes	yes
+Madrepora_oculata	Madrepora oculata	species	3XF9L	Madrepora oculata	accepted	variant	high	Madreporidae	Scleractinia	Anthozoa	Cnidaria	Madrepora oculata	2260579	BOLD:ACD2807(4)	1	4	yes	yes
+Paraconotrochus_antarcticus	Paraconotrochus antarcticus	species	6TNC2	Paraconotrochus antarcticus	accepted	variant	high	Caryophylliidae	Scleractinia	Anthozoa	Cnidaria	Paraconotrochus antarcticus	2259029		0	0	no	yes
+Pocillipora_damicornis	Pocillopora damicornis	species	6W3GR	Pocillopora damicornis	accepted	variant	high	Pocilloporidae	Scleractinia	Anthozoa	Cnidaria	Pocillopora damicornis	2259455	BOLD:AAF2675(33)	1	33	yes	yes
+Stylophora_pistillata	Stylophora pistillata	species	7B2XQ	Stylophora pistillata	accepted	variant	high	Pocilloporidae	Scleractinia	Anthozoa	Cnidaria	Stylophora pistillata			0	0	no	yes
+Rhombopsammia_niphada	Rhombopsammia niphada	species	4SK6F	Rhombopsammia niphada	accepted	variant	high	Micrabaciidae	Scleractinia	Anthozoa	Cnidaria	Rhombopsammia niphada	2260473		0	0	no	yes
+Letepsammia_formosissima	Letepsammia formosissima	species	6PR9R	Letepsammia formosissima	accepted	variant	high	Micrabaciidae	Scleractinia	Anthozoa	Cnidaria	Letepsammia formosissima	2260481		0	0	no	yes
+Letepsammia_superstes	Letepsammia superstes	species	722XR	Letepsammia superstes	accepted	variant	high	Micrabaciidae	Scleractinia	Anthozoa	Cnidaria	Letepsammia superstes	2260481		0	0	no	yes
+Discosoma_santahelenae	Discosoma sanctaehelenae	species				higherrank						Discosoma sanctaehelenae			0	0	no	yes
+Discosoma_carlgreni	Discosoma carlgreni	species	6CZXC	Discosoma carlgreni	accepted	variant	high	Discosomidae	Corallimorpharia	Anthozoa	Cnidaria	Discosoma carlgreni			0	0	no	yes
+Discosoma_sp.	Discosoma	genus															no	yes
+Amplexidiscus_fenestrafer	Amplexidiscus fenestrafer	species	D7K4	Amplexidiscus fenestrafer	accepted	variant	high	Discosomidae	Corallimorpharia	Anthozoa	Cnidaria	Amplexidiscus fenestrafer	2260651	BOLD:ADC5814(2)	1	2	yes	yes
+Ricordea_florida	Ricordea florida	species	4T2KK	Ricordea florida	accepted	variant	high	Ricordeidae	Corallimorpharia	Anthozoa	Cnidaria	Ricordea florida	2260682	BOLD:AAF8070(3)	1	3	yes	yes
+Corynactis_chilensis	Corynactis chilensis	species	YQKB	Corynactis chilensis	accepted	variant	high	Corallimorphidae	Corallimorpharia	Anthozoa	Cnidaria	Corynactis chilensis	2256373		0	0	no	yes
+Corallimorphus_profundus	Corallimorphus profundus	species	5ZZVP	Corallimorphus profundus	accepted	variant	high	Corallimorphidae	Corallimorpharia	Anthozoa	Cnidaria	Corallimorphus profundus	2260704	BOLD:ADC7749(1)	1	1	yes	yes
+Acanthopathes_thyoides	Acanthopathes thyoides	species	8YZJ	Acanthopathes thyoides	accepted	variant	high	Aphanipathidae	Antipatharia	Anthozoa	Cnidaria	Acanthopathes thyoides	2258135	BOLD:AAN0220(2)	1	2	yes	yes
+Bathypathes_cf._patula	Bathypathes	genus															no	yes
+Stauropathes_sp.	Stauropathes	genus															no	yes
+Stauropathes_arctica	Stauropathes arctica	species	6ZHXH	Stauropathes arctica	accepted	variant	high	Schizopathidae	Antipatharia	Anthozoa	Cnidaria	Stauropathes arctica	2258363	BOLD:AHQ4462(3)	1	3	yes	yes
+Telopathes_magna	Telopathes magna	species	558RV	Telopathes magna	accepted	variant	high	Schizopathidae	Antipatharia	Anthozoa	Cnidaria	Telopathes magna	7772178		0	0	no	yes
+Parantipathes_sp.	Parantipathes	genus															no	yes
+Umbellapathes_sp.	Umbellapathes	genus															no	yes
+Aphanipathes_pedata	Aphanipathes pedata	species	5VM2V	Aphanipathes pedata	accepted	variant	high	Aphanipathidae	Antipatharia	Anthozoa	Cnidaria	Aphanipathes pedata	2258118		0	0	no	yes
+Myriopathes_ulex	Myriopathes ulex	species	458XB	Myriopathes ulex	accepted	variant	high	Myriopathidae	Antipatharia	Anthozoa	Cnidaria	Myriopathes ulex	2258408		0	0	no	yes
+Elatopathes_abietina	Elatopathes abietina	species	395GN	Elatopathes abietina	accepted	variant	high	Pteridopathidae	Antipatharia	Anthozoa	Cnidaria	Elatopathes abietina	2258097	BOLD:AAX7264(1)	1	1	yes	yes
+Antipathes_grandis	Antipathes grandis	species	F29Y	Antipathes grandis	synonym	variant	medium	Stichopathidae	Antipatharia	Anthozoa	Cnidaria	Antipathes grandis	2258096		0	0	no	yes
+Antipathes_atlantica	Antipathes atlantica	species	F28R	Antipathes atlantica	accepted	variant	high	Antipathidae	Antipatharia	Anthozoa	Cnidaria	Antipathes atlantica	2258096	BOLD:AAW5940(2)	1	2	yes	yes
+Relicanthus_daphneae	Relicanthus daphneae	species	84G7M	Relicanthus daphneae	accepted	variant	high	Relicanthidae	Actiniaria	Anthozoa	Cnidaria	Relicanthus daphneae	8862266	BOLD:AEI2630(2)	1	2	yes	yes
+Zoanthus_sp._4	Zoanthus	genus															no	yes
+Zoanthus_sociatus	Zoanthus sociatus	species	5D676	Zoanthus sociatus	accepted	variant	high	Zoanthidae	Zoantharia	Anthozoa	Cnidaria	Zoanthus sociatus	2257951	BOLD:AAB6088(57)	1	57	yes	yes
+Zoanthus_cf._pulchellus	Zoanthus	genus															no	yes
+Zoanthus_sansibaricus	Zoanthus sansibaricus	species	5D674	Zoanthus sansibaricus	accepted	variant	high	Zoanthidae	Zoantharia	Anthozoa	Cnidaria	Zoanthus sansibaricus	2257951	BOLD:AAB6088(112)	1	112	yes	yes
+Palythoa_mizigama	Palythoa mizigama	species	4C87Z	Palythoa mizigama	accepted	variant	high	Sphenopidae	Zoantharia	Anthozoa	Cnidaria	Palythoa mizigama	2257986	BOLD:AAB3140(31)	1	31	yes	yes
+Sphenopus_marsupialis	Sphenopus marsupialis	species	6YYQ4	Sphenopus marsupialis	accepted	variant	high	Sphenopidae	Zoantharia	Anthozoa	Cnidaria	Sphenopus marsupialis	2257949		0	0	no	yes
+Palythoa_mutuki	Palythoa mutuki	species	4C884	Palythoa mutuki	accepted	variant	high	Sphenopidae	Zoantharia	Anthozoa	Cnidaria	Palythoa mutuki	2257986	BOLD:AAB3140(36)	1	36	yes	yes
+Palythoa_heliodiscus	Palythoa heliodiscus	species	4C87J	Palythoa heliodiscus	accepted	variant	high	Sphenopidae	Zoantharia	Anthozoa	Cnidaria	Palythoa heliodiscus	2257986	BOLD:AAB3140(22)	1	22	yes	yes
+Hydrozoanthus_gracilis	Hydrozoanthus gracilis	species	6MKHH	Hydrozoanthus gracilis	accepted	variant	high	Hydrozoanthidae	Zoantharia	Anthozoa	Cnidaria	Hydrozoanthus gracilis	5841780		0	0	no	yes
+Neozoanthus_aff._uchina	Neozoanthus	genus															no	yes
+Parazoanthus_elongatus	Parazoanthus elongatus	species	4DJ7S	Parazoanthus elongatus	accepted	variant	high	Parazoanthidae	Zoantharia	Anthozoa	Cnidaria	Parazoanthus elongatus	2258027		0	0	no	yes
+Parazoanthus_swifti	Parazoanthus swifti	species	4DJ82	Parazoanthus swiftii	accepted	variant	high	Parazoanthidae	Zoantharia	Anthozoa	Cnidaria	Parazoanthus swiftii	2258027		0	0	no	yes
+Epizoanthus_illoricatus	Epizoanthus illoricatus	species	6FWW8	Epizoanthus illoricatus	accepted	variant	high	Epizoanthidae	Zoantharia	Anthozoa	Cnidaria	Epizoanthus illoricatus	2258048	BOLD:ADR1268(34)	1	34	yes	yes
+Nanozoanthus_harenaceus	Nanozoanthus harenaceus	species	45NFK	Nanozoanthus harenaceus	accepted	variant	high	Nanozoanthidae	Zoantharia	Anthozoa	Cnidaria	Nanozoanthus harenaceus	7573010	BOLD:ACQ4609(6)	1	6	yes	yes
+Microzoanthus_occultus	Microzoanthus occultus	species	73JGK	Microzoanthus occultus	accepted	variant	high	Microzoanthidae	Zoantharia	Anthozoa	Cnidaria	Microzoanthus occultus	6103204	BOLD:ACB5289(24)	1	24	yes	yes
+Cerianthus_membranaceus	Cerianthus membranaceus	species	SY2N	Cerianthus membranaceus	accepted	variant	high	Cerianthidae	Ceriantharia	Anthozoa	Cnidaria	Cerianthus membranaceus	2258557	BOLD:AAZ9829(8)	1	8	yes	yes
+Cerianthemorphe_brasiliensis	Ceriantheomorphe brasiliensis	species	BDZ2M	Ceriantheomorphe brasiliensis	accepted	variant	high	Cerianthidae	Ceriantharia	Anthozoa	Cnidaria	Ceriantheomorphe brasiliensis	2258624		0	0	no	yes
+Botruanthus_mexicanus	Botruanthus mexicanus	species	MPF6	Botruanthus mexicanus	accepted	variant	high	Botrucnidiferidae	Ceriantharia	Anthozoa	Cnidaria	Botruanthus mexicanus	2258528	BOLD:AEE0796(1)	1	1	yes	yes
+Pachycerianthus_sp.	Pachycerianthus	genus															no	yes
+Cerianthus_vogti	Cerianthus vogti	species	SY38	Cerianthus vogti	accepted	variant	high	Cerianthidae	Ceriantharia	Anthozoa	Cnidaria	Cerianthus vogti	2258557		0	0	no	yes
+Pachycerianthus_sp._3	Pachycerianthus	genus															no	yes
+Isaracnathus_sp.	Isaracnathus	genus															no	yes
+Alatina_alata	Alatina alata	species	BFF3	Alatina alata	accepted	variant	high	Alatinidae	Carybdeida	Cubozoa	Cnidaria	Alatina alata	2264692	BOLD:ACH6245(39);BOLD:ADW8254(3);BOLD:AHJ8345(2);BOLD:ADW8253(1);BOLD:AHJ8346(1)	5	46	yes	no
+Cassiopea_xamachana	Cassiopea xamachana	species	84MW2	Cassiopea xamachana	accepted	variant	high	Cassiopeidae	Rhizostomeae	Scyphozoa	Cnidaria	Cassiopea xamachana	2264598	BOLD:ACM7610(96);BOLD:AAB6186(5);BOLD:AHG1165(3)	3	104	yes	no
+Calvadosia_cruxmelitensis	Calvadosia cruxmelitensis	species	5X985	Calvadosia cruxmelitensis	accepted	variant	high	Kishinouyeidae	Stauromedusae	Staurozoa	Cnidaria	Calvadosia cruxmelitensis			0	0	no	no
+Hydra_magnipapillata	Hydra magnipapillata	species	3N2CD	Hydra magnipapillata	synonym	variant	medium	Hydridae	Anthoathecata	Hydrozoa	Cnidaria	Hydra magnipapillata			0	0	no	no
