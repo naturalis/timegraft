@@ -1,0 +1,7 @@
+form	factor_beyond_plateau	crown_changes	upper_bound_changes	changed_genera
+cap0.8	2.012	0	41	
+cap0.9	2.558	0	11	
+cap0.95	3.153	0	2	
+cap0.99	4.652	0	0	
+smooth2.56	2.558	15	322	Milax;Aaptos;Gibbulinella;Xerotricha;Dendrophyllia;Heptranchias;Ferussacia;Gittenbergeria;Apseudes;Elona;Marthasterias;Euconulus;Polycheles;Sipunculus;Sphaerocoryne
+smooth4.65	4.652	14	283	Aaptos;Gibbulinella;Xerotricha;Dendrophyllia;Heptranchias;Ferussacia;Gittenbergeria;Apseudes;Elona;Marthasterias;Euconulus;Polycheles;Sipunculus;Sphaerocoryne
