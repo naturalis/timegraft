@@ -600,6 +600,23 @@ constants:
     since: 3d8a824
     effect: diagnostic
     basis: k-mer length of the alignment-free distance in the validation
+  replicates.n:
+    value: 0
+    stage: Validation and compute
+    origin: technical
+    iberia: after
+    since: "#142"
+    effect: optional
+    basis: Number of replicate trees of a tree set; 0 builds the point tree only, as before
+    next: "#147"
+  replicates.seed:
+    value: 1
+    stage: Validation and compute
+    origin: technical
+    iberia: after
+    since: "#142"
+    effect: optional
+    basis: Run seed of a tree set; each replicate and each genus derive their own seed from it, so that one genus can be redrawn without changing the others
   n_shards:
     value: 4
     stage: Validation and compute
