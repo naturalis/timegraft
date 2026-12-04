@@ -144,7 +144,7 @@ Crown ages mattered less for samples than for the tree as a whole, because a uni
 
 # Data and code availability
 
-timegraft is available at <https://github.com/naturalis/timegraft> [@timegraft] under the Apache 2.0 licence; trees and tables it produces are released under CC0 1.0. The input records, the cached TimeTree and Catalogue of Life answers, and the full output of the run reported here are in the repository (`data/iberia`), together with the script that computes every number in the Results from them. [TODO: archive the release and the Iberian tree on Zenodo and cite the DOIs.]
+timegraft is available at <https://github.com/naturalis/timegraft> [@timegraft] under the Apache 2.0 licence. Trees and tables built from BOLD data are released under CC BY-SA 4.0, as BOLD's data packages require, and those built from UNITE under CC BY 4.0; node ages derived from TimeTree, and the cached TimeTree answers, are kept in the repository so that the run can be repeated, while TimeTree's permission to release them is requested, and are not released outside it until that permission is granted [TODO: update when TimeTree has answered]. The input records, the cached TimeTree and Catalogue of Life answers, and the full output of the run reported here are in the repository (`data/iberia`), together with the script that computes every number in the Results from them. [TODO: archive the release and the Iberian tree on Zenodo and cite the DOIs.]
 
 # Acknowledgements
 

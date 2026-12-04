@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/naturalis/timegraft/actions/workflows/ci.yml/badge.svg)](https://github.com/naturalis/timegraft/actions/workflows/ci.yml)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
-[![Output data: CC0](https://img.shields.io/badge/output%20data-CC0%201.0-lightgrey.svg)](https://creativecommons.org/publicdomain/zero/1.0/)
+[![Output data: CC BY-SA 4.0 (COI), CC BY 4.0 (ITS)](https://img.shields.io/badge/output%20data-CC%20BY--SA%204.0%20(COI)%20%7C%20CC%20BY%204.0%20(ITS)-lightgrey.svg)](docs/technical/licences.md)
 [![Python ≥ 3.10](https://img.shields.io/badge/python-%E2%89%A5%203.10-3776ab.svg?logo=python&logoColor=white)](pyproject.toml)
 [![Snakemake ≥ 8](https://img.shields.io/badge/snakemake-%E2%89%A5%208-039475.svg)](https://snakemake.readthedocs.io)
 [![Open issues](https://img.shields.io/github/issues/naturalis/timegraft.svg)](https://github.com/naturalis/timegraft/issues)
@@ -47,7 +47,7 @@ The dated tree is written to `results/toy/timegraft.tre`. To run on your own dat
 
 ## Documentation
 
-- **Technical** - [Installation](docs/technical/installation.md) · [Configuration](docs/technical/configuration.md) · [Constants](docs/technical/constants.md) · [Running and outputs](docs/technical/running.md) · [Development](docs/technical/development.md) · [Roadmap](docs/technical/roadmap.md)
+- **Technical** - [Installation](docs/technical/installation.md) · [Configuration](docs/technical/configuration.md) · [Constants](docs/technical/constants.md) · [Licences](docs/technical/licences.md) · [Running and outputs](docs/technical/running.md) · [Development](docs/technical/development.md) · [Roadmap](docs/technical/roadmap.md)
 - **Scientific** - [Background](docs/science/background.md) · [Prior art](docs/science/prior-art.md) · [How it works](docs/science/how-it-works.md) · [Assumptions and limitations](docs/science/limitations.md) · [First results](docs/science/results/2026-11-iberia.md) · [Benchmark](data/iberia/consistency/benchmark/REPORT.md)
 - **Manuscript** - [Draft preprint](docs/manuscript/manuscript.md)
 
@@ -57,6 +57,6 @@ A preprint is in preparation ([draft](docs/manuscript/manuscript.md)). Until the
 
 ## Licence
 
-Code: [Apache-2.0](LICENSE). Trees and tables produced by timegraft: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+Code: [Apache-2.0](LICENSE). Trees and tables built from BOLD (COI), without TimeTree data: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as BOLD's data packages require. Built from UNITE (ITS): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Outputs that hold no source data: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The sources' terms: BOLD (CC BY-SA 4.0), UNITE and the Catalogue of Life (CC BY 4.0), the Open Tree of Life (CC0), and TimeTree, whose terms do not allow its data or their transformations to be redistributed without permission. The TimeTree answers cached in this repository, TimeTree's ages and the dated trees derived from them are not offered under any licence: they are kept here only so that the published runs can be repeated, while TimeTree's permission is requested ([#140](https://github.com/naturalis/timegraft/issues/140)), and may not be redistributed outside the repository until it is granted. Details, and the fallback if permission does not come: [licences and rights](docs/technical/licences.md).
 
 Developed at the [Naturalis Biodiversity Center](https://www.naturalis.nl). The design includes lessons learned from [bactria](https://github.com/naturalis/barcode-constrained-phylogeny), [evospaice](https://github.com/naturalis/evospaice), and [MDDB-phylogeny](https://github.com/naturalis/MDDB-phylogeny).
