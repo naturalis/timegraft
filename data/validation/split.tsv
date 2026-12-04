@@ -45,4 +45,4 @@ cand50	B	COI	Chordata	Squamata	Agamidae	test	pending	only squamate tree
 cand52	B	ITS	Fungi		Fungi (kingdom)	calibration	pending	second kingdom-level fungal tree after cand21
 cand53	B	ITS	Basidiomycota	Agaricomycetes	Agaricomycetes	test	pending	largest Agaricomycetes tree
 cand54	B	ITS	Basidiomycota	Agaricomycetes	Boletaceae	calibration	pending	Agaricomycetes already has two test trees (cand19, cand53)
-cand56	B	COI	Mollusca	Gastropoda	Neogastropoda	test	in hand	only Neogastropoda and only mollusc tree in hand; assigned 4 December 2026 (Gate 0 file)
+cand56	A	COI	Mollusca	Gastropoda	Neogastropoda	test	in hand	only Neogastropoda and only mollusc tree in hand; assigned 4 December 2026 (Gate 0 file)

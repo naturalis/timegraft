@@ -144,7 +144,9 @@ cand56 (Neogastropoda, Fedosov et al. 2026) was found in the third-phylum search
 
 | Set | id | Tree | Tier | Marker | Reason |
 | --- | --- | --- | --- | --- | --- |
-| test | cand56 | Neogastropoda (Gastropoda) | B | COI | only Neogastropoda and only mollusc tree in hand |
+| test | cand56 | Neogastropoda (Gastropoda) | A | COI | only Neogastropoda and only mollusc tree in hand |
+
+cand56 is tier A (decision by Rutger Vos, 4 December 2026): all 18 node calibrations are fossil bounds, and the secondary root maximum (200 Ma) does not make it tier B. Its set does not change.
 
 ## What scoring must report apart (for #132)
 

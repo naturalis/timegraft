@@ -46,8 +46,8 @@ As #24 says, this makes the trees independent of the synthesis, not fully indepe
 
 | Tier | Meaning | Count |
 | --- | --- | --- |
-| A | Fresh; dated matrix without the test marker; fossil calibrations; dated tree deposited | 6 |
-| B | Fresh and independent as far as checked, but something is unconfirmed (calibrations, deposit, dating itself), or the tree is a preprint or has few tips. cand04, cand11 and cand15 meet every other A criterion and move to A once a dated tree is in hand, and several trees from the repository scan once their calibrations are read | 36 |
+| A | Fresh; dated matrix without the test marker; fossil calibrations; dated tree deposited | 7 |
+| B | Fresh and independent as far as checked, but something is unconfirmed (calibrations, deposit, dating itself), or the tree is a preprint or has few tips. cand04, cand11 and cand15 meet every other A criterion and move to A once a dated tree is in hand, and several trees from the repository scan once their calibrations are read | 35 |
 | P | Fungi only: fresh, fossil-calibrated multi-locus tree with ITS as one of the loci in the dated matrix. Admitted for the ITS test, but scored and reported apart from tiers A and B (partial dependence) | 3 |
 | C | Fails a criterion: COI in the dated matrix (mitogenomes or Sanger sets), most calibrations are secondary, the dated tree is not available, or an earlier version of the study is a synthesis input. Kept as a record, not used | 11 |
 
@@ -103,7 +103,7 @@ Freshness is "absent" from both lists for every tree below unless stated. "Calib
 | cand50 | Agamidae (Squamata) | exons and UCEs | unverified | Online 13 December 2025 |
 | cand05, 06, 23, 24 | Luciliinae, Chloropidae, Lygaeoidea, Triozidae | COI in the dated matrix | | Tier C |
 | cand51 | Tinamidae (Aves) | whole genomes | | Tier C: its 2024 preprint is an input of synthesis 16.1 (ot_2384) |
-| cand56 | Neogastropoda (Mollusca) | exon capture, 900 loci (amino acids), 140-taxon subsample | 18 fossil bounds on family crowns; root maximum 200 Ma secondary | Tier B (secondary root maximum); found in the third-phylum search (#179) |
+| cand56 | Neogastropoda (Mollusca) | exon capture, 900 loci (amino acids), 140-taxon subsample | 18 fossil bounds on family crowns; root maximum 200 Ma secondary | Tier A (secondary root maximum accepted, 4 December 2026); found in the third-phylum search (#179) |
 
 ### ITS test (fungi)
 
@@ -321,7 +321,7 @@ Searched on 4 December 2026 for fresh, fossil-calibrated, COI-free dated trees i
 | DeLeo et al. 2024 | Octocorallia | Fresh; dated tree builds on cand36 and adds mtMutS taxa; deposit is 4.4 GB; not taken further |
 | Phuong et al. 2019 | *Conus* (Neogastropoda), 314 species | Fresh, 12 fossil calibrations, exon capture; dated tree only as a PDF figure in the deposit |
 | Abdelkrim et al. 2018 | Conoidea (Neogastropoda) | Fresh; MrBayes, 5 fossil calibrations, about 36 tips dated. Only the alignment (data set 2) is deposited, on a figshare private link; no dated tree. Its lineages are inside cand56 |
-| Fedosov et al. 2026 (cand56) | Neogastropoda, 677 taxa; MCMCTree on a 140-taxon subsample | **In hand.** Zenodo deposit (CC BY 4.0) holds both chronograms and the MCMCTree input. 18 fossil bounds and a root bound with a secondary maximum: tier B. Calibration check run. Mapped through GBIF only: 28 of 125 ingroup tips, already above 20 |
+| Fedosov et al. 2026 (cand56) | Neogastropoda, 677 taxa; MCMCTree on a 140-taxon subsample | **In hand.** Zenodo deposit (CC BY 4.0) holds both chronograms and the MCMCTree input. 18 fossil bounds and a root bound with a secondary maximum: tier A (the root maximum accepted). Calibration check run. Mapped through GBIF only: 28 of 125 ingroup tips, already above 20 |
 | Fedosov et al. 2024 | Neogastropoda, 112 taxa | Not dated |
 | Li et al. 2025 | Bivalvia (UCEs) | Not dated at species level |
 | Pfeiffer et al. 2019 (Unioverse) | Unionida | Not dated |

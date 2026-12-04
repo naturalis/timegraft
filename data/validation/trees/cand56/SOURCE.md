@@ -23,7 +23,7 @@ Ages in Ma (MCMCTree); root 176.5 Ma (900 loci) or 180.9 Ma (200 loci). The arti
 
 ## Calibrations
 
-18 soft bounds B(min, max) on family crowns, each the stage range of the earliest fossil of the family as re-evaluated in the article (taxonomic section, "Earliest records"), and a root bound B(100.5, 200). The root maximum of 200 Ma is secondary: the divergence of *Alviniconcha strummeri* and *Concholepas concholepas* in a genome-based dating (Chen et al. 2025). The first split of Neogastropoda is deliberately left uncalibrated.
+18 soft bounds B(min, max) on family crowns, each the stage range of the earliest fossil of the family as re-evaluated in the article (taxonomic section, "Earliest records"), and a root bound B(100.5, 200). The root maximum of 200 Ma is secondary: the divergence of *Alviniconcha strummeri* and *Concholepas concholepas* in a genome-based dating (Chen et al. 2025). The first split of Neogastropoda is deliberately left uncalibrated. The tree is tier A all the same (decision of 4 December 2026): every node calibration is a fossil.
 
 ## Tip labels
 
