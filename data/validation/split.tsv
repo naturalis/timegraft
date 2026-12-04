@@ -29,7 +29,7 @@ cand33	A	COI	Arthropoda	Insecta	Odonata	test	pending	tier A; first Odonata tree
 cand35	B	COI	Annelida	Clitellata	earthworms	test	pending	only annelid tree
 cand36	B	COI	Cnidaria	Anthozoa	Anthozoa	test	pending	only cnidarian tree
 cand37	A	COI	Echinodermata	Ophiuroidea	Ophiuroidea	test	pending	tier A; only brittle-star tree
-cand38	B	COI	Echinodermata	Echinoidea	Echinoidea	test	pending	only sea urchin tree
+cand38	C	COI	Echinodermata	Echinoidea	Echinoidea	test	dropped	dropped 4 December 2026: COI in the dated matrix (Gate 0 file)
 cand39	B	COI	Arthropoda	Arachnida	Scorpiones	test	pending	only scorpion tree
 cand40	B	COI	Arthropoda	Insecta	Orthoptera	test	pending	only Orthoptera tree
 cand41	B	COI	Arthropoda	Insecta	Phasmatodea	test	pending	only Phasmatodea tree
