@@ -155,6 +155,14 @@ genus_agreement: 0.8       # share of records that must agree on the genus
 # Genera in the backbone without any units are removed from the output.
 prune_empty: true
 
+# Tree sets (#142, epic #129): n replicate trees beside the point tree, each one draw from the uncertainty that
+# the point tree collapses to a single value. 0 keeps the point tree only. Replicates are stored by parts
+# (replicates/backbone, replicates/genus) and assembled on request (rule assemble_replicate).
+replicates:
+  n: 0                     # number of replicate trees
+  seed: 1                  # run seed; every replicate and genus derives its own seed from it
+  sources: {}              # sources of uncertainty to sample, each true or false (#143, #144)
+
 # Units without a genus (or with conflicting genera) are placed next to their
 # nearest unit in the finished tree, using the marker's placement settings.
 place_unassigned_units: true
