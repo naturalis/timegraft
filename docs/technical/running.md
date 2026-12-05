@@ -195,6 +195,8 @@ PYTHONPATH=src python -m timegraft.replicates results/iberia 1 -o replicate_001.
 PYTHONPATH=src python -m timegraft.replicates results/iberia 1 --taxa taxa.txt -o subtree_001.tre
 ```
 
+A name in the list that is not in the tree is an error, so that an incomplete subtree is never written without notice; `--allow-missing` leaves such names out with a warning instead. Assembly reads the genus tables one row at a time and keeps only the replicate asked for.
+
 The assembled tree is grafted from the parts exactly as `grafted.tre` is from the point parts: units placed after grafting (set aside by screening, or without a genus) are not in it yet. Placing them per replicate, and diversity across a tree set, are [#146](https://github.com/naturalis/timegraft/issues/146) and [#163](https://github.com/naturalis/timegraft/issues/163).
 
 Until the sources of [#143](https://github.com/naturalis/timegraft/issues/143) and [#144](https://github.com/naturalis/timegraft/issues/144) exist, every replicate equals the point tree.

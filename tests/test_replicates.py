@@ -116,13 +116,43 @@ def test_assembly_for_a_list_of_taxa_keeps_whole_genera_and_named_units(tmp_path
     _, _, singles, tables = _parts(tmp_path, 1)
     tree = rp.assemble(tmp_path / "001.tre", tables, singles, 1, taxa=["Beta", "G1", "D1"])
     assert {leaf.taxon.label for leaf in tree.leaf_node_iter()} == {"B1", "B2", "B3", "G1", "D1"}
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="1 of 1 taxa"):
         rp.assemble(tmp_path / "001.tre", tables, singles, 1, taxa=["Nothing"])
+
+
+def test_a_missing_taxon_fails_unless_allowed(tmp_path, caplog):
+    _, _, singles, tables = _parts(tmp_path, 1)
+    with pytest.raises(ValueError, match="1 of 2 taxa are not in the tree: Nothing"):
+        rp.assemble(tmp_path / "001.tre", tables, singles, 1, taxa=["Beta", "Nothing"])
+    with caplog.at_level("WARNING"):
+        tree = rp.assemble(tmp_path / "001.tre", tables, singles, 1, taxa=["Beta", "Nothing"], allow_missing=True)
+    assert {leaf.taxon.label for leaf in tree.leaf_node_iter()} == {"B1", "B2", "B3"}
+    assert "Nothing" in caplog.text
+    # a genus pruned from the tree (no units) is missing too
+    with pytest.raises(ValueError, match="Epsilon"):
+        rp.assemble(tmp_path / "001.tre", tables, singles, 1, taxa=["Beta", "Epsilon"])
+
+
+def test_assembly_keeps_only_the_rows_of_its_replicate(tmp_path, monkeypatch):
+    """Rows are streamed and filtered: other replicates' subtrees are never collected."""
+    _, _, singles, tables = _parts(tmp_path, 3)
+    seen = []
+    real = rp.iter_rows
+
+    def spy(path):
+        for row in real(path):
+            seen.append(row["replicate"])
+            yield row
+
+    monkeypatch.setattr(rp, "iter_rows", spy)
+    monkeypatch.setattr(rp, "read_rows", lambda path: pytest.fail("assemble must stream, not read whole tables"))
+    rp.assemble(tmp_path / "002.tre", tables, singles, 2)
+    assert set(seen) == {"1", "2", "3"}
 
 
 def test_tables_round_trip_with_gzip(tmp_path):
     rows = [{"replicate": 1, "genus": "Alpha", "seed": 5, "crown_age": 8.0, "newick": "(A1:8,A2:8);"}]
-    rp.write_rows(tmp_path / "x" / "t.tsv.gz", rows, rp.GENUS_COLUMNS)
+    rp.write_rows(tmp_path / "x" / "t.tsv.gz", (row for row in rows), rp.GENUS_COLUMNS)  # a generator is enough
     assert rp.read_rows(tmp_path / "x" / "t.tsv.gz") == [
         {"replicate": "1", "genus": "Alpha", "seed": "5", "crown_age": "8.000000", "newick": "(A1:8,A2:8);"}]
 

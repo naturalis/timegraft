@@ -163,22 +163,46 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: dendropy.Tr
     return tree, draws.rows
 
 
+class RowWriter:
+    """A table written row by row, gzipped if the name ends in .gz; floats with 6 decimals so that replicates
+    compare exactly. Use as a context manager; rows are written as they come, so nothing accumulates in memory."""
+
+    def __init__(self, path: str | Path, columns: Iterable[str]):
+        self.path, self.columns = Path(path), list(columns)
+
+    def __enter__(self) -> "RowWriter":
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        opener = gzip.open if str(self.path).endswith(".gz") else open
+        self.handle = opener(self.path, "wt", newline="")
+        self.handle.write("\t".join(self.columns) + "\n")
+        return self
+
+    def write(self, row: dict) -> None:
+        self.handle.write("\t".join(_fmt(row.get(c, "")) for c in self.columns) + "\n")
+
+    def __exit__(self, *exc) -> None:
+        self.handle.close()
+
+
 def write_rows(path: str | Path, rows: Iterable[dict], columns: Iterable[str]) -> None:
-    """A table, gzipped if the name ends in .gz; floats with 6 decimals so that replicates compare exactly."""
-    columns = list(columns)
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    opener = gzip.open if str(path).endswith(".gz") else open
-    with opener(path, "wt", newline="") as h:
-        h.write("\t".join(columns) + "\n")
+    """A table from any iterable of rows, a generator included, written as the rows come."""
+    with RowWriter(path, columns) as writer:
         for row in rows:
-            h.write("\t".join(_fmt(row.get(c, "")) for c in columns) + "\n")
+            writer.write(row)
 
 
-def read_rows(path: str | Path) -> list[dict[str, str]]:
+def iter_rows(path: str | Path):
+    """The rows of a table one at a time, so that a large table is never held in memory whole."""
     opener = gzip.open if str(path).endswith(".gz") else open
     with opener(path, "rt", newline="") as h:
         header = h.readline().rstrip("\n").split("\t")
-        return [dict(zip(header, line.rstrip("\n").split("\t"))) for line in h if line.strip()]
+        for line in h:
+            if line.strip():
+                yield dict(zip(header, line.rstrip("\n").split("\t")))
+
+
+def read_rows(path: str | Path) -> list[dict[str, str]]:
+    return list(iter_rows(path))
 
 
 def _fmt(value) -> str:
@@ -188,13 +212,19 @@ def _fmt(value) -> str:
 
 
 def assemble(backbone_path: str | Path, genus_tables: Iterable[str | Path], singles_path: str | Path,
-             replicate: int, prune_empty: bool = True, taxa: Iterable[str] | None = None) -> dendropy.Tree:
+             replicate: int, prune_empty: bool = True, taxa: Iterable[str] | None = None,
+             allow_missing: bool = False) -> dendropy.Tree:
     """The whole tree of one replicate, grafted from its parts; or, with ``taxa``, the subtree spanning them.
 
     ``backbone_path`` is the replicate's backbone, ``genus_tables`` the replicate genus tables of all shards,
     ``singles_path`` the single-unit genera (``genera/singles.tsv``). Units placed after grafting (set aside, or
     without a genus) are not in the parts and so not in the assembled tree; they are placed per replicate by
-    later steps (#146, #163). ``taxa`` may name units or genera; a genus stands for all its units.
+    later steps (#146, #163). ``taxa`` may name units or genera; a genus stands for all its units. A name that is
+    not in the tree is an error, so that an incomplete subtree is never returned silently; with ``allow_missing``
+    such names are logged as a warning and left out instead.
+
+    The genus tables are read one row at a time and only the rows of ``replicate`` are kept, so memory holds one
+    replicate, not the whole tree set.
     """
     from timegraft.backbone import read_backbone
     from timegraft.graft import graft
@@ -202,18 +232,20 @@ def assemble(backbone_path: str | Path, genus_tables: Iterable[str | Path], sing
 
     backbone = read_backbone(backbone_path)
     subtrees = {}
+    wanted = str(replicate)
     for path in genus_tables:
-        for row in read_rows(path):
-            if int(row["replicate"]) == replicate:
+        for row in iter_rows(path):
+            if row["replicate"] == wanted:
                 subtrees[row["genus"]] = (row["newick"], float(row["crown_age"]))
     singles = {r["genus"]: r["unit_id"] for r in read_tsv(singles_path)}
     tree, _ = graft(backbone, subtrees, singles, prune_empty=prune_empty)
     if taxa is not None:
-        tree = _span(tree, set(taxa), subtrees, singles)
+        tree = _span(tree, set(taxa), subtrees, singles, allow_missing)
     return tree
 
 
-def _span(tree: dendropy.Tree, wanted: set[str], subtrees: dict, singles: dict) -> dendropy.Tree:
+def _span(tree: dendropy.Tree, wanted: set[str], subtrees: dict, singles: dict,
+          allow_missing: bool = False) -> dendropy.Tree:
     """Keep the tips named in ``wanted``, or belonging to a genus named in it; prune the rest."""
     import dendropy
 
@@ -223,13 +255,19 @@ def _span(tree: dendropy.Tree, wanted: set[str], subtrees: dict, singles: dict) 
         units_of[genus] = {leaf.taxon.label for leaf in sub.leaf_node_iter()}
     for genus, unit in singles.items():
         units_of.setdefault(genus, set()).add(unit)
+    tips = {leaf.taxon.label for leaf in tree.leaf_node_iter()}
     keep = set()
     for name in wanted:
         keep |= units_of.get(name, {name})
-    tips = {leaf.taxon.label for leaf in tree.leaf_node_iter()}
-    missing = sorted(keep - tips)
-    if missing and not keep & tips:
-        raise ValueError(f"none of the taxa are in the tree (for example {missing[0]})")
+    missing = sorted(name for name in wanted if not units_of.get(name, {name}) & tips)
+    if missing:
+        shown = ", ".join(missing[:5]) + (f" and {len(missing) - 5} more" if len(missing) > 5 else "")
+        note = (f"{len(missing)} of {len(wanted)} taxa are not in the tree: {shown}. Units placed after grafting "
+                "(set aside by screening, or without a genus) are not in replicate parts yet")
+        if not allow_missing or len(missing) == len(wanted):
+            raise ValueError(note)
+        import logging
+        logging.getLogger(__name__).warning("%s; left out", note)
     drop = [leaf.taxon for leaf in tree.leaf_node_iter() if leaf.taxon.label not in keep]
     if drop:
         tree.prune_taxa(drop, suppress_unifurcations=True)
@@ -248,7 +286,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("-o", "--output", type=Path, help="tree file to write (default: standard output)")
     parser.add_argument("--taxa", type=Path, help="file with one unit or genus per line: write only their subtree")
     parser.add_argument("--keep-empty", action="store_true", help="keep backbone genera without units")
+    parser.add_argument("--allow-missing", action="store_true",
+                        help="with --taxa: leave out names that are not in the tree, with a warning, instead of failing")
     args = parser.parse_args(argv)
+    import logging
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
     backbones = sorted((args.outdir / "replicates" / "backbone").glob("*.tre"))
     backbone = next((b for b in backbones if int(b.stem) == args.replicate), None)
     if backbone is None:
@@ -257,8 +299,11 @@ def main(argv: list[str] | None = None) -> int:
     taxa = None
     if args.taxa:
         taxa = [line.strip() for line in args.taxa.read_text().splitlines() if line.strip()]
-    tree = assemble(backbone, tables, args.outdir / "genera" / "singles.tsv", args.replicate,
-                    prune_empty=not args.keep_empty, taxa=taxa)
+    try:
+        tree = assemble(backbone, tables, args.outdir / "genera" / "singles.tsv", args.replicate,
+                        prune_empty=not args.keep_empty, taxa=taxa, allow_missing=args.allow_missing)
+    except ValueError as err:
+        parser.exit(1, f"error: {err}\n")
     text = newick(tree)
     if args.output:
         args.output.write_text(text)
