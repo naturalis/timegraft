@@ -32,6 +32,7 @@ import random
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from statistics import NormalDist
 from typing import TYPE_CHECKING, Callable, Iterable
 
 if TYPE_CHECKING:  # imported where used, so that the Snakefile can read the settings without DendroPy
@@ -140,19 +141,20 @@ class Draws:
         self.settings, self.replicate, self.scope = settings, replicate, scope
         self.seed = derive_seed(settings.seed, replicate, scope)
         self.rows: list[dict] = []
-        self._streams: dict[str, random.Random] = {}
 
-    def rng(self, source: str) -> random.Random:
-        """The random numbers of ``source`` in this scope: a stream of its own, seeded from the scope's seed."""
-        if source not in self._streams:
-            self._streams[source] = random.Random(derive_seed(self.seed, source))
-        return self._streams[source]
+    def rng(self, source: str, quantity: str) -> random.Random:
+        """The random numbers for one quantity of ``source`` in this scope, seeded from the scope's seed.
+
+        A stream per quantity, so that a draw does not depend on which other draws were made before it, or in
+        what order: switching a source on, or a polytomy resolution adding nodes, changes no other value drawn.
+        """
+        return random.Random(derive_seed(self.seed, source, quantity))
 
     def draw(self, source: str, quantity: str, central: float, sample: Callable[[random.Random], float]) -> float:
         """``central`` if ``source`` is off, else ``sample(rng)``, recorded with the seed of this scope."""
         if not self.settings.on(source):
             return central
-        value = sample(self.rng(source))
+        value = sample(self.rng(source, quantity))
         self.rows.append({"replicate": self.replicate, "scope": self.scope, "source": source, "quantity": quantity,
                           "central": central, "value": value, "seed": self.seed})
         return value
@@ -196,6 +198,42 @@ def p_adjusted(raw: float, adjusted: float | None, factor: float = 1.5) -> float
     return d / (d + math.log(factor) ** 2)
 
 
+_NORMAL = NormalDist()
+
+
+def _lower_tail(z: float) -> float:
+    """The standard normal cumulative probability, accurate far into the lower tail (erfc, not 1 + erf)."""
+    return 0.5 * math.erfc(-z / math.sqrt(2.0))
+
+
+def truncated_lognormal(rng: random.Random, central: float, sigma: float, low: float, high: float) -> float:
+    """``central`` times exp(N(0, sigma)), conditioned on lying between ``low`` and ``high`` (#143).
+
+    Sampled by inversion in log space, so it is exact however small the allowed range or however far it lies
+    in a tail: the standard normal is drawn between the bounds' quantiles, on the side of the mean where they
+    are smallest, which keeps the cumulative probabilities away from 1 where they would lose precision. With
+    no spread, or bounds that leave no room, the result is ``central`` kept within the bounds.
+    """
+    if not (central > 0 and high > low and sigma > 0):
+        return min(max(central, low), high)
+    a = (math.log(low) - math.log(central)) / sigma if low > 0 else -math.inf
+    b = (math.log(high) - math.log(central)) / sigma if math.isfinite(high) else math.inf
+    flip = a > 0  # both quantiles above the mean: mirror, so the probabilities are small, not near 1
+    if flip:
+        a, b = -b, -a
+    pa = _lower_tail(a) if math.isfinite(a) else 0.0
+    pb = _lower_tail(b) if math.isfinite(b) else 1.0
+    if pb > pa:
+        u = pa + (pb - pa) * rng.random()
+        z = _NORMAL.inv_cdf(u) if 0.0 < u < 1.0 else (a if u <= 0.0 else b)
+        z = min(max(z, a), b)
+    else:  # further out than double precision resolves (beyond 38 sd): the range's bound nearer the mean
+        z = b
+    if flip:
+        z = -z
+    return min(max(central * math.exp(sigma * z), low), high)
+
+
 def _node_names(tree) -> dict:
     """The names node_ages.tsv gives the nodes of the backbone: n<i> in preorder, leaves included."""
     return {node: f"n{i}" for i, node in enumerate(tree.preorder_node_iter())}
@@ -219,8 +257,9 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
     (``ages.timetree_time.factor``) and ``interpolation`` (the method); ``interpolation_sigma`` there overrides
     the one of ``settings``. With no backbone source switched on the replicate is the point backbone, unchanged.
 
-    Each source draws from its own stream of random numbers, so switching one source on or off does not change
-    the numbers another draws (its values can still change, as they are placed relative to the ages it gets).
+    Each quantity draws from its own stream of random numbers (``Draws.rng``), so switching a source on or off
+    does not change the numbers any other draw gets (its value can still change, as it is placed relative to the
+    ages around it).
     """
     from timegraft import agefit
     from timegraft.backbone_build import interpolate
@@ -306,13 +345,8 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
         perturb = None
         if on["backbone_interpolation"]:
             def perturb(node, central, low, high):
-                def sample(rng):
-                    for _ in range(1000):  # log-normal, truncated to the ages the tree allows
-                        value = central * math.exp(rng.gauss(0.0, sigma))
-                        if low < value < high:
-                            return value
-                    return central
-                return draws.draw("backbone_interpolation", f"{names[node]}:age", central, sample)
+                return draws.draw("backbone_interpolation", f"{names[node]}:age", central,
+                                  lambda rng: truncated_lognormal(rng, central, sigma, low, high))
         age = dict(dated)
         age.update(interpolate(tree, dated, method=method, richness=richness or None, perturb=perturb))
 
@@ -421,7 +455,8 @@ def _fmt(value) -> str:
 
 def assemble(backbone_path: str | Path, genus_tables: Iterable[str | Path], singles_path: str | Path,
              replicate: int, prune_empty: bool = True, taxa: Iterable[str] | None = None,
-             allow_missing: bool = False) -> dendropy.Tree:
+             allow_missing: bool = False, cap_fraction: float = 0.9, point_backbone_path: str | Path | None = None,
+             fitted: list | None = None) -> dendropy.Tree:
     """The whole tree of one replicate, grafted from its parts; or, with ``taxa``, the subtree spanning them.
 
     ``backbone_path`` is the replicate's backbone, ``genus_tables`` the replicate genus tables of all shards,
@@ -433,6 +468,13 @@ def assemble(backbone_path: str | Path, genus_tables: Iterable[str | Path], sing
 
     The genus tables are read one row at a time and only the rows of ``replicate`` are kept, so memory holds one
     replicate, not the whole tree set.
+
+    A replicate backbone can give a genus a younger stem than the point tree did (#143), so a crown dated under
+    the point stem may no longer fit. Each genus subtree is therefore scaled down, as a whole, wherever its crown
+    exceeds ``cap_fraction`` of the replicate's stem: the rule the crown ages obey in the point tree. A genus
+    whose point crown already lay above that fraction (a point age from the user's table) keeps its point ratio
+    as its limit instead, given ``point_backbone_path``, so that a replicate with no source on is the point tree.
+    Each genus scaled is appended to ``fitted`` as (genus, crown age, new crown age, stem age).
     """
     from timegraft.backbone import read_backbone
     from timegraft.graft import graft
@@ -445,11 +487,38 @@ def assemble(backbone_path: str | Path, genus_tables: Iterable[str | Path], sing
         for row in iter_rows(path):
             if row["replicate"] == wanted:
                 subtrees[row["genus"]] = (row["newick"], float(row["crown_age"]))
+    stems = {tip.taxon.label: float(tip.edge.length) for tip in backbone.leaf_node_iter()}
+    point_stems = {}
+    if point_backbone_path is not None:
+        point_stems = {tip.taxon.label: float(tip.edge.length) for tip in read_backbone(point_backbone_path).leaf_node_iter()}
+    for genus, (text, crown) in list(subtrees.items()):
+        if genus not in stems:
+            continue
+        limit = cap_fraction
+        if point_stems.get(genus):
+            limit = max(limit, crown / point_stems[genus])
+        limit = min(limit, 1.0 - 1e-9)  # a crown at its stem cannot be grafted
+        if crown > limit * stems[genus] * (1 + 1e-12):
+            target = limit * stems[genus]
+            subtrees[genus] = (_scaled(text, target / crown), target)
+            if fitted is not None:
+                fitted.append((genus, crown, target, stems[genus]))
     singles = {r["genus"]: r["unit_id"] for r in read_tsv(singles_path)}
     tree, _ = graft(backbone, subtrees, singles, prune_empty=prune_empty)
     if taxa is not None:
         tree = _span(tree, set(taxa), subtrees, singles, allow_missing)
     return tree
+
+
+def _scaled(text: str, factor: float) -> str:
+    """A newick subtree with every branch length multiplied by ``factor``."""
+    import dendropy
+
+    sub = dendropy.Tree.get(data=text, schema="newick", preserve_underscores=True, rooting="force-rooted")
+    for node in sub.preorder_node_iter():
+        if node.edge.length is not None:
+            node.edge.length *= factor
+    return newick(sub)
 
 
 def _span(tree: dendropy.Tree, wanted: set[str], subtrees: dict, singles: dict,
@@ -496,6 +565,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--keep-empty", action="store_true", help="keep backbone genera without units")
     parser.add_argument("--allow-missing", action="store_true",
                         help="with --taxa: leave out names that are not in the tree, with a warning, instead of failing")
+    parser.add_argument("--point-backbone", type=Path,
+                        help="the point backbone (default: backbone/backbone.tre in outdir, if the run built it); "
+                             "a genus whose point crown lay above --cap-fraction of its stem keeps that ratio (#143)")
+    parser.add_argument("--cap-fraction", type=float, default=0.9,
+                        help="largest crown age as a fraction of the replicate's stem age, as in the run's "
+                             "crown_age.cap_fraction (default 0.9); larger crowns are scaled down with their subtree")
     args = parser.parse_args(argv)
     import logging
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
@@ -507,11 +582,18 @@ def main(argv: list[str] | None = None) -> int:
     taxa = None
     if args.taxa:
         taxa = [line.strip() for line in args.taxa.read_text().splitlines() if line.strip()]
+    point = args.point_backbone
+    if point is None and (args.outdir / "backbone" / "backbone.tre").exists():
+        point = args.outdir / "backbone" / "backbone.tre"
+    fitted = []
     try:
         tree = assemble(backbone, tables, args.outdir / "genera" / "singles.tsv", args.replicate,
-                        prune_empty=not args.keep_empty, taxa=taxa, allow_missing=args.allow_missing)
+                        prune_empty=not args.keep_empty, taxa=taxa, allow_missing=args.allow_missing,
+                        cap_fraction=args.cap_fraction, point_backbone_path=point, fitted=fitted)
     except ValueError as err:
         parser.exit(1, f"error: {err}\n")
+    if fitted:
+        logging.warning("%d genus crowns scaled down to fit under the replicate's stems", len(fitted))
     text = newick(tree)
     if args.output:
         args.output.write_text(text)

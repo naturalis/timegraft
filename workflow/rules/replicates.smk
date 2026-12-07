@@ -58,6 +58,7 @@ rule replicate_genus:
 rule assemble_replicate:
     input:
         backbone=f"{OUT}/replicates/backbone/{{r}}.tre",
+        point_backbone=BACKBONE,
         genus=expand(f"{OUT}/replicates/genus/shard_{{i}}.tsv.gz", i=SHARDS),
         singles=rules.shard_genera.output.singles,
     output:
@@ -65,6 +66,7 @@ rule assemble_replicate:
     params:
         src=SRC,
         prune_empty=config["prune_empty"],
+        cap_fraction=MARKER_CFG["crown_age"].get("cap_fraction", 0.9),
     log:
         f"{OUT}/logs/assemble_replicate_{{r}}.log",
     conda:

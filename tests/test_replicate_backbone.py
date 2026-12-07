@@ -18,12 +18,16 @@ from timegraft.backbone_build import interpolate, yule_height
 #   n6 = (D,E,F,G), a polytomy calibrated at 30 Ma
 
 
-def _point():
-    """The point backbone and its node_ages.tsv rows, built as the backbone build would."""
-    tree = dendropy.Tree.get(data="(((A,B),C),(D,E,F,G));", schema="newick", rooting="force-rooted")
+def _point(newick="(((A,B),C),(D,E,F,G));"):
+    """The point backbone and its node_ages.tsv rows, built as the backbone build would.
+
+    The nodes are found by their tips, so ``newick`` may order the clades differently (and so name them so).
+    """
+    tree = dendropy.Tree.get(data=newick, schema="newick", rooting="force-rooted")
     names = rp._node_names(tree)
-    by_name = {v: k for k, v in names.items()}
-    root, n1, n2, n6 = by_name["n0"], by_name["n1"], by_name["n2"], by_name["n6"]
+    by_tips = {"".join(sorted(leaf.taxon.label for leaf in node.leaf_nodes())): node
+               for node in tree.preorder_node_iter() if not node.is_leaf()}
+    root, n1, n2, n6 = by_tips["ABCDEFG"], by_tips["ABC"], by_tips["AB"], by_tips["DEFG"]
     assert len(n6.child_nodes()) == 4 and len(n2.child_nodes()) == 2
     cal = {root: agefit.Calibration(100.0, 0.2), n1: agefit.Calibration(60.0, 0.3),
            n6: agefit.Calibration(30.0, 0.25)}
@@ -50,7 +54,7 @@ def _point():
             row.update(calibration_age=str(cal[node].age), calibration_sigma=str(cal[node].sigma),
                        timetree_age=str(cal[node].age))
         rows[name] = row
-    rows["n1"]["timetree_adjusted_age"] = "90.0"
+    rows[names[n1]]["timetree_adjusted_age"] = "90.0"
     return tree, rows
 
 
@@ -187,6 +191,19 @@ def test_sources_draw_from_their_own_streams():
     assert [d["value"] for d in together if d["source"] == "backbone_polytomies"] == [d["value"] for d in alone]
 
 
+def test_an_interpolated_node_after_a_polytomy_draws_the_same_with_or_without_its_resolution():
+    """Draws are keyed by quantity, so resolving a polytomy visited first changes no later draw."""
+    tree, rows = _point("((D,E,F,G),((A,B),C));")  # the polytomy is n1, the interpolated (A,B) n7
+    assert rows["n7"]["age_source"] == "interpolated" and len(tree.seed_node.child_nodes()[0].child_nodes()) == 4
+    for r in range(1, 21):
+        alone = rp.replicate_backbone(_settings(backbone_interpolation=True), r, tree, rows)
+        both = rp.replicate_backbone(_settings(backbone_interpolation=True, backbone_polytomies=True), r, tree, rows)
+        value = {d["quantity"]: d["value"] for d in alone[1]}
+        value_both = {d["quantity"]: d["value"] for d in both[1]}
+        assert value["n7:age"] == value_both["n7:age"]
+        assert any(q.startswith("n1.") for q in value_both)  # the resolution's new nodes were drawn first
+
+
 def test_replicates_are_reproducible():
     tree, rows = _point()
     s = _settings(backbone_timetree=True, backbone_interpolation=True, backbone_polytomies=True)
@@ -201,3 +218,27 @@ def test_settings_read_the_interpolation_sigma():
     for bad in ("x", -1):
         with pytest.raises(ValueError):
             rp.Settings.from_config({"interpolation_sigma": bad})
+
+
+def test_truncated_lognormal_samples_narrow_and_far_ranges_without_a_point_mass():
+    import random
+
+    rng = random.Random(4)
+    sliver = [rp.truncated_lognormal(rng, 100.0, 0.39, 99.9999, 100.0) for _ in range(500)]
+    assert len(set(sliver)) == 500 and all(99.9999 <= v <= 100.0 for v in sliver)
+    # a range far in the upper tail: mostly near its lower bound, the side nearer the centre
+    far = [rp.truncated_lognormal(rng, 10.0, 0.39, 1000.0, 2000.0) for _ in range(500)]
+    assert all(1000.0 <= v <= 2000.0 for v in far) and statistics.median(far) < 1100.0
+    # agrees with rejection sampling where that is practical
+    inverted = [rp.truncated_lognormal(rng, 50.0, 0.39, 40.0, 80.0) for _ in range(20000)]
+    rejected = []
+    while len(rejected) < 20000:
+        v = 50.0 * math.exp(rng.gauss(0.0, 0.39))
+        if 40.0 < v < 80.0:
+            rejected.append(v)
+    assert statistics.mean(inverted) == pytest.approx(statistics.mean(rejected), rel=0.01)
+    assert statistics.pstdev(inverted) == pytest.approx(statistics.pstdev(rejected), rel=0.03)
+    # no spread, or no room: the centre, kept within the bounds
+    assert rp.truncated_lognormal(rng, 10.0, 0.0, 1.0, 20.0) == 10.0
+    assert rp.truncated_lognormal(rng, 30.0, 0.0, 1.0, 20.0) == 20.0
+    assert rp.truncated_lognormal(rng, 10.0, 0.3, 5.0, 5.0) == 5.0
