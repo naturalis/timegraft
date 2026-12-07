@@ -341,9 +341,14 @@ def _root_spread(unrooted, ingroup, outgroup, misplaced, dated, crown, chosen_sp
     ages do not depend on the root. The PD range is relative to the PD of the chosen subtree and covers
     the alternatives with all units, not the one without the misplaced units.
     Alternatives whose crown age comes out at or below zero are skipped.
+
+    ``_root_trees`` holds the alternatives with all units, each dated at its own crown age: its mean
+    root-to-tip distance before dating, its crown age and its newick, for tree sets to draw roots from (#144).
+    It is not a provenance column.
     """
     info = root_uncertainty(unrooted, ingroup, outgroup, misplaced)
     crowns, pds = [crown.age], [tree_length(dated)]
+    root_trees = []
     done = {chosen_split}
     for label, alt in info["trees"]:
         full = label != "without_misplaced"
@@ -358,7 +363,11 @@ def _root_spread(unrooted, ingroup, outgroup, misplaced, dated, crown, chosen_sp
             continue
         crowns.append(alt_crown.age)
         if full:
-            pds.append(tree_length(date(alt, alt_crown.age)))
+            distance = mean_root_to_tip(alt)
+            alt_dated = date(alt, alt_crown.age)
+            pds.append(tree_length(alt_dated))
+            root_trees.append({"label": label, "distance": distance, "crown_age": alt_crown.age,
+                               "newick": tree_to_newick(alt_dated)})
     rai = info["root_ambiguity"]
     by_rate = crown.source.startswith(("rate", "midpoint"))
     return {
@@ -367,6 +376,7 @@ def _root_spread(unrooted, ingroup, outgroup, misplaced, dated, crown, chosen_sp
         "crown_age_min": f"{min(crowns):.4f}" if by_rate else "",
         "crown_age_max": f"{max(crowns):.4f}" if by_rate else "",
         "pd_rel_range": f"{(max(pds) - min(pds)) / pds[0]:.4f}" if pds[0] > 0 else "",
+        "_root_trees": root_trees,
     }
 
 

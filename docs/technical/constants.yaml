@@ -617,6 +617,24 @@ constants:
     since: "#142"
     effect: optional
     basis: Run seed of a tree set; each replicate and each genus derive their own seed from it, so that one genus can be redrawn without changing the others
+  replicates.timetree_crown_sigma:
+    value: 0.5
+    stage: Validation and compute
+    origin: convention
+    iberia: after
+    since: "#144"
+    effect: optional
+    basis: Spread (sd of the log age) of a genus crown drawn around its TimeTree crown, cut at the stem cap and symmetrically below so that TimeTree's age stays the median; the weighted fit's sigma for a single study estimate (#52), as TimeTree gives no interval for a genus crown
+    next: "#145"
+  replicates.rate_range:
+    value: 1.5
+    stage: Validation and compute
+    origin: literature
+    iberia: after
+    since: "#144"
+    effect: optional
+    basis: The shared COI rate of a replicate is the configured rate times a factor log-uniform between 1 / 1.5 and 1.5, i.e. 1.5% to 3.5% pairwise divergence per Myr around 2.3% (Brower 1994; Papadopoulou et al. 2010 give 3.54%)
+    next: "#145"
   replicates.interpolation_sigma:
     value: 0.39
     stage: Validation and compute

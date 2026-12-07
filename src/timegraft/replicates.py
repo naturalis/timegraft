@@ -79,6 +79,13 @@ class Settings:
     # backbone_interpolation: sd of the log age around the pure-birth position; the median error factor 1.30 of
     # pure-birth interpolation on held-out TimeTree ages (#16) is ln(1.30) / 0.6745 = 0.39 (calibrated in #145)
     interpolation_sigma: float = 0.39
+    # genus_crowns: sd of the log crown age around a TimeTree crown; the fit's sigma for a single study estimate
+    # (#52), as TimeTree gives no interval for a genus crown (calibrated in #145)
+    timetree_crown_sigma: float = 0.5
+    # genus_rate: the shared rate is the configured one times a factor drawn log-uniformly between 1 / range and
+    # range; 1.5 around 0.0115 spans 1.5% to 3.5% pairwise divergence per Myr, the COI rates usually cited for
+    # invertebrates (2.3%, Brower 1994; 3.54%, Papadopoulou et al. 2010) and below (set in #145)
+    rate_range: float = 1.5
 
     @classmethod
     def from_config(cls, block: dict | None) -> "Settings":
@@ -92,14 +99,17 @@ class Settings:
         if unknown:
             known = ", ".join(sorted(SOURCES)) or "none yet"
             raise ValueError(f"unknown replicates.sources: {', '.join(unknown)} (known: {known})")
-        try:
-            sigma = float(block.get("interpolation_sigma", 0.39))
-        except (TypeError, ValueError):
-            raise ValueError(f"replicates.interpolation_sigma must be a number, not {block.get('interpolation_sigma')!r}")
-        if not sigma >= 0:
-            raise ValueError(f"replicates.interpolation_sigma must be at least 0, not {sigma}")
+        numbers = {}
+        for key, minimum in (("interpolation_sigma", 0.0), ("timetree_crown_sigma", 0.0), ("rate_range", 1.0)):
+            value = block.get(key, getattr(cls, key))
+            try:
+                numbers[key] = float(value)
+            except (TypeError, ValueError):
+                raise ValueError(f"replicates.{key} must be a number, not {value!r}")
+            if not numbers[key] >= minimum:
+                raise ValueError(f"replicates.{key} must be at least {minimum:g}, not {numbers[key]}")
         return cls(n=n, seed=seed, sources={k: _switch(v, f"replicates.sources.{k}") for k, v in sources.items()},
-                   interpolation_sigma=sigma)
+                   **numbers)
 
     @property
     def enabled(self) -> bool:
@@ -160,15 +170,134 @@ class Draws:
         return value
 
 
-def replicate_genus(settings: Settings, replicate: int, genus: str, newick: str, crown_age: float) -> tuple[dict, list[dict]]:
-    """One genus subtree in one replicate, from its point subtree, and the draws made for it.
+register_source("genus_crowns",
+                "per genus: the crown age between its bounds, log-uniformly between the barcode age and the bound "
+                "the midpoint is taken against and then clipped as the point age is (#79), or log-normally around "
+                "a TimeTree crown, cut symmetrically at the stem cap (#144)")
+register_source("genus_roots",
+                "per genus with other plausible roots (#34): one of them or the chosen root, each equally likely (#144)")
+register_source("genus_rate",
+                "per replicate: one factor on the substitution rate of every genus, log-uniform between "
+                "1 / replicates.rate_range and replicates.rate_range (#144)")
 
-    With no genus source switched on (and none registered before #144) the replicate is the point subtree.
+GENUS_SOURCES = ("genus_crowns", "genus_roots", "genus_rate")
+ROOT_COLUMNS = ("genus", "root", "label", "distance", "crown_age", "newick")
+# crown sources whose point age is a midpoint of two bounds (#42, #54, #79): drawn log-uniformly between them
+_MIDPOINTS = ("midpoint", "midpoint_barcode_max", "midpoint_timetree_demoted")
+
+
+def rate_factor(settings: Settings, replicate: int) -> tuple[float, list[dict]]:
+    """The factor on every genus's substitution rate in one replicate, and its draw (``genus_rate``; #144).
+
+    Drawn in scope ``replicate``, so every shard gets the same factor without reading another's output; the
+    backbone step records it.
+    """
+    draws = Draws(settings, replicate, "replicate")
+    f = settings.rate_range
+    value = draws.draw("genus_rate", "rate_factor", 1.0, lambda rng: math.exp(rng.uniform(-math.log(f), math.log(f))))
+    return value, draws.rows
+
+
+@dataclass
+class GenusContext:
+    """What a replicate genus needs of the run to recompute its crown age as the point build does (#144)."""
+
+    crown_cfg: dict  # the marker's crown_age block
+    known: dict = field(default_factory=dict)  # the user's crown age table (``read_crown_table``)
+
+    def crown(self, point: dict, stem: float, factor: float, distance: float):
+        """The crown age and its bounds, from the point row of ``subtrees/shard_<i>.tsv``, under ``stem``, the
+        rate times ``factor`` and a rooted tree at ``distance``. With the point stem, rate and root this is the
+        point crown, up to the rounding of the shard (5e-5 relative on the reference run)."""
+        from timegraft.dating import crown_age
+
+        cfg = self.crown_cfg
+        genus = point["genus"]
+        rate = float(point["rate"]) if point.get("rate") else cfg.get("rate")
+        tt = point.get("timetree_crown")
+        return crown_age(genus, stem, None, self.known, method=cfg["method"],
+                         rate=rate * factor if rate else rate, fraction=cfg.get("fraction"),
+                         cap_fraction=cfg.get("cap_fraction", 0.9), suggested={genus: float(tt)} if tt else {},
+                         timetree_bound=cfg.get("timetree_bound", "max"), estimate=cfg.get("estimate", "minimum"),
+                         plausibility=cfg.get("plausibility"), n_units=int(point["n_units"]),
+                         n_species=int(point["n_species"]) if point.get("n_species") else None, distance=distance)
+
+
+def draw_crown(settings: Settings, draws: Draws, crown, stem: float, cap_fraction: float = 0.9) -> float:
+    """The crown age of one replicate genus, given its crown under this replicate's stem, rate and root (#144).
+
+    A midpoint (of the barcode age and the stem, TimeTree or table bound) is drawn log-uniformly between those
+    two and then clipped at the barcode cap exactly as the point age is (#79), so the median draw is the point
+    age. A TimeTree crown is drawn log-normally around it with ``timetree_crown_sigma``, cut at ``cap_fraction``
+    of the stem and as far below in log terms, so that it stays the median. Other ages (a table, a bound alone)
+    are not drawn.
+    """
+    if crown.source in _MIDPOINTS and crown.lower and crown.centre and crown.centre > crown.lower:
+        low, high, upper = crown.lower, crown.centre, crown.upper
+
+        def sample(rng):
+            return min(math.exp(rng.uniform(math.log(low), math.log(high))), upper)
+        return draws.draw("genus_crowns", "crown_age", crown.age, sample)
+    if crown.source == "timetree":
+        cap = cap_fraction * stem
+        if crown.age < cap:
+            low = crown.age ** 2 / cap
+            return draws.draw("genus_crowns", "crown_age", crown.age,
+                              lambda rng: truncated_lognormal(rng, crown.age, settings.timetree_crown_sigma, low, cap))
+    return crown.age
+
+
+def replicate_genus(settings: Settings, replicate: int, genus: str, newick: str, crown_age: float,
+                    point: dict | None = None, stem: float | None = None, factor: float = 1.0,
+                    roots: list[dict] = (), context: GenusContext | None = None) -> tuple[dict, list[dict]]:
+    """One genus subtree in one replicate, from its point subtree, and the draws made for it (#142, #144).
+
+    ``point`` is the genus's row of ``subtrees/shard_<i>.tsv``, ``stem`` its stem age in this replicate's
+    backbone, ``factor`` the replicate's rate factor (:func:`rate_factor`), ``roots`` its rows of
+    ``subtrees/roots_<i>.tsv`` and ``context`` the run's crown settings. Without them, or with the point stem,
+    rate and root and no genus source on, the replicate is the point subtree.
+
+    The crown is recomputed as the point build does under this replicate's stem, rate and root, so it follows
+    a backbone drawn by #143 even with no genus source on, then drawn (``genus_crowns``). The subtree is scaled
+    to it as a whole: mean path length and LSD2 place nodes at fixed fractions of the crown age.
     """
     draws = Draws(settings, replicate, f"genus:{genus}")
-    # #144 adds its draws here: crown age within its bounds, root, topology, stem.
     row = {"replicate": replicate, "genus": genus, "seed": draws.seed, "crown_age": crown_age, "newick": newick}
+    if point is None or context is None or not point.get("root_to_tip"):
+        return row, draws.rows
+    point_stem = float(point["stem_age"])
+    stem = point_stem if stem is None else stem
+    candidates = [{"distance": float(point["root_to_tip"]), "crown_age": crown_age, "newick": newick}]
+    candidates += [{"distance": float(r["distance"]), "crown_age": float(r["crown_age"]), "newick": r["newick"]}
+                   for r in roots]
+    choice = 0
+    if len(candidates) > 1:
+        choice = draws.draw("genus_roots", "root", 0, lambda rng: rng.randrange(len(candidates)))
+    same_stem = abs(stem - point_stem) <= 5e-5 * max(point_stem, 1.0)  # the shard rounds stems to 4 decimals
+    if choice == 0 and same_stem and factor == 1.0 and not settings.on("genus_crowns"):
+        return row, draws.rows
+    tree = candidates[choice]
+    crown = context.crown(point, stem, factor, tree["distance"])
+    if choice == 0 and same_stem and factor == 1.0:
+        crown.age = crown_age  # the point age exactly, not its rounding: the centre of the draws
+    age = draw_crown(settings, draws, crown, stem, context.crown_cfg.get("cap_fraction", 0.9))
+    if age == tree["crown_age"] and choice == 0:
+        return row, draws.rows
+    row["crown_age"] = age
+    row["newick"] = _scaled(tree["newick"], age / _height(tree["newick"]))
     return row, draws.rows
+
+
+def _height(text: str) -> float:
+    """The age of the root of an ultrametric newick tree: its path to the first tip."""
+    import dendropy
+
+    node = dendropy.Tree.get(data=text, schema="newick", preserve_underscores=True, rooting="force-rooted").seed_node
+    age = 0.0
+    while node.child_nodes():
+        node = node.child_nodes()[0]
+        age += node.edge.length or 0.0
+    return age
 
 
 register_source("backbone_timetree",

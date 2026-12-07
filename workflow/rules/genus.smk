@@ -34,6 +34,7 @@ rule build_shard:
     output:
         f"{OUT}/subtrees/shard_{{i}}.tsv",
         set_aside=f"{OUT}/subtrees/set_aside_{{i}}.tsv",
+        roots=f"{OUT}/subtrees/roots_{{i}}.tsv",
     params:
         src=SRC,
         marker_cfg=MARKER_CFG,

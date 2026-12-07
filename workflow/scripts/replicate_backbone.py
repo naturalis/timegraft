@@ -10,7 +10,7 @@ logging.basicConfig(filename=snakemake.log[0], level=logging.INFO, format="%(mes
 
 from timegraft.backbone import read_backbone
 from timegraft.replicates import (DRAW_COLUMNS, SEED_COLUMNS, Settings, derive_seed, label, newick,
-                                  replicate_backbone, write_rows)
+                                  rate_factor, replicate_backbone, write_rows)
 
 settings = Settings.from_config(snakemake.params.settings)
 point = read_backbone(snakemake.input.backbone)
@@ -21,6 +21,7 @@ if snakemake.input.get("nodes"):  # the backbone was built: its calibrations and
 draws, seeds = [], []
 for r in settings.replicates():
     tree, rows = replicate_backbone(settings, r, point, nodes, snakemake.params.options)
+    rows = rows + rate_factor(settings, r)[1]  # the rate factor every genus shares (genus_rate, #144)
     Path(snakemake.params.outdir, f"{label(r, settings.n)}.tre").write_text(newick(tree))
     draws.extend(rows)
     seeds.append({"replicate": r, "seed": derive_seed(settings.seed, r)})

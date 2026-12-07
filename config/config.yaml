@@ -167,8 +167,14 @@ replicates:
                            #   backbone_interpolation: the age of each node TimeTree does not date, around its
                            #     pure-birth position (needs backbone_build)
                            #   backbone_polytomies: a random resolution of each polytomy of the backbone
+                           #   genus_crowns: each crown age between its bounds, or around TimeTree's crown
+                           #   genus_roots: one of the other plausible roots of each genus, all equally likely
+                           #   genus_rate: one factor on every genus's substitution rate per replicate
   interpolation_sigma: 0.39  # backbone_interpolation: sd of the log age, from the median error factor 1.30 of
                              # pure-birth interpolation on held-out TimeTree ages (#16); calibrated in #145
+  timetree_crown_sigma: 0.5  # genus_crowns: sd of the log crown age around a TimeTree crown (#144, #145)
+  rate_range: 1.5          # genus_rate: rate factor log-uniform in [1 / 1.5, 1.5], i.e. 1.5% to 3.5% pairwise
+                           # divergence per Myr around 2.3% (#144, #145)
 
 # Units without a genus (or with conflicting genera) are placed next to their
 # nearest unit in the finished tree, using the marker's placement settings.
