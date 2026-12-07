@@ -101,6 +101,9 @@ Many defaults were set by judgement and checked only on the Iberian COI run. The
 | `genus_agreement` | 0.8 | Share of a unit's records that must agree on its genus |
 | `prune_empty` | `true` | Drop backbone genera without units |
 | `place_unassigned_units` | `true` | Place units without a usable genus next to their nearest unit |
+| `replicates.n` | 0 | Number of replicate trees of a tree set ([#142](https://github.com/naturalis/timegraft/issues/142), epic [#129](https://github.com/naturalis/timegraft/issues/129)). 0 builds the point tree only, and every output is as before. With n > 0 the point tree is still built and stays the default output; the replicates are stored by parts under `replicates/` ([outputs](running.md#tree-sets)) |
+| `replicates.seed` | 1 | Run seed. Each replicate, and each genus within it, derives its own seed from it, so that one genus can be redrawn without changing any other and a replicate does not depend on the order genera are processed |
+| `replicates.sources` | `{}` | Sources of uncertainty to sample, each `true` or `false`; a source that is off gives its central value, so with none on every replicate equals the point tree. The sources are added by [#143](https://github.com/naturalis/timegraft/issues/143) (backbone) and [#144](https://github.com/naturalis/timegraft/issues/144) (genus subtrees); a name that is not a known source is refused. Values may be given as text (`"2"`, `"true"`), as Snakemake's `--config` passes them |
 
 Runs before #19 rooted with `rooting: {rule: strict, n_outgroup: 2, outgroup_choice: sister, fallback: midpoint}`. Why the defaults changed is in the [first results](../science/results/2026-11-iberia.md#why-rooting-fails).
 

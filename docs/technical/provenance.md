@@ -327,6 +327,26 @@ Columns in `genera.tsv`:
 
 `provenance.tsv` gains `rate_outliers` (units whose root-to-tip distance in the rooted genus tree lies more than `screening.rate_outlier_z` robust standard deviations above the median, separated by `;`), `rate_outlier_z` (the largest score in the genus) and `rate_outlier_action` (`flag`; `set_aside`, when the subtree was built without them and `n_units` and the ages are those of the rebuilt subtree; or `kept: fewer than two units would be left`), after `root_to_tip`. All three are empty for genera with fewer than four units, and the action is empty where no unit stands out. Units set aside this way are listed in `subtrees/set_aside_<shard>.tsv` and placed by `place_units` with reason `screen_rate_outlier`.
 
+## Tree sets: draws and seeds
+
+With `replicates.n` > 0 ([#142](https://github.com/naturalis/timegraft/issues/142)), every replicate records how it was drawn, so that a replicate can be rebuilt and each of its values traced to its source.
+
+**Seeds.** The run seed is `replicates.seed`. The seed of replicate `r` is `derive_seed(run seed, r)`, and that of a scope within it (`backbone`, or `genus:<name>`) is `derive_seed(run seed, r, scope)`; `derive_seed` takes the first 63 bits of the SHA-256 of its arguments joined as text (`timegraft.replicates`). A seed therefore depends on the run seed, the replicate and the scope only: one genus can be redrawn without changing any other, and the order in which shards and genera are processed does not matter. The seed of every replicate is in `replicates/seeds.tsv`; the seed of each scope is in every draw it made, and in the `seed` column of `replicates/genus/shard_<i>.tsv.gz`.
+
+**Draws.** Each source of uncertainty (`replicates.sources`) is sampled with the random number generator of its scope, and every value drawn is written to `replicates/draws/backbone.tsv` or `replicates/draws/shard_<i>.tsv`:
+
+| Column | Meaning |
+| --- | --- |
+| `replicate` | Replicate number, from 1 |
+| `scope` | `backbone`, or `genus:<name>` |
+| `source` | The source of uncertainty (a key of `replicates.sources`) |
+| `quantity` | What was drawn (for example a node age, a crown age, a root) |
+| `central` | The value the point tree uses |
+| `value` | The value drawn for this replicate |
+| `seed` | The seed of the scope the draw was made in |
+
+A source that is off draws nothing and writes no row; with no source on, the draw tables are empty and every replicate equals the point tree. The sources and their quantities are added by [#143](https://github.com/naturalis/timegraft/issues/143) and [#144](https://github.com/naturalis/timegraft/issues/144), which document them here.
+
 ## `backbone/metadata.json`
 
 New. What the backbone was built from: the format version of each output and of the cache, the timegraft version, the source, OTT and synthesis releases, the matching context, whether synthesis support was read, the age method with the conflict metrics of the final and the precedence ages, the anchoring, concordance and re-anchoring settings with the number of genera per status and the number of genera per `concordance_flag` and per `placement_action`, the COL release (key, alias, version) with counts of genera by confidence and crosswalk path and of genera joined with COL's NCBI id, and a summary of the TimeTree evidence (queries per evidence level, TimeTree database versions, and how many cache entries are at version 1, were upgraded, or now get a different answer from TimeTree).

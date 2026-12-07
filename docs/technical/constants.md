@@ -16,15 +16,15 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 
 ## Summary
 
-67 numeric settings, 51 of which shape the default tree.
+69 numeric settings, 51 of which shape the default tree.
 
 | Origin | All | Shape the tree | Set before Iberia | Set after Iberia |
 | --- | --- | --- | --- | --- |
 | Literature | 5 | 4 | 3 | 2 |
 | Measured | 5 | 5 | 0 | 5 |
 | Convention | 48 | 39 | 21 | 27 |
-| Technical | 9 | 3 | 5 | 4 |
-| **All** | 67 | 51 | 29 | 38 |
+| Technical | 11 | 3 | 5 | 6 |
+| **All** | 69 | 51 | 29 | 40 |
 
 ## Records and representatives
 
@@ -131,6 +131,8 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 | `validation.per_stratum` | 200 | technical | before | [`3d8a824`](https://github.com/naturalis/timegraft/commit/3d8a824) | no: reported only | Pairs sampled per stratum for the distance validation |  |
 | `validation.seed` | 1 | technical | before | [`3d8a824`](https://github.com/naturalis/timegraft/commit/3d8a824) | no: reported only | Random seed of that sample |  |
 | `validation.methods.kmer.k` | 8 | convention | before | [`3d8a824`](https://github.com/naturalis/timegraft/commit/3d8a824) | no: reported only | k-mer length of the alignment-free distance in the validation |  |
+| `replicates.n` | 0 | technical | after | [#142](https://github.com/naturalis/timegraft/issues/142) | no: non-default option only | Number of replicate trees of a tree set; 0 builds the point tree only, as before | [#147](https://github.com/naturalis/timegraft/issues/147) |
+| `replicates.seed` | 1 | technical | after | [#142](https://github.com/naturalis/timegraft/issues/142) | no: non-default option only | Run seed of a tree set; each replicate and each genus derive their own seed from it, so that one genus can be redrawn without changing the others |  |
 | `n_shards` | 4 | technical | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | no: run time only | Parallel shards of genera (8 in config/iberia.yaml) |  |
 
 ## Fixed in the code

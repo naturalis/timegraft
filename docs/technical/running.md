@@ -157,6 +157,7 @@ All under `outdir`.
 | `diversity/beta.tsv` | Per pair of samples: unweighted and weighted UniFrac, PhyloSor |
 | `diversity/units_not_in_tree.tsv` | Sample units not in the tree |
 | `validation/` | Sampled pairs, correlations per stratum, binned medians, plateau onset, `saturation.png` |
+| `replicates/` | With `replicates.n` > 0 only: the tree set, by parts (see [Tree sets](#tree-sets)) |
 | `logs/` | One log per job, with counts of what was kept and why |
 
 The root uncertainty columns of `provenance.tsv` ([#34](https://github.com/naturalis/timegraft/issues/34); empty with `rooting.uncertainty: false`):
@@ -167,6 +168,38 @@ The root uncertainty columns of `provenance.tsv` ([#34](https://github.com/natur
 | `root_alternatives` | Distinct root positions on the genus tree whose outgroup edge has at most one unit more on the wrong side than the best edge, the chosen root included. 1: no plausible alternative. Empty without an outgroup |
 | `crown_age_min`, `crown_age_max` | Not the bounds of the crown age (those are `crown_lower` and `crown_upper`): the range of the crown age over the chosen root, those alternatives, the MAD root (and the midpoint root without an outgroup), and the genus without its `misplaced` units, rooted on the outgroup. Only for crown ages taken from the barcodes (`rate` and `midpoint` sources, including those moved to a bound); table and fraction ages do not depend on the root |
 | `pd_rel_range` | Range of the subtree's total branch length (within-genus PD) over the same roots, dated as the subtree was, divided by the chosen subtree's. The root without the misplaced units is left out here, as it covers fewer units |
+
+## Tree sets
+
+With `replicates.n` > 0 ([configuration](configuration.md#general-settings), [#142](https://github.com/naturalis/timegraft/issues/142)) a run also writes a tree set: `n` replicate trees, each one draw from the uncertainty that the point tree collapses to a single value. The point tree (`timegraft.tre`, `grafted.tre`, `provenance.tsv`) is built exactly as without replicates. The replicates are drawn from its parts, so alignments, distance matrices, genus trees, VSEARCH hits and TimeTree answers are computed once.
+
+Replicates are stored by parts, because whole trees for a million tips times 100 replicates are too large to store and ship:
+
+| File | Content |
+| --- | --- |
+| `replicates/backbone/<r>.tre` | The backbone of replicate `r` (`001`, `002`, ...; zero-padded to the width of `n`, at least three digits) |
+| `replicates/genus/shard_<i>.tsv.gz` | The genus subtrees of shard `i` in every replicate: `replicate`, `genus`, `seed`, `crown_age`, `newick` |
+| `replicates/draws/backbone.tsv`, `replicates/draws/shard_<i>.tsv` | Every draw made: `replicate`, `scope` (`backbone` or `genus:<name>`), `source`, `quantity`, `central` value, drawn `value`, `seed` ([provenance](provenance.md#tree-sets-draws-and-seeds)) |
+| `replicates/seeds.tsv` | The seed of each replicate |
+
+A whole replicate tree is assembled on request, as the rule `assemble_replicate`:
+
+```bash
+snakemake results/iberia/replicates/trees/001.tre --cores 1 --use-conda --configfile config/config.yaml config/iberia.yaml
+```
+
+or, for a whole tree or the subtree spanning a list of units and genera (one per line; a genus stands for all its units), from the command line:
+
+```bash
+PYTHONPATH=src python -m timegraft.replicates results/iberia 1 -o replicate_001.tre
+PYTHONPATH=src python -m timegraft.replicates results/iberia 1 --taxa taxa.txt -o subtree_001.tre
+```
+
+A name in the list that is not in the tree is an error, so that an incomplete subtree is never written without notice; `--allow-missing` leaves such names out with a warning instead. Assembly reads the genus tables one row at a time and keeps only the replicate asked for.
+
+The assembled tree is grafted from the parts exactly as `grafted.tre` is from the point parts: units placed after grafting (set aside by screening, or without a genus) are not in it yet. Placing them per replicate, and diversity across a tree set, are [#146](https://github.com/naturalis/timegraft/issues/146) and [#163](https://github.com/naturalis/timegraft/issues/163).
+
+Until the sources of [#143](https://github.com/naturalis/timegraft/issues/143) and [#144](https://github.com/naturalis/timegraft/issues/144) exist, every replicate equals the point tree.
 
 ## Run times
 
