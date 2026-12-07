@@ -176,8 +176,8 @@ register_source("backbone_interpolation",
                 "per node TimeTree does not date: an age drawn log-normally around its pure-birth position, within "
                 "its parent and oldest dated descendant (#143)")
 register_source("backbone_polytomies",
-                "per polytomy: a random resolution under pure birth (equal-rates Markov), new nodes aged uniformly "
-                "between the polytomy and the oldest child they join (#143)")
+                "per polytomy: a random resolution under pure birth (equal-rates Markov), the new nodes dated by "
+                "pure-birth interpolation as the build dates undated nodes (#143)")
 
 BACKBONE_SOURCES = ("backbone_timetree", "backbone_interpolation", "backbone_polytomies")
 
@@ -233,8 +233,11 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
     options = dict(options or {})
     names = _node_names(tree)
     age = _ages(tree)
+    redo = on["backbone_timetree"] or on["backbone_interpolation"]
+    # the nodes whose ages are kept or refitted; every other internal node is interpolated below
+    dated = {node: a for node, a in age.items()}
 
-    if on["backbone_timetree"] or on["backbone_interpolation"]:
+    if redo:
         if not nodes:
             raise ValueError("the backbone_timetree and backbone_interpolation sources need backbone/node_ages.tsv, "
                              "so the backbone has to be built (backbone_build.enabled)")
@@ -285,10 +288,19 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
             # the point ages of the nodes the point backbone did not interpolate, exactly
             dated.update({node: age[node] for node in tree.preorder_node_iter() if not node.is_leaf()
                           and not nodes[names[node]].get("age_source", "").startswith("interpolated")})
+
+    richness = {}
+    if nodes:
         richness = {node: int(nodes[names[node]]["clade_genera"]) for node in tree.preorder_node_iter()
-                    if not node.is_leaf() and nodes[names[node]].get("clade_genera")}
+                    if not node.is_leaf() and nodes.get(names[node], {}).get("clade_genera")}
+    if on["backbone_polytomies"]:
+        for new in _resolve_polytomies(tree, names, draws):  # new nodes come back children first
+            if richness:  # the genera of a new clade: those of the children it joins
+                richness[new] = sum(1 if c.is_leaf() else richness.get(c, len(c.leaf_nodes()))
+                                    for c in new.child_node_iter())
+    if redo or on["backbone_polytomies"]:
         method = options.get("interpolation", "pure_birth")
-        if method == "pure_birth" and not richness:
+        if method == "pure_birth" and nodes and not richness:
             method = "even"
         sigma = float(options.get("interpolation_sigma", settings.interpolation_sigma))
         perturb = None
@@ -304,70 +316,59 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
         age = dict(dated)
         age.update(interpolate(tree, dated, method=method, richness=richness or None, perturb=perturb))
 
-    if on["backbone_polytomies"]:
-        age = _resolve_polytomies(tree, age, names, draws)
     for node in tree.preorder_node_iter():
         node.edge.length = None if node.parent_node is None else age[node.parent_node] - age[node]
     return tree, draws.rows
 
 
-def _resolve_polytomies(tree, age: dict, names: dict, draws: Draws) -> dict:
-    """Every node with more than two children resolved at random (#143), with ages for the new nodes.
+def _resolve_polytomies(tree, names: dict, draws: Draws) -> list:
+    """Every node with more than two children resolved at random (#143); returns the new nodes.
 
     The topology follows the equal-rates Markov (Yule) model: a set of k children is split in two by a size
-    drawn uniformly from 1 to k - 1 and a random subset of that size, recursively. Each new node is aged
-    uniformly between the oldest of the children it joins and the node above it. The draw recorded per
-    polytomy is its resolution, as nested child positions in the point tree's order.
+    drawn uniformly from 1 to k - 1 and a random subset of that size, recursively. The new nodes are left
+    undated, for the caller to interpolate as the build does any node TimeTree does not date; they are named
+    ``<polytomy>.<i>`` in ``names`` and returned children first. The draw recorded per polytomy is its
+    resolution, as nested child positions in the point tree's order, e.g. ``((2,0),(1,3))``.
     """
     import dendropy
 
-    age = dict(age)
+    created = []
     for node in [n for n in tree.preorder_node_iter() if len(n.child_nodes()) > 2]:
         children = list(node.child_node_iter())
         position = {child: i for i, child in enumerate(children)}
 
         def resolve(rng):
-            def split(block, upper):
-                """The two parts of ``block`` under a node of age ``upper``, as nested lists of children."""
+            def split(block):
+                """The two parts of ``block``, as nested lists of children."""
                 block = list(block)
                 rng.shuffle(block)
                 m = rng.randint(1, len(block) - 1)
-                parts = []
-                for part in (block[:m], block[m:]):
-                    if len(part) == 1:
-                        parts.append(part[0])
-                        continue
-                    oldest = max(age[c] for c in part)
-                    joined = rng.uniform(oldest, upper)
-                    parts.append(("node", joined, split(part, joined)))
-                return parts
-            return split(children, age[node])
+                return [part[0] if len(part) == 1 else split(part) for part in (block[:m], block[m:])]
+            return split(children)
 
         def text(item):
-            if isinstance(item, tuple):
-                return "(" + ",".join(text(x) for x in item[2]) + ")"
-            return str(position[item])
+            return "(" + ",".join(text(x) for x in item) + ")" if isinstance(item, list) else str(position[item])
 
-        structure = draws.draw("backbone_polytomies", f"{names[node]}:resolution", len(children),
-                               lambda rng: resolve(rng))
-        if not isinstance(structure, list):
-            continue
-        draws.rows[-1]["value"] = "(" + ",".join(text(x) for x in structure) + ")"
+        structure = draws.draw("backbone_polytomies", f"{names[node]}:resolution", len(children), resolve)
+        draws.rows[-1]["value"] = text(structure)
         for child in children:
             node.remove_child(child)
+        made = []
 
         def attach(under, items):
             for item in items:
-                if isinstance(item, tuple):
+                if isinstance(item, list):
                     new = dendropy.Node()
                     under.add_child(new)
-                    age[new] = item[1]
-                    attach(new, item[2])
+                    made.append(new)
+                    names[new] = f"{names[node]}.{len(made)}"
+                    attach(new, item)
+                    created.append(new)
                 else:
                     under.add_child(item)
 
         attach(node, structure)
-    return age
+    return created
 
 
 class RowWriter:

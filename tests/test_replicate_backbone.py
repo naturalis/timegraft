@@ -9,7 +9,7 @@ import pytest
 from timegraft import agefit
 from timegraft import replicates as rp
 from timegraft.backbone import is_ultrametric
-from timegraft.backbone_build import interpolate
+from timegraft.backbone_build import interpolate, yule_height
 
 # A built backbone in miniature, nodes named as in node_ages.tsv (n<i> in preorder):
 #   n0, the root, calibrated at 100 Ma
@@ -154,8 +154,29 @@ def test_polytomies_are_resolved_into_binary_trees_with_valid_ages():
         (draw,) = draws
         assert draw["quantity"] == "n6:resolution" and draw["central"] == 4
         topologies.add(draw["value"])
-        assert _ages_by_name(out)["n0"] == pytest.approx(100.0, rel=0.1)
     assert len(topologies) > 5  # 15 rooted topologies of four, counting child order as drawn
+
+
+def test_polytomy_draws_keep_every_point_age_and_place_new_nodes_by_pure_birth():
+    tree, rows = _point()
+    point = _ages_by_name(tree)
+    settings = _settings(backbone_polytomies=True)
+    a = point["n6"]
+    for r in settings.replicates():
+        out, (draw,) = rp.replicate_backbone(settings, r, tree, rows)
+        ages = _ages_by_name(out)  # n0 to n6 come before any new node in preorder, so keep their names
+        assert all(ages[k] == pytest.approx(point[k]) for k in ("n0", "n1", "n2", "n6"))
+        new = sorted(v for v in ages.values() if 0 < v < a)
+        assert len(new) == 2  # four children: two new nodes, between the tips and the polytomy
+        # placed as the build places undated nodes, by the genera they hold (richness 15 at the polytomy)
+        depth, deepest = 0, 0
+        for ch in draw["value"]:
+            depth += {"(": 1, ")": -1}.get(ch, 0)
+            deepest = max(deepest, depth)
+        if deepest == 2:  # two pairs, e.g. ((0,2),(1,3))
+            assert new == pytest.approx([a * yule_height(2) / yule_height(15)] * 2)
+        else:  # a trio holding a pair
+            assert new[1] == pytest.approx(a * yule_height(3) / yule_height(15))
 
 
 def test_sources_draw_from_their_own_streams():

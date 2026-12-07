@@ -23,6 +23,7 @@ branch has length zero.
 
 from __future__ import annotations
 
+import heapq
 import math
 from dataclasses import dataclass, field
 from typing import Hashable, Mapping, Sequence
@@ -129,9 +130,16 @@ def tree_isotonic(parent: Mapping[Hashable, Hashable | None], values: Mapping[Ha
     def value(b):
         return pinned[b] if pinned[b] is not None else total[b] / mass[b]
 
+    # The open block with the largest value, nearest the root among equals, then by name (as a stable order),
+    # from a heap; entries made stale by a merge are skipped when they come up (#143: tree sets refit often).
+    rank = {n: i for i, n in enumerate(sorted(nodes, key=str))}
     open_blocks = {n for n in nodes if parent.get(n) is not None}
+    heap = [(-value(n), depth[n], -rank[n], n) for n in open_blocks]
+    heapq.heapify(heap)
     while open_blocks:
-        b = max(open_blocks, key=lambda x: (value(x), -depth[top[x]], str(x)))
+        v, _, _, b = heapq.heappop(heap)
+        if b not in open_blocks or -v != value(b):
+            continue
         open_blocks.discard(b)
         p = find(parent[top[b]])
         if value(b) <= value(p):
@@ -145,6 +153,8 @@ def tree_isotonic(parent: Mapping[Hashable, Hashable | None], values: Mapping[Ha
         mass[p] += mass[b]
         if pinned[p] is None:
             pinned[p] = pinned[b]
+        if p in open_blocks:
+            heapq.heappush(heap, (-value(p), depth[top[p]], -rank[p], p))
     return {n: value(find(n)) for n in nodes}
 
 
