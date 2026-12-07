@@ -199,7 +199,14 @@ A name in the list that is not in the tree is an error, so that an incomplete su
 
 The assembled tree is grafted from the parts exactly as `grafted.tre` is from the point parts: units placed after grafting (set aside by screening, or without a genus) are not in it yet. Placing them per replicate, and diversity across a tree set, are [#146](https://github.com/naturalis/timegraft/issues/146) and [#163](https://github.com/naturalis/timegraft/issues/163).
 
-Until the sources of [#143](https://github.com/naturalis/timegraft/issues/143) and [#144](https://github.com/naturalis/timegraft/issues/144) exist, every replicate equals the point tree.
+Which uncertainty a replicate carries is set per source in `replicates.sources`; with none on, every replicate equals the point tree. The backbone sources of [#143](https://github.com/naturalis/timegraft/issues/143) are `backbone_timetree` (TimeTree's times and ages, refitted), `backbone_interpolation` (the ages of nodes TimeTree does not date) and `backbone_polytomies` (random resolutions of polytomies), for example:
+
+```bash
+snakemake --cores 8 --use-conda --configfile config/config.yaml config/iberia.yaml \
+    --config 'replicates={"n": 100, "seed": 1, "sources": {"backbone_timetree": true, "backbone_interpolation": true, "backbone_polytomies": true}}'
+```
+
+The first two read the calibrations and interpolated positions of the built backbone (`backbone/node_ages.tsv`), so they need `backbone_build.enabled`; with a given backbone only `backbone_polytomies` can be used. What each draws is in [provenance](provenance.md#tree-sets-draws-and-seeds). The genus sources are [#144](https://github.com/naturalis/timegraft/issues/144).
 
 ## Run times
 

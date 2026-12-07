@@ -148,6 +148,7 @@ def interpolate(
     method: str = "pure_birth",
     richness: dict[dendropy.Node, int] | None = None,
     anchors: dict | None = None,
+    perturb: Callable[[dendropy.Node, float, float, float], float] | None = None,
 ) -> dict[dendropy.Node, float]:
     """Ages for the internal nodes missing from ``age``; the root must be dated.
 
@@ -174,6 +175,10 @@ def interpolate(
     Given a dict as ``anchors``, it gets for each interpolated node the two
     dated nodes its age is placed between: its nearest dated ancestor and its
     oldest dated descendant (a leaf when there is none, at age 0) (#84).
+
+    ``perturb``, for tree sets (#143), is called for each interpolated node, from the root down, with the node,
+    its interpolated age, and the ages it must lie between (its oldest dated descendant and its parent); it
+    returns the age to use. Nodes below are then placed relative to that age. Without it, nothing changes.
     """
     if method not in INTERPOLATION_METHODS:
         raise ValueError(f"unknown interpolation method {method!r}; use one of {', '.join(INTERPOLATION_METHODS)}")
@@ -217,6 +222,8 @@ def interpolate(
             if h_parent > h_node > h_floor:
                 fraction = (h_parent - h_node) / (h_parent - h_floor)
         out[node] = parent_age - (parent_age - floor) * fraction
+        if perturb is not None:
+            out[node] = perturb(node, out[node], floor, parent_age)
         if anchors is not None:
             up = parent
             while up not in age:

@@ -1,5 +1,6 @@
-"""The backbone of every replicate, its draws, and the seed of each replicate (#142)."""
+"""The backbone of every replicate, its draws, and the seed of each replicate (#142, #143)."""
 
+import csv
 import logging
 import sys
 from pathlib import Path
@@ -13,9 +14,13 @@ from timegraft.replicates import (DRAW_COLUMNS, SEED_COLUMNS, Settings, derive_s
 
 settings = Settings.from_config(snakemake.params.settings)
 point = read_backbone(snakemake.input.backbone)
+nodes = None
+if snakemake.input.get("nodes"):  # the backbone was built: its calibrations and interpolated positions (#143)
+    with open(snakemake.input.nodes, newline="") as handle:
+        nodes = {row["node"]: row for row in csv.DictReader(handle, delimiter="\t")}
 draws, seeds = [], []
 for r in settings.replicates():
-    tree, rows = replicate_backbone(settings, r, point)
+    tree, rows = replicate_backbone(settings, r, point, nodes, snakemake.params.options)
     Path(snakemake.params.outdir, f"{label(r, settings.n)}.tre").write_text(newick(tree))
     draws.extend(rows)
     seeds.append({"replicate": r, "seed": derive_seed(settings.seed, r)})

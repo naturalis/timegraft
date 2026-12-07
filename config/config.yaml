@@ -161,7 +161,14 @@ prune_empty: true
 replicates:
   n: 0                     # number of replicate trees
   seed: 1                  # run seed; every replicate and genus derives its own seed from it
-  sources: {}              # sources of uncertainty to sample, each true or false (#143, #144)
+  sources: {}              # sources of uncertainty to sample, each true or false (#143, #144):
+                           #   backbone_timetree: raw or adjusted TimeTree time, and its age, per calibration;
+                           #     all ages refitted (needs backbone_build with ages.method fit)
+                           #   backbone_interpolation: the age of each node TimeTree does not date, around its
+                           #     pure-birth position (needs backbone_build)
+                           #   backbone_polytomies: a random resolution of each polytomy of the backbone
+  interpolation_sigma: 0.39  # backbone_interpolation: sd of the log age, from the median error factor 1.30 of
+                             # pure-birth interpolation on held-out TimeTree ages (#16); calibrated in #145
 
 # Units without a genus (or with conflicting genera) are placed next to their
 # nearest unit in the finished tree, using the marker's placement settings.

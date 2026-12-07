@@ -56,7 +56,7 @@ def test_a_source_that_is_off_returns_the_central_value_and_records_nothing(sour
     assert off.rows == []
     on = rp.Draws(rp.Settings.from_config({"n": 2, "sources": {source: True}}), 1, "genus:Alpha")
     value = on.draw(source, "crown_age", 10.0, lambda rng: rng.uniform(5, 20))
-    expected = random.Random(rp.derive_seed(1, 1, "genus:Alpha")).uniform(5, 20)
+    expected = random.Random(rp.derive_seed(rp.derive_seed(1, 1, "genus:Alpha"), source)).uniform(5, 20)
     assert value == expected and 5 <= value <= 20
     assert on.rows == [{"replicate": 1, "scope": "genus:Alpha", "source": source, "quantity": "crown_age",
                         "central": 10.0, "value": value, "seed": on.seed}]

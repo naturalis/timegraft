@@ -333,7 +333,7 @@ With `replicates.n` > 0 ([#142](https://github.com/naturalis/timegraft/issues/14
 
 **Seeds.** The run seed is `replicates.seed`. The seed of replicate `r` is `derive_seed(run seed, r)`, and that of a scope within it (`backbone`, or `genus:<name>`) is `derive_seed(run seed, r, scope)`; `derive_seed` takes the first 63 bits of the SHA-256 of its arguments joined as text (`timegraft.replicates`). A seed therefore depends on the run seed, the replicate and the scope only: one genus can be redrawn without changing any other, and the order in which shards and genera are processed does not matter. The seed of every replicate is in `replicates/seeds.tsv`; the seed of each scope is in every draw it made, and in the `seed` column of `replicates/genus/shard_<i>.tsv.gz`.
 
-**Draws.** Each source of uncertainty (`replicates.sources`) is sampled with the random number generator of its scope, and every value drawn is written to `replicates/draws/backbone.tsv` or `replicates/draws/shard_<i>.tsv`:
+**Draws.** Each source of uncertainty (`replicates.sources`) is sampled with a random number generator of its own within its scope, seeded with `derive_seed(scope seed, source)`, so that switching one source on or off does not change the numbers another draws ([#143](https://github.com/naturalis/timegraft/issues/143)). Every value drawn is written to `replicates/draws/backbone.tsv` or `replicates/draws/shard_<i>.tsv`:
 
 | Column | Meaning |
 | --- | --- |
@@ -345,7 +345,18 @@ With `replicates.n` > 0 ([#142](https://github.com/naturalis/timegraft/issues/14
 | `value` | The value drawn for this replicate |
 | `seed` | The seed of the scope the draw was made in |
 
-A source that is off draws nothing and writes no row; with no source on, the draw tables are empty and every replicate equals the point tree. The sources and their quantities are added by [#143](https://github.com/naturalis/timegraft/issues/143) and [#144](https://github.com/naturalis/timegraft/issues/144), which document them here.
+A source that is off draws nothing and writes no row; with no source on, the draw tables are empty and every replicate equals the point tree. The genus sources are added by [#144](https://github.com/naturalis/timegraft/issues/144).
+
+**Backbone sources** ([#143](https://github.com/naturalis/timegraft/issues/143)). They redraw the backbone from the point build's `backbone/node_ages.tsv`, without asking TimeTree again; nodes are named as there (`n<i>`, in preorder of `backbone/backbone.tre`). The first two need a built backbone (`backbone_build.enabled`), `backbone_timetree` also `ages.method: fit`; `backbone_polytomies` works on a given backbone too.
+
+| `source` | `quantity` | `central` | `value` |
+| --- | --- | --- | --- |
+| `backbone_timetree` | `<node>:time`, for a calibration whose raw and adjusted TimeTree times differ | The time the point tree calibrates with: `raw` or `adjusted` | The time drawn: `adjusted` with probability d² / (d² + (ln `factor`)²), for d the log of the ratio of the two times and `factor` that of `ages.timetree_time` (1.5). One half at the factor where the point tree switches; below it the raw time is the likelier draw, above it the adjusted one |
+| `backbone_timetree` | `<node>:calibration`, for every calibration but a configured root age | `calibration_age` | The age drawn: the chosen time times exp(N(0, `calibration_sigma`)). All ages are then refitted with the point build's `ages.fit` settings, and the undated nodes interpolated again |
+| `backbone_interpolation` | `<node>:age`, for every node the point tree interpolated | Its pure-birth position between the ages it gets in this replicate (so it moves with the ancestors drawn before it) | That times exp(N(0, `replicates.interpolation_sigma`)), redrawn until it lies between its parent and its oldest dated descendant. Nodes below are placed relative to it, from the root down |
+| `backbone_polytomies` | `<node>:resolution`, for every node with more than two children | The number of children | The resolution, as nested positions of the children in `backbone.tre`, e.g. `((2,0),(1,3))`. Equal-rates Markov: a set of children splits in two at a size drawn uniformly, recursively; each new node is aged uniformly between the oldest child it joins and the node above it |
+
+With `backbone_interpolation` on and `interpolation_sigma` close to 0, the replicate backbone equals the point backbone (to 10⁻⁸ relative on the reference run), which checks that the interpolation is redone as the build does it. On the reference run (784 internal nodes) one replicate with all three sources draws 1,166 values: 387 calibration ages, 235 choices of time (the calibrations whose two times differ at all), 397 interpolated ages and 147 polytomy resolutions (up to 30 children), in about 2 seconds.
 
 ## `backbone/metadata.json`
 

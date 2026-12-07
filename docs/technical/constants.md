@@ -16,15 +16,15 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 
 ## Summary
 
-69 numeric settings, 51 of which shape the default tree.
+70 numeric settings, 51 of which shape the default tree.
 
 | Origin | All | Shape the tree | Set before Iberia | Set after Iberia |
 | --- | --- | --- | --- | --- |
 | Literature | 5 | 4 | 3 | 2 |
-| Measured | 5 | 5 | 0 | 5 |
+| Measured | 6 | 5 | 0 | 6 |
 | Convention | 48 | 39 | 21 | 27 |
 | Technical | 11 | 3 | 5 | 6 |
-| **All** | 69 | 51 | 29 | 40 |
+| **All** | 70 | 51 | 29 | 41 |
 
 ## Records and representatives
 
@@ -133,6 +133,7 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 | `validation.methods.kmer.k` | 8 | convention | before | [`3d8a824`](https://github.com/naturalis/timegraft/commit/3d8a824) | no: reported only | k-mer length of the alignment-free distance in the validation |  |
 | `replicates.n` | 0 | technical | after | [#142](https://github.com/naturalis/timegraft/issues/142) | no: non-default option only | Number of replicate trees of a tree set; 0 builds the point tree only, as before | [#147](https://github.com/naturalis/timegraft/issues/147) |
 | `replicates.seed` | 1 | technical | after | [#142](https://github.com/naturalis/timegraft/issues/142) | no: non-default option only | Run seed of a tree set; each replicate and each genus derive their own seed from it, so that one genus can be redrawn without changing the others |  |
+| `replicates.interpolation_sigma` | 0.39 | measured | after | [#143](https://github.com/naturalis/timegraft/issues/143) | no: non-default option only | Spread (sd of the log age) of the age drawn for a backbone node TimeTree does not date, around its pure-birth position; ln(1.30) / 0.6745 from the median error factor 1.30 of pure-birth interpolation on held-out TimeTree ages (#16) | [#145](https://github.com/naturalis/timegraft/issues/145) |
 | `n_shards` | 4 | technical | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | no: run time only | Parallel shards of genera (8 in config/iberia.yaml) |  |
 
 ## Fixed in the code

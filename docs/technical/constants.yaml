@@ -617,6 +617,15 @@ constants:
     since: "#142"
     effect: optional
     basis: Run seed of a tree set; each replicate and each genus derive their own seed from it, so that one genus can be redrawn without changing the others
+  replicates.interpolation_sigma:
+    value: 0.39
+    stage: Validation and compute
+    origin: measured
+    iberia: after
+    since: "#143"
+    effect: optional
+    basis: Spread (sd of the log age) of the age drawn for a backbone node TimeTree does not date, around its pure-birth position; ln(1.30) / 0.6745 from the median error factor 1.30 of pure-birth interpolation on held-out TimeTree ages (#16)
+    next: "#145"
   n_shards:
     value: 4
     stage: Validation and compute

@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import math
 import random
 import sys
 from dataclasses import dataclass, field
@@ -74,6 +75,9 @@ class Settings:
     n: int = 0
     seed: int = 1
     sources: dict[str, bool] = field(default_factory=dict)
+    # backbone_interpolation: sd of the log age around the pure-birth position; the median error factor 1.30 of
+    # pure-birth interpolation on held-out TimeTree ages (#16) is ln(1.30) / 0.6745 = 0.39 (calibrated in #145)
+    interpolation_sigma: float = 0.39
 
     @classmethod
     def from_config(cls, block: dict | None) -> "Settings":
@@ -87,7 +91,14 @@ class Settings:
         if unknown:
             known = ", ".join(sorted(SOURCES)) or "none yet"
             raise ValueError(f"unknown replicates.sources: {', '.join(unknown)} (known: {known})")
-        return cls(n=n, seed=seed, sources={k: _switch(v, f"replicates.sources.{k}") for k, v in sources.items()})
+        try:
+            sigma = float(block.get("interpolation_sigma", 0.39))
+        except (TypeError, ValueError):
+            raise ValueError(f"replicates.interpolation_sigma must be a number, not {block.get('interpolation_sigma')!r}")
+        if not sigma >= 0:
+            raise ValueError(f"replicates.interpolation_sigma must be at least 0, not {sigma}")
+        return cls(n=n, seed=seed, sources={k: _switch(v, f"replicates.sources.{k}") for k, v in sources.items()},
+                   interpolation_sigma=sigma)
 
     @property
     def enabled(self) -> bool:
@@ -128,14 +139,20 @@ class Draws:
     def __init__(self, settings: Settings, replicate: int, scope: str):
         self.settings, self.replicate, self.scope = settings, replicate, scope
         self.seed = derive_seed(settings.seed, replicate, scope)
-        self.rng = random.Random(self.seed)
         self.rows: list[dict] = []
+        self._streams: dict[str, random.Random] = {}
+
+    def rng(self, source: str) -> random.Random:
+        """The random numbers of ``source`` in this scope: a stream of its own, seeded from the scope's seed."""
+        if source not in self._streams:
+            self._streams[source] = random.Random(derive_seed(self.seed, source))
+        return self._streams[source]
 
     def draw(self, source: str, quantity: str, central: float, sample: Callable[[random.Random], float]) -> float:
         """``central`` if ``source`` is off, else ``sample(rng)``, recorded with the seed of this scope."""
         if not self.settings.on(source):
             return central
-        value = sample(self.rng)
+        value = sample(self.rng(source))
         self.rows.append({"replicate": self.replicate, "scope": self.scope, "source": source, "quantity": quantity,
                           "central": central, "value": value, "seed": self.seed})
         return value
@@ -152,15 +169,205 @@ def replicate_genus(settings: Settings, replicate: int, genus: str, newick: str,
     return row, draws.rows
 
 
-def replicate_backbone(settings: Settings, replicate: int, backbone: dendropy.Tree) -> tuple[dendropy.Tree, list[dict]]:
-    """The backbone of one replicate, from the point backbone, and the draws made for it.
+register_source("backbone_timetree",
+                "per TimeTree calibration: raw or adjusted time, chosen with a probability that grows with their "
+                "disagreement, then an age drawn log-normally with the calibration's sigma; all ages refitted (#143)")
+register_source("backbone_interpolation",
+                "per node TimeTree does not date: an age drawn log-normally around its pure-birth position, within "
+                "its parent and oldest dated descendant (#143)")
+register_source("backbone_polytomies",
+                "per polytomy: a random resolution under pure birth (equal-rates Markov), new nodes aged uniformly "
+                "between the polytomy and the oldest child they join (#143)")
 
-    With no backbone source switched on (and none registered before #143) the replicate is the point backbone.
+BACKBONE_SOURCES = ("backbone_timetree", "backbone_interpolation", "backbone_polytomies")
+
+
+def p_adjusted(raw: float, adjusted: float | None, factor: float = 1.5) -> float:
+    """Probability that a replicate calibrates with TimeTree's adjusted time rather than its raw one (#143).
+
+    d^2 / (d^2 + (ln factor)^2) for d the log of the ratio between the two: nought where they agree, one half at
+    the ``factor`` where the point tree switches from raw to adjusted (#108), 0.8 at twice that log distance (the
+    factor squared) and 0.94 at four times. Below the factor the point tree's raw time is the likelier draw, above
+    it the adjusted time, but neither is certain.
     """
+    if not adjusted or adjusted <= 0 or not raw or raw <= 0:
+        return 0.0
+    d = math.log(adjusted / raw) ** 2
+    return d / (d + math.log(factor) ** 2)
+
+
+def _node_names(tree) -> dict:
+    """The names node_ages.tsv gives the nodes of the backbone: n<i> in preorder, leaves included."""
+    return {node: f"n{i}" for i, node in enumerate(tree.preorder_node_iter())}
+
+
+def _ages(tree) -> dict:
+    age = {}
+    for node in tree.postorder_node_iter():
+        age[node] = 0.0 if node.is_leaf() else max(age[c] + (c.edge.length or 0.0) for c in node.child_node_iter())
+    return age
+
+
+def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.Tree",
+                       nodes: dict[str, dict] | None = None, options: dict | None = None
+                       ) -> tuple["dendropy.Tree", list[dict]]:
+    """The backbone of one replicate, from the point backbone, and the draws made for it (#143).
+
+    ``nodes`` is ``backbone/node_ages.tsv`` by node name; it is needed for the TimeTree and interpolation
+    sources, which redraw ages from the calibrations and positions recorded there, without asking TimeTree
+    again. ``options`` holds ``method`` and ``fit`` (``backbone_build.ages``), ``factor``
+    (``ages.timetree_time.factor``) and ``interpolation`` (the method); ``interpolation_sigma`` there overrides
+    the one of ``settings``. With no backbone source switched on the replicate is the point backbone, unchanged.
+
+    Each source draws from its own stream of random numbers, so switching one source on or off does not change
+    the numbers another draws (its values can still change, as they are placed relative to the ages it gets).
+    """
+    from timegraft import agefit
+    from timegraft.backbone_build import interpolate
+
     draws = Draws(settings, replicate, "backbone")
     tree = backbone.clone(depth=1)
-    # #143 adds its draws here: TimeTree times, interpolated ages, polytomies.
+    on = {source: settings.on(source) for source in BACKBONE_SOURCES}
+    if not any(on.values()):
+        return tree, draws.rows
+    options = dict(options or {})
+    names = _node_names(tree)
+    age = _ages(tree)
+
+    if on["backbone_timetree"] or on["backbone_interpolation"]:
+        if not nodes:
+            raise ValueError("the backbone_timetree and backbone_interpolation sources need backbone/node_ages.tsv, "
+                             "so the backbone has to be built (backbone_build.enabled)")
+        if on["backbone_timetree"] and options.get("method", "fit") != "fit":
+            raise ValueError("the backbone_timetree source refits the ages, so it needs backbone_build.ages.method: fit")
+        fit = dict(options.get("fit") or {})
+        factor = float(options.get("factor", 1.5))
+        dated = {n: 0.0 for n in tree.leaf_node_iter()}
+        calibrations, parent, nearest, depth = {}, {}, {}, {}
+        for node in tree.preorder_node_iter():
+            depth[node] = 0 if node.parent_node is None else depth[node.parent_node] + 1
+            if node.is_leaf():
+                continue
+            row = nodes[names[node]]
+            up = node.parent_node
+            anc = None if up is None else (up if up in calibrations else nearest.get(up))
+            nearest[node] = anc
+            if row.get("calibration_age") and row.get("calibration_sigma"):
+                calibrations[node] = agefit.Calibration(float(row["calibration_age"]), float(row["calibration_sigma"]))
+            elif up is None:  # a root age set in the configuration: fixed, as in the point fit
+                calibrations[node] = agefit.Calibration(age[node], 1.0, "configured", fixed=True)
+            else:
+                continue
+            parent[node] = anc
+        if on["backbone_timetree"]:
+            for node, cal in list(calibrations.items()):
+                if cal.fixed:
+                    continue
+                row, name = nodes[names[node]], names[node]
+                raw = float(row["timetree_age"]) if row.get("timetree_age") else cal.age
+                adjusted = float(row["timetree_adjusted_age"]) if row.get("timetree_adjusted_age") else None
+                base = cal.age
+                if adjusted and abs(adjusted - raw) > 1e-9 * max(raw, 1.0):
+                    point_time = "adjusted" if abs(cal.age - adjusted) < abs(cal.age - raw) else "raw"
+                    p = p_adjusted(raw, adjusted, factor)
+                    time = draws.draw("backbone_timetree", f"{name}:time", point_time,
+                                      lambda rng: "adjusted" if rng.random() < p else "raw")
+                    base = adjusted if time == "adjusted" else raw
+                drawn = draws.draw("backbone_timetree", f"{name}:calibration", cal.age,
+                                   lambda rng: base * math.exp(rng.gauss(0.0, cal.sigma)))
+                calibrations[node] = agefit.Calibration(drawn, cal.sigma, cal.source)
+            result = agefit.fit_ages(parent, depth, calibrations,
+                                     min_gap=float(fit.get("min_gap", agefit.MIN_GAP)),
+                                     huber_k=float(fit.get("huber_k", agefit.HUBER_K)),
+                                     outlier_z=float(fit.get("outlier_z", agefit.OUTLIER_Z)))
+            dated.update(result.age)
+        else:
+            # the point ages of the nodes the point backbone did not interpolate, exactly
+            dated.update({node: age[node] for node in tree.preorder_node_iter() if not node.is_leaf()
+                          and not nodes[names[node]].get("age_source", "").startswith("interpolated")})
+        richness = {node: int(nodes[names[node]]["clade_genera"]) for node in tree.preorder_node_iter()
+                    if not node.is_leaf() and nodes[names[node]].get("clade_genera")}
+        method = options.get("interpolation", "pure_birth")
+        if method == "pure_birth" and not richness:
+            method = "even"
+        sigma = float(options.get("interpolation_sigma", settings.interpolation_sigma))
+        perturb = None
+        if on["backbone_interpolation"]:
+            def perturb(node, central, low, high):
+                def sample(rng):
+                    for _ in range(1000):  # log-normal, truncated to the ages the tree allows
+                        value = central * math.exp(rng.gauss(0.0, sigma))
+                        if low < value < high:
+                            return value
+                    return central
+                return draws.draw("backbone_interpolation", f"{names[node]}:age", central, sample)
+        age = dict(dated)
+        age.update(interpolate(tree, dated, method=method, richness=richness or None, perturb=perturb))
+
+    if on["backbone_polytomies"]:
+        age = _resolve_polytomies(tree, age, names, draws)
+    for node in tree.preorder_node_iter():
+        node.edge.length = None if node.parent_node is None else age[node.parent_node] - age[node]
     return tree, draws.rows
+
+
+def _resolve_polytomies(tree, age: dict, names: dict, draws: Draws) -> dict:
+    """Every node with more than two children resolved at random (#143), with ages for the new nodes.
+
+    The topology follows the equal-rates Markov (Yule) model: a set of k children is split in two by a size
+    drawn uniformly from 1 to k - 1 and a random subset of that size, recursively. Each new node is aged
+    uniformly between the oldest of the children it joins and the node above it. The draw recorded per
+    polytomy is its resolution, as nested child positions in the point tree's order.
+    """
+    import dendropy
+
+    age = dict(age)
+    for node in [n for n in tree.preorder_node_iter() if len(n.child_nodes()) > 2]:
+        children = list(node.child_node_iter())
+        position = {child: i for i, child in enumerate(children)}
+
+        def resolve(rng):
+            def split(block, upper):
+                """The two parts of ``block`` under a node of age ``upper``, as nested lists of children."""
+                block = list(block)
+                rng.shuffle(block)
+                m = rng.randint(1, len(block) - 1)
+                parts = []
+                for part in (block[:m], block[m:]):
+                    if len(part) == 1:
+                        parts.append(part[0])
+                        continue
+                    oldest = max(age[c] for c in part)
+                    joined = rng.uniform(oldest, upper)
+                    parts.append(("node", joined, split(part, joined)))
+                return parts
+            return split(children, age[node])
+
+        def text(item):
+            if isinstance(item, tuple):
+                return "(" + ",".join(text(x) for x in item[2]) + ")"
+            return str(position[item])
+
+        structure = draws.draw("backbone_polytomies", f"{names[node]}:resolution", len(children),
+                               lambda rng: resolve(rng))
+        if not isinstance(structure, list):
+            continue
+        draws.rows[-1]["value"] = "(" + ",".join(text(x) for x in structure) + ")"
+        for child in children:
+            node.remove_child(child)
+
+        def attach(under, items):
+            for item in items:
+                if isinstance(item, tuple):
+                    new = dendropy.Node()
+                    under.add_child(new)
+                    age[new] = item[1]
+                    attach(new, item[2])
+                else:
+                    under.add_child(item)
+
+        attach(node, structure)
+    return age
 
 
 class RowWriter:
