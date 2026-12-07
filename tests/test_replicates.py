@@ -9,6 +9,7 @@ import dendropy
 import pytest
 
 from timegraft import replicates as rp
+from timegraft.backbone import is_ultrametric
 from timegraft.graft import graft
 from timegraft.seqio import write_tsv
 
@@ -56,7 +57,7 @@ def test_a_source_that_is_off_returns_the_central_value_and_records_nothing(sour
     assert off.rows == []
     on = rp.Draws(rp.Settings.from_config({"n": 2, "sources": {source: True}}), 1, "genus:Alpha")
     value = on.draw(source, "crown_age", 10.0, lambda rng: rng.uniform(5, 20))
-    expected = random.Random(rp.derive_seed(1, 1, "genus:Alpha")).uniform(5, 20)
+    expected = random.Random(rp.derive_seed(rp.derive_seed(1, 1, "genus:Alpha"), source, "crown_age")).uniform(5, 20)
     assert value == expected and 5 <= value <= 20
     assert on.rows == [{"replicate": 1, "scope": "genus:Alpha", "source": source, "quantity": "crown_age",
                         "central": 10.0, "value": value, "seed": on.seed}]
@@ -110,6 +111,43 @@ def test_assembly_from_parts_equals_the_directly_built_tree(tmp_path):
         assert rp.newick(assembled) == rp.newick(direct)
     tips = {leaf.taxon.label for leaf in assembled.leaf_node_iter()}
     assert tips == {"A1", "A2", "A3", "B1", "B2", "B3", "G1", "G2", "D1"}
+
+
+def test_assembly_scales_crowns_down_under_younger_replicate_stems(tmp_path):
+    """A replicate backbone may give a genus a stem younger than its point crown (#143)."""
+    _, _, singles, tables = _parts(tmp_path, 1)
+    # Alpha's stem drawn at 6 Ma, below its 8 Ma crown; Beta's at 13 Ma, above its 12.5 Ma crown but not by 0.9
+    younger = tmp_path / "younger.tre"
+    younger.write_text("((((Alpha:6,Zeta:6):7,Beta:13):17,Gamma:30):20,(Delta:40,Epsilon:40):10);")
+    fitted = []
+    tree = rp.assemble(younger, tables, singles, 1, fitted=fitted)
+    assert is_ultrametric(tree, tolerance=1e-6)
+    by_genus = {genus: (crown, new, stem) for genus, crown, new, stem in fitted}
+    assert set(by_genus) == {"Alpha", "Beta"}  # Gamma: 2 Ma under a 30 Ma stem
+    assert by_genus["Alpha"] == pytest.approx((8.0, 0.9 * 6, 6.0))
+    assert by_genus["Beta"] == pytest.approx((12.5, 0.9 * 13, 13.0))
+    # the subtree keeps its shape: A1 and A2 join at 3/8 of the crown
+    a1 = next(leaf for leaf in tree.leaf_node_iter() if leaf.taxon.label == "A1")
+    assert a1.edge.length == pytest.approx(3 / 8 * 0.9 * 6)
+
+
+def test_assembly_keeps_a_point_crown_above_the_cap_at_its_point_ratio(tmp_path):
+    _, _, singles, tables = _parts(tmp_path, 1)
+    # in the point tree Beta's 12.5 Ma crown sits at 0.96 of a 13 Ma stem (as a point age from a table can)
+    point = tmp_path / "point.tre"
+    point.write_text("(((Alpha:13,Beta:13):17,Gamma:30):20,(Delta:40,Epsilon:40):10);")
+    fitted = []
+    rp.assemble(point, tables, singles, 1, point_backbone_path=point, fitted=fitted)
+    assert fitted == []  # a replicate equal to the point tree: nothing moves
+    with pytest.raises(AssertionError):  # whereas the cap alone would have moved it
+        rp.assemble(point, tables, singles, 1, fitted=fitted)
+        assert fitted == []
+    fitted.clear()
+    younger = tmp_path / "younger.tre"
+    younger.write_text("(((Alpha:13,(Beta:10,Zeta:10):3):17,Gamma:30):20,(Delta:40,Epsilon:40):10);")
+    rp.assemble(younger, tables, singles, 1, point_backbone_path=point, fitted=fitted)
+    ((genus, crown, new, stem),) = fitted
+    assert (genus, stem) == ("Beta", 10.0) and new == pytest.approx(12.5 / 13 * 10)
 
 
 def test_assembly_for_a_list_of_taxa_keeps_whole_genera_and_named_units(tmp_path):

@@ -27,10 +27,12 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import math
 import random
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from statistics import NormalDist
 from typing import TYPE_CHECKING, Callable, Iterable
 
 if TYPE_CHECKING:  # imported where used, so that the Snakefile can read the settings without DendroPy
@@ -74,6 +76,9 @@ class Settings:
     n: int = 0
     seed: int = 1
     sources: dict[str, bool] = field(default_factory=dict)
+    # backbone_interpolation: sd of the log age around the pure-birth position; the median error factor 1.30 of
+    # pure-birth interpolation on held-out TimeTree ages (#16) is ln(1.30) / 0.6745 = 0.39 (calibrated in #145)
+    interpolation_sigma: float = 0.39
 
     @classmethod
     def from_config(cls, block: dict | None) -> "Settings":
@@ -87,7 +92,14 @@ class Settings:
         if unknown:
             known = ", ".join(sorted(SOURCES)) or "none yet"
             raise ValueError(f"unknown replicates.sources: {', '.join(unknown)} (known: {known})")
-        return cls(n=n, seed=seed, sources={k: _switch(v, f"replicates.sources.{k}") for k, v in sources.items()})
+        try:
+            sigma = float(block.get("interpolation_sigma", 0.39))
+        except (TypeError, ValueError):
+            raise ValueError(f"replicates.interpolation_sigma must be a number, not {block.get('interpolation_sigma')!r}")
+        if not sigma >= 0:
+            raise ValueError(f"replicates.interpolation_sigma must be at least 0, not {sigma}")
+        return cls(n=n, seed=seed, sources={k: _switch(v, f"replicates.sources.{k}") for k, v in sources.items()},
+                   interpolation_sigma=sigma)
 
     @property
     def enabled(self) -> bool:
@@ -128,14 +140,21 @@ class Draws:
     def __init__(self, settings: Settings, replicate: int, scope: str):
         self.settings, self.replicate, self.scope = settings, replicate, scope
         self.seed = derive_seed(settings.seed, replicate, scope)
-        self.rng = random.Random(self.seed)
         self.rows: list[dict] = []
+
+    def rng(self, source: str, quantity: str) -> random.Random:
+        """The random numbers for one quantity of ``source`` in this scope, seeded from the scope's seed.
+
+        A stream per quantity, so that a draw does not depend on which other draws were made before it, or in
+        what order: switching a source on, or a polytomy resolution adding nodes, changes no other value drawn.
+        """
+        return random.Random(derive_seed(self.seed, source, quantity))
 
     def draw(self, source: str, quantity: str, central: float, sample: Callable[[random.Random], float]) -> float:
         """``central`` if ``source`` is off, else ``sample(rng)``, recorded with the seed of this scope."""
         if not self.settings.on(source):
             return central
-        value = sample(self.rng)
+        value = sample(self.rng(source, quantity))
         self.rows.append({"replicate": self.replicate, "scope": self.scope, "source": source, "quantity": quantity,
                           "central": central, "value": value, "seed": self.seed})
         return value
@@ -152,15 +171,238 @@ def replicate_genus(settings: Settings, replicate: int, genus: str, newick: str,
     return row, draws.rows
 
 
-def replicate_backbone(settings: Settings, replicate: int, backbone: dendropy.Tree) -> tuple[dendropy.Tree, list[dict]]:
-    """The backbone of one replicate, from the point backbone, and the draws made for it.
+register_source("backbone_timetree",
+                "per TimeTree calibration: raw or adjusted time, chosen with a probability that grows with their "
+                "disagreement, then an age drawn log-normally with the calibration's sigma; all ages refitted (#143)")
+register_source("backbone_interpolation",
+                "per node TimeTree does not date: an age drawn log-normally around its pure-birth position, within "
+                "its parent and oldest dated descendant (#143)")
+register_source("backbone_polytomies",
+                "per polytomy: a random resolution under pure birth (equal-rates Markov), the new nodes dated by "
+                "pure-birth interpolation as the build dates undated nodes (#143)")
 
-    With no backbone source switched on (and none registered before #143) the replicate is the point backbone.
+BACKBONE_SOURCES = ("backbone_timetree", "backbone_interpolation", "backbone_polytomies")
+
+
+def p_adjusted(raw: float, adjusted: float | None, factor: float = 1.5) -> float:
+    """Probability that a replicate calibrates with TimeTree's adjusted time rather than its raw one (#143).
+
+    d^2 / (d^2 + (ln factor)^2) for d the log of the ratio between the two: nought where they agree, one half at
+    the ``factor`` where the point tree switches from raw to adjusted (#108), 0.8 at twice that log distance (the
+    factor squared) and 0.94 at four times. Below the factor the point tree's raw time is the likelier draw, above
+    it the adjusted time, but neither is certain.
     """
+    if not adjusted or adjusted <= 0 or not raw or raw <= 0:
+        return 0.0
+    d = math.log(adjusted / raw) ** 2
+    return d / (d + math.log(factor) ** 2)
+
+
+_NORMAL = NormalDist()
+
+
+def _lower_tail(z: float) -> float:
+    """The standard normal cumulative probability, accurate far into the lower tail (erfc, not 1 + erf)."""
+    return 0.5 * math.erfc(-z / math.sqrt(2.0))
+
+
+def truncated_lognormal(rng: random.Random, central: float, sigma: float, low: float, high: float) -> float:
+    """``central`` times exp(N(0, sigma)), conditioned on lying between ``low`` and ``high`` (#143).
+
+    Sampled by inversion in log space, so it is exact however small the allowed range or however far it lies
+    in a tail: the standard normal is drawn between the bounds' quantiles, on the side of the mean where they
+    are smallest, which keeps the cumulative probabilities away from 1 where they would lose precision. With
+    no spread, or bounds that leave no room, the result is ``central`` kept within the bounds.
+    """
+    if not (central > 0 and high > low and sigma > 0):
+        return min(max(central, low), high)
+    a = (math.log(low) - math.log(central)) / sigma if low > 0 else -math.inf
+    b = (math.log(high) - math.log(central)) / sigma if math.isfinite(high) else math.inf
+    flip = a > 0  # both quantiles above the mean: mirror, so the probabilities are small, not near 1
+    if flip:
+        a, b = -b, -a
+    pa = _lower_tail(a) if math.isfinite(a) else 0.0
+    pb = _lower_tail(b) if math.isfinite(b) else 1.0
+    if pb > pa:
+        u = pa + (pb - pa) * rng.random()
+        z = _NORMAL.inv_cdf(u) if 0.0 < u < 1.0 else (a if u <= 0.0 else b)
+        z = min(max(z, a), b)
+    else:  # further out than double precision resolves (beyond 38 sd): the range's bound nearer the mean
+        z = b
+    if flip:
+        z = -z
+    return min(max(central * math.exp(sigma * z), low), high)
+
+
+def _node_names(tree) -> dict:
+    """The names node_ages.tsv gives the nodes of the backbone: n<i> in preorder, leaves included."""
+    return {node: f"n{i}" for i, node in enumerate(tree.preorder_node_iter())}
+
+
+def _ages(tree) -> dict:
+    age = {}
+    for node in tree.postorder_node_iter():
+        age[node] = 0.0 if node.is_leaf() else max(age[c] + (c.edge.length or 0.0) for c in node.child_node_iter())
+    return age
+
+
+def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.Tree",
+                       nodes: dict[str, dict] | None = None, options: dict | None = None
+                       ) -> tuple["dendropy.Tree", list[dict]]:
+    """The backbone of one replicate, from the point backbone, and the draws made for it (#143).
+
+    ``nodes`` is ``backbone/node_ages.tsv`` by node name; it is needed for the TimeTree and interpolation
+    sources, which redraw ages from the calibrations and positions recorded there, without asking TimeTree
+    again. ``options`` holds ``method`` and ``fit`` (``backbone_build.ages``), ``factor``
+    (``ages.timetree_time.factor``) and ``interpolation`` (the method); ``interpolation_sigma`` there overrides
+    the one of ``settings``. With no backbone source switched on the replicate is the point backbone, unchanged.
+
+    Each quantity draws from its own stream of random numbers (``Draws.rng``), so switching a source on or off
+    does not change the numbers any other draw gets (its value can still change, as it is placed relative to the
+    ages around it).
+    """
+    from timegraft import agefit
+    from timegraft.backbone_build import interpolate
+
     draws = Draws(settings, replicate, "backbone")
     tree = backbone.clone(depth=1)
-    # #143 adds its draws here: TimeTree times, interpolated ages, polytomies.
+    on = {source: settings.on(source) for source in BACKBONE_SOURCES}
+    if not any(on.values()):
+        return tree, draws.rows
+    options = dict(options or {})
+    names = _node_names(tree)
+    age = _ages(tree)
+    redo = on["backbone_timetree"] or on["backbone_interpolation"]
+    # the nodes whose ages are kept or refitted; every other internal node is interpolated below
+    dated = {node: a for node, a in age.items()}
+
+    if redo:
+        if not nodes:
+            raise ValueError("the backbone_timetree and backbone_interpolation sources need backbone/node_ages.tsv, "
+                             "so the backbone has to be built (backbone_build.enabled)")
+        if on["backbone_timetree"] and options.get("method", "fit") != "fit":
+            raise ValueError("the backbone_timetree source refits the ages, so it needs backbone_build.ages.method: fit")
+        fit = dict(options.get("fit") or {})
+        factor = float(options.get("factor", 1.5))
+        dated = {n: 0.0 for n in tree.leaf_node_iter()}
+        calibrations, parent, nearest, depth = {}, {}, {}, {}
+        for node in tree.preorder_node_iter():
+            depth[node] = 0 if node.parent_node is None else depth[node.parent_node] + 1
+            if node.is_leaf():
+                continue
+            row = nodes[names[node]]
+            up = node.parent_node
+            anc = None if up is None else (up if up in calibrations else nearest.get(up))
+            nearest[node] = anc
+            if row.get("calibration_age") and row.get("calibration_sigma"):
+                calibrations[node] = agefit.Calibration(float(row["calibration_age"]), float(row["calibration_sigma"]))
+            elif up is None:  # a root age set in the configuration: fixed, as in the point fit
+                calibrations[node] = agefit.Calibration(age[node], 1.0, "configured", fixed=True)
+            else:
+                continue
+            parent[node] = anc
+        if on["backbone_timetree"]:
+            for node, cal in list(calibrations.items()):
+                if cal.fixed:
+                    continue
+                row, name = nodes[names[node]], names[node]
+                raw = float(row["timetree_age"]) if row.get("timetree_age") else cal.age
+                adjusted = float(row["timetree_adjusted_age"]) if row.get("timetree_adjusted_age") else None
+                base = cal.age
+                if adjusted and abs(adjusted - raw) > 1e-9 * max(raw, 1.0):
+                    point_time = "adjusted" if abs(cal.age - adjusted) < abs(cal.age - raw) else "raw"
+                    p = p_adjusted(raw, adjusted, factor)
+                    time = draws.draw("backbone_timetree", f"{name}:time", point_time,
+                                      lambda rng: "adjusted" if rng.random() < p else "raw")
+                    base = adjusted if time == "adjusted" else raw
+                drawn = draws.draw("backbone_timetree", f"{name}:calibration", cal.age,
+                                   lambda rng: base * math.exp(rng.gauss(0.0, cal.sigma)))
+                calibrations[node] = agefit.Calibration(drawn, cal.sigma, cal.source)
+            result = agefit.fit_ages(parent, depth, calibrations,
+                                     min_gap=float(fit.get("min_gap", agefit.MIN_GAP)),
+                                     huber_k=float(fit.get("huber_k", agefit.HUBER_K)),
+                                     outlier_z=float(fit.get("outlier_z", agefit.OUTLIER_Z)))
+            dated.update(result.age)
+        else:
+            # the point ages of the nodes the point backbone did not interpolate, exactly
+            dated.update({node: age[node] for node in tree.preorder_node_iter() if not node.is_leaf()
+                          and not nodes[names[node]].get("age_source", "").startswith("interpolated")})
+
+    richness = {}
+    if nodes:
+        richness = {node: int(nodes[names[node]]["clade_genera"]) for node in tree.preorder_node_iter()
+                    if not node.is_leaf() and nodes.get(names[node], {}).get("clade_genera")}
+    if on["backbone_polytomies"]:
+        for new in _resolve_polytomies(tree, names, draws):  # new nodes come back children first
+            if richness:  # the genera of a new clade: those of the children it joins
+                richness[new] = sum(1 if c.is_leaf() else richness.get(c, len(c.leaf_nodes()))
+                                    for c in new.child_node_iter())
+    if redo or on["backbone_polytomies"]:
+        method = options.get("interpolation", "pure_birth")
+        if method == "pure_birth" and nodes and not richness:
+            method = "even"
+        sigma = float(options.get("interpolation_sigma", settings.interpolation_sigma))
+        perturb = None
+        if on["backbone_interpolation"]:
+            def perturb(node, central, low, high):
+                return draws.draw("backbone_interpolation", f"{names[node]}:age", central,
+                                  lambda rng: truncated_lognormal(rng, central, sigma, low, high))
+        age = dict(dated)
+        age.update(interpolate(tree, dated, method=method, richness=richness or None, perturb=perturb))
+
+    for node in tree.preorder_node_iter():
+        node.edge.length = None if node.parent_node is None else age[node.parent_node] - age[node]
     return tree, draws.rows
+
+
+def _resolve_polytomies(tree, names: dict, draws: Draws) -> list:
+    """Every node with more than two children resolved at random (#143); returns the new nodes.
+
+    The topology follows the equal-rates Markov (Yule) model: a set of k children is split in two by a size
+    drawn uniformly from 1 to k - 1 and a random subset of that size, recursively. The new nodes are left
+    undated, for the caller to interpolate as the build does any node TimeTree does not date; they are named
+    ``<polytomy>.<i>`` in ``names`` and returned children first. The draw recorded per polytomy is its
+    resolution, as nested child positions in the point tree's order, e.g. ``((2,0),(1,3))``.
+    """
+    import dendropy
+
+    created = []
+    for node in [n for n in tree.preorder_node_iter() if len(n.child_nodes()) > 2]:
+        children = list(node.child_node_iter())
+        position = {child: i for i, child in enumerate(children)}
+
+        def resolve(rng):
+            def split(block):
+                """The two parts of ``block``, as nested lists of children."""
+                block = list(block)
+                rng.shuffle(block)
+                m = rng.randint(1, len(block) - 1)
+                return [part[0] if len(part) == 1 else split(part) for part in (block[:m], block[m:])]
+            return split(children)
+
+        def text(item):
+            return "(" + ",".join(text(x) for x in item) + ")" if isinstance(item, list) else str(position[item])
+
+        structure = draws.draw("backbone_polytomies", f"{names[node]}:resolution", len(children), resolve)
+        draws.rows[-1]["value"] = text(structure)
+        for child in children:
+            node.remove_child(child)
+        made = []
+
+        def attach(under, items):
+            for item in items:
+                if isinstance(item, list):
+                    new = dendropy.Node()
+                    under.add_child(new)
+                    made.append(new)
+                    names[new] = f"{names[node]}.{len(made)}"
+                    attach(new, item)
+                    created.append(new)
+                else:
+                    under.add_child(item)
+
+        attach(node, structure)
+    return created
 
 
 class RowWriter:
@@ -213,7 +455,8 @@ def _fmt(value) -> str:
 
 def assemble(backbone_path: str | Path, genus_tables: Iterable[str | Path], singles_path: str | Path,
              replicate: int, prune_empty: bool = True, taxa: Iterable[str] | None = None,
-             allow_missing: bool = False) -> dendropy.Tree:
+             allow_missing: bool = False, cap_fraction: float = 0.9, point_backbone_path: str | Path | None = None,
+             fitted: list | None = None) -> dendropy.Tree:
     """The whole tree of one replicate, grafted from its parts; or, with ``taxa``, the subtree spanning them.
 
     ``backbone_path`` is the replicate's backbone, ``genus_tables`` the replicate genus tables of all shards,
@@ -225,6 +468,13 @@ def assemble(backbone_path: str | Path, genus_tables: Iterable[str | Path], sing
 
     The genus tables are read one row at a time and only the rows of ``replicate`` are kept, so memory holds one
     replicate, not the whole tree set.
+
+    A replicate backbone can give a genus a younger stem than the point tree did (#143), so a crown dated under
+    the point stem may no longer fit. Each genus subtree is therefore scaled down, as a whole, wherever its crown
+    exceeds ``cap_fraction`` of the replicate's stem: the rule the crown ages obey in the point tree. A genus
+    whose point crown already lay above that fraction (a point age from the user's table) keeps its point ratio
+    as its limit instead, given ``point_backbone_path``, so that a replicate with no source on is the point tree.
+    Each genus scaled is appended to ``fitted`` as (genus, crown age, new crown age, stem age).
     """
     from timegraft.backbone import read_backbone
     from timegraft.graft import graft
@@ -237,11 +487,38 @@ def assemble(backbone_path: str | Path, genus_tables: Iterable[str | Path], sing
         for row in iter_rows(path):
             if row["replicate"] == wanted:
                 subtrees[row["genus"]] = (row["newick"], float(row["crown_age"]))
+    stems = {tip.taxon.label: float(tip.edge.length) for tip in backbone.leaf_node_iter()}
+    point_stems = {}
+    if point_backbone_path is not None:
+        point_stems = {tip.taxon.label: float(tip.edge.length) for tip in read_backbone(point_backbone_path).leaf_node_iter()}
+    for genus, (text, crown) in list(subtrees.items()):
+        if genus not in stems:
+            continue
+        limit = cap_fraction
+        if point_stems.get(genus):
+            limit = max(limit, crown / point_stems[genus])
+        limit = min(limit, 1.0 - 1e-9)  # a crown at its stem cannot be grafted
+        if crown > limit * stems[genus] * (1 + 1e-12):
+            target = limit * stems[genus]
+            subtrees[genus] = (_scaled(text, target / crown), target)
+            if fitted is not None:
+                fitted.append((genus, crown, target, stems[genus]))
     singles = {r["genus"]: r["unit_id"] for r in read_tsv(singles_path)}
     tree, _ = graft(backbone, subtrees, singles, prune_empty=prune_empty)
     if taxa is not None:
         tree = _span(tree, set(taxa), subtrees, singles, allow_missing)
     return tree
+
+
+def _scaled(text: str, factor: float) -> str:
+    """A newick subtree with every branch length multiplied by ``factor``."""
+    import dendropy
+
+    sub = dendropy.Tree.get(data=text, schema="newick", preserve_underscores=True, rooting="force-rooted")
+    for node in sub.preorder_node_iter():
+        if node.edge.length is not None:
+            node.edge.length *= factor
+    return newick(sub)
 
 
 def _span(tree: dendropy.Tree, wanted: set[str], subtrees: dict, singles: dict,
@@ -288,6 +565,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--keep-empty", action="store_true", help="keep backbone genera without units")
     parser.add_argument("--allow-missing", action="store_true",
                         help="with --taxa: leave out names that are not in the tree, with a warning, instead of failing")
+    parser.add_argument("--point-backbone", type=Path,
+                        help="the point backbone (default: backbone/backbone.tre in outdir, if the run built it); "
+                             "a genus whose point crown lay above --cap-fraction of its stem keeps that ratio (#143)")
+    parser.add_argument("--cap-fraction", type=float, default=0.9,
+                        help="largest crown age as a fraction of the replicate's stem age, as in the run's "
+                             "crown_age.cap_fraction (default 0.9); larger crowns are scaled down with their subtree")
     args = parser.parse_args(argv)
     import logging
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
@@ -299,11 +582,18 @@ def main(argv: list[str] | None = None) -> int:
     taxa = None
     if args.taxa:
         taxa = [line.strip() for line in args.taxa.read_text().splitlines() if line.strip()]
+    point = args.point_backbone
+    if point is None and (args.outdir / "backbone" / "backbone.tre").exists():
+        point = args.outdir / "backbone" / "backbone.tre"
+    fitted = []
     try:
         tree = assemble(backbone, tables, args.outdir / "genera" / "singles.tsv", args.replicate,
-                        prune_empty=not args.keep_empty, taxa=taxa, allow_missing=args.allow_missing)
+                        prune_empty=not args.keep_empty, taxa=taxa, allow_missing=args.allow_missing,
+                        cap_fraction=args.cap_fraction, point_backbone_path=point, fitted=fitted)
     except ValueError as err:
         parser.exit(1, f"error: {err}\n")
+    if fitted:
+        logging.warning("%d genus crowns scaled down to fit under the replicate's stems", len(fitted))
     text = newick(tree)
     if args.output:
         args.output.write_text(text)

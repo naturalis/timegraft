@@ -5,11 +5,21 @@ that alignments, distances, genus trees and TimeTree answers are computed once.
 """
 
 REPLICATE_LABELS = [replicate_label(r, REPLICATES.n) for r in REPLICATES.replicates()]
+_BUILD = config.get("backbone_build") or {}
+_AGES = _BUILD.get("ages") or {}
+# what the backbone draws need of the point build (#143): its age settings and, when built, node_ages.tsv
+REPLICATE_BACKBONE_OPTIONS = {
+    "method": _AGES.get("method", "fit"),
+    "fit": _AGES.get("fit") or {},
+    "factor": (_AGES.get("timetree_time") or {}).get("factor", 1.5),
+    "interpolation": _BUILD.get("interpolation", "pure_birth"),
+}
 
 
 rule replicate_backbone:
     input:
-        backbone=BACKBONE,
+        unpack(lambda wildcards: {"backbone": BACKBONE,
+                                  **({"nodes": f"{OUT}/backbone/node_ages.tsv"} if BUILD_BACKBONE else {})}),
     output:
         trees=expand(f"{OUT}/replicates/backbone/{{r}}.tre", r=REPLICATE_LABELS),
         draws=f"{OUT}/replicates/draws/backbone.tsv",
@@ -17,6 +27,7 @@ rule replicate_backbone:
     params:
         src=SRC,
         settings=config.get("replicates"),
+        options=REPLICATE_BACKBONE_OPTIONS,
         outdir=f"{OUT}/replicates/backbone",
     log:
         f"{OUT}/logs/replicate_backbone.log",
@@ -47,6 +58,7 @@ rule replicate_genus:
 rule assemble_replicate:
     input:
         backbone=f"{OUT}/replicates/backbone/{{r}}.tre",
+        point_backbone=BACKBONE,
         genus=expand(f"{OUT}/replicates/genus/shard_{{i}}.tsv.gz", i=SHARDS),
         singles=rules.shard_genera.output.singles,
     output:
@@ -54,6 +66,7 @@ rule assemble_replicate:
     params:
         src=SRC,
         prune_empty=config["prune_empty"],
+        cap_fraction=MARKER_CFG["crown_age"].get("cap_fraction", 0.9),
     log:
         f"{OUT}/logs/assemble_replicate_{{r}}.log",
     conda:

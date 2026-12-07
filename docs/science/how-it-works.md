@@ -52,6 +52,14 @@ Each genus in the backbone then has a **stem age**: when it split from its close
 
 How much these steps change, and how well they hold up against injected errors and noise in TimeTree, was measured on the Iberian run before they became the default ([benchmark](../../data/iberia/consistency/benchmark/REPORT.md)).
 
+**In a tree set** ([#143](https://github.com/naturalis/timegraft/issues/143)), the backbone is not one tree but many, each drawn from the uncertainty of steps 5 and 6 and of the Open Tree of Life's unresolved branching points. Three sources can be switched on separately, so that their share of the spread in the results can be read off:
+
+- **TimeTree's ages.** TimeTree gives two times for most branching points: its summary of the studies, and a time adjusted so that its own tree runs forwards in time. Where they differ, each replicate picks one: mostly the summary when the two are close, more and more often the adjusted time the further apart they are, and either as often at a factor 1.5, where the single tree switches to the adjusted time. It then draws an age around the chosen time, as far off as the evidence behind it allows, and fits all ages together again as in step 5.
+- **Interpolated ages.** Each branching point TimeTree cannot date gets an age around its pure-birth position, about as far off as interpolation was found to be on ages TimeTree does give (a typical error of a factor 1.3), and always between the points above and below it.
+- **Unresolved branching points.** Where the Open Tree of Life does not say in which order three or more lineages split, each replicate resolves them at random, every order of splitting as likely as under a pure-birth model. The new branching points are dated as in step 6, by the number of genera they hold; every other age stays as it was.
+
+Every value drawn is recorded, and with all three switched off every replicate is the single tree. How large these spreads should be is checked in [#145](https://github.com/naturalis/timegraft/issues/145).
+
 ## Step 3: a small tree per genus
 
 ```mermaid
