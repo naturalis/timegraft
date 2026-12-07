@@ -356,7 +356,18 @@ A source that is off draws nothing and writes no row; with no source on, the dra
 | `backbone_interpolation` | `<node>:age`, for every node the point tree interpolated, and every node a polytomy resolution adds (`<polytomy>.<i>`) | Its pure-birth position between the ages it gets in this replicate (so it moves with the ancestors drawn before it) | That times exp(N(0, `replicates.interpolation_sigma`)), redrawn until it lies between its parent and its oldest dated descendant. Nodes below are placed relative to it, from the root down |
 | `backbone_polytomies` | `<node>:resolution`, for every node with more than two children | The number of children | The resolution, as nested positions of the children in `backbone.tre`, e.g. `((2,0),(1,3))`. Equal-rates Markov: a set of children splits in two at a size drawn uniformly, recursively. The new nodes are dated as the build dates any node TimeTree does not date: by pure birth, between the polytomy and the oldest child they join, with the genera of the children they join as their richness. Every node of the point tree keeps its age |
 
-With `backbone_interpolation` on and `interpolation_sigma` close to 0, the replicate backbone equals the point backbone (to 10⁻⁸ relative on the reference run), which checks that the interpolation is redone as the build does it. On the reference run (784 internal nodes) one replicate with all three sources draws 1,567 values: 387 calibration ages, 235 choices of time (the calibrations whose two times differ at all), 147 polytomy resolutions (up to 30 children) and 798 interpolated ages (397 of nodes the point tree interpolated, 401 of nodes the resolutions add), in about 2 seconds, nearly all of it the refit.
+With `backbone_interpolation` on and `interpolation_sigma` close to 0, the replicate backbone equals the point backbone (to 10⁻⁸ relative on the reference run), which checks that the interpolation is redone as the build does it. On the reference run (784 internal nodes) one replicate with all three sources draws 1,567 values: 387 calibration ages, 235 choices of time (the calibrations whose two times differ at all), 147 polytomy resolutions (up to 30 children) and 798 interpolated ages (397 of nodes the point tree interpolated, 401 of nodes the resolutions add), in about 0.1 seconds.
+
+How wide the backbone of a tree set is with each source alone, on the reference run (100 replicates, seed 1; the width of an age is the factor between its 97.5% and 2.5% quantiles, the sd is that of the log of a genus's stem age):
+
+| Sources on | Node age width, median (90%) | Stem age width, median (90%) | Stems wider than a factor 2 |
+| --- | --- | --- | --- |
+| `backbone_timetree` | 1.99 (9.15) | 2.27 (12.99) | 685 of 1,186 |
+| `backbone_interpolation` | 1.02 (6.33) | 2.78 (7.17) | 684 |
+| `backbone_polytomies` | | 1.00 (8.90) | 499 |
+| all three | | 14.5 (94.5) | 1,043 |
+
+The TimeTree draws use each calibration's sigma from the fit as it stands, so a calibration through enclosing taxa or from a single study (sigma 0.5 to 1) gets a wide spread; with TimeTree and interpolation on, the sd of the log stem age is 0.42 for the median genus (0.22 and 0.28 with each alone) and the median genus's stem is drawn about 6% younger than in the point tree (a median shift of -0.067 on the log scale). These spreads are what the sigmas imply, not yet checked against anything: whether they are right, and the share of the spread in PD per source, are [#145](https://github.com/naturalis/timegraft/issues/145) and [#146](https://github.com/naturalis/timegraft/issues/146).
 
 ## `backbone/metadata.json`
 
