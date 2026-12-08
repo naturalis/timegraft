@@ -11,6 +11,7 @@ logging.basicConfig(filename=snakemake.log[0], level=logging.INFO, format="%(mes
 from timegraft.build import build_genus, tree_to_newick
 from timegraft.calibrate import read_crown_table
 from timegraft.graft import PROVENANCE_COLUMNS
+from timegraft.replicates import ROOT_COLUMNS
 from timegraft.rates import Rates
 from timegraft.seqio import read_tsv, write_tsv
 
@@ -44,7 +45,7 @@ taxonomy = {r["genus"]: r for r in read_tsv(snakemake.input.taxonomy)}
 if snakemake.input.lsd2:
     marker_cfg["dating"] = {**marker_cfg.get("dating", {}), "executable": str(Path(snakemake.input.lsd2).resolve())}
 
-out, set_aside = [], []
+out, set_aside, roots = [], [], []
 for genus in sorted(groups):
     group = groups[genus]
     tree, provenance = build_genus(genus, group["in"], group["out"], group["stem"],
@@ -52,6 +53,17 @@ for genus in sorted(groups):
                                    rate=rates.resolve(taxonomy.get(genus)), crown_basis=crown_basis,
                                    unit_species=group["species"])
     out.append({**provenance, "newick": tree_to_newick(tree)})
+    # for tree sets (#144): the chosen root (0, its tree being the subtree above) with the crown's inputs at full
+    # precision, then the other plausible roots, dated
+    inputs = provenance.get("_crown_inputs") or {}
+    exact = {"rate": "" if inputs.get("rate") is None else repr(float(inputs["rate"])),
+             "timetree_crown": "" if inputs.get("timetree") is None else repr(float(inputs["timetree"]))}
+    if inputs:
+        roots.append({"genus": genus, "root": 0, "label": "chosen", "distance": repr(float(inputs["distance"])),
+                      "crown_age": repr(float(inputs["crown_age"])), "newick": "", **exact})
+    roots.extend({"genus": genus, "root": i, "label": alt["label"], "distance": repr(float(alt["distance"])),
+                  "crown_age": repr(float(alt["crown_age"])), "newick": alt["newick"], **exact}
+                 for i, alt in enumerate(provenance.get("_root_trees") or (), start=1))
     if provenance.get("rate_outlier_action") == "set_aside":
         # units with a long branch, left out of the subtree (#55): placed later like units set aside by screening
         names = set(provenance["rate_outliers"].split(";"))
@@ -69,6 +81,7 @@ for genus in sorted(groups):
                  provenance["violations"] or 0)
 
 write_tsv(snakemake.output[0], out, list(PROVENANCE_COLUMNS) + ["newick"])
+write_tsv(snakemake.output.roots, roots, ROOT_COLUMNS)
 write_tsv(snakemake.output.set_aside, set_aside, ["unit_id", "reason", "genera", "n_records", "record_id", "sequence"])
 if set_aside:
     logging.info("%d units with long branches or misplaced by the root set aside from their genus subtrees",

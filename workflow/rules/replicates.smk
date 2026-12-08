@@ -40,12 +40,17 @@ rule replicate_backbone:
 rule replicate_genus:
     input:
         shard=f"{OUT}/subtrees/shard_{{i}}.tsv",
+        roots=f"{OUT}/subtrees/roots_{{i}}.tsv",
+        # the stems of every replicate backbone: crowns are bounded by the replicate's own stem (#144)
+        backbones=rules.replicate_backbone.output.trees,
+        crown_ages=config["crown_ages"] if config.get("crown_ages") else [],
     output:
         genus=f"{OUT}/replicates/genus/shard_{{i}}.tsv.gz",
         draws=f"{OUT}/replicates/draws/shard_{{i}}.tsv",
     params:
         src=SRC,
         settings=config.get("replicates"),
+        crown_cfg=MARKER_CFG["crown_age"],
     log:
         f"{OUT}/logs/replicate_genus_{{i}}.log",
     conda:

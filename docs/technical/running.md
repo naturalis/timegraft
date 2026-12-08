@@ -206,7 +206,7 @@ snakemake --cores 8 --use-conda --configfile config/config.yaml config/iberia.ya
     --config 'replicates={"n": 100, "seed": 1, "sources": {"backbone_timetree": true, "backbone_interpolation": true, "backbone_polytomies": true}}'
 ```
 
-The first two read the calibrations and interpolated positions of the built backbone (`backbone/node_ages.tsv`), so they need `backbone_build.enabled`; with a given backbone only `backbone_polytomies` can be used. What each draws is in [provenance](provenance.md#tree-sets-draws-and-seeds). The genus sources are [#144](https://github.com/naturalis/timegraft/issues/144).
+The first two read the calibrations and interpolated positions of the built backbone (`backbone/node_ages.tsv`), so they need `backbone_build.enabled`; with a given backbone only `backbone_polytomies` can be used. What each draws is in [provenance](provenance.md#tree-sets-draws-and-seeds). The genus sources of [#144](https://github.com/naturalis/timegraft/issues/144) are `genus_crowns` (crown ages between their bounds, or around TimeTree's), `genus_roots` (one of the other plausible roots of a genus) and `genus_rate` (one factor on the substitution rate per replicate). Genus crowns always follow the replicate's own stem, whichever sources are on.
 
 ## Run times
 
