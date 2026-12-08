@@ -423,3 +423,19 @@ PYTHONPATH=src python data/iberia/consistency/saturation/compare.py results/iber
 The first six are at or beyond the plateau and were bounded by the stem only; the other five were already bounded by the barcodes, with a factor between 2.56 and 2.68 that the cap lowers slightly.
 
 Not covered: the crown ages over a genus's other plausible roots (`crown_age_min`, `crown_age_max`), which need the genus trees and were not recomputed. They use the same decision, and given the margin above (no crown changes at any saturation factor of 1 or more), are unlikely to change. The issue expects the share of genera at the plateau to be larger at whole-database scale, where insect genera are older and faster-evolving; the plateau per class is [#83](https://github.com/naturalis/timegraft/issues/83).
+
+## Tree sets: the point crown as the centre of the genus draws (#144)
+
+[#144](https://github.com/naturalis/timegraft/issues/144) asks that the point tree remain the centre of the genus draws: on the reference run, the median replicate crown should equal the point crown for every genus. `tree-sets/crown_centre.py` checks this for all 1,039 genus subtrees. It recomputes each crown under the point stem, rate and root from the genus's provenance (which reproduces the point crown to the rounding of the shard), draws it 4,000 times with `genus_crowns` on, and scores the share of draws below the point crown against one half, in sampling standard deviations. A genus clipped at the barcode cap (#79) scores 0 when the point crown lies within its clipped mass.
+
+```bash
+mkdir -p results/iberia && tar xzf data/iberia/iberia-reference.tar.gz -C results/iberia
+python data/iberia/consistency/tree-sets/crown_centre.py results/iberia/provenance.tsv 4000
+```
+
+| `crown_distribution` | Genera drawn | Score beyond 3 sd | Beyond 4 sd | sd of the scores |
+| --- | --- | --- | --- | --- |
+| `log_uniform` | 1,036 of 1,039 | 3 | 0 | 0.984 |
+| `exponential` | 1,036 | 3 | 0 | 0.984 |
+
+The 3 genera not drawn take their crown from the literature table. If every point crown is the median, the scores are standard normal: sd 1, and about 2.8 of 1,036 beyond 3 sd by chance. That is what is found, so no genus departs from the criterion by more than sampling error; the largest score is 3.2 (*Eluma*, a midpoint). Both distributions give the same scores: with the same seeds they transform the same uniform numbers monotonically, around the same median. Current as of #144.
