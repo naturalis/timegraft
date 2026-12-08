@@ -618,23 +618,45 @@ constants:
     effect: optional
     basis: Run seed of a tree set; each replicate and each genus derive their own seed from it, so that one genus can be redrawn without changing the others
   replicates.timetree_crown_sigma:
-    value: 0.5
+    value: 0.4
     stage: Validation and compute
-    origin: convention
+    origin: measured
     iberia: after
     since: "#144"
     effect: optional
-    basis: Spread (sd of the log age) of a genus crown drawn around its TimeTree crown, cut at the stem cap and symmetrically below so that TimeTree's age stays the median; the weighted fit's sigma for a single study estimate (#52), as TimeTree gives no interval for a genus crown
-    next: "#145"
+    basis: Spread (sd of the log age) of a genus crown drawn around its TimeTree crown, cut at the stem cap and symmetrically below so that TimeTree's age stays the median; TimeTree gives no interval for a genus crown, so the median draw spread of the 49 backbone calibrations younger than 30 Myr, as calibrated on held-out TimeTree ages (#145)
   replicates.rate_range:
-    value: 1.5
+    value: 1.9
     stage: Validation and compute
     origin: literature
     iberia: after
     since: "#144"
     effect: optional
-    basis: The shared COI rate of a replicate is the configured rate times a factor log-uniform between 1 / 1.5 and 1.5, i.e. 1.5% to 3.5% pairwise divergence per Myr around 2.3% (Brower 1994; Papadopoulou et al. 2010 give 3.54%)
-    next: "#145"
+    basis: The shared COI rate of a replicate is the configured rate (0.0115) times a factor log-uniform between 1 / 1.9 and 1.9, i.e. 0.0061 to 0.0219 substitutions per site per lineage per Myr, spanning the published arthropod COI rates (0.006 in cave beetles to 0.0177 in tenebrionids, Papadopoulou et al. 2010; 0.007 in Alpheus snapping shrimp, Knowlton and Weigt 1998) and the 95% interval of 0.006 to 0.0188 that Marshall et al. (2012) put on 0.0115 (#145)
+  replicates.sigma_scale:
+    value: 1.0
+    stage: Validation and compute
+    origin: measured
+    iberia: after
+    since: "#145"
+    effect: optional
+    basis: Multiplies the draw spread of every backbone calibration; held-out TimeTree ages of the reference run put the centre of the predictive distributions right at 1 (50% intervals hold 50 to 55%), the kinds of calibration being widened or narrowed by the two factors below
+  replicates.interval_sigma_factor:
+    value: 1.75
+    stage: Validation and compute
+    origin: measured
+    iberia: after
+    since: "#145"
+    effect: optional
+    basis: The draw of a calibration whose fitted sigma comes from TimeTree's confidence interval is this much wider; the interval treats the studies behind it as independent, and at 1 only 84% of held-out ages of such nodes fell in the central 95% of their predictive distribution (the drawn trees plus the estimate's own noise), at 1.75 93.6% (40 random halves of the reference run's calibrations hidden)
+  replicates.higher_taxa_sigma_factor:
+    value: 1.0
+    stage: Validation and compute
+    origin: measured
+    iberia: after
+    since: "#145"
+    effect: optional
+    basis: Replaces, in the draws, the fit's factor 2 on ages taken from enclosing taxa (agefit.HIGHER_TAXA_FACTOR); with 2, 95% to 100% of held-out ages of such nodes fell in the central 95% of their predictive distribution and 59% to 86% in the central 50%, too wide; with 1, 94.5% and 56%
   replicates.interpolation_sigma:
     value: 0.39
     stage: Validation and compute
@@ -642,8 +664,7 @@ constants:
     iberia: after
     since: "#143"
     effect: optional
-    basis: Spread (sd of the log age) of the age drawn for a backbone node TimeTree does not date, around its pure-birth position; ln(1.30) / 0.6745 from the median error factor 1.30 of pure-birth interpolation on held-out TimeTree ages (#16)
-    next: "#145"
+    basis: Spread (sd of the log age) of the age drawn for a backbone node TimeTree does not date, around its pure-birth position; ln(1.30) / 0.6745 from the median error factor 1.30 of pure-birth interpolation on held-out TimeTree ages (#16). Kept after calibration (#145), as held-out coverage barely depends on it (94.2% of held-out ages in the central 95% of their predictive distribution at 0.39, 94.6% at 0.5), as the draws are cut at the nearer of parent and child; widening per phylum waits for interpolation errors per phylum (#158)
   n_shards:
     value: 4
     stage: Validation and compute

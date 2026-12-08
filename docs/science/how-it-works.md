@@ -58,7 +58,7 @@ How much these steps change, and how well they hold up against injected errors a
 - **Interpolated ages.** Each branching point TimeTree cannot date gets an age around its pure-birth position, about as far off as interpolation was found to be on ages TimeTree does give (a typical error of a factor 1.3), and always between the points above and below it.
 - **Unresolved branching points.** Where the Open Tree of Life does not say in which order three or more lineages split, each replicate resolves them at random, every order of splitting as likely as under a pure-birth model. The new branching points are dated as in step 6, by the number of genera they hold; every other age stays as it was.
 
-Every value drawn is recorded, and with all three switched off every replicate is the single tree. How large these spreads should be is checked in [#145](https://github.com/naturalis/timegraft/issues/145).
+Every value drawn is recorded, and with all three switched off every replicate is the single tree. How wide the first two spreads are is set by a test ([#145](https://github.com/naturalis/timegraft/issues/145)): hide half of TimeTree's ages, draw the tree from the other half, and see how often the hidden ages fall within the range the drawn trees predict for them. As TimeTree's ages are estimates themselves, that range allows for their own error as well as for the spread of the drawn trees. With the settings chosen, 94% of the hidden ages fall within the 95% range. That needed TimeTree's own intervals to be widened by three quarters: they treat the studies behind an age as independent, while studies often share data and calibrations.
 
 ## Step 3: a small tree per genus
 
@@ -95,9 +95,9 @@ Below the crown, the tree is stretched so that its root sits at the crown age an
 
 **In a tree set** ([#144](https://github.com/naturalis/timegraft/issues/144)), each genus is redrawn in every replicate. Its crown age is always worked out again as above, under the stem age that replicate's backbone gives the genus, so a younger stem also lowers the most a crown can be. Three sources can then be switched on:
 
-- **Crown ages.** Where the crown age is the middle of the range, a replicate takes any age in that range, so that the single tree's age is the median: by default every factor of the range as likely as any other, or, as an option, with the likelihood falling off from the barcode minimum as BEAST users often assume for a calibration with a firm minimum. Where it is TimeTree's age, a replicate takes an age around it, never above 90% of the stem.
+- **Crown ages.** Where the crown age is the middle of the range, a replicate takes any age in that range, so that the single tree's age is the median: by default with the likelihood falling off from the barcode minimum, as BEAST users often assume for a calibration with a firm minimum, which fits where TimeTree's ages for genera fall better than taking every factor of the range as equally likely (still available). Where it is TimeTree's age, a replicate takes an age around it, never above 90% of the stem.
 - **Roots.** Where other places for the root are nearly as good, a replicate takes one of them or the chosen one, each as likely, and works out the crown age from that tree.
-- **The rate of COI.** Every replicate takes one rate for all genera, from about 1.5% to 3.5% difference per million years (the 2.3% used for the single tree in the middle). A faster rate makes every barcode minimum younger at once, which is how an error in the rate would act on real data.
+- **The rate of COI.** Every replicate takes one rate for all genera, from about 1.2% to 4.4% difference per million years, the range of published rates for arthropods (the 2.3% used for the single tree in the middle). A faster rate makes every barcode minimum younger at once, which is how an error in the rate would act on real data.
 
 The tree below the crown keeps its shape and is stretched or shrunk to the age drawn. Trees from bootstraps (instead of the one tree per genus) come with [#149](https://github.com/naturalis/timegraft/issues/149).
 
