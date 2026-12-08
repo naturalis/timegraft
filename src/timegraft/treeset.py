@@ -117,7 +117,7 @@ def place_replicate(tree: dendropy.Tree, placements: Iterable[dict], genus_units
 
     ``placements`` are rows of ``units_placed.tsv`` (``unit_id``, ``status``, ``nearest_units``) or of
     ``placement/placements.tsv`` (``asv_id``, ``status``, ``tip``, ``unit_id``), in the order the point run placed
-    them (the units for a genus's stem after all others, as the point run does); ``genus_units`` comes from
+    them (units by similarity, then units for a genus's stem, then ASVs, as the point run does); ``genus_units`` comes from
 :func:`genus_units_of`; ``factor`` is the replicate's rate factor. Returns the draws made and a count per outcome; a placement
     whose anchor is not in the tree is skipped and counted as ``no_anchor``.
     """
@@ -125,9 +125,12 @@ def place_replicate(tree: dendropy.Tree, placements: Iterable[dict], genus_units
     index = _Index(tree)
     counts: dict[str, int] = defaultdict(int)
     placements = list(placements)
-    # as the point run did: every placement by similarity first, then the units that go on their genus's stem
-    ordered = [r for r in placements if r.get("status") != "genus_stem"]
-    ordered += [r for r in placements if r.get("status") == "genus_stem"]
+    # as the point run did: the units, placed by similarity and then on their genus's stem, and only then the
+    # ASVs, which may be anchored to any unit placed before them
+    units = [r for r in placements if "asv_id" not in r]
+    ordered = [r for r in units if r.get("status") != "genus_stem"]
+    ordered += [r for r in units if r.get("status") == "genus_stem"]
+    ordered += [r for r in placements if "asv_id" in r]
     for row in ordered:
         status = row.get("status")
         if "asv_id" in row:

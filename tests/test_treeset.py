@@ -130,3 +130,22 @@ def test_a_dated_node_below_a_floor_is_raised_with_its_ancestors():
 def test_settings_read_the_stem_floor():
     assert rp.Settings.from_config(None).stem_floor is True
     assert rp.Settings.from_config({"stem_floor": "false"}).stem_floor is False
+
+
+def test_asvs_are_replayed_after_every_unit_and_may_anchor_on_a_stem_unit():
+    rows = [{"asv_id": "asv1", "status": "placed", "tip": "asv1", "unit_id": "A_odd", "identity": "0.99"},
+            PLACEMENTS[1], PLACEMENTS[0]]  # the ASV listed first, anchored to the unit put on A's stem
+    tree = _tree()
+    _, counts = treeset.place_replicate(tree, rows, GENUS_UNITS, rp.Settings.from_config({"n": 1}), 1, rate=0.0115)
+    assert counts == {"placed": 2, "genus_stem": 1}
+    assert "asv1" in {leaf.taxon.label for leaf in tree.leaf_node_iter()}
+
+
+def test_genus_tables_are_split_by_replicate_in_one_pass(tmp_path):
+    table = tmp_path / "shard_0.tsv.gz"
+    rows = [{"replicate": r, "genus": g, "seed": 1, "crown_age": 2.5, "newick": "(a:2.5,'b c':2.5);"}
+            for r in (1, 2, 3) for g in ("A", "B")]
+    rp.write_rows(table, rows, rp.GENUS_COLUMNS)
+    paths = rp.partition_genus_tables([table], tmp_path / "parts", [1, 3])
+    assert sorted(paths) == [1, 3]
+    assert rp.read_parts(paths[3]) == {"A": ("(a:2.5,'b c':2.5);", 2.5), "B": ("(a:2.5,'b c':2.5);", 2.5)}

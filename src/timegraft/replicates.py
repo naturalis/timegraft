@@ -783,6 +783,38 @@ def assemble(backbone_path: str | Path, genus_tables: Iterable[str | Path], sing
     return tree
 
 
+def partition_genus_tables(genus_tables: Iterable[str | Path], folder: str | Path,
+                           replicates: Iterable[int]) -> dict[int, Path]:
+    """Split the genus tables of a tree set into one file per replicate, in a single pass over them (#146).
+
+    For a caller that assembles every replicate: :func:`assemble` scans all tables for the one it is asked for,
+    so calling it n times reads the whole tree set n times. The files are plain TSV with the columns of the
+    genus tables, in ``folder``; memory holds one row at a time.
+    """
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    paths = {r: folder / f"{r}.tsv" for r in replicates}
+    handles = {}
+    try:
+        for r, path in paths.items():
+            handles[str(r)] = open(path, "w", newline="")
+            handles[str(r)].write("\t".join(GENUS_COLUMNS) + "\n")
+        for table in genus_tables:
+            for row in iter_rows(table):  # copied as read: the same unquoted, tab-separated text
+                handle = handles.get(row["replicate"])
+                if handle is not None:
+                    handle.write("\t".join(row[c] for c in GENUS_COLUMNS) + "\n")
+    finally:
+        for h in handles.values():
+            h.close()
+    return paths
+
+
+def read_parts(path: str | Path) -> dict[str, tuple[str, float]]:
+    """The genus subtrees of one replicate from a file of :func:`partition_genus_tables`."""
+    return {row["genus"]: (row["newick"], float(row["crown_age"])) for row in iter_rows(path)}
+
+
 def assemble_parts(backbone, subtrees: dict[str, tuple[str, float]], singles: dict[str, str],
                    prune_empty: bool = True, cap_fraction: float = 0.9, point_stems: dict | None = None,
                    fitted: list | None = None):

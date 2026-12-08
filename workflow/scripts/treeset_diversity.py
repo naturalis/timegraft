@@ -10,6 +10,7 @@ import math
 import sys
 from collections import defaultdict
 from contextlib import ExitStack
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 sys.path.insert(0, snakemake.params.src)
@@ -18,7 +19,9 @@ logging.basicConfig(filename=snakemake.log[0], level=logging.INFO, format="%(mes
 import dendropy
 
 from timegraft import treeset
-from timegraft.replicates import DRAW_COLUMNS, RowWriter, Settings, assemble, rate_factor
+from timegraft.backbone import read_backbone
+from timegraft.replicates import (DRAW_COLUMNS, RowWriter, Settings, assemble_parts, partition_genus_tables,
+                                  rate_factor, read_parts)
 from timegraft.seqio import read_tsv, write_tsv
 
 settings = Settings.from_config(snakemake.params.settings)
@@ -42,14 +45,20 @@ point.update({m: {(r["sample_a"], r["sample_b"]): r[m] for r in point_beta} for 
 values = {m: defaultdict(list) for m in treeset.METRIC_COLUMNS}
 pd_by_sample = defaultdict(dict)
 outcomes = defaultdict(int)
+singles = {row["genus"]: row["unit_id"] for row in read_tsv(snakemake.input.singles)}
+point_stems = {tip.taxon.label: float(tip.edge.length)
+               for tip in read_backbone(snakemake.input.point_backbone).leaf_node_iter()}
 with ExitStack() as stack:
+    # the genus tables read once and split by replicate, not scanned whole for every replicate
+    parts = partition_genus_tables(snakemake.input.genus, stack.enter_context(TemporaryDirectory()),
+                                   settings.replicates())
     writers = {m: stack.enter_context(RowWriter(getattr(snakemake.output, m), cols))
                for m, cols in treeset.METRIC_COLUMNS.items()}
     draws_out = stack.enter_context(RowWriter(snakemake.output.draws, DRAW_COLUMNS))
     for r in settings.replicates():
-        tree = assemble(backbones[r], snakemake.input.genus, snakemake.input.singles, r,
-                        prune_empty=snakemake.params.prune_empty, cap_fraction=snakemake.params.cap_fraction,
-                        point_backbone_path=snakemake.input.point_backbone)
+        tree = assemble_parts(read_backbone(backbones[r]), read_parts(parts[r]), singles,
+                              prune_empty=snakemake.params.prune_empty, cap_fraction=snakemake.params.cap_fraction,
+                              point_stems=point_stems)
         factor, _ = rate_factor(settings, r)
         rows, counts = treeset.place_replicate(
             tree, placements, genus_units, settings, r, rate=snakemake.params.rate, factor=factor,

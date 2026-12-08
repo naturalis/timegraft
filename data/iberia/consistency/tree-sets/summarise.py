@@ -62,9 +62,11 @@ for config in ORDER:
         stable = pairs = 0
         for a, b in itertools.combinations(samples, 2):
             n = len(values[a])
-            above = sum(values[a][r] > values[b][r] for r in values[a])
+            # ties support neither order, as in treeset.rank_stability
+            above = sum(values[a][r] - values[b][r] > 1e-9 * max(values[a][r], values[b][r]) for r in values[a])
+            below = sum(values[b][r] - values[a][r] > 1e-9 * max(values[a][r], values[b][r]) for r in values[a])
             pairs += 1
-            stable += above >= 0.95 * n or above <= 0.05 * n
+            stable += above >= 0.95 * n or below >= 0.95 * n
         print(f"| `{config}` | {design} | {100 * statistics.median(width):.1f}% ({100 * quantile(width, 0.9):.1f}%) "
               f"| {statistics.median(sd):.4f} | {statistics.median(shift):.3f} | {100 * stable / pairs:.0f}% "
               f"| {statistics.median(squeezed):.0f} |")
