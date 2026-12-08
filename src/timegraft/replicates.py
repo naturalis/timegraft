@@ -69,6 +69,9 @@ def label(r: int, n: int) -> str:
     return f"{r:0{max(3, len(str(n)))}d}"
 
 
+CROWN_DISTRIBUTIONS = ("log_uniform", "exponential")
+
+
 @dataclass
 class Settings:
     """The ``replicates`` block of the configuration."""
@@ -86,6 +89,10 @@ class Settings:
     # range; 1.5 around 0.0115 spans 1.5% to 3.5% pairwise divergence per Myr, the COI rates usually cited for
     # invertebrates (2.3%, Brower 1994; 3.54%, Papadopoulou et al. 2010) and below (set in #145)
     rate_range: float = 1.5
+    # genus_crowns: how a midpoint crown is drawn between the barcode age and its upper bound: log-uniformly, or
+    # from an exponential offset at the barcode age (the hard-minimum calibration prior of BEAST; Ho and Phillips
+    # 2009), its mean set so that its median is the point crown. To be compared in #145
+    crown_distribution: str = "log_uniform"
 
     @classmethod
     def from_config(cls, block: dict | None) -> "Settings":
@@ -108,8 +115,12 @@ class Settings:
                 raise ValueError(f"replicates.{key} must be a number, not {value!r}")
             if not numbers[key] >= minimum:
                 raise ValueError(f"replicates.{key} must be at least {minimum:g}, not {numbers[key]}")
+        distribution = str(block.get("crown_distribution", cls.crown_distribution))
+        if distribution not in CROWN_DISTRIBUTIONS:
+            raise ValueError(f"replicates.crown_distribution must be one of {', '.join(CROWN_DISTRIBUTIONS)}, "
+                             f"not {distribution!r}")
         return cls(n=n, seed=seed, sources={k: _switch(v, f"replicates.sources.{k}") for k, v in sources.items()},
-                   **numbers)
+                   crown_distribution=distribution, **numbers)
 
     @property
     def enabled(self) -> bool:
@@ -226,18 +237,15 @@ class GenusContext:
 def draw_crown(settings: Settings, draws: Draws, crown, stem: float, cap_fraction: float = 0.9) -> float:
     """The crown age of one replicate genus, given its crown under this replicate's stem, rate and root (#144).
 
-    A midpoint (of the barcode age and the stem, TimeTree or table bound) is drawn log-uniformly between those
-    two and then clipped at the barcode cap exactly as the point age is (#79), so the median draw is the point
-    age. A TimeTree crown is drawn log-normally around it with ``timetree_crown_sigma``, cut at ``cap_fraction``
+    A midpoint (of the barcode age and the stem, TimeTree or table bound) is drawn between those two, as
+    ``settings.crown_distribution`` says (:func:`midpoint_sampler`), and then clipped at the barcode cap exactly
+    as the point age is (#79), so the median draw is the point age. A TimeTree crown is drawn log-normally around it with ``timetree_crown_sigma``, cut at ``cap_fraction``
     of the stem and as far below in log terms, so that it stays the median. Other ages (a table, a bound alone)
     are not drawn.
     """
     if crown.source in _MIDPOINTS and crown.lower and crown.centre and crown.centre > crown.lower:
-        low, high, upper = crown.lower, crown.centre, crown.upper
-
-        def sample(rng):
-            return min(math.exp(rng.uniform(math.log(low), math.log(high))), upper)
-        return draws.draw("genus_crowns", "crown_age", crown.age, sample)
+        between = midpoint_sampler(settings.crown_distribution, crown.lower, crown.centre)
+        return draws.draw("genus_crowns", "crown_age", crown.age, lambda rng: min(between(rng), crown.upper))
     if crown.source == "timetree":
         cap = cap_fraction * stem
         if crown.age < cap:
@@ -245,6 +253,49 @@ def draw_crown(settings: Settings, draws: Draws, crown, stem: float, cap_fractio
             return draws.draw("genus_crowns", "crown_age", crown.age,
                               lambda rng: truncated_lognormal(rng, crown.age, settings.timetree_crown_sigma, low, cap))
     return crown.age
+
+
+def midpoint_sampler(distribution: str, low: float, high: float) -> Callable[[random.Random], float]:
+    """A sampler of ages between ``low`` and ``high`` whose median is their log midpoint, sqrt(low * high) (#144).
+
+    ``log_uniform``: every factor of the range equally likely. ``exponential``: an exponential offset at ``low``
+    and cut at ``high``, the calibration prior BEAST users give a node with a hard minimum and a soft maximum;
+    its mean is solved for so that the median of the cut distribution is the log midpoint. The density is then
+    highest at the barcode age and falls towards the upper bound; for a range of 2 to 36 Myr the mean is 9.8 Myr
+    above the minimum, and 3.1% of the uncut exponential lies above the maximum, close to the 97.5% of a soft
+    maximum by convention. A narrow range (under a factor of about 4) leaves far more above it.
+    """
+    if distribution == "log_uniform":
+        a, b = math.log(low), math.log(high)
+        return lambda rng: math.exp(rng.uniform(a, b))
+    if distribution != "exponential":
+        raise ValueError(f"unknown crown distribution {distribution!r}")
+    mean = exponential_mean(low, high)
+    width = high - low
+    top = -math.expm1(-width / mean)  # the share of the uncut exponential below ``high``
+    return lambda rng: min(low - mean * math.log1p(-top * rng.random()), high)
+
+
+def exponential_mean(low: float, high: float) -> float:
+    """The mean of an exponential offset at ``low`` whose median, once cut at ``high``, is sqrt(low * high).
+
+    The cut median solves exp(-d / m) = (1 + exp(-w / m)) / 2, with d the distance of the log midpoint above
+    ``low`` and w the width of the range. As d < w / 2 always (the log midpoint lies below the middle), there is
+    one solution; it is found by bisection on the log of the mean.
+    """
+    d, w = math.sqrt(low * high) - low, high - low
+
+    def above(m):  # the cut median lies above the log midpoint: its cumulative probability there is below one half
+        return math.exp(-d / m) > 0.5 * (1.0 + math.exp(-w / m))
+
+    lo, hi = d * 1e-6, w * 1e6
+    for _ in range(200):
+        mid = math.sqrt(lo * hi)
+        if above(mid):
+            hi = mid
+        else:
+            lo = mid
+    return math.sqrt(lo * hi)
 
 
 def replicate_genus(settings: Settings, replicate: int, genus: str, newick: str, crown_age: float,

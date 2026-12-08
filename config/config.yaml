@@ -173,6 +173,9 @@ replicates:
   interpolation_sigma: 0.39  # backbone_interpolation: sd of the log age, from the median error factor 1.30 of
                              # pure-birth interpolation on held-out TimeTree ages (#16); calibrated in #145
   timetree_crown_sigma: 0.5  # genus_crowns: sd of the log crown age around a TimeTree crown (#144, #145)
+  crown_distribution: log_uniform  # genus_crowns: how a midpoint crown is drawn between the barcode age and its
+                           # upper bound: log_uniform, or exponential (offset at the barcode age, median at the
+                           # point crown, as a BEAST hard-minimum calibration prior); compared in #145
   rate_range: 1.5          # genus_rate: rate factor log-uniform in [1 / 1.5, 1.5], i.e. 1.5% to 3.5% pairwise
                            # divergence per Myr around 2.3% (#144, #145)
 

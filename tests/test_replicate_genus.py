@@ -173,3 +173,47 @@ def test_genus_settings_are_read_and_checked():
     for bad in ({"rate_range": 0.5}, {"timetree_crown_sigma": -1}, {"rate_range": "x"}):
         with pytest.raises(ValueError):
             rp.Settings.from_config(bad)
+
+
+@pytest.mark.parametrize("low, high", [(2.0, 36.0), (5.0, 20.0), (1.0, 100.0), (10.0, 10.5)])
+def test_both_crown_distributions_have_the_log_midpoint_as_median(low, high):
+    import random
+
+    for distribution in rp.CROWN_DISTRIBUTIONS:
+        sample = rp.midpoint_sampler(distribution, low, high)
+        rng = random.Random(3)
+        values = [sample(rng) for _ in range(20000)]
+        assert min(values) >= low and max(values) <= high
+        assert statistics.median(values) == pytest.approx(math.sqrt(low * high), rel=0.01)
+
+
+def test_the_exponential_is_narrower_than_log_uniform_at_both_ends():
+    import random
+
+    rng = random.Random(5)
+    low, high = 2.0, 36.0
+    young, old = {}, {}
+    for distribution in rp.CROWN_DISTRIBUTIONS:
+        sample = rp.midpoint_sampler(distribution, low, high)
+        values = [sample(rng) for _ in range(20000)]
+        young[distribution] = sum(v < 4.0 for v in values) / len(values)  # the lowest factor 2 of the range
+        old[distribution] = sum(v > 18.0 for v in values) / len(values)  # the highest
+    # log-uniform puts ln 2 / ln 18 = 24% in each; the exponential, densest at the minimum in years but
+    # not per factor, puts less in both: more of its weight lies in the middle of the range on a log scale
+    assert young["log_uniform"] == pytest.approx(0.24, abs=0.01) and old["log_uniform"] == pytest.approx(0.24, abs=0.01)
+    assert young["exponential"] < 0.2 and old["exponential"] < 0.2
+    # its mean sits where the cut median is the log midpoint: about 3% of the uncut curve beyond 36 Myr
+    mean = rp.exponential_mean(low, high)
+    assert mean == pytest.approx(9.79, abs=0.01) and math.exp(-(high - low) / mean) == pytest.approx(0.031, abs=0.001)
+
+
+def test_draw_crown_uses_the_configured_distribution(built):
+    point, _ = built
+    crown = _context().crown(point, STEM, 1.0, float(point["root_to_tip"]))
+    settings = rp.Settings.from_config({"n": 3000, "seed": 4, "crown_distribution": "exponential",
+                                        "sources": {"genus_crowns": True}})
+    values = [rp.draw_crown(settings, rp.Draws(settings, r, "genus:Genus"), crown, STEM)
+              for r in settings.replicates()]
+    assert statistics.median(values) == pytest.approx(crown.age, rel=0.03)
+    with pytest.raises(ValueError, match="crown_distribution"):
+        rp.Settings.from_config({"crown_distribution": "gamma"})

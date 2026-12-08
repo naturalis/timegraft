@@ -95,7 +95,7 @@ Below the crown, the tree is stretched so that its root sits at the crown age an
 
 **In a tree set** ([#144](https://github.com/naturalis/timegraft/issues/144)), each genus is redrawn in every replicate. Its crown age is always worked out again as above, under the stem age that replicate's backbone gives the genus, so a younger stem also lowers the most a crown can be. Three sources can then be switched on:
 
-- **Crown ages.** Where the crown age is the middle of the range, a replicate takes any age in that range, every factor of the range as likely as any other, so that the single tree's age is the median. Where it is TimeTree's age, a replicate takes an age around it, never above 90% of the stem.
+- **Crown ages.** Where the crown age is the middle of the range, a replicate takes any age in that range, so that the single tree's age is the median: by default every factor of the range as likely as any other, or, as an option, with the likelihood falling off from the barcode minimum as BEAST users often assume for a calibration with a firm minimum. Where it is TimeTree's age, a replicate takes an age around it, never above 90% of the stem.
 - **Roots.** Where other places for the root are nearly as good, a replicate takes one of them or the chosen one, each as likely, and works out the crown age from that tree.
 - **The rate of COI.** Every replicate takes one rate for all genera, from about 1.5% to 3.5% difference per million years (the 2.3% used for the single tree in the middle). A faster rate makes every barcode minimum younger at once, which is how an error in the rate would act on real data.
 
