@@ -487,3 +487,18 @@ Log-uniform is clearly worst: TimeTree's crowns bunch in the middle of the range
 With the adopted settings, the backbone spreads in `docs/technical/provenance.md` (tree sets) are remeasured.
 
 **Not done here**: calibration groups drawn from BOLD (#83), widening the interpolation spread per phylum (#158), and whether the barcode lower bound of each crown should be a floor for the backbone draws, which waits for PD across a tree set (#146). Current as of #145.
+
+## Tree sets: diversity across a tree set (#146)
+
+`tree-sets/diversity.py` rebuilds the reference run as a tree set in memory (replicate backbones, redrawn genus subtrees, grafted, placements replayed) for one configuration of sources at a time, and computes Faith's PD on every replicate for the three PD designs of the gate (100 samples each). `tree-sets/summarise.py` turns its outputs into the tables of the [results page](../../../docs/science/results/2026-12-tree-set-diversity.md). The per-replicate values of the 50 replicates of each configuration are in `tree-sets/results/` (`<configuration>.tsv.gz`: `config`, `replicate`, `design`, `sample`, `faith_pd`; lines with `design` = `stems` give the genera whose stem is younger than their crown's lower bound allows).
+
+```bash
+for c in backbone_timetree backbone_interpolation backbone_polytomies genus_crowns genus_rate placement_stems \
+         backbone backbone_floor polytomies_floor all all_floor; do
+    PYTHONPATH=src python data/iberia/consistency/tree-sets/diversity.py results/iberia out/$c.tsv.gz $c 50 2
+done
+PYTHONPATH=src python data/iberia/consistency/tree-sets/diversity.py results/iberia out/point.tsv.gz point
+python data/iberia/consistency/tree-sets/summarise.py out
+```
+
+About 5 seconds per replicate on one core. The archive predates #144, so genus roots are not drawn; it lacks the screened representatives of the point placement, so a unit on its genus's stem is replayed on the stem of its genus's subtree units, which reproduces the point tree for all but 56 of the 1,774 placed units. Current as of #146.

@@ -170,6 +170,7 @@ replicates:
                            #   genus_crowns: each crown age between its bounds, or around TimeTree's crown
                            #   genus_roots: one of the other plausible roots of each genus, all equally likely
                            #   genus_rate: one factor on every genus's substitution rate per replicate
+                           #   placement_stems: where along its genus's stem a unit placed there branches off
   # The spreads below are calibrated on held-out TimeTree ages of the reference run (#145): predicted from the
   # drawn backbones plus each estimate's own noise, 94.2% of held-out ages fall in the central 95% (87.9%
   # before) and 54.8% in the central 50%
@@ -187,6 +188,8 @@ replicates:
                            # TimeTree's genus crowns fall far better
   rate_range: 1.9          # genus_rate: rate factor log-uniform in [1 / 1.9, 1.9], i.e. 0.0061 to 0.0219 per
                            # lineage per Myr, spanning published arthropod COI rates
+  stem_floor: true         # backbone draws: no genus stem younger than its crown's lower bound over the
+                           # cap fraction (#146); the backbone draws then wait for the genus step
 
 # Units without a genus (or with conflicting genera) are placed next to their
 # nearest unit in the finished tree, using the marker's placement settings.

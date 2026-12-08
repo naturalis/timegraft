@@ -67,9 +67,11 @@ def graft(
             stem = float(tip.edge.length)
             if not crown < stem:
                 raise ValueError(f"{genus}: crown age {crown} is not below stem age {stem}")
-            sub = dendropy.Tree.get(
-                data=newick, schema="newick", taxon_namespace=namespace, preserve_underscores=True, rooting="force-rooted"
-            )
+            # parsed into a namespace of its own, then its taxa added: parsing into the backbone's namespace
+            # rebuilds that namespace's label maps for every subtree, which is quadratic in the units (#146)
+            sub = dendropy.Tree.get(data=newick, schema="newick", preserve_underscores=True, rooting="force-rooted")
+            for leaf in sub.leaf_node_iter():
+                namespace.add_taxon(leaf.taxon)
             root = sub.seed_node
             parent = tip.parent_node
             parent.remove_child(tip)
@@ -77,7 +79,8 @@ def graft(
             root.edge.length = stem - crown
             status[genus] = "subtree"
         elif genus in singles:
-            tip.taxon = namespace.require_taxon(label=singles[genus])
+            tip.taxon = dendropy.Taxon(label=singles[genus])  # require_taxon looks the label up linearly
+            namespace.add_taxon(tip.taxon)
             status[genus] = "single_unit"
         else:
             empty.append(tip.taxon)
