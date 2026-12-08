@@ -113,8 +113,8 @@ class Settings:
                 numbers[key] = float(value)
             except (TypeError, ValueError):
                 raise ValueError(f"replicates.{key} must be a number, not {value!r}")
-            if not numbers[key] >= minimum:
-                raise ValueError(f"replicates.{key} must be at least {minimum:g}, not {numbers[key]}")
+            if not (math.isfinite(numbers[key]) and numbers[key] >= minimum):
+                raise ValueError(f"replicates.{key} must be a finite number of at least {minimum:g}, not {numbers[key]}")
         distribution = str(block.get("crown_distribution", cls.crown_distribution))
         if distribution not in CROWN_DISTRIBUTIONS:
             raise ValueError(f"replicates.crown_distribution must be one of {', '.join(CROWN_DISTRIBUTIONS)}, "
@@ -192,7 +192,7 @@ register_source("genus_rate",
                 "1 / replicates.rate_range and replicates.rate_range (#144)")
 
 GENUS_SOURCES = ("genus_crowns", "genus_roots", "genus_rate")
-ROOT_COLUMNS = ("genus", "root", "label", "distance", "crown_age", "newick")
+ROOT_COLUMNS = ("genus", "root", "label", "distance", "crown_age", "newick", "rate", "timetree_crown")
 # crown sources whose point age is a midpoint of two bounds (#42, #54, #79): drawn log-uniformly between them
 _MIDPOINTS = ("midpoint", "midpoint_barcode_max", "midpoint_timetree_demoted")
 
@@ -216,16 +216,23 @@ class GenusContext:
     crown_cfg: dict  # the marker's crown_age block
     known: dict = field(default_factory=dict)  # the user's crown age table (``read_crown_table``)
 
-    def crown(self, point: dict, stem: float, factor: float, distance: float):
+    def crown(self, point: dict, stem: float, factor: float, distance: float, exact: dict | None = None):
         """The crown age and its bounds, from the point row of ``subtrees/shard_<i>.tsv``, under ``stem``, the
-        rate times ``factor`` and a rooted tree at ``distance``. With the point stem, rate and root this is the
-        point crown, up to the rounding of the shard (5e-5 relative on the reference run)."""
+        rate times ``factor`` and a rooted tree at ``distance``.
+
+        ``exact`` is the genus's chosen-root line of ``subtrees/roots_<i>.tsv``, which holds the rate and TimeTree
+        crown at full precision; the shard rounds them (a rate to 5 decimals), so without it the crown is the
+        point crown only up to that rounding (6e-5 relative on the reference run).
+        """
         from timegraft.dating import crown_age
 
         cfg = self.crown_cfg
         genus = point["genus"]
-        rate = float(point["rate"]) if point.get("rate") else cfg.get("rate")
-        tt = point.get("timetree_crown")
+        source = exact if exact is not None else point
+        rate = float(source["rate"]) if source.get("rate") else cfg.get("rate")
+        if rate is not None and not (math.isfinite(float(rate)) and float(rate) > 0):
+            raise ValueError(f"{genus}: the rate must be a positive number to recompute the crown, not {rate!r}")
+        tt = source.get("timetree_crown")
         return crown_age(genus, stem, None, self.known, method=cfg["method"],
                          rate=rate * factor if rate else rate, fraction=cfg.get("fraction"),
                          cap_fraction=cfg.get("cap_fraction", 0.9), suggested={genus: float(tt)} if tt else {},
@@ -318,9 +325,13 @@ def replicate_genus(settings: Settings, replicate: int, genus: str, newick: str,
         return row, draws.rows
     point_stem = float(point["stem_age"])
     stem = point_stem if stem is None else stem
-    candidates = [{"distance": float(point["root_to_tip"]), "crown_age": crown_age, "newick": newick}]
+    chosen = next((r for r in roots if str(r["root"]) == "0"), None)  # full precision; absent before #144
+    if chosen is not None:
+        crown_age = float(chosen["crown_age"])
+    candidates = [{"distance": float(chosen["distance"] if chosen else point["root_to_tip"]),
+                   "crown_age": crown_age, "newick": newick}]
     candidates += [{"distance": float(r["distance"]), "crown_age": float(r["crown_age"]), "newick": r["newick"]}
-                   for r in roots]
+                   for r in roots if str(r["root"]) != "0"]
     choice = 0
     if len(candidates) > 1:
         choice = draws.draw("genus_roots", "root", 0, lambda rng: rng.randrange(len(candidates)))
@@ -328,7 +339,7 @@ def replicate_genus(settings: Settings, replicate: int, genus: str, newick: str,
     if choice == 0 and same_stem and factor == 1.0 and not settings.on("genus_crowns"):
         return row, draws.rows
     tree = candidates[choice]
-    crown = context.crown(point, stem, factor, tree["distance"])
+    crown = context.crown(point, stem, factor, tree["distance"], chosen)
     if choice == 0 and same_stem and factor == 1.0:
         crown.age = crown_age  # the point age exactly, not its rounding: the centre of the draws
     age = draw_crown(settings, draws, crown, stem, context.crown_cfg.get("cap_fraction", 0.9))

@@ -40,10 +40,20 @@ def built():
     tree, prov = build_genus("Genus", ingroup, outgroup, STEM, MARKER, {})
     point = {k: str(v) for k, v in prov.items() if not k.startswith("_")}
     point["newick"] = tree_to_newick(tree)
-    roots = [{"genus": "Genus", "root": str(i), "label": alt["label"], "distance": repr(alt["distance"]),
-              "crown_age": repr(alt["crown_age"]), "newick": alt["newick"]}
-             for i, alt in enumerate(prov["_root_trees"], start=1)]
-    return point, roots
+    return point, _roots(prov)
+
+
+def _roots(prov):
+    """The genus's lines of ``subtrees/roots_<i>.tsv``, as ``build_shard`` writes them."""
+    inputs = prov["_crown_inputs"]
+    exact = {"rate": "" if inputs["rate"] is None else repr(float(inputs["rate"])),
+             "timetree_crown": "" if inputs["timetree"] is None else repr(float(inputs["timetree"]))}
+    roots = [{"genus": prov["genus"], "root": "0", "label": "chosen", "distance": repr(float(inputs["distance"])),
+              "crown_age": repr(float(inputs["crown_age"])), "newick": "", **exact}]
+    roots += [{"genus": prov["genus"], "root": str(i), "label": alt["label"], "distance": repr(float(alt["distance"])),
+               "crown_age": repr(float(alt["crown_age"])), "newick": alt["newick"], **exact}
+              for i, alt in enumerate(prov["_root_trees"], start=1)]
+    return roots
 
 
 def _settings(n=50, **sources):
@@ -61,6 +71,7 @@ def _run(settings, r, point, roots=(), stem=None, factor=1.0):
 
 def test_the_build_keeps_its_other_roots_dated(built):
     point, roots = built
+    roots = roots[1:]  # line 0 is the chosen root
     assert len(roots) >= 1 and int(point["root_alternatives"]) >= 1
     crowns = [float(r["crown_age"]) for r in roots]
     assert min(crowns) >= float(point["crown_age_min"]) - 1e-3 and max(crowns) <= float(point["crown_age_max"]) + 1e-3
@@ -69,10 +80,34 @@ def test_the_build_keeps_its_other_roots_dated(built):
 
 
 def test_the_crown_is_recomputed_from_the_point_row(built):
-    point, _ = built
+    point, roots = built
     crown = _context().crown(point, STEM, 1.0, float(point["root_to_tip"]))
     assert crown.age == pytest.approx(float(point["crown_age"]), rel=1e-4)
     assert crown.source == point["crown_source"] and crown.lower <= crown.age <= crown.centre
+    # with the chosen root's full-precision inputs, exactly
+    exact = _context().crown(point, STEM, 1.0, float(roots[0]["distance"]), roots[0])
+    assert exact.age == pytest.approx(float(roots[0]["crown_age"]), rel=1e-12)
+
+
+def test_rates_too_small_for_the_shard_are_kept_at_full_precision():
+    """The shard writes rates to 5 decimals: 0.000004 would read back as 0 (#144 review)."""
+    rng = np.random.default_rng(2)
+    root = BASES[rng.integers(0, 4, 600)]
+    ingroup = [(f"G{i}", "".join(_mutate(rng, root, 2))) for i in range(4)]
+    marker = {**MARKER, "crown_age": {**MARKER["crown_age"], "rate": 0.000004}}
+    tree, prov = build_genus("Slow", ingroup, [], 4000.0, marker, {})
+    point = {k: str(v) for k, v in prov.items() if not k.startswith("_")}
+    point["newick"] = tree_to_newick(tree)
+    assert point["rate"] in ("", "0.00000")
+    context = rp.GenusContext(marker["crown_age"], {})
+    roots = _roots(prov)
+    with pytest.raises(ValueError, match="rate"):  # the rounded rate cannot recompute the crown
+        rp.replicate_genus(_settings(genus_crowns=True), 1, "Slow", point["newick"], float(point["crown_age"]),
+                           point={**point, "rate": "0.00000"}, stem=4000.0, context=context)
+    row, draws = rp.replicate_genus(_settings(genus_crowns=True), 1, "Slow", point["newick"],
+                                    float(point["crown_age"]), point={**point, "rate": "0.00000"}, stem=4000.0,
+                                    roots=roots, context=context)
+    assert draws and draws[0]["central"] == pytest.approx(prov["_crown_inputs"]["crown_age"], rel=1e-12)
 
 
 def test_with_nothing_drawn_the_replicate_is_the_point_subtree(built):
@@ -134,7 +169,8 @@ def test_timetree_crowns_are_drawn_around_timetree_and_cut_symmetrically_at_the_
 def test_roots_are_drawn_uniformly_and_dated_under_their_own_distance(built):
     point, roots = built
     settings = _settings(n=900, genus_roots=True)
-    counts = [0] * (len(roots) + 1)
+    others = roots[1:]  # line 0 is the chosen root
+    counts = [0] * (len(others) + 1)
     for r in settings.replicates():
         row, draws = _run(settings, r, point, roots, stem=STEM)
         (draw,) = draws
@@ -143,8 +179,8 @@ def test_roots_are_drawn_uniformly_and_dated_under_their_own_distance(built):
         if draw["value"] == 0:
             assert row["newick"] == point["newick"]
         else:
-            alt = roots[draw["value"] - 1]
-            expected = _context().crown(point, STEM, 1.0, float(alt["distance"])).age
+            alt = others[draw["value"] - 1]
+            expected = _context().crown(point, STEM, 1.0, float(alt["distance"]), roots[0]).age
             assert row["crown_age"] == pytest.approx(expected)
             assert rp._height(row["newick"]) == pytest.approx(expected, rel=1e-9)
             assert is_ultrametric(__import__("dendropy").Tree.get(data=row["newick"], schema="newick"))
@@ -170,7 +206,8 @@ def test_genus_settings_are_read_and_checked():
     s = rp.Settings.from_config({"timetree_crown_sigma": "0.4", "rate_range": 2})
     assert (s.timetree_crown_sigma, s.rate_range) == (0.4, 2.0)
     assert rp.Settings.from_config(None).rate_range == 1.5
-    for bad in ({"rate_range": 0.5}, {"timetree_crown_sigma": -1}, {"rate_range": "x"}):
+    for bad in ({"rate_range": 0.5}, {"timetree_crown_sigma": -1}, {"rate_range": "x"}, {"rate_range": "inf"},
+                {"timetree_crown_sigma": float("nan")}, {"interpolation_sigma": float("inf")}):
         with pytest.raises(ValueError):
             rp.Settings.from_config(bad)
 

@@ -53,9 +53,16 @@ for genus in sorted(groups):
                                    rate=rates.resolve(taxonomy.get(genus)), crown_basis=crown_basis,
                                    unit_species=group["species"])
     out.append({**provenance, "newick": tree_to_newick(tree)})
-    # the other plausible roots, dated, for tree sets to draw from (#144)
-    roots.extend({"genus": genus, "root": i, "label": alt["label"], "distance": f"{alt['distance']:.9g}",
-                  "crown_age": f"{alt['crown_age']:.9g}", "newick": alt["newick"]}
+    # for tree sets (#144): the chosen root (0, its tree being the subtree above) with the crown's inputs at full
+    # precision, then the other plausible roots, dated
+    inputs = provenance.get("_crown_inputs") or {}
+    exact = {"rate": "" if inputs.get("rate") is None else repr(float(inputs["rate"])),
+             "timetree_crown": "" if inputs.get("timetree") is None else repr(float(inputs["timetree"]))}
+    if inputs:
+        roots.append({"genus": genus, "root": 0, "label": "chosen", "distance": repr(float(inputs["distance"])),
+                      "crown_age": repr(float(inputs["crown_age"])), "newick": "", **exact})
+    roots.extend({"genus": genus, "root": i, "label": alt["label"], "distance": repr(float(alt["distance"])),
+                  "crown_age": repr(float(alt["crown_age"])), "newick": alt["newick"], **exact}
                  for i, alt in enumerate(provenance.get("_root_trees") or (), start=1))
     if provenance.get("rate_outlier_action") == "set_aside":
         # units with a long branch, left out of the subtree (#55): placed later like units set aside by screening

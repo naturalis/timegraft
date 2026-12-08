@@ -225,6 +225,9 @@ def build_genus(
         "dating": dating.get("method", "mpl"),
         "outgroup": ";".join(n for n, _ in outgroup),
         "status": "subtree",
+        # not provenance columns: what tree sets need to recompute the crown at full precision (#144)
+        "_crown_inputs": {"distance": root_to_tip, "crown_age": crown.age, "timetree": crown.timetree,
+                          "rate": genus_rate if by_rate_method and genus_rate else None},
     }
     return tree, provenance
 
