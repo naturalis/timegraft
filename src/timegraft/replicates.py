@@ -80,19 +80,30 @@ class Settings:
     seed: int = 1
     sources: dict[str, bool] = field(default_factory=dict)
     # backbone_interpolation: sd of the log age around the pure-birth position; the median error factor 1.30 of
-    # pure-birth interpolation on held-out TimeTree ages (#16) is ln(1.30) / 0.6745 = 0.39 (calibrated in #145)
+    # pure-birth interpolation on held-out TimeTree ages (#16) is ln(1.30) / 0.6745 = 0.39. Held-out coverage
+    # barely depends on it once the draws are cut symmetrically (#145: 94.2% at 0.39, 94.6% at 0.5)
     interpolation_sigma: float = 0.39
-    # genus_crowns: sd of the log crown age around a TimeTree crown; the fit's sigma for a single study estimate
-    # (#52), as TimeTree gives no interval for a genus crown (calibrated in #145)
-    timetree_crown_sigma: float = 0.5
+    # backbone_timetree: the calibration sigmas of the fit times this, as the spread of a calibration's draw; the
+    # fit's weights are relative, so the point tree does not depend on it (#145)
+    sigma_scale: float = 1.0
+    # backbone_timetree: the draw of a calibration whose sigma comes from TimeTree's interval is this much wider,
+    # and that of an age from enclosing taxa this much wider than its own evidence, in place of the fit's 2;
+    # chosen so that 95% intervals hold 95% of held-out TimeTree ages on the reference run (#145)
+    interval_sigma_factor: float = 1.75
+    higher_taxa_sigma_factor: float = 1.0
+    # genus_crowns: sd of the log crown age around a TimeTree crown, which comes without an interval: the median
+    # spread of the draws of the 49 backbone calibrations younger than 30 Myr, as calibrated on held-out ages (#145)
+    timetree_crown_sigma: float = 0.4
     # genus_rate: the shared rate is the configured one times a factor drawn log-uniformly between 1 / range and
-    # range; 1.5 around 0.0115 spans 1.5% to 3.5% pairwise divergence per Myr, the COI rates usually cited for
-    # invertebrates (2.3%, Brower 1994; 3.54%, Papadopoulou et al. 2010) and below (set in #145)
-    rate_range: float = 1.5
+    # range; 1.9 around 0.0115 gives 0.0061 to 0.0219 per lineage per Myr, spanning the published arthropod COI
+    # rates (0.006 in cave beetles to 0.0177 in tenebrionids, Papadopoulou et al. 2010; 0.007 in snapping
+    # shrimp across the Isthmus of Panama) and the 95% interval Marshall et al. (2012) put on 0.0115 (#145)
+    rate_range: float = 1.9
     # genus_crowns: how a midpoint crown is drawn between the barcode age and its upper bound: log-uniformly, or
     # from an exponential offset at the barcode age (the hard-minimum calibration prior of BEAST; Ho and Phillips
-    # 2009), its mean set so that its median is the point crown. To be compared in #145
-    crown_distribution: str = "log_uniform"
+    # 2009), its mean set so that its median is the point crown. Where TimeTree's genus crowns fall in that range
+    # fits the exponential far better (#145: AIC 24.7 lower, within each genus's selection window)
+    crown_distribution: str = "exponential"
 
     @classmethod
     def from_config(cls, block: dict | None) -> "Settings":
@@ -107,7 +118,9 @@ class Settings:
             known = ", ".join(sorted(SOURCES)) or "none yet"
             raise ValueError(f"unknown replicates.sources: {', '.join(unknown)} (known: {known})")
         numbers = {}
-        for key, minimum in (("interpolation_sigma", 0.0), ("timetree_crown_sigma", 0.0), ("rate_range", 1.0)):
+        for key, minimum in (("interpolation_sigma", 0.0), ("timetree_crown_sigma", 0.0), ("rate_range", 1.0),
+                             ("sigma_scale", 0.0), ("interval_sigma_factor", 0.0),
+                             ("higher_taxa_sigma_factor", 0.0)):
             value = block.get(key, getattr(cls, key))
             try:
                 numbers[key] = float(value)
@@ -375,6 +388,26 @@ register_source("backbone_polytomies",
 BACKBONE_SOURCES = ("backbone_timetree", "backbone_interpolation", "backbone_polytomies")
 
 
+def draw_sigma(settings: Settings, row: dict, sigma: float) -> float:
+    """The spread of a calibration's draw in a tree set, from its sigma in the fit (#145).
+
+    The fit's sigma weighs calibrations against each other; held-out TimeTree ages on the reference run show it is
+    too narrow where it comes from TimeTree's confidence interval (which treats the studies behind it as
+    independent) and too wide for ages from enclosing taxa. So the draw widens the first by
+    ``interval_sigma_factor`` and replaces the fit's factor 2 on the second by ``higher_taxa_sigma_factor``; then
+    all are times ``sigma_scale``. The fit itself, and so the point tree, is unchanged.
+    """
+    try:
+        interval = 0 < float(row.get("timetree_ci_low") or 0) < float(row.get("timetree_ci_high") or 0)
+    except ValueError:
+        interval = False
+    if interval:
+        sigma *= settings.interval_sigma_factor
+    if "higher_taxa" in (row.get("source") or ""):
+        sigma *= settings.higher_taxa_sigma_factor / 2.0  # agefit.HIGHER_TAXA_FACTOR
+    return settings.sigma_scale * sigma
+
+
 def p_adjusted(raw: float, adjusted: float | None, factor: float = 1.5) -> float:
     """Probability that a replicate calibrates with TimeTree's adjusted time rather than its raw one (#143).
 
@@ -506,8 +539,9 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
                     time = draws.draw("backbone_timetree", f"{name}:time", point_time,
                                       lambda rng: "adjusted" if rng.random() < p else "raw")
                     base = adjusted if time == "adjusted" else raw
+                spread = draw_sigma(settings, row, cal.sigma)
                 drawn = draws.draw("backbone_timetree", f"{name}:calibration", cal.age,
-                                   lambda rng: base * math.exp(rng.gauss(0.0, cal.sigma)))
+                                   lambda rng: base * math.exp(rng.gauss(0.0, spread)))
                 calibrations[node] = agefit.Calibration(drawn, cal.sigma, cal.source)
             result = agefit.fit_ages(parent, depth, calibrations,
                                      min_gap=float(fit.get("min_gap", agefit.MIN_GAP)),
@@ -536,8 +570,12 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
         perturb = None
         if on["backbone_interpolation"]:
             def perturb(node, central, low, high):
+                # cut as far on the other side of the central age as the nearer bound, in log terms, so that it
+                # stays the median: cut at one side only, the draws ran 16% young on the reference run (#145)
+                lo = max(low, central * central / high) if high > 0 else low
+                hi = min(high, central * central / low) if low > 0 else high
                 return draws.draw("backbone_interpolation", f"{names[node]}:age", central,
-                                  lambda rng: truncated_lognormal(rng, central, sigma, low, high))
+                                  lambda rng: truncated_lognormal(rng, central, sigma, lo, hi))
         age = dict(dated)
         age.update(interpolate(tree, dated, method=method, richness=richness or None, perturb=perturb))
 

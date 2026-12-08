@@ -439,3 +439,51 @@ python data/iberia/consistency/tree-sets/crown_centre.py results/iberia/provenan
 | `exponential` | 1,036 | 3 | 0 | 0.984 |
 
 The 3 genera not drawn take their crown from the literature table. If every point crown is the median, the scores are standard normal: sd 1, and about 2.8 of 1,036 beyond 3 sd by chance. That is what is found, so no genus departs from the criterion by more than sampling error; the largest score is 3.2 (*Eluma*, a midpoint). Both distributions give the same scores: with the same seeds they transform the same uniform numbers monotonically, around the same median. Current as of #144.
+
+## Calibrated spreads for tree sets (#145)
+
+The spreads of the tree-set draws of #143 and #144 were set by hand. [#145](https://github.com/naturalis/timegraft/issues/145) calibrates them on the reference run (`../iberia-reference.tar.gz`), with the scripts in `calibration/`. The point tree is not touched: these settings only shape the draws.
+
+**Backbone: held-out TimeTree ages** (`calibration/backbone_coverage.py`). For each of 40 random halves of the 387 calibrations (the root always kept), the other half is hidden: those nodes lose their calibration and are interpolated. 40 replicate backbones are drawn from the visible half with `backbone_timetree` and `backbone_interpolation` on. A hidden node's TimeTree age is itself an estimate with the noise its own draw spread says, so its predictive distribution is its age across the replicates, each times exp(N(0, spread)); if the spreads are right, the probability integral transforms of the hidden ages under it are uniform, and 95% (50%) of them fall in the central 95% (50%).
+
+```bash
+FACTORS="1.75,1 1,2" PYTHONPATH=src python data/iberia/consistency/calibration/backbone_coverage.py \
+    results/iberia/backbone cov.tsv 40 40 2 final
+```
+
+(`calibration/backbone_coverage.tsv.gz` holds the result: one line per split, setting and hidden node. `FACTORS` lists pairs of `interval_sigma_factor` and `higher_taxa_sigma_factor`; the grids `full`, `interpolation` and `sigmas` in the script give the other rows below.)
+
+| Settings | Held-out ages in 95% intervals | in 50% intervals | below / above the 95% interval |
+| --- | --- | --- | --- |
+| Before #145 (fit sigmas as draw spreads; interpolation cut at one side) | 92.5% | 52.7% | 1.5% / 6.1% |
+| Interpolation cut symmetrically, fit sigmas as before | 87.9% | 47.9% | 7.4% / 4.6% |
+| **Adopted**: TimeTree-interval sigmas × 1.75, enclosing taxa × 1 (not 2), interpolation sigma 0.39 | **94.2%** | **54.8%** | 3.6% / 2.3% |
+| Same, interpolation sigma 0.5 | 94.6% | 55.5% | 3.5% / 1.9% |
+
+The first row looks better than it is. Cut at one side only (between parent and child), interpolated ages ran 16% young in the median, which pushed the replicates of nodes around them young too and made the spread look right by chance. Cut as far on the other side of the pure-birth position as the nearer bound (in log terms), the median is the point age again, and the true calibration shows: by kind of calibration, at the fit's sigmas,
+
+| Calibration | Held-out ages in 95% / 50% intervals, fit sigmas | Adopted |
+| --- | --- | --- |
+| sigma from TimeTree's interval, own taxon | 83.8% / 41.9% | 93.6% / 54.9% |
+| sigma from TimeTree's interval, enclosing taxa (×2) | 95.4% / 58.5% | 94.5% / 55.9% |
+| single estimate, own taxon | 94.4% / 50.9% | 94.8% / 50.4% |
+| single estimate, enclosing taxa (×2) | 100% / 86.4% | 98.6% / 66.0% |
+
+TimeTree's interval treats the studies behind an age as independent, while they often share data and calibrations, so it is too narrow; widening it by 1.75 brings its coverage to nominal (1.5 gave 91.7%, 2 gave 95.5% but 59.8% in the 50% intervals). The fit's factor 2 for ages from enclosing taxa is too wide for the draws; at 1 their coverage is about right, except for single estimates from enclosing taxa, still too wide (21 nodes). A single estimate's sigma of 0.5 fits as it is. The interpolation sigma barely matters once the draws are cut symmetrically (87.5% to 89.8% in the 95% intervals from 0.3 to 0.8 with the old factors), so the 0.39 measured in #16 is kept. What is left is heavy tails: 95% intervals at 94% hold 55% in their 50% intervals, so the predictive distributions are a little too wide in the middle and too narrow at the ends, which a normal spread on the log scale cannot fix. The fit's own sigmas, and so the point backbone, are unchanged; whether the fit should weigh calibrations by the calibrated spreads too is a question for the point tree, not for tree sets.
+
+**Genus crowns: the shape of the midpoint draws** (`calibration/crown_shape.py`). The 262 genera whose crown is TimeTree's show where an independent age falls between the barcode age L and 0.9 of the stem C, at position p = ln(T / L) / ln(C / L). They are selected: TimeTree's crown is used only below C and no more than `ratio_allowed` times L, so each genus is fitted within its own window (66 windows end below 1). 15 TimeTree crowns lie below their barcode age (p < 0), which no shape with the barcode age as a hard minimum allows; the other 247 are fitted.
+
+| Shape | Parameters | AIC difference | Median of p |
+| --- | --- | --- | --- |
+| log-uniform (default before) | 0 | 38.2 | 0.5 |
+| offset exponential, median at the point crown (**adopted**) | 0 | 13.5 | 0.5 |
+| symmetric beta on p (a = b = 1.60) | 1 | 11.1 | 0.5 |
+| beta on p (a = 1.83, b = 1.45) | 2 | 0 | 0.57 |
+
+Log-uniform is clearly worst: TimeTree's crowns bunch in the middle of the range. The offset exponential, which keeps the point crown as median and needs no parameter, is 24.7 AIC units better and is the new default. A symmetric beta is 2.4 units better again at the cost of a parameter; the free beta best of all, but its median lies above the log midpoint (p = 0.57), which would say the point crown itself is a little young for these genera. That is a question for the point estimate (the midpoint of #54 and #79), not for the draws, and these genera, which TimeTree dates, need not be like the three quarters it does not.
+
+**TimeTree crowns and the shared rate.** TimeTree gives no interval for a genus crown, so `timetree_crown_sigma` is set to 0.4, the median draw spread of the 49 backbone calibrations younger than 30 Myr under the adopted settings (it was 0.5). The shared rate's range (`rate_range`) is set from the literature: log-uniform between 1 / 1.9 and 1.9 times 0.0115, that is 0.0061 to 0.0219 substitutions per site per lineage per Myr, which spans the published arthropod COI rates (0.006 in cave beetles to 0.0177 in tenebrionid beetles; 0.007 in snapping shrimp split by the Isthmus of Panama; compiled in Marshall et al. 2012, BMC Evolutionary Biology 12: 177, Table 5) and the 95% interval of 0.006 to 0.0188 those authors put on 0.0115.
+
+With the adopted settings, the backbone spreads in `docs/technical/provenance.md` (tree sets) are remeasured.
+
+**Not done here**: calibration groups drawn from BOLD (#83), widening the interpolation spread per phylum (#158), and whether the barcode lower bound of each crown should be a floor for the backbone draws, which waits for PD across a tree set (#146). Current as of #145.

@@ -131,7 +131,8 @@ def test_midpoint_crowns_are_drawn_log_uniformly_with_the_point_crown_as_median(
     point, _ = built
     assert point["crown_source"] == "midpoint"
     crown = _context().crown(point, STEM, 1.0, float(point["root_to_tip"]))
-    settings = _settings(n=2000, genus_crowns=True)
+    settings = rp.Settings.from_config({"n": 2000, "seed": 9, "crown_distribution": "log_uniform",
+                                        "sources": {"genus_crowns": True}})
     values = []
     for r in settings.replicates():
         draws = rp.Draws(settings, r, "genus:Genus")
@@ -192,7 +193,7 @@ def test_the_rate_factor_is_shared_recorded_once_and_moves_barcode_bounds(built)
     point, _ = built
     settings = _settings(n=200, genus_rate=True)
     factors = [rp.rate_factor(settings, r) for r in settings.replicates()]
-    assert all(1 / 1.5 <= f <= 1.5 for f, _ in factors)
+    assert all(1 / 1.9 <= f <= 1.9 for f, _ in factors)
     assert rp.rate_factor(settings, 7) == factors[6]  # the same in every shard
     assert [d["scope"] for d in factors[0][1]] == ["replicate"] and factors[0][1][0]["quantity"] == "rate_factor"
     assert rp.rate_factor(_settings(), 1) == (1.0, [])
@@ -205,7 +206,7 @@ def test_the_rate_factor_is_shared_recorded_once_and_moves_barcode_bounds(built)
 def test_genus_settings_are_read_and_checked():
     s = rp.Settings.from_config({"timetree_crown_sigma": "0.4", "rate_range": 2})
     assert (s.timetree_crown_sigma, s.rate_range) == (0.4, 2.0)
-    assert rp.Settings.from_config(None).rate_range == 1.5
+    assert rp.Settings.from_config(None).rate_range == 1.9
     for bad in ({"rate_range": 0.5}, {"timetree_crown_sigma": -1}, {"rate_range": "x"}, {"rate_range": "inf"},
                 {"timetree_crown_sigma": float("nan")}, {"interpolation_sigma": float("inf")}):
         with pytest.raises(ValueError):

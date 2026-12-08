@@ -131,7 +131,7 @@ def test_timetree_draws_need_the_fit_and_the_node_table():
         rp.replicate_backbone(_settings(backbone_timetree=True), 1, tree, rows, {"method": "precedence"})
 
 
-def test_interpolated_ages_spread_by_the_configured_sigma():
+def test_interpolated_ages_spread_by_the_configured_sigma_and_keep_the_central_age_as_median():
     tree, rows = _point()
     settings = rp.Settings.from_config({"n": 600, "seed": 3, "interpolation_sigma": 0.2,
                                         "sources": {"backbone_interpolation": True}})
@@ -140,10 +140,21 @@ def test_interpolated_ages_spread_by_the_configured_sigma():
         _, draws = rp.replicate_backbone(settings, r, tree, rows)
         (draw,) = draws
         logs.append(math.log(draw["value"] / draw["central"]))
-    # truncated to the parent and child ages, which here lie well outside two sigma
-    assert statistics.pstdev(logs) == pytest.approx(0.2, rel=0.15)
-    assert abs(statistics.mean(logs)) < 0.05
+    # cut symmetrically at the nearer of its parent and child (#145), so the central age is the median
+    assert abs(statistics.median(logs)) < 0.02
+    assert max(logs) == pytest.approx(-min(logs), abs=0.05) or max(abs(x) for x in logs) > 0.4
+    assert 0.1 < statistics.pstdev(logs) <= 0.2
 
+
+def test_calibration_draws_are_widened_by_their_kind():
+    s = rp.Settings.from_config({"interval_sigma_factor": 1.75, "higher_taxa_sigma_factor": 1.0, "sigma_scale": 2})
+    interval = {"timetree_ci_low": "10", "timetree_ci_high": "12", "source": "timetree_fit"}
+    single = {"timetree_ci_low": "", "timetree_ci_high": "", "source": "timetree_fit"}
+    higher = {"timetree_ci_low": "", "timetree_ci_high": "", "source": "timetree_higher_taxa_fit"}
+    assert rp.draw_sigma(s, interval, 0.1) == pytest.approx(2 * 1.75 * 0.1)
+    assert rp.draw_sigma(s, single, 0.5) == pytest.approx(2 * 0.5)
+    assert rp.draw_sigma(s, higher, 1.0) == pytest.approx(2 * 0.5)  # the fit's factor 2 replaced by 1
+    assert rp.draw_sigma(s, {**interval, "timetree_ci_low": "0"}, 0.1) == pytest.approx(0.2)  # no interval
 
 def test_polytomies_are_resolved_into_binary_trees_with_valid_ages():
     tree, rows = _point()
