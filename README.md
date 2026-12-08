@@ -55,8 +55,18 @@ The dated tree is written to `results/toy/timegraft.tre`. To run on your own dat
 
 A preprint is in preparation ([draft](docs/manuscript/manuscript.md)). Until then, please cite this repository.
 
-## Licence
+## Terms and licensing
 
-Code: [Apache-2.0](LICENSE). Trees and tables built from BOLD (COI), without TimeTree data: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as BOLD's data packages require. Built from UNITE (ITS): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Outputs that hold no source data: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The sources' terms: BOLD (CC BY-SA 4.0), UNITE and the Catalogue of Life (CC BY 4.0), the Open Tree of Life (CC0), and TimeTree, whose terms do not allow its data or their transformations to be redistributed without permission. The TimeTree answers cached in this repository, TimeTree's ages and the dated trees derived from them are not offered under any licence: they are kept here only so that the published runs can be repeated, while TimeTree's permission is requested ([#140](https://github.com/naturalis/timegraft/issues/140)), and may not be redistributed outside the repository until it is granted. Details, and the fallback if permission does not come: [licences and rights](docs/technical/licences.md).
+Terms for the timegraft source code and results obtained with the pipeline:
+- timegraft code is made available under the [Apache-2.0](LICENSE) license
+- Trees and tables built from BOLD (COI), without TimeTree data: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as BOLD's data packages require.
+- Trees and tables built from UNITE (ITS): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Outputs that hold no source data: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+  
+Terms of the source data: 
+- BOLD: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- UNITE and the Catalogue of Life: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Open Tree of Life [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- TimeTree's terms do not allow its data or their transformations to be redistributed without permission. The TimeTree answers cached in this repository, TimeTree's ages and the dated trees derived from them are not offered under any licence: they are kept here only so that the published runs can be repeated, while TimeTree's permission is requested ([#140](https://github.com/naturalis/timegraft/issues/140)), and may not be redistributed outside the repository until it is granted. Details, and the fallback if permission does not come: [licences and rights](docs/technical/licences.md).
 
 Developed at the [Naturalis Biodiversity Center](https://www.naturalis.nl). The design includes lessons learned from [bactria](https://github.com/naturalis/barcode-constrained-phylogeny), [evospaice](https://github.com/naturalis/evospaice), and [MDDB-phylogeny](https://github.com/naturalis/MDDB-phylogeny).
