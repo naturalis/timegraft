@@ -155,6 +155,22 @@ def test_calibration_draws_are_widened_by_their_kind():
     assert rp.draw_sigma(s, single, 0.5) == pytest.approx(2 * 0.5)
     assert rp.draw_sigma(s, higher, 1.0) == pytest.approx(2 * 0.5)  # the fit's factor 2 replaced by 1
     assert rp.draw_sigma(s, {**interval, "timetree_ci_low": "0"}, 0.1) == pytest.approx(0.2)  # no interval
+    # the fit's own factor is configurable: it is divided out whatever it is
+    assert rp.draw_sigma(s, higher, 2.0, fit_higher_factor=4.0) == pytest.approx(2 * 0.5)
+    assert rp.draw_sigma(s, higher, 0.5, fit_higher_factor=1.0) == pytest.approx(2 * 0.5)
+
+
+def test_replicate_backbone_passes_the_fit_s_higher_taxa_factor(monkeypatch):
+    seen = []
+    real = rp.draw_sigma
+
+    def spy(settings, row, sigma, fit_higher_factor=2.0):
+        seen.append(fit_higher_factor)
+        return real(settings, row, sigma, fit_higher_factor)
+    monkeypatch.setattr(rp, "draw_sigma", spy)
+    tree, rows = _point()
+    rp.replicate_backbone(_settings(backbone_timetree=True), 1, tree, rows, {"fit": {"higher_taxa_factor": 3}})
+    assert seen and set(seen) == {3.0}
 
 def test_polytomies_are_resolved_into_binary_trees_with_valid_ages():
     tree, rows = _point()

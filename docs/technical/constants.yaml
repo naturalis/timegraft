@@ -648,7 +648,7 @@ constants:
     iberia: after
     since: "#145"
     effect: optional
-    basis: The draw of a calibration whose fitted sigma comes from TimeTree's confidence interval is this much wider; the interval treats the studies behind it as independent, and at 1 the 95% intervals held only 84% of held-out ages of such nodes, at 1.75 they hold 93.6% (40 random halves of the reference run's calibrations hidden)
+    basis: The draw of a calibration whose fitted sigma comes from TimeTree's confidence interval is this much wider; the interval treats the studies behind it as independent, and at 1 only 84% of held-out ages of such nodes fell in the central 95% of their predictive distribution (the drawn trees plus the estimate's own noise), at 1.75 93.6% (40 random halves of the reference run's calibrations hidden)
   replicates.higher_taxa_sigma_factor:
     value: 1.0
     stage: Validation and compute
@@ -656,7 +656,7 @@ constants:
     iberia: after
     since: "#145"
     effect: optional
-    basis: Replaces, in the draws, the fit's factor 2 on ages taken from enclosing taxa (agefit.HIGHER_TAXA_FACTOR); with 2 the 95% intervals of such nodes held 95% to 100% of held-out ages and their 50% intervals 59% to 86%, too wide; with 1, 94.5% and 56%
+    basis: Replaces, in the draws, the fit's factor 2 on ages taken from enclosing taxa (agefit.HIGHER_TAXA_FACTOR); with 2, 95% to 100% of held-out ages of such nodes fell in the central 95% of their predictive distribution and 59% to 86% in the central 50%, too wide; with 1, 94.5% and 56%
   replicates.interpolation_sigma:
     value: 0.39
     stage: Validation and compute
@@ -664,7 +664,7 @@ constants:
     iberia: after
     since: "#143"
     effect: optional
-    basis: Spread (sd of the log age) of the age drawn for a backbone node TimeTree does not date, around its pure-birth position; ln(1.30) / 0.6745 from the median error factor 1.30 of pure-birth interpolation on held-out TimeTree ages (#16). Kept after calibration (#145), as held-out coverage barely depends on it (94.2% of held-out ages in 95% intervals at 0.39, 94.6% at 0.5), as the draws are cut at the nearer of parent and child; widening per phylum waits for interpolation errors per phylum (#158)
+    basis: Spread (sd of the log age) of the age drawn for a backbone node TimeTree does not date, around its pure-birth position; ln(1.30) / 0.6745 from the median error factor 1.30 of pure-birth interpolation on held-out TimeTree ages (#16). Kept after calibration (#145), as held-out coverage barely depends on it (94.2% of held-out ages in the central 95% of their predictive distribution at 0.39, 94.6% at 0.5), as the draws are cut at the nearer of parent and child; widening per phylum waits for interpolation errors per phylum (#158)
   n_shards:
     value: 4
     stage: Validation and compute

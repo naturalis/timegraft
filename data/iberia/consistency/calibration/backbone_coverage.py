@@ -27,8 +27,10 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from timegraft import agefit
 from timegraft import replicates as rp
 from timegraft.backbone import read_backbone
+from timegraft.backbone_build import interpolate
 
 GRID = {"full": ((0.5, 0.75, 1.0, 1.5, 2.0), (0.2, 0.3, 0.39, 0.5, 0.65)), "defaults": ((1.0,), (0.39,)),
         "interpolation": ((1.0,), (0.3, 0.39, 0.5, 0.65, 0.8)),
@@ -50,6 +52,8 @@ for _node in TREE.preorder_node_iter():
 DEPTH_BY_NAME = {NAMES[n]: d for n, d in DEPTH.items()}
 ROOT = NAMES[TREE.seed_node]
 CALIBRATED = [k for k, r in ROWS.items() if r.get("calibration_age") and r.get("calibration_sigma")]
+RICHNESS = {n: int(ROWS[k]["clade_genera"]) for n, k in NAMES.items()
+            if not n.is_leaf() and ROWS.get(k, {}).get("clade_genera")}
 
 
 def kind(row):
@@ -57,6 +61,26 @@ def kind(row):
     if row.get("timetree_ci_low") and row.get("timetree_ci_high"):
         return "interval"
     return "spread" if int(row.get("timetree_n_estimates") or 0) >= 2 else "single"
+
+
+def visible_fit(hidden):
+    """The point ages of the hidden nodes from the visible calibrations alone: refitted, then interpolated
+    (no draws, each calibration at the age the point fit used). For the ``point_age`` column only."""
+    parent, nearest, calibrations = {}, {}, {}
+    for node in TREE.preorder_node_iter():
+        if node.is_leaf():
+            continue
+        up = node.parent_node
+        anc = None if up is None else (up if up in calibrations else nearest.get(up))
+        nearest[node] = anc
+        row = ROWS[NAMES[node]]
+        if NAMES[node] in CALIBRATED and NAMES[node] not in hidden:
+            calibrations[node] = agefit.Calibration(float(row["calibration_age"]), float(row["calibration_sigma"]))
+            parent[node] = anc
+    age = dict(agefit.fit_ages(parent, DEPTH, calibrations).age)
+    age.update({leaf: 0.0 for leaf in TREE.leaf_node_iter()})
+    age.update(interpolate(TREE, age, method="pure_birth", richness=RICHNESS))
+    return {NAMES[n]: a for n, a in age.items()}
 
 
 def phi(z):
@@ -74,10 +98,7 @@ def run(job):
                                         "interpolation_sigma": sigma_i, "interval_sigma_factor": interval_f,
                                         "higher_taxa_sigma_factor": higher_f,
                                         "sources": {"backbone_timetree": True, "backbone_interpolation": True}})
-    off = rp.Settings.from_config({"n": 1, "seed": 1, "sources": {"backbone_interpolation": True}})
-    point, _ = rp.replicate_backbone(off, 1, TREE, nodes, {"interpolation_sigma": 0.0})
-    names = rp._node_names(point)
-    point_age = {names[x]: a for x, a in rp._ages(point).items()}
+    point_age = visible_fit(hidden)
     ages = {k: [] for k in hidden}
     for r in settings.replicates():
         tree, _ = rp.replicate_backbone(settings, r, TREE, nodes, {})
@@ -89,7 +110,7 @@ def run(job):
     for k in sorted(hidden):
         row = ROWS[k]
         obs, sigma = float(row["calibration_age"]), float(row["calibration_sigma"])
-        noise = rp.draw_sigma(settings, row, sigma)
+        noise = rp.draw_sigma(settings, row, sigma)  # the reference run's fit uses the default factor 2
         values = ages[k]
         pit = sum(phi(math.log(obs / v) / noise) for v in values) / len(values)
         logs = [math.log(v) for v in values]

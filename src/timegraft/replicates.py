@@ -388,14 +388,15 @@ register_source("backbone_polytomies",
 BACKBONE_SOURCES = ("backbone_timetree", "backbone_interpolation", "backbone_polytomies")
 
 
-def draw_sigma(settings: Settings, row: dict, sigma: float) -> float:
+def draw_sigma(settings: Settings, row: dict, sigma: float, fit_higher_factor: float = 2.0) -> float:
     """The spread of a calibration's draw in a tree set, from its sigma in the fit (#145).
 
     The fit's sigma weighs calibrations against each other; held-out TimeTree ages on the reference run show it is
     too narrow where it comes from TimeTree's confidence interval (which treats the studies behind it as
     independent) and too wide for ages from enclosing taxa. So the draw widens the first by
-    ``interval_sigma_factor`` and replaces the fit's factor 2 on the second by ``higher_taxa_sigma_factor``; then
-    all are times ``sigma_scale``. The fit itself, and so the point tree, is unchanged.
+    ``interval_sigma_factor`` and replaces the fit's factor on the second (``fit_higher_factor``, the run's
+    ``ages.fit.higher_taxa_factor``, 2 by default) by ``higher_taxa_sigma_factor``; then all are times
+    ``sigma_scale``. The fit itself, and so the point tree, is unchanged.
     """
     try:
         interval = 0 < float(row.get("timetree_ci_low") or 0) < float(row.get("timetree_ci_high") or 0)
@@ -404,7 +405,7 @@ def draw_sigma(settings: Settings, row: dict, sigma: float) -> float:
     if interval:
         sigma *= settings.interval_sigma_factor
     if "higher_taxa" in (row.get("source") or ""):
-        sigma *= settings.higher_taxa_sigma_factor / 2.0  # agefit.HIGHER_TAXA_FACTOR
+        sigma *= settings.higher_taxa_sigma_factor / fit_higher_factor
     return settings.sigma_scale * sigma
 
 
@@ -539,7 +540,8 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
                     time = draws.draw("backbone_timetree", f"{name}:time", point_time,
                                       lambda rng: "adjusted" if rng.random() < p else "raw")
                     base = adjusted if time == "adjusted" else raw
-                spread = draw_sigma(settings, row, cal.sigma)
+                spread = draw_sigma(settings, row, cal.sigma,
+                                    float(fit.get("higher_taxa_factor", agefit.HIGHER_TAXA_FACTOR)))
                 drawn = draws.draw("backbone_timetree", f"{name}:calibration", cal.age,
                                    lambda rng: base * math.exp(rng.gauss(0.0, spread)))
                 calibrations[node] = agefit.Calibration(drawn, cal.sigma, cal.source)

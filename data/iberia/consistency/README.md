@@ -453,7 +453,7 @@ FACTORS="1.75,1 1,2" PYTHONPATH=src python data/iberia/consistency/calibration/b
 
 (`calibration/backbone_coverage.tsv.gz` holds the result: one line per split, setting and hidden node. `FACTORS` lists pairs of `interval_sigma_factor` and `higher_taxa_sigma_factor`; the grids `full`, `interpolation` and `sigmas` in the script give the other rows below.)
 
-| Settings | Held-out ages in 95% intervals | in 50% intervals | below / above the 95% interval |
+| Settings | Held-out ages in the central 95% of their prediction | in the central 50% | below / above the central 95% |
 | --- | --- | --- | --- |
 | Before #145 (fit sigmas as draw spreads; interpolation cut at one side) | 92.5% | 52.7% | 1.5% / 6.1% |
 | Interpolation cut symmetrically, fit sigmas as before | 87.9% | 47.9% | 7.4% / 4.6% |
@@ -462,7 +462,7 @@ FACTORS="1.75,1 1,2" PYTHONPATH=src python data/iberia/consistency/calibration/b
 
 The first row looks better than it is. Cut at one side only (between parent and child), interpolated ages ran 16% young in the median, which pushed the replicates of nodes around them young too and made the spread look right by chance. Cut as far on the other side of the pure-birth position as the nearer bound (in log terms), the median is the point age again, and the true calibration shows: by kind of calibration, at the fit's sigmas,
 
-| Calibration | Held-out ages in 95% / 50% intervals, fit sigmas | Adopted |
+| Calibration | Held-out ages in the central 95% / 50% of their prediction, fit sigmas | Adopted |
 | --- | --- | --- |
 | sigma from TimeTree's interval, own taxon | 83.8% / 41.9% | 93.6% / 54.9% |
 | sigma from TimeTree's interval, enclosing taxa (×2) | 95.4% / 58.5% | 94.5% / 55.9% |
