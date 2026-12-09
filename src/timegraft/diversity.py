@@ -18,7 +18,6 @@ avoids pruning a separate tree for every sample:
 
 from __future__ import annotations
 
-from collections import defaultdict
 from dataclasses import dataclass
 
 import dendropy
@@ -46,8 +45,9 @@ def edge_table(tree: dendropy.Tree, samples: dict[str, dict[str, float]]) -> tup
     names = sorted(samples)
     index: dict[dendropy.Node, int] = {}
     lengths: list[float] = []
-    present = defaultdict(lambda: np.zeros(len(names)))
-    weight = defaultdict(lambda: np.zeros(len(names)))
+    cells_e: list[int] = []  # one entry per (edge, sample, unit): summed into the tables at the end
+    cells_s: list[int] = []
+    cells_w: list[float] = []
     depth: dict[str, float] = {}
     missing: dict[str, list[str]] = {}
     richness = np.zeros(len(names))
@@ -68,9 +68,9 @@ def edge_table(tree: dendropy.Tree, samples: dict[str, dict[str, float]]) -> tup
                 if node not in index:
                     index[node] = len(lengths)
                     lengths.append(node.edge.length or 0.0)
-                e = index[node]
-                present[e][s] += 1
-                weight[e][s] += share
+                cells_e.append(index[node])
+                cells_s.append(s)
+                cells_w.append(share)
                 path += node.edge.length or 0.0
                 node = node.parent_node
             depth[unit] = path
@@ -79,9 +79,10 @@ def edge_table(tree: dendropy.Tree, samples: dict[str, dict[str, float]]) -> tup
     n_edges = len(lengths)
     pres = np.zeros((n_edges, len(names)))
     wt = np.zeros((n_edges, len(names)))
-    for e in range(n_edges):
-        pres[e] = present[e]
-        wt[e] = weight[e]
+    if cells_e:
+        where = (np.array(cells_e), np.array(cells_s))
+        np.add.at(pres, where, 1.0)
+        np.add.at(wt, where, np.array(cells_w))
     table = EdgeTable(np.array(lengths), pres, wt, depth, names, richness, tip_depth_weighted, sum_sq)
     return table, missing
 

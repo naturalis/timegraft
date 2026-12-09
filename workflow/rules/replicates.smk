@@ -19,7 +19,9 @@ REPLICATE_BACKBONE_OPTIONS = {
 rule replicate_backbone:
     input:
         unpack(lambda wildcards: {"backbone": BACKBONE,
-                                  **({"nodes": f"{OUT}/backbone/node_ages.tsv"} if BUILD_BACKBONE else {})}),
+                                  **({"nodes": f"{OUT}/backbone/node_ages.tsv"} if BUILD_BACKBONE else {}),
+                                  # the crowns' lower bounds, for the stem floor (#146)
+                                  **({"provenance": f"{OUT}/provenance.tsv"} if REPLICATES.stem_floor else {})}),
     output:
         trees=expand(f"{OUT}/replicates/backbone/{{r}}.tre", r=REPLICATE_LABELS),
         draws=f"{OUT}/replicates/draws/backbone.tsv",
@@ -28,6 +30,7 @@ rule replicate_backbone:
         src=SRC,
         settings=config.get("replicates"),
         options=REPLICATE_BACKBONE_OPTIONS,
+        cap_fraction=MARKER_CFG["crown_age"].get("cap_fraction", 0.9),
         outdir=f"{OUT}/replicates/backbone",
     log:
         f"{OUT}/logs/replicate_backbone.log",
@@ -78,3 +81,41 @@ rule assemble_replicate:
         "../envs/timegraft.yaml"
     script:
         "../scripts/assemble_replicate.py"
+
+
+# diversity of the samples on every replicate tree, with intervals (#146); when samples are given
+rule treeset_diversity:
+    input:
+        backbones=rules.replicate_backbone.output.trees,
+        point_backbone=BACKBONE,
+        genus=expand(f"{OUT}/replicates/genus/shard_{{i}}.tsv.gz", i=SHARDS),
+        singles=rules.shard_genera.output.singles,
+        units_placed=f"{OUT}/units_placed.tsv",
+        reps=f"{OUT}/units/screened_representatives.tsv",
+        asv_placements=[f"{OUT}/placement/placements.tsv"] if USE_ASVS else [],
+        samples=f"{OUT}/placement/sample_tips.tsv" if USE_ASVS else (config.get("samples") or []),
+        point_tree=f"{OUT}/placement/timegraft_placed.tre" if USE_ASVS else f"{OUT}/timegraft.tre",
+    output:
+        faith_pd=f"{OUT}/replicates/diversity/faith_pd.tsv.gz",
+        mpd=f"{OUT}/replicates/diversity/mpd.tsv.gz",
+        mpd_abundance=f"{OUT}/replicates/diversity/mpd_abundance.tsv.gz",
+        unifrac_unweighted=f"{OUT}/replicates/diversity/unifrac_unweighted.tsv.gz",
+        unifrac_weighted=f"{OUT}/replicates/diversity/unifrac_weighted.tsv.gz",
+        phylosor=f"{OUT}/replicates/diversity/phylosor.tsv.gz",
+        intervals=f"{OUT}/replicates/diversity/intervals.tsv",
+        ranks=f"{OUT}/replicates/diversity/pd_ranks.tsv",
+        draws=f"{OUT}/replicates/draws/placement.tsv",
+    params:
+        src=SRC,
+        settings=config.get("replicates"),
+        placement=MARKER_CFG["placement"],
+        rate=MARKER_CFG["crown_age"].get("rate"),
+        place_units=config.get("place_unassigned_units", True),
+        prune_empty=config["prune_empty"],
+        cap_fraction=MARKER_CFG["crown_age"].get("cap_fraction", 0.9),
+    log:
+        f"{OUT}/logs/treeset_diversity.log",
+    conda:
+        "../envs/timegraft.yaml"
+    script:
+        "../scripts/treeset_diversity.py"

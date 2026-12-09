@@ -104,6 +104,10 @@ class Settings:
     # 2009), its mean set so that its median is the point crown. Where TimeTree's genus crowns fall in that range
     # fits the exponential far better (#145: AIC 24.7 lower, within each genus's selection window)
     crown_distribution: str = "exponential"
+    # backbone draws: no genus stem younger than its crown's lower bound over crown_age.cap_fraction, so that a
+    # drawn backbone leaves room for the crown the barcodes allow. On the reference run it ends the squeezing of
+    # 77 genera per replicate and changes PD intervals by under 0.5% (#146)
+    stem_floor: bool = True
 
     @classmethod
     def from_config(cls, block: dict | None) -> "Settings":
@@ -133,7 +137,8 @@ class Settings:
             raise ValueError(f"replicates.crown_distribution must be one of {', '.join(CROWN_DISTRIBUTIONS)}, "
                              f"not {distribution!r}")
         return cls(n=n, seed=seed, sources={k: _switch(v, f"replicates.sources.{k}") for k, v in sources.items()},
-                   crown_distribution=distribution, **numbers)
+                   crown_distribution=distribution,
+                   stem_floor=_switch(block.get("stem_floor", cls.stem_floor), "replicates.stem_floor"), **numbers)
 
     @property
     def enabled(self) -> bool:
@@ -205,6 +210,9 @@ register_source("genus_rate",
                 "1 / replicates.rate_range and replicates.rate_range (#144)")
 
 GENUS_SOURCES = ("genus_crowns", "genus_roots", "genus_rate")
+register_source("placement_stems",
+                "per unit placed on its genus's stem after grafting: where along the stem, uniformly from crown "
+                "to stem, in place of halfway (#146; see treeset.place_replicate)")
 ROOT_COLUMNS = ("genus", "root", "label", "distance", "crown_age", "newick", "rate", "timetree_crown")
 # crown sources whose point age is a midpoint of two bounds (#42, #54, #79): drawn log-uniformly between them
 _MIDPOINTS = ("midpoint", "midpoint_barcode_max", "midpoint_timetree_demoted")
@@ -472,8 +480,8 @@ def _ages(tree) -> dict:
 
 
 def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.Tree",
-                       nodes: dict[str, dict] | None = None, options: dict | None = None
-                       ) -> tuple["dendropy.Tree", list[dict]]:
+                       nodes: dict[str, dict] | None = None, options: dict | None = None,
+                       floors: dict[str, float] | None = None) -> tuple["dendropy.Tree", list[dict]]:
     """The backbone of one replicate, from the point backbone, and the draws made for it (#143).
 
     ``nodes`` is ``backbone/node_ages.tsv`` by node name; it is needed for the TimeTree and interpolation
@@ -481,6 +489,11 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
     again. ``options`` holds ``method`` and ``fit`` (``backbone_build.ages``), ``factor``
     (``ages.timetree_time.factor``) and ``interpolation`` (the method); ``interpolation_sigma`` there overrides
     the one of ``settings``. With no backbone source switched on the replicate is the point backbone, unchanged.
+
+    ``floors`` gives, per genus tip, the youngest stem age its crown allows (:func:`stem_floors`); with
+    ``settings.stem_floor`` on, no node is drawn younger than the floor of any tip below it: dated (refitted)
+    nodes are raised where they fall below, and interpolated nodes, those a polytomy resolution adds included,
+    are placed above it (#146).
 
     Each quantity draws from its own stream of random numbers (``Draws.rng``), so switching a source on or off
     does not change the numbers any other draw gets (its value can still change, as it is placed relative to the
@@ -578,12 +591,54 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
                 hi = min(high, central * central / low) if low > 0 else high
                 return draws.draw("backbone_interpolation", f"{names[node]}:age", central,
                                   lambda rng: truncated_lognormal(rng, central, sigma, lo, hi))
+        minimum = None
+        if settings.stem_floor and floors:
+            minimum = _floor_minimum(tree, floors)
+            _raise_dated(tree, dated, minimum)
         age = dict(dated)
-        age.update(interpolate(tree, dated, method=method, richness=richness or None, perturb=perturb))
+        age.update(interpolate(tree, dated, method=method, richness=richness or None, perturb=perturb,
+                               minimum=minimum))
 
     for node in tree.preorder_node_iter():
         node.edge.length = None if node.parent_node is None else age[node.parent_node] - age[node]
     return tree, draws.rows
+
+
+def stem_floors(provenance: Iterable[dict], cap_fraction: float = 0.9) -> dict[str, float]:
+    """Per genus with a subtree, the youngest stem that leaves room for its crown's lower bound: the bound over
+    ``cap_fraction``, as a crown is never more than that fraction of its stem (#146)."""
+    out = {}
+    for row in provenance:
+        if row.get("status") == "subtree" and row.get("crown_lower"):
+            lower = float(row["crown_lower"])
+            if lower > 0:
+                out[row["genus"]] = lower / cap_fraction
+    return out
+
+
+def _floor_minimum(tree, floors: dict[str, float]) -> dict:
+    """Per internal node, the highest floor of the genus tips below it."""
+    minimum = {}
+    for node in tree.postorder_node_iter():
+        if node.is_leaf():
+            minimum[node] = floors.get(node.taxon.label, 0.0) if node.taxon is not None else 0.0
+        else:
+            minimum[node] = max(minimum[c] if not c.is_leaf() else minimum[c] for c in node.child_node_iter())
+    return {n: v for n, v in minimum.items() if not n.is_leaf() and v > 0}
+
+
+def _raise_dated(tree, dated: dict, minimum: dict, gap: float = 1e-3) -> None:
+    """Raise each dated internal node to at least its floor, and above every dated or raised node below it."""
+    required = {}
+    for node in tree.postorder_node_iter():
+        if node.is_leaf():
+            required[node] = 0.0
+            continue
+        below = max((dated[c] if c in dated and not c.is_leaf() else required[c]) for c in node.child_node_iter())
+        need = max(minimum.get(node, 0.0), below * (1.0 + gap) if below > 0 else 0.0)
+        if node in dated and dated[node] < need:
+            dated[node] = need
+        required[node] = dated.get(node, need) if node in dated else need
 
 
 def _resolve_polytomies(tree, names: dict, draws: Draws) -> list:
@@ -718,10 +773,57 @@ def assemble(backbone_path: str | Path, genus_tables: Iterable[str | Path], sing
         for row in iter_rows(path):
             if row["replicate"] == wanted:
                 subtrees[row["genus"]] = (row["newick"], float(row["crown_age"]))
-    stems = {tip.taxon.label: float(tip.edge.length) for tip in backbone.leaf_node_iter()}
     point_stems = {}
     if point_backbone_path is not None:
         point_stems = {tip.taxon.label: float(tip.edge.length) for tip in read_backbone(point_backbone_path).leaf_node_iter()}
+    singles = {r["genus"]: r["unit_id"] for r in read_tsv(singles_path)}
+    tree = assemble_parts(backbone, subtrees, singles, prune_empty, cap_fraction, point_stems, fitted)
+    if taxa is not None:
+        tree = _span(tree, set(taxa), subtrees, singles, allow_missing)
+    return tree
+
+
+def partition_genus_tables(genus_tables: Iterable[str | Path], folder: str | Path,
+                           replicates: Iterable[int]) -> dict[int, Path]:
+    """Split the genus tables of a tree set into one file per replicate, in a single pass over them (#146).
+
+    For a caller that assembles every replicate: :func:`assemble` scans all tables for the one it is asked for,
+    so calling it n times reads the whole tree set n times. The files are plain TSV with the columns of the
+    genus tables, in ``folder``; memory holds one row at a time.
+    """
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    paths = {r: folder / f"{r}.tsv" for r in replicates}
+    handles = {}
+    try:
+        for r, path in paths.items():
+            handles[str(r)] = open(path, "w", newline="")
+            handles[str(r)].write("\t".join(GENUS_COLUMNS) + "\n")
+        for table in genus_tables:
+            for row in iter_rows(table):  # copied as read: the same unquoted, tab-separated text
+                handle = handles.get(row["replicate"])
+                if handle is not None:
+                    handle.write("\t".join(row[c] for c in GENUS_COLUMNS) + "\n")
+    finally:
+        for h in handles.values():
+            h.close()
+    return paths
+
+
+def read_parts(path: str | Path) -> dict[str, tuple[str, float]]:
+    """The genus subtrees of one replicate from a file of :func:`partition_genus_tables`."""
+    return {row["genus"]: (row["newick"], float(row["crown_age"])) for row in iter_rows(path)}
+
+
+def assemble_parts(backbone, subtrees: dict[str, tuple[str, float]], singles: dict[str, str],
+                   prune_empty: bool = True, cap_fraction: float = 0.9, point_stems: dict | None = None,
+                   fitted: list | None = None):
+    """The grafting step of :func:`assemble`, on parts in memory: ``subtrees`` maps a genus to its newick and
+    crown age, and is updated where a crown is scaled down to fit under its stem."""
+    from timegraft.graft import graft
+
+    point_stems = point_stems or {}
+    stems = {tip.taxon.label: float(tip.edge.length) for tip in backbone.leaf_node_iter()}
     for genus, (text, crown) in list(subtrees.items()):
         if genus not in stems:
             continue
@@ -734,10 +836,7 @@ def assemble(backbone_path: str | Path, genus_tables: Iterable[str | Path], sing
             subtrees[genus] = (_scaled(text, target / crown), target)
             if fitted is not None:
                 fitted.append((genus, crown, target, stems[genus]))
-    singles = {r["genus"]: r["unit_id"] for r in read_tsv(singles_path)}
     tree, _ = graft(backbone, subtrees, singles, prune_empty=prune_empty)
-    if taxa is not None:
-        tree = _span(tree, set(taxa), subtrees, singles, allow_missing)
     return tree
 
 

@@ -50,3 +50,4 @@ rule all:
         f"{OUT}/validation/summary.tsv" if config.get("validation", {}).get("reference_tree") else [],
         [rules.replicate_backbone.output.seeds,
          expand(f"{OUT}/replicates/genus/shard_{{i}}.tsv.gz", i=SHARDS)] if REPLICATES.enabled else [],
+        rules.treeset_diversity.output.intervals if REPLICATES.enabled and (USE_ASVS or config.get("samples")) else [],
