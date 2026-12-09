@@ -21,7 +21,7 @@ Every *must* metric either passes, or its stated consequence is applied and reco
 | 2d | Tree set of an ITS stand-in (below), the same three checks | as 2a to 2c | ITS tree sets are released without the claim of 2c, which is checked again on the UNITE build (Gate 4, [#162](https://github.com/naturalis/timegraft/issues/162)) | must | blind |
 | 3 | Calibrated uncertainty ([#145](https://github.com/naturalis/timegraft/issues/145)): held-out TimeTree ages in the central 95% of their predictive distribution (the drawn backbones plus each estimate's own noise; `calibration/backbone_coverage.py`, 40 halves) | between 85% and 98%, on the Iberian backbone and on each calibration group of #83 | recalibrate once, on the calibration groups only, and report both values | must | known for Iberia: 94.2% at the #145 defaults; blind for the calibration groups |
 | 4 | Method rule and ML trees (#148, #149) | merged; the rule, its thresholds and the size above which genera get no ML tree written in `configuration.md` and the constants register | the BOLD build uses the current method for all genera, and ML trees become a pre-declared variant | must | blind |
-| 5 | Cost (#150): wall time of one BOLD release, point tree plus a tree set of 100 replicates, on the bare-metal nodes | measured per 10,000 BINs, by route, with and without replicates; the release predicted to take at most **14 days on 2 nodes** | in this order, until it fits: lower the size threshold for ML trees; then 50 replicates instead of 100; record which was applied | must | blind |
+| 5 | Cost (#150): wall time of one BOLD release, point tree plus a tree set of 100 replicates, on the bare-metal nodes | measured per 10,000 BINs, by route, with and without replicates; the release predicted to take at most **14 days on 1 node** (below) | in this order, until it fits: lower the size threshold for ML trees; then 50 replicates instead of 100; record which was applied | must | blind |
 | 6 | Per-class calibration (#83) and backbone dating (#118, #123) | merged, with every setting they choose justified only by the calibration set or the calibration groups: no tree of the test set (Gate 0 and its amendments) appears in their inputs, scripts or evidence | a setting chosen with a test tree is reverted to its value before the issue, and the issue is reported as a post hoc variant | must | blind |
 | 7 | Constants register ([#137](https://github.com/naturalis/timegraft/issues/137)) | complete: `tests/test_constants.py` passes on the frozen settings (every numeric setting registered, with value, origin and basis), and no entry's `next` names an open issue of #129 or #130 | no fallback | must | known: the test passes now; entries with `next` pending on #129 or #130 to be counted at judgement |
 | 8 | Test suite | passes | no fallback | must | blind |
@@ -62,6 +62,10 @@ These are pre-declared variants: each is computed alongside the frozen default a
 - **The point crown of midpoint genera**: the log midpoint (frozen default) against the position the beta fit of #145 puts TimeTree's crowns at (0.57 of the log range). This would move the point tree and is reported as a variant only.
 - **The stem floor** (`replicates.stem_floor`): on (frozen default) against off.
 
-## Assumptions made when declaring
+## The node of metric 5
 
-The budget of metric 5 (14 days) was set by Rutger Vos on 9 December 2026. The number of nodes (2) and the ITS stand-in (Boletales) were proposed by Claude and are to be confirmed or changed in the pull request that commits this file, before any issue it judges reports.
+One bare-metal node: Ubuntu 26.04 LTS, 96 AMD64 cores, 1,154 GiB of memory, 20.16 TB of storage. The cost of #150 is measured on this node or scaled to it, and the 14 days are wall time on it alone.
+
+## Choices made when declaring
+
+On 9 December 2026 Rutger Vos set the budget of metric 5 (14 days on the one node above) and accepted the ITS stand-in (Boletales) for now. A change of the stand-in is recorded here, dated, before metric 2d is computed.
