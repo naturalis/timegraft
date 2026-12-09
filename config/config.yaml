@@ -155,6 +155,42 @@ genus_agreement: 0.8       # share of records that must agree on the genus
 # Genera in the backbone without any units are removed from the output.
 prune_empty: true
 
+# Tree sets (#142, epic #129): n replicate trees beside the point tree, each one draw from the uncertainty that
+# the point tree collapses to a single value. 0 keeps the point tree only. Replicates are stored by parts
+# (replicates/backbone, replicates/genus) and assembled on request (rule assemble_replicate).
+replicates:
+  n: 0                     # number of replicate trees
+  seed: 1                  # run seed; every replicate and genus derives its own seed from it
+  sources: {}              # sources of uncertainty to sample, each true or false (#143, #144):
+                           #   backbone_timetree: raw or adjusted TimeTree time, and its age, per calibration;
+                           #     all ages refitted (needs backbone_build with ages.method fit)
+                           #   backbone_interpolation: the age of each node TimeTree does not date, around its
+                           #     pure-birth position (needs backbone_build)
+                           #   backbone_polytomies: a random resolution of each polytomy of the backbone
+                           #   genus_crowns: each crown age between its bounds, or around TimeTree's crown
+                           #   genus_roots: one of the other plausible roots of each genus, all equally likely
+                           #   genus_rate: one factor on every genus's substitution rate per replicate
+                           #   placement_stems: where along its genus's stem a unit placed there branches off
+  # The spreads below are calibrated on held-out TimeTree ages of the reference run (#145): predicted from the
+  # drawn backbones plus each estimate's own noise, 94.2% of held-out ages fall in the central 95% (87.9%
+  # before) and 54.8% in the central 50%
+  interpolation_sigma: 0.39  # backbone_interpolation: sd of the log age, from the median error factor 1.30 of
+                             # pure-birth interpolation on held-out TimeTree ages (#16)
+  sigma_scale: 1.0         # backbone_timetree: every calibration's draw spread times this
+  interval_sigma_factor: 1.75  # backbone_timetree: draws of calibrations whose sigma comes from TimeTree's
+                               # interval are this much wider (it treats the studies as independent)
+  higher_taxa_sigma_factor: 1.0  # backbone_timetree: in place of the fit's factor 2 for ages from enclosing taxa
+  timetree_crown_sigma: 0.4  # genus_crowns: sd of the log crown age around a TimeTree crown, as for backbone
+                             # calibrations younger than 30 Myr
+  crown_distribution: exponential  # genus_crowns: how a midpoint crown is drawn between the barcode age and its
+                           # upper bound: exponential (offset at the barcode age, median at the point crown, as a
+                           # BEAST hard-minimum calibration prior), or log_uniform; the exponential fits where
+                           # TimeTree's genus crowns fall far better
+  rate_range: 1.9          # genus_rate: rate factor log-uniform in [1 / 1.9, 1.9], i.e. 0.0061 to 0.0219 per
+                           # lineage per Myr, spanning published arthropod COI rates
+  stem_floor: true         # backbone draws: no genus stem younger than its crown's lower bound over the
+                           # cap fraction (#146); the backbone draws then wait for the genus step
+
 # Units without a genus (or with conflicting genera) are placed next to their
 # nearest unit in the finished tree, using the marker's placement settings.
 place_unassigned_units: true
