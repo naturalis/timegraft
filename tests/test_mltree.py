@@ -1,0 +1,156 @@
+"""Maximum-likelihood genus trees and their bootstrap trees in tree sets (#149)."""
+
+import shutil
+
+import dendropy
+import numpy as np
+import pytest
+
+from timegraft import mltree
+from timegraft import replicates as rp
+from timegraft.build import build_genus, genus_tree, tree_to_newick
+from timegraft.dating import is_ultrametric
+
+BASES = np.array(list("ACGT"))
+MARKER = {
+    "align": "none",
+    "tree": "ml",
+    "ml": {"bootstrap": 1000, "bootstrap_trees": 20, "model": "HKY+G4"},
+    "distance": {"method": "k2p"},
+    "crown_age": {"method": "rate", "rate": 0.0115, "cap_fraction": 0.9, "estimate": "timetree_midpoint"},
+    "dating": {"method": "mpl"},
+}
+STEM = 40.0
+needs_iqtree = pytest.mark.skipif(not any(shutil.which(e) for e in mltree.EXECUTABLES), reason="IQ-TREE not on PATH")
+
+
+def _mutate(rng, seq, n):
+    seq = seq.copy()
+    sites = rng.choice(len(seq), size=n, replace=False)
+    seq[sites] = [rng.choice([b for b in "ACGT" if b != seq[i]]) for i in sites]
+    return seq
+
+
+def _genus(seed=1):
+    rng = np.random.default_rng(seed)
+    root = BASES[rng.integers(0, 4, 600)]
+    clade1, clade2 = _mutate(rng, root, 25), _mutate(rng, root, 25)
+    ingroup = [(f"G{i}", "".join(_mutate(rng, c, 6))) for i, c in enumerate([clade1] * 3 + [clade2] * 3)]
+    out = _mutate(rng, root, 70)
+    outgroup = [(f"O{i}", "".join(_mutate(rng, out, 8))) for i in range(2)]
+    return ingroup, outgroup
+
+
+def test_settings_fill_defaults_and_refuse_nonsense():
+    cfg = mltree.settings({})
+    assert cfg["model"] == "MFP" and cfg["bootstrap"] == 1000 and cfg["bootstrap_trees"] == 100
+    with pytest.raises(ValueError, match="at least 1000"):
+        mltree.settings({"ml": {"bootstrap": 100}})
+    with pytest.raises(ValueError, match="cannot exceed"):
+        mltree.settings({"ml": {"bootstrap": 1000, "bootstrap_trees": 2000}})
+    with pytest.raises(ValueError, match="whole number"):
+        mltree.settings({"ml": {"threads": True}})
+    assert mltree.settings({"ml": {"bootstrap": 0, "bootstrap_trees": 0}})["bootstrap"] == 0
+
+
+def test_the_seed_of_a_genus_does_not_depend_on_where_it_runs():
+    assert mltree.genus_seed("Acteon", 1) == mltree.genus_seed("Acteon", 1)
+    assert mltree.genus_seed("Acteon", 1) != mltree.genus_seed("Acteon", 2)
+    assert mltree.genus_seed("Acteon", 1) != mltree.genus_seed("Aplysia", 1)
+
+
+def test_an_unknown_tree_method_is_refused():
+    with pytest.raises(ValueError, match="bionj or ml"):
+        genus_tree("G", [("a", "ACGT")] * 4, {**MARKER, "tree": "nj"})
+
+
+def test_too_few_sequences_fall_back_to_bionj():
+    items = [("a", "ACGTACGTAC"), ("b", "ACGTACGTAA"), ("c", "ACGAACGTAA")]
+    _, labels, tree, built = genus_tree("G", items, MARKER)
+    assert built["method"].startswith("bionj: fewer than 4") and built["bootstrap"] == []
+    assert sorted(leaf.taxon.label for leaf in tree.leaf_node_iter()) == labels
+
+
+@needs_iqtree
+def test_ml_genus_tree_is_rooted_dated_and_recorded():
+    ingroup, outgroup = _genus()
+    tree, prov = build_genus("Genus", ingroup, outgroup, STEM, MARKER, {})
+    assert prov["tree_method"] == "ml" and prov["tree_model"].startswith("HKY") and float(prov["tree_seconds"]) > 0
+    assert sorted(t.label for t in tree.taxon_namespace if t.label.startswith("G")) == [f"G{i}" for i in range(6)]
+    assert is_ultrametric(tree)
+    assert prov["rooting"] == "outgroup"
+
+
+@needs_iqtree
+def test_ml_trees_are_reproducible():
+    ingroup, outgroup = _genus()
+    first = build_genus("Genus", ingroup, outgroup, STEM, MARKER, {})
+    second = build_genus("Genus", ingroup, outgroup, STEM, MARKER, {})
+    assert tree_to_newick(first[0]) == tree_to_newick(second[0])
+    assert [t["newick"] for t in first[1]["_topologies"]] == [t["newick"] for t in second[1]["_topologies"]]
+
+
+@needs_iqtree
+def test_bootstrap_trees_are_kept_rooted_and_dated_at_their_own_crown():
+    ingroup, outgroup = _genus()
+    _, prov = build_genus("Genus", ingroup, outgroup, STEM, MARKER, {})
+    tops = prov["_topologies"]
+    assert 1 <= len(tops) <= 20 and [t["tree"] for t in tops] == sorted(t["tree"] for t in tops)
+    for t in tops:
+        boot = dendropy.Tree.get(data=t["newick"], schema="newick", rooting="force-rooted")
+        assert sorted(leaf.taxon.label for leaf in boot.leaf_node_iter()) == [f"G{i}" for i in range(6)]
+        assert is_ultrametric(boot)
+        assert rp._height(t["newick"]) == pytest.approx(t["crown_age"], rel=1e-6)
+        assert t["distance"] > 0
+
+
+def _point_and_tables(prov, tree):
+    point = {k: str(v) for k, v in prov.items() if not k.startswith("_")}
+    point["newick"] = tree_to_newick(tree)
+    inputs = prov["_crown_inputs"]
+    roots = [{"genus": "Genus", "root": "0", "label": "chosen", "distance": repr(float(inputs["distance"])),
+              "crown_age": repr(float(inputs["crown_age"])), "newick": "", "rate": repr(float(inputs["rate"])),
+              "timetree_crown": ""}]
+    roots += [{"genus": "Genus", "root": str(i), "label": alt["label"], "distance": repr(float(alt["distance"])),
+               "crown_age": repr(float(alt["crown_age"])), "newick": alt["newick"],
+               "rate": repr(float(inputs["rate"])), "timetree_crown": ""}
+              for i, alt in enumerate(prov["_root_trees"], start=1)]
+    tops = [{"genus": "Genus", "tree": str(t["tree"]), "distance": repr(float(t["distance"])),
+             "crown_age": repr(float(t["crown_age"])), "newick": t["newick"]} for t in prov["_topologies"]]
+    return point, roots, tops
+
+
+def _run(settings, r, point, roots, tops):
+    context = rp.GenusContext(MARKER["crown_age"], {})
+    return rp.replicate_genus(settings, r, "Genus", point["newick"], float(point["crown_age"]), point=point,
+                              stem=STEM, roots=roots, context=context, topologies=tops)
+
+
+@needs_iqtree
+def test_topologies_are_drawn_from_the_bootstrap_trees_in_place_of_roots():
+    ingroup, outgroup = _genus()
+    tree, prov = build_genus("Genus", ingroup, outgroup, STEM, MARKER, {})
+    point, roots, tops = _point_and_tables(prov, tree)
+    settings = rp.Settings.from_config({"n": 200, "seed": 3, "sources": {"genus_topologies": True,
+                                                                          "genus_roots": True}})
+    seen = set()
+    for r in settings.replicates():
+        row, draws = _run(settings, r, point, roots, tops)
+        assert [d["source"] for d in draws] == ["genus_topologies"]  # no root draw alongside
+        (draw,) = draws
+        assert draw["central"] == 0 and 1 <= draw["value"] <= len(tops)
+        boot = tops[draw["value"] - 1]
+        expected = rp.GenusContext(MARKER["crown_age"], {}).crown(point, STEM, 1.0, float(boot["distance"]),
+                                                                   roots[0]).age
+        assert row["crown_age"] == pytest.approx(expected)
+        assert rp._height(row["newick"]) == pytest.approx(expected, rel=1e-9)
+        seen.add(draw["value"])
+    assert len(seen) > len(tops) // 2
+    # without bootstrap trees, or with the source off, nothing changes
+    off = rp.Settings.from_config({"n": 3, "seed": 3, "sources": {"genus_topologies": False}})
+    assert _run(off, 1, point, roots, tops) == ({"replicate": 1, "genus": "Genus",
+                                                  "seed": rp.Draws(off, 1, "genus:Genus").seed,
+                                                  "crown_age": float(point["crown_age"]),
+                                                  "newick": point["newick"]}, [])
+    row, draws = _run(settings, 1, point, roots, [])
+    assert all(d["source"] != "genus_topologies" for d in draws)

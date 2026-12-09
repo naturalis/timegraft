@@ -16,15 +16,15 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 
 ## Summary
 
-75 numeric settings, 51 of which shape the default tree.
+79 numeric settings, 51 of which shape the default tree.
 
 | Origin | All | Shape the tree | Set before Iberia | Set after Iberia |
 | --- | --- | --- | --- | --- |
 | Literature | 6 | 4 | 3 | 3 |
 | Measured | 10 | 5 | 0 | 10 |
-| Convention | 48 | 39 | 21 | 27 |
-| Technical | 11 | 3 | 5 | 6 |
-| **All** | 75 | 51 | 29 | 46 |
+| Convention | 49 | 39 | 21 | 28 |
+| Technical | 14 | 3 | 5 | 9 |
+| **All** | 79 | 51 | 29 | 50 |
 
 ## Records and representatives
 
@@ -92,6 +92,10 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `rooting.n_outgroup` | 10 | measured | after | [#19](https://github.com/naturalis/timegraft/issues/19) | yes | Ten units over the nearest sister clades, with tolerant rooting, rooted all 300 simulated genera and all 184 Iberian genera that failed strict rooting; compared with other outgroup choices, not with other counts | [#149](https://github.com/naturalis/timegraft/issues/149) |
 | `rooting.outgroup_levels` | 3 | measured | after | [#19](https://github.com/naturalis/timegraft/issues/19) | yes | As n_outgroup | [#149](https://github.com/naturalis/timegraft/issues/149) |
+| `markers.coi.ml.bootstrap` | 1000 | technical | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: non-default option only | tree ml only; ultrafast bootstrap replicates, at IQ-TREE's minimum for UFBoot (Hoang et al. 2018) | [#150](https://github.com/naturalis/timegraft/issues/150) |
+| `markers.coi.ml.bootstrap_trees` | 100 | convention | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: non-default option only | tree ml only; bootstrap trees kept per genus for genus_topologies, one per replicate at the release size of 100 (Gate 1) |  |
+| `markers.coi.ml.threads` | 1 | technical | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: run time only | tree ml only; IQ-TREE threads per genus; genera run in parallel over shards, which suits the many small genera | [#150](https://github.com/naturalis/timegraft/issues/150) |
+| `markers.coi.ml.seed` | 1 | technical | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: non-default option only | tree ml only; combined with the genus name into IQ-TREE's seed, so a genus gets the same tree whatever shard or run it is in |  |
 | `markers.its.distance.k` | 8 | convention | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | ITS only; k-mer length of the alignment-free distance | [#113](https://github.com/naturalis/timegraft/issues/113) |
 | `markers.coi.dating.seq_length` | 658 | literature | before | [`2d90e18`](https://github.com/naturalis/timegraft/commit/2d90e18) | no: non-default option only | Length of the COI barcode region (Folmer); only for LSD2's variance model, and MPL is the default |  |
 | `markers.its.dating.seq_length` | 500 | convention | before | [`2d90e18`](https://github.com/naturalis/timegraft/commit/2d90e18) | no: non-default option only | ITS only; a typical ITS length, only for LSD2 |  |

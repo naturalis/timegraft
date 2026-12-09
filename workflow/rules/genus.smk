@@ -35,10 +35,12 @@ rule build_shard:
         f"{OUT}/subtrees/shard_{{i}}.tsv",
         set_aside=f"{OUT}/subtrees/set_aside_{{i}}.tsv",
         roots=f"{OUT}/subtrees/roots_{{i}}.tsv",
+        topologies=f"{OUT}/subtrees/topologies_{{i}}.tsv",
     params:
         src=SRC,
         marker_cfg=MARKER_CFG,
         rooting=ROOTING,
+    threads: (MARKER_CFG.get("ml") or {}).get("threads", 1) if MARKER_CFG.get("tree") == "ml" else 1
     log:
         f"{OUT}/logs/build_shard_{{i}}.log",
     conda:

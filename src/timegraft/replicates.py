@@ -209,11 +209,17 @@ register_source("genus_rate",
                 "per replicate: one factor on the substitution rate of every genus, log-uniform between "
                 "1 / replicates.rate_range and replicates.rate_range (#144)")
 
-GENUS_SOURCES = ("genus_crowns", "genus_roots", "genus_rate")
+register_source("genus_topologies",
+                "per genus with an ML tree and bootstrap trees (#149): one bootstrap tree, each equally likely, "
+                "rooted by the rule of the ML tree and dated at its own crown; in place of genus_roots for that "
+                "genus in that replicate")
+
+GENUS_SOURCES = ("genus_crowns", "genus_roots", "genus_rate", "genus_topologies")
 register_source("placement_stems",
                 "per unit placed on its genus's stem after grafting: where along the stem, uniformly from crown "
                 "to stem, in place of halfway (#146; see treeset.place_replicate)")
 ROOT_COLUMNS = ("genus", "root", "label", "distance", "crown_age", "newick", "rate", "timetree_crown")
+TOPOLOGY_COLUMNS = ("genus", "tree", "distance", "crown_age", "newick")  # subtrees/topologies_<i>.tsv (#149)
 # crown sources whose point age is a midpoint of two bounds (#42, #54, #79): drawn log-uniformly between them
 _MIDPOINTS = ("midpoint", "midpoint_barcode_max", "midpoint_timetree_demoted")
 
@@ -328,13 +334,17 @@ def exponential_mean(low: float, high: float) -> float:
 
 def replicate_genus(settings: Settings, replicate: int, genus: str, newick: str, crown_age: float,
                     point: dict | None = None, stem: float | None = None, factor: float = 1.0,
-                    roots: list[dict] = (), context: GenusContext | None = None) -> tuple[dict, list[dict]]:
+                    roots: list[dict] = (), context: GenusContext | None = None,
+                    topologies: list[dict] = ()) -> tuple[dict, list[dict]]:
     """One genus subtree in one replicate, from its point subtree, and the draws made for it (#142, #144).
 
     ``point`` is the genus's row of ``subtrees/shard_<i>.tsv``, ``stem`` its stem age in this replicate's
     backbone, ``factor`` the replicate's rate factor (:func:`rate_factor`), ``roots`` its rows of
     ``subtrees/roots_<i>.tsv`` and ``context`` the run's crown settings. Without them, or with the point stem,
-    rate and root and no genus source on, the replicate is the point subtree.
+    rate and root and no genus source on, the replicate is the point subtree. ``topologies`` are its rows of
+    ``subtrees/topologies_<i>.tsv``: bootstrap trees of an ML genus tree (#149). With ``genus_topologies`` on,
+    one of them is drawn and takes the place of the point tree; the root is then the one the rule gives that
+    tree, and ``genus_roots`` is not drawn for the genus in this replicate.
 
     The crown is recomputed as the point build does under this replicate's stem, rate and root, so it follows
     a backbone drawn by #143 even with no genus source on, then drawn (``genus_crowns``). The subtree is scaled
@@ -354,7 +364,14 @@ def replicate_genus(settings: Settings, replicate: int, genus: str, newick: str,
     candidates += [{"distance": float(r["distance"]), "crown_age": float(r["crown_age"]), "newick": r["newick"]}
                    for r in roots if str(r["root"]) != "0"]
     choice = 0
-    if len(candidates) > 1:
+    if topologies and settings.on("genus_topologies"):
+        # a bootstrap tree in place of the ML tree; numbered from 1, as no draw is the point tree
+        pick = draws.draw("genus_topologies", "tree", 0, lambda rng: 1 + rng.randrange(len(topologies)))
+        boot = topologies[pick - 1]
+        candidates.append({"distance": float(boot["distance"]), "crown_age": float(boot["crown_age"]),
+                           "newick": boot["newick"]})
+        choice = len(candidates) - 1
+    elif len(candidates) > 1:
         choice = draws.draw("genus_roots", "root", 0, lambda rng: rng.randrange(len(candidates)))
     same_stem = abs(stem - point_stem) <= 5e-5 * max(point_stem, 1.0)  # the shard rounds stems to 4 decimals
     if choice == 0 and same_stem and factor == 1.0 and not settings.on("genus_crowns"):

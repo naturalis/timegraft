@@ -1,0 +1,46 @@
+genera built both ways: 267
+  with an ML tree: 267; BioNJ fallback (fewer than 4 sequences): 0
+  base models chosen: TPM2 69, TIM2 47, GTR 41, HKY 35, TIM 27, K3Pu 23, TN 12, TIM3 5, TVM 5, TPM3 3
+  with rate variation among sites (+G or +R): 265 of 267
+
+1. Saturation: median root-to-tip distance by TimeTree crown age (genera with TimeTree below 0.9 of stem)
+| TimeTree crown age (Ma) | Genera | K2P, BioNJ | ML | ML / K2P | Implied rate, K2P | Implied rate, ML |
+| --- | --- | --- | --- | --- | --- | --- |
+| below 5 | 25 | 0.037 | 0.050 | 1.33 | 0.0113 | 0.0151 |
+| 5 to 10 | 26 | 0.061 | 0.078 | 1.51 | 0.0084 | 0.0108 |
+| 10 to 20 | 89 | 0.068 | 0.112 | 1.71 | 0.0048 | 0.0079 |
+| 20 to 40 | 73 | 0.088 | 0.180 | 2.06 | 0.0033 | 0.0068 |
+| 40 to 80 | 35 | 0.106 | 0.273 | 2.57 | 0.0017 | 0.0044 |
+| above 80 | 19 | 0.093 | 0.186 | 2.04 | 0.0007 | 0.0015 |
+  K2P, BioNJ: slope of log distance on log age 0.215 (1 = clock-like, 0 = no relation); Spearman 0.425; over 267 genera
+  ML: slope of log distance on log age 0.349 (1 = clock-like, 0 = no relation); Spearman 0.424; over 267 genera
+  ratio of oldest to youngest bin: see table; a twenty-fold range in age
+
+2. Distances and ages, ML over K2P/BioNJ (median, with 10th and 90th percentiles)
+  root-to-tip distance: 1.88 (1.16 to 3.31), n = 267
+  barcode age: 1.88 (1.16 to 3.31), n = 267
+  crown age: 1.00 (1.00 to 1.00), n = 267
+  within-genus PD: 0.90 (0.70 to 1.17), n = 267
+  crown source changed in 17 genera: midpoint -> rate_capped 2, midpoint_timetree_demoted -> timetree 9, timetree -> midpoint 4, timetree -> rate_capped 2
+  crown age moved by more than 1%: 27 genera
+
+3. Topology: normalised Robinson-Foulds between the BioNJ and ML genus trees
+  genera with at least 4 units: 218; median 0.26, mean 0.25; identical 52
+
+4. Bootstrap trees (100 kept per genus), genera with at least 4 units
+  normalised RF of a bootstrap tree to the ML tree: median over genera 0.16
+  crown age across bootstrap trees: cv median 0.000; ratio of the 97.5th to the 2.5th percentile median 1.00; genera whose crown is not TimeTree's: 16, cv median 0.045
+
+5. Run time of IQ-TREE (ModelFinder, 1,000 UFBoot), one thread
+  seconds = 0.053 * sequences ^ 1.76 over 267 genera (11 to 88 sequences)
+    20 sequences: 10 s predicted
+    50 sequences: 51 s predicted
+    100 sequences: 173 s predicted
+    200 sequences: 583 s predicted
+    500 sequences: 2920 s predicted
+    1000 sequences: 9870 s predicted
+  total: ML 1.69 h, BioNJ 1.3 s
+    1 to 20 sequences: 142 genera, median 6.2 s, max 27.8 s
+    21 to 40 sequences: 82 genera, median 16.2 s, max 82.0 s
+    41 to 80 sequences: 40 genera, median 57.1 s, max 262.6 s
+    81 to 200 sequences: 3 genera, median 171.7 s, max 189.7 s

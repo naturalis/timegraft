@@ -44,6 +44,7 @@ rule replicate_genus:
     input:
         shard=f"{OUT}/subtrees/shard_{{i}}.tsv",
         roots=f"{OUT}/subtrees/roots_{{i}}.tsv",
+        topologies=f"{OUT}/subtrees/topologies_{{i}}.tsv",  # bootstrap trees of ML genus trees (#149)
         # the stems of every replicate backbone: crowns are bounded by the replicate's own stem (#144)
         backbones=rules.replicate_backbone.output.trees,
         crown_ages=config["crown_ages"] if config.get("crown_ages") else [],

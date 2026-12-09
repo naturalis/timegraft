@@ -23,6 +23,9 @@ genera = {row["genus"] for row in point}
 roots = defaultdict(list)
 for row in read_tsv(snakemake.input.roots):
     roots[row["genus"]].append(row)
+topologies = defaultdict(list)
+for row in read_tsv(snakemake.input.topologies):
+    topologies[row["genus"]].append(row)
 known = read_crown_table(snakemake.input.crown_ages) if snakemake.input.crown_ages else {}
 context = GenusContext(dict(snakemake.params.crown_cfg), known)
 backbones = {int(Path(p).stem): p for p in snakemake.input.backbones}
@@ -36,7 +39,8 @@ with RowWriter(snakemake.output.genus, GENUS_COLUMNS) as genus_out, \
         for row in point:
             out, rows = replicate_genus(settings, r, row["genus"], row["newick"], float(row["crown_age"]),
                                         point=row, stem=stems.get(row["genus"]), factor=factor,
-                                        roots=roots.get(row["genus"], []), context=context)
+                                        roots=roots.get(row["genus"], []), context=context,
+                                        topologies=topologies.get(row["genus"], []))
             genus_out.write(out)
             for draw in rows:
                 draws_out.write(draw)

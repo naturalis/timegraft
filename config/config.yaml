@@ -170,6 +170,8 @@ replicates:
                            #   genus_crowns: each crown age between its bounds, or around TimeTree's crown
                            #   genus_roots: one of the other plausible roots of each genus, all equally likely
                            #   genus_rate: one factor on every genus's substitution rate per replicate
+                           #   genus_topologies: one bootstrap tree of each ML genus tree (tree: ml; #149),
+                           #     in place of genus_roots for that genus
                            #   placement_stems: where along its genus's stem a unit placed there branches off
   # The spreads below are calibrated on held-out TimeTree ages of the reference run (#145): predicted from the
   # drawn backbones plus each estimate's own noise, 94.2% of held-out ages fall in the central 95% (87.9%
@@ -211,6 +213,16 @@ markers:
     align: none              # none (input already aligned) or mafft
     distance:
       method: k2p
+    tree: bionj              # genus trees: bionj (on the distances above) or ml (IQ-TREE with ModelFinder and
+                             # ultrafast bootstrap on the alignment; needs aligned sequences; #149)
+    ml:                      # tree: ml only
+      model: MFP             # ModelFinder Plus (best model by BIC), or a model such as GTR+F+I+G4
+      mset:                  # restrict ModelFinder to these base models (IQ-TREE -mset), e.g. HKY,TN,GTR
+      bootstrap: 1000        # UFBoot replicates; 1000 is IQ-TREE's minimum; 0: none
+      bootstrap_trees: 100   # of which this many are kept, rooted and dated, for tree sets (genus_topologies)
+      threads: 1             # per genus; genera run in parallel over shards
+      seed: 1                # with the genus name, IQ-TREE's seed: a genus gets the same tree in every run
+      executable:            # default: the first of iqtree3, iqtree2, iqtree on PATH
     screening:               # set aside units that do not fit their genus before subtrees are built
       enabled: true
       margin: 0.02           # ... at least this much more similar to another genus than to any congener
