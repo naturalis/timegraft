@@ -42,6 +42,13 @@ PROVENANCE_COLUMNS = (
     "tree_method",
     "tree_model",
     "tree_seconds",
+    "route",
+    "route_reason",
+    "align",
+    "aln_gap_cells",
+    "aln_frame_breaking",
+    "max_ingroup_p",
+    "divergence_flag",
     "outgroup",
 )
 

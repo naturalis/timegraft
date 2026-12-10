@@ -1,0 +1,5 @@
+genera: 1039
+nt: length 1502 (683 to 1554); gap cells 0.442 (0.056 to 0.566); genera with frame-breaking ingroup units 215; ingroup units frame-breaking, mean share 0.124; max p 0.191 (0.076 to 0.266)
+nt_trim: length 658 (652 to 663); gap cells 0.021 (0.005 to 0.055); genera with frame-breaking ingroup units 181; ingroup units frame-breaking, mean share 0.120; max p 0.191 (0.076 to 0.265)
+codon: length 657 (651 to 666); gap cells 0.021 (0.005 to 0.060); genera with frame-breaking ingroup units 0; ingroup units frame-breaking, mean share 0.000; max p 0.193 (0.077 to 0.274)
+genera with an ingroup unit with a stop in its best frame: 0; units: 0 of 23435

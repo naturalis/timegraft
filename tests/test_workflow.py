@@ -115,7 +115,8 @@ def test_toy_workflow_with_ml_genus_trees_and_their_bootstrap_trees(tmp_path):
     )
     status = {r["genus"]: r for r in read_tsv(outdir / "provenance.tsv")}
     for genus in ("Alpha", "Beta", "Gamma"):
-        assert status[genus]["tree_method"] == "ml" and status[genus]["tree_model"].startswith("HKY")
+        assert status[genus]["tree_method"] == "ml topology, k2p lengths"
+        assert status[genus]["tree_model"].startswith("HKY")
     tree = dendropy.Tree.get(path=str(outdir / "timegraft.tre"), schema="newick", preserve_underscores=True,
                              rooting="force-rooted")
     assert is_ultrametric(tree, tolerance=1e-6)

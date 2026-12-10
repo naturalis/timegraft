@@ -60,7 +60,7 @@ def test_the_seed_of_a_genus_does_not_depend_on_where_it_runs():
 
 
 def test_an_unknown_tree_method_is_refused():
-    with pytest.raises(ValueError, match="bionj or ml"):
+    with pytest.raises(ValueError, match="bionj, ml or auto"):
         genus_tree("G", [("a", "ACGT")] * 4, {**MARKER, "tree": "nj"})
 
 
@@ -75,7 +75,8 @@ def test_too_few_sequences_fall_back_to_bionj():
 def test_ml_genus_tree_is_rooted_dated_and_recorded():
     ingroup, outgroup = _genus()
     tree, prov = build_genus("Genus", ingroup, outgroup, STEM, MARKER, {})
-    assert prov["tree_method"] == "ml" and prov["tree_model"].startswith("HKY") and float(prov["tree_seconds"]) > 0
+    assert prov["tree_method"] == "ml topology, k2p lengths" and prov["tree_model"].startswith("HKY")
+    assert float(prov["tree_seconds"]) > 0
     assert sorted(t.label for t in tree.taxon_namespace if t.label.startswith("G")) == [f"G{i}" for i in range(6)]
     assert is_ultrametric(tree)
     assert prov["rooting"] == "outgroup"
@@ -163,3 +164,27 @@ def test_topologies_are_drawn_from_the_bootstrap_trees_in_place_of_roots():
                                                   "newick": point["newick"]}, [])
     row, draws = _run(settings, 1, point, roots, [])
     assert all(d["source"] != "genus_topologies" for d in draws)
+
+
+@needs_iqtree
+def test_ml_lengths_are_kept_or_refitted_to_k2p():
+    """ml.lengths: k2p fits the ML topology's lengths to K2P distances (#148); ml keeps IQ-TREE's (#149)."""
+    import numpy as np
+    from timegraft import distances
+    ingroup, outgroup = _genus()
+    items = ingroup + outgroup
+    labels = [n for n, _ in items]
+    k2p = distances.matrix([s for _, s in items], method="k2p")
+    trees = {}
+    for lengths in ("k2p", "ml"):
+        marker = {**MARKER, "ml": {**MARKER["ml"], "lengths": lengths}}
+        _, _, tree, built = genus_tree("Genus", items, marker)
+        pdm = tree.phylogenetic_distance_matrix()
+        tx = {t.label: t for t in tree.taxon_namespace}
+        trees[lengths] = np.array([[pdm(tx[a], tx[b]) if a != b else 0.0 for b in labels] for a in labels])
+        assert built["method"] == ("ml topology, k2p lengths" if lengths == "k2p" else "ml")
+    iu = np.triu_indices(len(labels), 1)
+    err = {k: float(np.abs(v[iu] - k2p[iu]).mean()) for k, v in trees.items()}
+    assert err["k2p"] < err["ml"]  # the refitted lengths are closer to K2P
+    with pytest.raises(ValueError, match="lengths"):
+        mltree.settings({"ml": {"lengths": "ols"}})

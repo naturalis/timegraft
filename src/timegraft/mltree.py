@@ -30,6 +30,7 @@ DEFAULTS = {
     "bootstrap_trees": 100,   # how many of them are kept, rooted and dated, for tree sets
     "threads": 1,             # per genus; genera run in parallel across shards
     "seed": 1,                # combined with the genus name, so a genus gets the same tree in every run
+    "lengths": "k2p",         # k2p: lengths refitted to K2P distances on the ML topology (#148); ml: IQ-TREE's
 }
 
 
@@ -52,6 +53,8 @@ def settings(marker_cfg: dict) -> dict:
     if cfg["bootstrap_trees"] > cfg["bootstrap"]:
         raise ValueError(f"ml.bootstrap_trees ({cfg['bootstrap_trees']}) cannot exceed ml.bootstrap "
                          f"({cfg['bootstrap']})")
+    if cfg["lengths"] not in ("k2p", "ml"):
+        raise ValueError(f"ml.lengths must be k2p or ml, not {cfg['lengths']!r}")
     if cfg["threads"] < 1:
         raise ValueError("ml.threads must be at least 1")
     return cfg
