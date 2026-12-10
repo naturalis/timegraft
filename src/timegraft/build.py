@@ -7,12 +7,13 @@ import shutil
 import statistics
 import subprocess
 import tempfile
+import time
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 import dendropy
 
-from . import distances
+from . import distances, mltree
 from .bionj import bionj
 from .dating import chronos_ultrametric, crown_age, lsd2_ultrametric, mean_root_to_tip, mpl_ultrametric
 from .rooting import _root_split, copy_tree, root_genus, root_uncertainty
@@ -90,13 +91,7 @@ def build_genus(
     rooting = rooting or {}
     if len(ingroup) < 2:
         raise ValueError("build_genus needs at least two units")
-    method = marker_cfg["distance"]["method"]
-    options = {k: v for k, v in marker_cfg["distance"].items() if k != "method"}
-    items = prepare_sequences(ingroup + outgroup, method, marker_cfg.get("align", "none"))
-    labels = [name for name, _ in items]
-    dist = distances.matrix([seq for _, seq in items], method=method, **options)
-
-    unrooted = bionj(labels, dist)
+    items, labels, unrooted, built = genus_tree(genus, ingroup + outgroup, marker_cfg)
     in_names, out_names = [n for n, _ in ingroup], [n for n, _ in outgroup]
     uncertainty = rooting.get("uncertainty", True)
     before = copy_tree(unrooted) if uncertainty else None  # root_genus changes the tree it is given
@@ -112,7 +107,8 @@ def build_genus(
             tree, provenance = build_genus(genus, kept, outgroup, stem_age, marker_cfg, known_crowns,
                                            timetree_crowns, {**rooting, "misplaced_action": "keep"}, rate,
                                            crown_basis, unit_species)
-            provenance.update(misplaced_set_aside=";".join(rooted["misplaced"]), misplaced_action="set_aside")
+            provenance.update(misplaced_set_aside=";".join(rooted["misplaced"]), misplaced_action="set_aside",
+                              tree_seconds=_seconds(built, provenance))
             return tree, provenance
         misplaced_action = "kept: fewer than two units would be left"
 
@@ -135,7 +131,7 @@ def build_genus(
             tree, provenance = build_genus(genus, kept, outgroup, stem_age, flagged, known_crowns, timetree_crowns,
                                            rooting, rate, crown_basis, unit_species)
             provenance.update(rate_outliers=";".join(outliers["units"]), rate_outlier_z=outliers["max_z"],
-                              rate_outlier_action="set_aside")
+                              rate_outlier_action="set_aside", tree_seconds=_seconds(built, provenance))
             return tree, provenance
         outliers["action"] = "kept: fewer than two units would be left"
 
@@ -223,13 +219,78 @@ def build_genus(
         "misplaced_action": misplaced_action if rooted["misplaced"] and misplaced_action != "keep" else "",
         **spread,
         "dating": dating.get("method", "mpl"),
+        "tree_method": built["method"],
+        "tree_model": built["model"],
+        "tree_seconds": f"{built['seconds']:.2f}",
         "outgroup": ";".join(n for n, _ in outgroup),
         "status": "subtree",
         # not provenance columns: what tree sets need to recompute the crown at full precision (#144)
         "_crown_inputs": {"distance": root_to_tip, "crown_age": crown.age, "timetree": crown.timetree,
                           "rate": genus_rate if by_rate_method and genus_rate else None},
     }
+    if built["bootstrap"]:
+        provenance["_topologies"] = _topologies(built["bootstrap"], in_names, out_names, rooting, choose_crown,
+                                                date)
     return tree, provenance
+
+
+def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict):
+    """The unrooted tree of a genus and its outgroup units, built as the marker's ``tree`` says (#149).
+
+    ``bionj`` (the default): BioNJ on the marker's distances. ``ml``: IQ-TREE on the alignment, with
+    ModelFinder and ultrafast bootstrap (:mod:`timegraft.mltree`); with fewer than four sequences, where there
+    is no tree to search for, BioNJ. Returns the prepared sequences, their names, the tree and what was built:
+    ``method``, ``model``, ``seconds`` and the ``bootstrap`` trees.
+    """
+    choice = marker_cfg.get("tree", "bionj")
+    if choice not in ("bionj", "ml"):
+        raise ValueError(f"the marker's tree must be bionj or ml, not {choice!r}")
+    if choice == "ml":
+        cfg = mltree.settings(marker_cfg)
+        if marker_cfg.get("align", "none") not in ("mafft", "none"):
+            raise ValueError(f"unknown align option {marker_cfg.get('align')!r}")
+        prepared = align_mafft(items) if marker_cfg.get("align", "none") == "mafft" else items
+        labels = [name for name, _ in prepared]
+        if len(prepared) >= mltree.MIN_SEQUENCES:
+            result = mltree.ml_tree(genus, prepared, cfg)
+            return prepared, labels, result.tree, {"method": "ml", "model": result.model,
+                                                   "seconds": result.seconds, "bootstrap": result.bootstrap}
+    method = marker_cfg["distance"]["method"]
+    options = {k: v for k, v in marker_cfg["distance"].items() if k != "method"}
+    if choice == "bionj":  # with ml and too few sequences, they are aligned already
+        prepared = prepare_sequences(items, method, marker_cfg.get("align", "none"))
+        labels = [name for name, _ in prepared]
+    start = time.perf_counter()  # the tree only, as for IQ-TREE: alignment is the same for both
+    dist = distances.matrix([seq for _, seq in prepared], method=method, **options)
+    unrooted = bionj(labels, dist)
+    how = "bionj" if choice == "bionj" else f"bionj: fewer than {mltree.MIN_SEQUENCES} sequences"
+    return prepared, labels, unrooted, {"method": how, "model": method, "seconds": time.perf_counter() - start,
+                                        "bootstrap": []}
+
+
+def _seconds(built: dict, provenance: dict) -> str:
+    """Tree-building time of a rebuilt genus: the first build and the rebuild together (#150)."""
+    return f"{built['seconds'] + float(provenance.get('tree_seconds') or 0):.2f}"
+
+
+def _topologies(trees, ingroup, outgroup, rooting, choose_crown, date) -> list[dict]:
+    """The bootstrap trees of a genus, each rooted by the rule of the ML tree and dated at its own crown (#149).
+
+    Each holds, as an alternative root does (``_root_trees``), its mean root-to-tip distance before dating, its
+    crown age and its newick, for tree sets to draw topologies from (``genus_topologies``). Trees whose crown
+    comes out at or below zero cannot be dated and are left out. Not a provenance column.
+    """
+    out = []
+    for i, boot in enumerate(trees, start=1):
+        rooted, _, _ = root_genus(boot, ingroup, outgroup, rule=rooting.get("rule", "tolerant"),
+                                  fallback=rooting.get("fallback", "mad"))
+        crown = choose_crown(rooted)
+        if crown.age <= 0:
+            continue
+        distance = mean_root_to_tip(rooted)
+        out.append({"tree": i, "distance": distance, "crown_age": crown.age,
+                    "newick": tree_to_newick(date(rooted, crown.age))})
+    return out
 
 
 def rate_outliers(tree: dendropy.Tree, threshold: float = 3.5, min_units: int = 4,

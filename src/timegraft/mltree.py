@@ -1,0 +1,134 @@
+"""Maximum-likelihood genus trees with IQ-TREE (#149).
+
+One genus alignment (its units and outgroup units) goes to IQ-TREE with ModelFinder and ultrafast
+bootstrap (UFBoot). The ML tree takes the place of the BioNJ tree: it is rooted and dated as the BioNJ tree
+is. The bootstrap trees, with branch lengths, are kept for tree sets (``genus_topologies``).
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import tempfile
+import time
+import zlib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import dendropy
+
+from .seqio import write_fasta
+
+EXECUTABLES = ("iqtree3", "iqtree2", "iqtree")
+# UFBoot needs at least four sequences; with fewer there is a single unrooted tree and nothing to bootstrap
+MIN_SEQUENCES = 4
+DEFAULTS = {
+    "executable": None,       # None: the first of EXECUTABLES on PATH
+    "model": "MFP",           # ModelFinder Plus: the best-fit model by BIC, with rate heterogeneity
+    "mset": None,             # restrict ModelFinder to these base models (IQ-TREE -mset), e.g. "HKY,GTR"
+    "bootstrap": 1000,        # UFBoot replicates (IQ-TREE requires at least 1000)
+    "bootstrap_trees": 100,   # how many of them are kept, rooted and dated, for tree sets
+    "threads": 1,             # per genus; genera run in parallel across shards
+    "seed": 1,                # combined with the genus name, so a genus gets the same tree in every run
+}
+
+
+@dataclass
+class MLResult:
+    tree: dendropy.Tree                  # unrooted ML tree, labels as given
+    model: str                           # the model ModelFinder chose (or the one given)
+    seconds: float                       # wall time of IQ-TREE
+    bootstrap: list[dendropy.Tree] = field(default_factory=list)  # with branch lengths, labels as given
+
+
+def settings(marker_cfg: dict) -> dict:
+    """The ``ml`` block of a marker, with defaults filled in and checked."""
+    cfg = {**DEFAULTS, **(marker_cfg.get("ml") or {})}
+    for key in ("bootstrap", "bootstrap_trees", "threads", "seed"):
+        if isinstance(cfg[key], bool) or not isinstance(cfg[key], int) or cfg[key] < 0:
+            raise ValueError(f"ml.{key} must be a whole number of at least 0, not {cfg[key]!r}")
+    if cfg["bootstrap"] and cfg["bootstrap"] < 1000:
+        raise ValueError(f"ml.bootstrap must be 0 (none) or at least 1000 (an IQ-TREE limit), not {cfg['bootstrap']}")
+    if cfg["bootstrap_trees"] > cfg["bootstrap"]:
+        raise ValueError(f"ml.bootstrap_trees ({cfg['bootstrap_trees']}) cannot exceed ml.bootstrap "
+                         f"({cfg['bootstrap']})")
+    if cfg["threads"] < 1:
+        raise ValueError("ml.threads must be at least 1")
+    return cfg
+
+
+def executable(name: str | None = None) -> str:
+    """The IQ-TREE program to run: ``name`` if given, else the first of :data:`EXECUTABLES` on PATH."""
+    for candidate in ([name] if name else EXECUTABLES):
+        found = shutil.which(candidate)
+        if found:
+            return found
+    raise RuntimeError(f"IQ-TREE not found on PATH (looked for {name or ', '.join(EXECUTABLES)}); install it "
+                       "(bioconda iqtree) or set the marker's tree: bionj")
+
+
+def genus_seed(genus: str, seed: int) -> int:
+    """A seed for one genus that does not depend on which shard or run it is in."""
+    return (zlib.crc32(genus.encode()) + 1_000_003 * int(seed)) % 2_147_483_647 or 1
+
+
+def ml_tree(genus: str, items: list[tuple[str, str]], cfg: dict) -> MLResult:
+    """The ML tree of aligned ``items`` (name, sequence) and its bootstrap trees.
+
+    ``cfg`` is the output of :func:`settings`. Names are replaced by neutral ones for IQ-TREE, which rewrites
+    characters it does not accept, and restored afterwards. Identical sequences are kept (``--keep-ident``),
+    so every tree has every unit.
+    """
+    if len(items) < MIN_SEQUENCES:
+        raise ValueError(f"{genus}: an ML tree needs at least {MIN_SEQUENCES} sequences, not {len(items)}")
+    lengths = {len(seq) for _, seq in items}
+    if len(lengths) > 1:
+        raise ValueError(f"{genus}: tree: ml needs aligned sequences; set the marker's align: mafft")
+    program = executable(cfg.get("executable"))
+    names = {f"s{i}": name for i, (name, _) in enumerate(items)}
+    with tempfile.TemporaryDirectory() as tmp:
+        aln = Path(tmp) / "aln.fasta"
+        write_fasta(aln, [(f"s{i}", seq) for i, (_, seq) in enumerate(items)])
+        prefix = Path(tmp) / "ml"
+        command = [program, "-s", str(aln), "-m", str(cfg["model"]), "--prefix", str(prefix),
+                   "-T", str(cfg["threads"]), "--seed", str(genus_seed(genus, cfg["seed"])),
+                   "--keep-ident", "--quiet", "-redo"]
+        if cfg.get("mset"):
+            command += ["-mset", str(cfg["mset"])]
+        if cfg["bootstrap"]:
+            command += ["-B", str(cfg["bootstrap"]), "--wbtl"]
+        start = time.perf_counter()
+        result = subprocess.run(command, capture_output=True, text=True)
+        seconds = time.perf_counter() - start
+        if result.returncode != 0:
+            log = Path(f"{prefix}.log")
+            tail = log.read_text()[-2000:] if log.exists() else result.stderr[-2000:]
+            raise RuntimeError(f"{genus}: IQ-TREE failed ({result.returncode}):\n{tail}")
+        tree = _read(Path(f"{prefix}.treefile").read_text(), names)
+        model = _model(Path(f"{prefix}.iqtree"), cfg["model"])
+        bootstrap = []
+        if cfg["bootstrap"] and cfg["bootstrap_trees"]:
+            lines = [line for line in Path(f"{prefix}.ufboot").read_text().splitlines() if line.strip()]
+            bootstrap = [_read(line, names) for line in lines[: cfg["bootstrap_trees"]]]
+    return MLResult(tree=tree, model=model, seconds=seconds, bootstrap=bootstrap)
+
+
+def _read(newick: str, names: dict[str, str]) -> dendropy.Tree:
+    tree = dendropy.Tree.get(data=newick, schema="newick", preserve_underscores=True, rooting="force-unrooted")
+    for leaf in tree.leaf_node_iter():
+        leaf.taxon.label = names[leaf.taxon.label]
+    for node in tree.preorder_node_iter():
+        if node.edge.length is None and node is not tree.seed_node:
+            node.edge.length = 0.0
+        if not node.is_leaf():
+            node.label = None  # UFBoot support values; not used by rooting or dating
+    return tree
+
+
+def _model(report: Path, given: str) -> str:
+    """The model IQ-TREE used, from its report (``Best-fit model according to BIC`` or ``Model of substitution``)."""
+    if report.exists():
+        for line in report.read_text().splitlines():
+            if line.startswith("Best-fit model according to BIC:") or line.startswith("Model of substitution:"):
+                return line.split(":", 1)[1].strip()
+    return str(given)

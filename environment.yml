@@ -27,6 +27,7 @@ dependencies:
   - snakemake-minimal >=8
   - pytest >=7
   - mafft
+  - iqtree >=2.0          # tree: ml (#149)
   - vsearch
   - curl                  # download_otol, download_otol_annotations
   - tar

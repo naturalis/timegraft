@@ -388,6 +388,40 @@ constants:
     effect: tree
     basis: As n_outgroup
     next: "#149"
+  markers.coi.ml.bootstrap:
+    value: 1000
+    stage: Genus trees
+    origin: technical
+    iberia: after
+    since: "#149"
+    effect: optional
+    basis: tree ml only; ultrafast bootstrap replicates, at IQ-TREE's minimum for UFBoot (Hoang et al. 2018)
+    next: "#150"
+  markers.coi.ml.bootstrap_trees:
+    value: 100
+    stage: Genus trees
+    origin: convention
+    iberia: after
+    since: "#149"
+    effect: optional
+    basis: tree ml only; bootstrap trees kept per genus for genus_topologies, one per replicate at the release size of 100 (Gate 1)
+  markers.coi.ml.threads:
+    value: 1
+    stage: Genus trees
+    origin: technical
+    iberia: after
+    since: "#149"
+    effect: compute
+    basis: tree ml only; IQ-TREE threads per genus; genera run in parallel over shards, which suits the many small genera
+    next: "#150"
+  markers.coi.ml.seed:
+    value: 1
+    stage: Genus trees
+    origin: technical
+    iberia: after
+    since: "#149"
+    effect: optional
+    basis: tree ml only; combined with the genus name into IQ-TREE's seed, so a genus gets the same tree whatever shard or run it is in
   markers.its.distance.k:
     value: 8
     stage: Genus trees

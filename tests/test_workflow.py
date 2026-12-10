@@ -94,3 +94,34 @@ def test_toy_workflow(tmp_path):
     assert (rejected["BAD_standard_stop"]["genetic_code"], rejected["BAD_standard_stop"]["genetic_code_source"]) == ("1", "column")
     assert (rejected["BAD_stop"]["genetic_code"], rejected["BAD_stop"]["genetic_code_source"]) == ("5", "default")
     assert {r["genetic_code"] for r in read_tsv(outdir / "units" / "filtered.tsv")} == {"5"}
+
+
+@pytest.mark.skipif(shutil.which("snakemake") is None or shutil.which("vsearch") is None
+                    or not any(shutil.which(e) for e in ("iqtree3", "iqtree2", "iqtree")),
+                    reason="snakemake, vsearch or IQ-TREE not installed")
+def test_toy_workflow_with_ml_genus_trees_and_their_bootstrap_trees(tmp_path):
+    """tree: ml end to end, with genus topologies drawn in a small tree set (#149)."""
+    outdir = tmp_path / "out"
+    extra = tmp_path / "ml.yaml"
+    extra.write_text(
+        "markers:\n  coi:\n    tree: ml\n    ml:\n      model: HKY+G4\n      bootstrap_trees: 5\n      threads: 8\n"
+        "replicates:\n  n: 3\n  sources:\n    genus_topologies: true\n"
+    )
+    subprocess.run(
+        ["snakemake", "--cores", "2", "--quiet", "rules", "--snakefile", str(REPO / "workflow" / "Snakefile"),
+         "--directory", str(REPO), "--configfile", str(REPO / "config" / "config.yaml"), str(extra),
+         "--config", f"outdir={outdir}"],
+        check=True,
+    )
+    status = {r["genus"]: r for r in read_tsv(outdir / "provenance.tsv")}
+    for genus in ("Alpha", "Beta", "Gamma"):
+        assert status[genus]["tree_method"] == "ml" and status[genus]["tree_model"].startswith("HKY")
+    tree = dendropy.Tree.get(path=str(outdir / "timegraft.tre"), schema="newick", preserve_underscores=True,
+                             rooting="force-rooted")
+    assert is_ultrametric(tree, tolerance=1e-6)
+    tops = [r for i in range(len(list((outdir / "subtrees").glob("topologies_*.tsv"))))
+            for r in read_tsv(outdir / "subtrees" / f"topologies_{i}.tsv")]
+    assert {r["genus"] for r in tops} >= {"Beta", "Gamma"} and all(1 <= int(r["tree"]) <= 5 for r in tops)
+    draws = [r for i in range(len(list((outdir / "replicates" / "draws").glob("shard_*.tsv"))))
+             for r in read_tsv(outdir / "replicates" / "draws" / f"shard_{i}.tsv")]
+    assert any(r["source"] == "genus_topologies" for r in draws)

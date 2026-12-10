@@ -39,6 +39,9 @@ PROVENANCE_COLUMNS = (
     "crown_age_max",
     "pd_rel_range",
     "dating",
+    "tree_method",
+    "tree_model",
+    "tree_seconds",
     "outgroup",
 )
 
