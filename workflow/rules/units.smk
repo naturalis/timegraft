@@ -1,22 +1,65 @@
 """From raw records to one representative per reference unit."""
 
 
-rule bcdm_records:
+if not UNITE.get("path"):
+
+    rule bcdm_records:
+        input:
+            BCDM.get("path") or [],
+        output:
+            f"{OUT}/units/records.tsv",
+        params:
+            src=SRC,
+            marker=BCDM.get("marker", "COI-5P"),
+            taxa=BCDM.get("taxa", {}),
+            countries=BCDM.get("countries", []),
+        log:
+            f"{OUT}/logs/bcdm_records.log",
+        conda:
+            "../envs/timegraft.yaml"
+        script:
+            "../scripts/bcdm_records.py"
+
+
+if UNITE.get("path"):
+
+    rule unite_records:
+        input:
+            UNITE["path"],
+        output:
+            records=f"{OUT}/units/records.tsv",
+            source=f"{OUT}/units/source.tsv",
+        params:
+            src=SRC,
+            taxa=UNITE.get("taxa") or {},
+            max_per_unit=UNITE.get("max_per_unit"),
+            release=UNITE.get("release") or "",
+        log:
+            f"{OUT}/logs/unite_records.log",
+        conda:
+            "../envs/timegraft.yaml"
+        script:
+            "../scripts/unite_records.py"
+
+
+rule its_preprocess:
     input:
-        BCDM.get("path") or [],
+        SOURCE_RECORDS,
     output:
-        f"{OUT}/units/records.tsv",
+        kept=f"{OUT}/units/preprocessed.tsv",
+        rejected=f"{OUT}/units/rejected_preprocessing.tsv",
+        five_eight_s=f"{OUT}/units/5_8S.fasta",
     params:
         src=SRC,
-        marker=BCDM.get("marker", "COI-5P"),
-        taxa=BCDM.get("taxa", {}),
-        countries=BCDM.get("countries", []),
+        extraction=MARKER_CFG.get("extraction") or {},
+        chimera=MARKER_CFG.get("chimera") or {},
+    threads: 2
     log:
-        f"{OUT}/logs/bcdm_records.log",
+        f"{OUT}/logs/its_preprocess.log",
     conda:
         "../envs/timegraft.yaml"
     script:
-        "../scripts/bcdm_records.py"
+        "../scripts/its_preprocess.py"
 
 
 rule filter_records:
@@ -28,6 +71,8 @@ rule filter_records:
     params:
         src=SRC,
         marker=config["marker"],
+        # records rejected by ITS preprocessing, listed in rejected.tsv with the others
+        prior_rejected=f"{OUT}/units/rejected_preprocessing.tsv" if (ITS_EXTRACT or ITS_CHIMERA) else "",
         options=config["markers"][config["marker"]]["filter"],
     log:
         f"{OUT}/logs/filter_records.log",
