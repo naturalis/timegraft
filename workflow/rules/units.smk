@@ -42,9 +42,16 @@ if UNITE.get("path"):
             "../scripts/unite_records.py"
 
 
+CHIMERA_CFG = MARKER_CFG.get("chimera") or {}
+# the reference set of a reference chimera check is an input, so that a changed file is noticed
+CHIMERA_REFERENCE = (CHIMERA_CFG.get("reference") or []) if (
+    CHIMERA_CFG.get("enabled") and CHIMERA_CFG.get("method") == "reference") else []
+
+
 rule its_preprocess:
     input:
-        SOURCE_RECORDS,
+        records=SOURCE_RECORDS,
+        reference=CHIMERA_REFERENCE,
     output:
         kept=f"{OUT}/units/preprocessed.tsv",
         rejected=f"{OUT}/units/rejected_preprocessing.tsv",
@@ -64,15 +71,15 @@ rule its_preprocess:
 
 rule filter_records:
     input:
-        RECORDS,
+        records=RECORDS,
+        # records rejected by ITS preprocessing, listed in rejected.tsv with the others
+        prior_rejected=f"{OUT}/units/rejected_preprocessing.tsv" if (ITS_EXTRACT or ITS_CHIMERA) else [],
     output:
         kept=f"{OUT}/units/filtered.tsv",
         rejected=f"{OUT}/units/rejected.tsv",
     params:
         src=SRC,
         marker=config["marker"],
-        # records rejected by ITS preprocessing, listed in rejected.tsv with the others
-        prior_rejected=f"{OUT}/units/rejected_preprocessing.tsv" if (ITS_EXTRACT or ITS_CHIMERA) else "",
         options=config["markers"][config["marker"]]["filter"],
     log:
         f"{OUT}/logs/filter_records.log",

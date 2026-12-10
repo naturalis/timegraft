@@ -14,6 +14,7 @@ reference data set).
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import tempfile
@@ -56,6 +57,8 @@ def extract(records: list[dict], region: str = "ITS2", taxa: str = "F", cpu: int
     if region not in REGIONS:
         raise ValueError(f"extraction region must be one of {sorted(REGIONS)}, not {region!r}")
     program = shutil.which(executable)
+    if program is not None:
+        program = os.path.abspath(program)  # ITSx runs in a temporary folder, where a relative path breaks
     if program is None:
         raise RuntimeError(f"{executable} not found on PATH; install ITSx (bioconda itsx) or set "
                            "markers.its.extraction.enabled: false")
@@ -102,6 +105,7 @@ def chimeras(records: list[dict], method: str = "denovo", reference: str | None 
     program = shutil.which(executable)
     if program is None:
         raise RuntimeError(f"{executable} not found on PATH")
+    program = os.path.abspath(program)
     if not records:
         return [], []
     groups: dict[str, list[int]] = defaultdict(list)

@@ -153,3 +153,14 @@ def test_toy_its_workflow_from_a_unite_release(tmp_path):
     assert is_ultrametric(tree, tolerance=1e-6) and len(tree.leaf_nodes()) == 16
     alpha = {r["sample"]: r for r in read_tsv(outdir / "diversity" / "alpha.tsv")}
     assert set(alpha) == {"soil_1", "soil_2"} and float(alpha["soil_2"]["faith_pd"]) > 0
+    # the table of records rejected by preprocessing is an input of the filter: when the filter runs again
+    # without it, it is made again rather than missed
+    (outdir / "units" / "rejected_preprocessing.tsv").unlink()
+    subprocess.run(
+        ["snakemake", "--cores", "2", "--quiet", "rules", "--snakefile", str(REPO / "workflow" / "Snakefile"),
+         "--directory", str(REPO), "--configfile", str(REPO / "config" / "config.yaml"),
+         str(REPO / "tests" / "data" / "toy_its" / "config.yaml"), "--config", f"outdir={outdir}",
+         "--forcerun", "filter_records"],
+        check=True,
+    )
+    assert (outdir / "units" / "rejected_preprocessing.tsv").exists()

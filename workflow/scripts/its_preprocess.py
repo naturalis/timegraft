@@ -15,7 +15,7 @@ from timegraft.seqio import read_records, write_fasta, write_tsv
 
 extraction = dict(snakemake.params.extraction)
 chimera = dict(snakemake.params.chimera)
-records = read_records(snakemake.input[0])
+records = read_records(snakemake.input.records)
 columns = list(records[0].keys()) if records else ["record_id", "unit_id", "genus", "sequence"]
 rejected, five_eight = [], []
 kept = records
@@ -27,7 +27,7 @@ if extraction.get("enabled"):
                  extraction.get("region", "ITS2"), len(kept), len(records), len(out), len(five_eight))
 if chimera.get("enabled"):
     before = len(kept)
-    kept, out = chimeras(kept, method=chimera.get("method", "denovo"), reference=chimera.get("reference"),
+    kept, out = chimeras(kept, method=chimera.get("method", "denovo"), reference=str(snakemake.input.reference) if snakemake.input.reference else None,
                          threads=snakemake.threads)
     rejected += out
     logging.info("chimera check (%s): %d of %d records flagged", chimera.get("method", "denovo"), len(out), before)

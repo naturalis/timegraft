@@ -134,3 +134,12 @@ def test_itsx_failure_is_not_taken_for_records_without_its(monkeypatch, tmp_path
     fake.chmod(0o755)
     with pytest.raises(RuntimeError, match="ITSx failed"):
         its.extract(_toy_records()[:2], executable=str(fake))
+
+
+@pytest.mark.skipif(shutil.which("ITSx") is None, reason="ITSx not installed")
+def test_itsx_given_by_a_relative_path_still_runs(monkeypatch, tmp_path):
+    (tmp_path / "tools").mkdir()
+    shutil.copy(shutil.which("ITSx"), tmp_path / "tools" / "ITSx")
+    monkeypatch.chdir(tmp_path)
+    kept, rejected, _ = its.extract(_toy_records()[:2], executable="tools/ITSx")
+    assert len(kept) == 2 and rejected == []
