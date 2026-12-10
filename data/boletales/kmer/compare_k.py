@@ -31,6 +31,7 @@ from dendropy.calculate import treecompare
 from timegraft import distances
 from timegraft.bionj import bionj
 from timegraft.build import align_mafft
+from timegraft.validation import spearman  # ties (pairs at the cap) get average ranks
 
 KS = tuple(int(k) for k in sys.argv[3].split(",")) if len(sys.argv) > 3 else (6, 7, 8, 10, 12, 14)
 CAP = distances.DEFAULT_MAX_DISTANCE
@@ -54,13 +55,6 @@ def tree(labels, dist, ns):
 def rf(a, b):
     n = len(a.leaf_nodes())
     return treecompare.symmetric_difference(a, b) / (2 * n - 6) if n > 3 else 0.0
-
-
-def spearman(x, y):
-    rx, ry = np.argsort(np.argsort(x)), np.argsort(np.argsort(y))
-    if rx.std() == 0 or ry.std() == 0:
-        return float("nan")
-    return float(np.corrcoef(rx, ry)[0, 1])
 
 
 def stratum_div(d):
