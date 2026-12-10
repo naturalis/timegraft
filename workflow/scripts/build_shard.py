@@ -36,6 +36,9 @@ for row in read_tsv(snakemake.input.shard):
 
 marker_cfg = dict(snakemake.params.marker_cfg)
 crown_cfg = marker_cfg["crown_age"]
+if marker_cfg.get("tree") == "ml":
+    # IQ-TREE gets the threads Snakemake allocated, which --cores can make fewer than ml.threads
+    marker_cfg["ml"] = {**(marker_cfg.get("ml") or {}), "threads": int(snakemake.threads)}
 if "timetree_max_ratio" in crown_cfg:
     logging.warning("crown_age.timetree_max_ratio is no longer used: TimeTree crown ages are now an upper "
                     "bound on the age from the barcodes (crown_age.timetree_bound), not accepted or rejected")

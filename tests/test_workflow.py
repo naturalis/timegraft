@@ -104,7 +104,7 @@ def test_toy_workflow_with_ml_genus_trees_and_their_bootstrap_trees(tmp_path):
     outdir = tmp_path / "out"
     extra = tmp_path / "ml.yaml"
     extra.write_text(
-        "markers:\n  coi:\n    tree: ml\n    ml:\n      model: HKY+G4\n      bootstrap_trees: 5\n"
+        "markers:\n  coi:\n    tree: ml\n    ml:\n      model: HKY+G4\n      bootstrap_trees: 5\n      threads: 8\n"
         "replicates:\n  n: 3\n  sources:\n    genus_topologies: true\n"
     )
     subprocess.run(

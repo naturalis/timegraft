@@ -139,13 +139,22 @@ def test_topologies_are_drawn_from_the_bootstrap_trees_in_place_of_roots():
         assert [d["source"] for d in draws] == ["genus_topologies"]  # no root draw alongside
         (draw,) = draws
         assert draw["central"] == 0 and 1 <= draw["value"] <= len(tops)
-        boot = tops[draw["value"] - 1]
+        boot = next(t for t in tops if t["tree"] == str(draw["value"]))
         expected = rp.GenusContext(MARKER["crown_age"], {}).crown(point, STEM, 1.0, float(boot["distance"]),
                                                                    roots[0]).age
         assert row["crown_age"] == pytest.approx(expected)
         assert rp._height(row["newick"]) == pytest.approx(expected, rel=1e-9)
         seen.add(draw["value"])
     assert len(seen) > len(tops) // 2
+    # draws log the stored number of a tree, also where trees were left out
+    gapped = [t for t in tops if t["tree"] != "1"]
+    for r in range(1, 30):
+        row, (draw,) = _run(settings, r, point, roots, gapped)
+        assert str(draw["value"]) in {t["tree"] for t in gapped}
+        boot = next(t for t in gapped if t["tree"] == str(draw["value"]))
+        expected = rp.GenusContext(MARKER["crown_age"], {}).crown(point, STEM, 1.0, float(boot["distance"]),
+                                                                   roots[0]).age
+        assert row["crown_age"] == pytest.approx(expected)
     # without bootstrap trees, or with the source off, nothing changes
     off = rp.Settings.from_config({"n": 3, "seed": 3, "sources": {"genus_topologies": False}})
     assert _run(off, 1, point, roots, tops) == ({"replicate": 1, "genus": "Genus",

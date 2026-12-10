@@ -133,7 +133,7 @@ Everything that differs between markers sits in `markers.<name>`:
 | `ml.mset` | | | Restrict ModelFinder to these base models (IQ-TREE `-mset`), e.g. `HKY,TN,GTR` |
 | `ml.bootstrap` | 1000 | | Ultrafast bootstrap replicates; 1000 is IQ-TREE's minimum; 0: none |
 | `ml.bootstrap_trees` | 100 | | Of those, how many are kept per genus, rooted and dated, for tree sets (`genus_topologies`) |
-| `ml.threads` | 1 | | IQ-TREE threads per genus; genera run in parallel over the shards |
+| `ml.threads` | 1 | | IQ-TREE threads per genus; genera run in parallel over the shards. The workflow gives IQ-TREE the threads Snakemake allocates to a shard, which `--cores` can lower |
 | `ml.seed` | 1 | | Combined with the genus name into IQ-TREE's seed: a genus gets the same tree whatever shard or run it is in |
 | `ml.executable` | | | The IQ-TREE program; by default the first of `iqtree3`, `iqtree2` and `iqtree` on the path |
 | `screening.enabled` | `true` | `false` | Set aside units that do not fit their genus before subtrees are built; see [screening units](#screening-units) |

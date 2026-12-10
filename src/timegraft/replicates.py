@@ -365,9 +365,12 @@ def replicate_genus(settings: Settings, replicate: int, genus: str, newick: str,
                    for r in roots if str(r["root"]) != "0"]
     choice = 0
     if topologies and settings.on("genus_topologies"):
-        # a bootstrap tree in place of the ML tree; numbered from 1, as no draw is the point tree
-        pick = draws.draw("genus_topologies", "tree", 0, lambda rng: 1 + rng.randrange(len(topologies)))
-        boot = topologies[pick - 1]
+        # a bootstrap tree in place of the ML tree, logged by its own number in topologies_<i>.tsv (from 1;
+        # 0 is the point tree), which skips trees that could not be dated
+        by_id = {int(t["tree"]): t for t in topologies}
+        ids = sorted(by_id)
+        pick = draws.draw("genus_topologies", "tree", 0, lambda rng: ids[rng.randrange(len(ids))])
+        boot = by_id[pick]
         candidates.append({"distance": float(boot["distance"]), "crown_age": float(boot["crown_age"]),
                            "newick": boot["newick"]})
         choice = len(candidates) - 1
