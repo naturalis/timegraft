@@ -22,6 +22,18 @@ jobs:
             sudo cp "/tmp/vsearch-$v-linux-x86_64/bin/vsearch" /usr/local/bin/
           fi
           vsearch --version
+          # IQ-TREE (tree: ml, #149), HMMER and ITSx (ITS extraction, #113), from their bioconda packages:
+          # pinned versions, and no dependence on the Ubuntu mirrors; the binaries run on the system libraries
+          mkdir -p /tmp/bioconda /tmp/itsx
+          for f in linux-64/iqtree-2.3.6-hdbdd923_0.tar.bz2 linux-64/hmmer-3.4-hdbdd923_2.tar.bz2; do
+            curl -fsSL --retry 3 "https://conda.anaconda.org/bioconda/$f" | tar xj -C /tmp/bioconda
+          done
+          echo /tmp/bioconda/bin >> "$GITHUB_PATH"
+          curl -fsSL --retry 3 https://conda.anaconda.org/bioconda/noarch/itsx-1.1.3-hdfd78af_1.tar.bz2 | tar xj -C /tmp/itsx
+          printf '#!/bin/sh\nexec perl /tmp/itsx/bin/ITSx "$@"\n' | sudo tee /usr/local/bin/ITSx > /dev/null
+          sudo chmod +x /usr/local/bin/ITSx
+          /tmp/bioconda/bin/iqtree2 --version | head -1
+          /tmp/bioconda/bin/hmmscan -h | head -2
           git clone --quiet https://github.com/tothuhien/lsd2.git /tmp/lsd2
           git -C /tmp/lsd2 checkout --quiet c61110f3a4fa05325b45c97b2134792ff9d55d4c
           make -s -C /tmp/lsd2/src && sudo cp /tmp/lsd2/src/lsd2 /usr/local/bin/

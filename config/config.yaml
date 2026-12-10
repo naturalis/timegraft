@@ -14,6 +14,14 @@ bcdm:
   taxa:                      # rank: [names]; all must match
     # phylum: [Annelida, Mollusca, Arthropoda, Echinodermata, Cnidaria]
   countries: []              # country/ocean values, e.g. [Portugal, Spain]
+
+# Or read records from a UNITE release (general FASTA release; plain, gzipped or zipped; #113). When
+# unite.path is set it replaces `records` (not together with bcdm.path). Species hypotheses (SH) become units.
+unite:
+  path:                      # e.g. resources/sh_general_release_dynamic_19.02.2025.fasta
+  release:                   # recorded in units/source.tsv; default: the date in the file name
+  taxa:                      # rank: [names]; all must match, e.g. order: [Boletales]
+  max_per_unit:              # keep at most this many records per SH (in file order); empty: all
 backbone: tests/data/toy/backbone.tre      # dated, ultrametric, genera at the tips, ages in Ma
                                            # (ignored when backbone_build.enabled is true)
 crown_ages: tests/data/toy/crown_ages.tsv  # optional: genus and crown_age (Ma, used as given) and/or
@@ -290,6 +298,14 @@ markers:
                              # their own genus, this fraction of the way from its crown to its stem node
 
   its:
+    extraction:              # cut the unit sequence out of each record with ITSx (#113)
+      enabled: true
+      region: ITS2           # ITS1, ITS2 or full (ITS1, 5.8S, ITS2): match the region the ASVs' primers cover
+      taxa: F                # ITSx profile set: F, fungi; the filter below then applies to the region
+    chimera:                 # UCHIME via VSEARCH (#113)
+      enabled: true
+      method: denovo         # denovo (identical sequences give the abundance) or reference
+      reference:             # FASTA of non-chimeric sequences, for method: reference (e.g. UNITE's UCHIME set)
     filter:
       min_length: 100
       max_ambiguous: 0.01

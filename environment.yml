@@ -29,6 +29,7 @@ dependencies:
   - mafft
   - iqtree >=2.0          # tree: ml (#149)
   - vsearch
+  - itsx                  # ITS region extraction (#113)
   - curl                  # download_otol, download_otol_annotations
   - tar
   - pip

@@ -21,7 +21,7 @@ overrides = options.pop("genetic_codes", None) or {}
 table = options.pop("genetic_code_table", None) or None
 default_code = options.pop("genetic_code", 5)
 
-records = read_records(snakemake.input[0])
+records = read_records(snakemake.input.records)
 check = get_check(marker)
 codes = GeneticCodes(default_code, overrides, table) if marker in USES_GENETIC_CODE else None
 
@@ -45,6 +45,11 @@ columns = list(records[0].keys()) if records else ["record_id", "unit_id", "genu
 reject_columns = ["record_id", "unit_id", "genus", "reason"]
 if codes is not None:
     reject_columns += ["genetic_code", "genetic_code_source"]
+if snakemake.input.prior_rejected:
+    from timegraft.seqio import read_tsv
+    prior = read_tsv(str(snakemake.input.prior_rejected))
+    rejected = prior + rejected
+    logging.info("%d records rejected earlier, by ITS preprocessing", len(prior))
 write_tsv(snakemake.output.kept, kept, columns)
 write_tsv(snakemake.output.rejected, rejected, reject_columns)
 logging.info("kept %d of %d records; rejected %d", len(kept), len(records), len(rejected))
