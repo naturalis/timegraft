@@ -21,8 +21,8 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 | Origin | All | Shape the tree | Set before Iberia | Set after Iberia |
 | --- | --- | --- | --- | --- |
 | Literature | 6 | 4 | 3 | 3 |
-| Measured | 10 | 5 | 0 | 10 |
-| Convention | 49 | 39 | 21 | 28 |
+| Measured | 11 | 6 | 1 | 10 |
+| Convention | 48 | 38 | 20 | 28 |
 | Technical | 14 | 3 | 5 | 9 |
 | **All** | 79 | 51 | 29 | 50 |
 
@@ -96,7 +96,7 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 | `markers.coi.ml.bootstrap_trees` | 100 | convention | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: non-default option only | tree ml only; bootstrap trees kept per genus for genus_topologies, one per replicate at the release size of 100 (Gate 1) |  |
 | `markers.coi.ml.threads` | 1 | technical | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: run time only | tree ml only; IQ-TREE threads per genus; genera run in parallel over shards, which suits the many small genera | [#150](https://github.com/naturalis/timegraft/issues/150) |
 | `markers.coi.ml.seed` | 1 | technical | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: non-default option only | tree ml only; combined with the genus name into IQ-TREE's seed, so a genus gets the same tree whatever shard or run it is in |  |
-| `markers.its.distance.k` | 8 | convention | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | ITS only; k-mer length of the alignment-free distance | [#113](https://github.com/naturalis/timegraft/issues/113) |
+| `markers.its.distance.k` | 8 | measured | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | ITS only; k-mer length of the alignment-free distance. Kept on evidence (#113, data/boletales/kmer); of k = 8, 10, 12 and 14 it agrees best with K2P on within-genus alignments of 61 Boletales genera (rank correlation 0.84, RF 0.48), and longer k-mers saturate in large and divergent genera |  |
 | `markers.coi.dating.seq_length` | 658 | literature | before | [`2d90e18`](https://github.com/naturalis/timegraft/commit/2d90e18) | no: non-default option only | Length of the COI barcode region (Folmer); only for LSD2's variance model, and MPL is the default |  |
 | `markers.its.dating.seq_length` | 500 | convention | before | [`2d90e18`](https://github.com/naturalis/timegraft/commit/2d90e18) | no: non-default option only | ITS only; a typical ITS length, only for LSD2 |  |
 

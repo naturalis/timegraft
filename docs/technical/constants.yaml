@@ -425,12 +425,11 @@ constants:
   markers.its.distance.k:
     value: 8
     stage: Genus trees
-    origin: convention
+    origin: measured
     iberia: before
     since: ebd481d
     effect: tree
-    basis: ITS only; k-mer length of the alignment-free distance
-    next: "#113"
+    basis: ITS only; k-mer length of the alignment-free distance. Kept on evidence (#113, data/boletales/kmer); of k = 8, 10, 12 and 14 it agrees best with K2P on within-genus alignments of 61 Boletales genera (rank correlation 0.84, RF 0.48), and longer k-mers saturate in large and divergent genera
   markers.coi.dating.seq_length:
     value: 658
     stage: Genus trees
