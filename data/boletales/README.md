@@ -35,16 +35,18 @@ snakemake --cores 2 --use-conda --configfile config/config.yaml config/boletales
 
 ## The k-mer length (`kmer/`)
 
-Within a genus ITS can still be aligned, so the K2P distance on a MAFFT alignment of the genus, with its BioNJ tree, is the reference that k-mer distances stand in for. `compare_k.py` compares k = 8, 10, 12 and 14 with it on the 61 genera with at least 4 units. Medians over genera:
+Within a genus ITS can still be aligned, so the K2P distance on a MAFFT alignment of the genus, with its BioNJ tree, is the reference that k-mer distances stand in for. `compare_k.py` compares k = 6, 7, 8, 10, 12 and 14 with it on the 61 genera with at least 4 units. #113 asked for 8, 10, 12 and 14; 6 and 7 were added because 8, the smallest of those, came out best. Medians over genera:
 
 | k | Rank correlation with K2P | Normalised RF to the K2P tree | Pairs at the cap (mean) |
 | --- | --- | --- | --- |
+| 6 | 0.84 | 0.49 | 0.0% |
+| 7 | 0.85 | 0.46 | 0.0% |
 | 8 | 0.84 | 0.48 | 0.2% |
 | 10 | 0.83 | 0.50 | 1.4% |
 | 12 | 0.80 | 0.55 | 3.7% |
 | 14 | 0.79 | 0.59 | 8.0% |
 
-k = 8 tracks the alignment best overall and in most strata. In two strata a longer k does slightly better on one measure: genera of 10 to 29 units (k = 10: RF 0.43 against 0.44, correlation 0.79 against 0.79) and genera with a median K2P of 0.05 to 0.15 (k = 12: RF 0.31 against 0.37, on 12 genera). The gap widens in large and divergent genera: for genera of 30 units or more the RF is 0.54 at k = 8 and 0.69 at k = 14, and 13% of pairs reach the cap at k = 14. Longer k-mers lose their shared words first in the pairs that matter most. **The default stays at k = 8.** Two limits: no genus has a median K2P below 0.05, so the stratum of closely related genera is empty; and 49 of the 61 genera have a median K2P above 0.15, where the reference alignment is itself uncertain, so the comparison says that k = 8 agrees best with the alignment, not that either is right.
+k = 6, 7 and 8 form a plateau: they differ by at most 0.01 in correlation and 0.03 in RF, and none of them is best in every stratum (k = 7 overall and in genera of 30 units or more, k = 6 in genera of 10 to 29 units, k = 8 in genera with a median K2P of 0.05 to 0.15, RF 0.37 against 0.44 and 0.45). Above 8 the agreement falls, most in large and divergent genera: for genera of 30 units or more the RF is 0.54 at k = 8 and 0.69 at k = 14, and 13% of pairs reach the cap at k = 14, as longer k-mers lose their shared words first in the pairs that matter most. Below 8 the within-genus comparison shows no gain, and it cannot show the cost: with 4,096 possible words at k = 6, a 250-bp ITS2 holds a few hundred of them, so unrelated sequences share many by chance, which compresses the larger distances between a genus and its outgroup. **The default stays at k = 8.** Two limits: no genus has a median K2P below 0.05, so the stratum of closely related genera is empty; and 49 of the 61 genera have a median K2P above 0.15, where the reference alignment is itself uncertain, so the comparison says which k agrees best with the alignment, not that either is right.
 
 **The medoid of a unit** (`units.medoid`, k = 8 for every marker) does not matter here: UNITE's general release has one sequence per SH, so every unit is a single record. It stays at k = 8, which is also the marker's k.
 

@@ -1,11 +1,11 @@
 """Which k-mer length tracks alignment-based distances within genera? (#113, part 2)
 
-    PYTHONPATH=src python data/boletales/kmer/compare_k.py results/boletales data/boletales/kmer
+    PYTHONPATH=src python data/boletales/kmer/compare_k.py results/boletales data/boletales/kmer [6,7,8,10,12,14]
 
 Reads the screened representatives of a run (``units/screened_representatives.tsv``: one ITS sequence per
 unit, with its genus). For every genus with at least 4 units it aligns the units with MAFFT and takes the K2P
 distance on that alignment, with its BioNJ tree, as the reference: within a genus ITS can still be aligned, so
-this is the distance k-mers stand in for. For k = 8, 10, 12 and 14 it computes the k-mer distance and its BioNJ
+this is the distance k-mers stand in for. For each k (by default 6, 7, 8, 10, 12 and 14) it computes the k-mer distance and its BioNJ
 tree and compares them with the reference:
 
 - ``spearman``: rank correlation of the pairwise distances with K2P (does the k-mer distance order pairs as
@@ -32,7 +32,7 @@ from timegraft import distances
 from timegraft.bionj import bionj
 from timegraft.build import align_mafft
 
-KS = (8, 10, 12, 14)
+KS = tuple(int(k) for k in sys.argv[3].split(",")) if len(sys.argv) > 3 else (6, 7, 8, 10, 12, 14)
 CAP = distances.DEFAULT_MAX_DISTANCE
 
 run, out = Path(sys.argv[1]), Path(sys.argv[2])

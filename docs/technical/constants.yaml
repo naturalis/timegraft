@@ -429,7 +429,7 @@ constants:
     iberia: before
     since: ebd481d
     effect: tree
-    basis: ITS only; k-mer length of the alignment-free distance. Kept on evidence (#113, data/boletales/kmer); of k = 8, 10, 12 and 14 it agrees best with K2P on within-genus alignments of 61 Boletales genera (rank correlation 0.84, RF 0.48), and longer k-mers saturate in large and divergent genera
+    basis: ITS only; k-mer length of the alignment-free distance. Kept on evidence (#113, data/boletales/kmer); k = 6, 7 and 8 agree about equally well with K2P on within-genus alignments of 61 Boletales genera (rank correlation 0.84 to 0.85, RF 0.46 to 0.49), longer k-mers worse as they saturate in large and divergent genera, and shorter ones share more words by chance between genera
   markers.coi.dating.seq_length:
     value: 658
     stage: Genus trees
