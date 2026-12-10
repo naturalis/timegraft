@@ -2,7 +2,7 @@
 
 [#148](https://github.com/naturalis/timegraft/issues/148) asks for a fixed rule that chooses, per genus, how its tree is built: a maximum-likelihood tree where the sequences align well and the genus is small enough ([#149](https://github.com/naturalis/timegraft/issues/149)), alignment-free k-mer distances where they do not align, and K2P with BioNJ as a fallback. This page reports what the alignments of the Iberian reference run look like, the alignment changes made before the rule, the rule, and what it changes on the 1,039 genera of that run. Scripts and per-genus results are in [`data/iberia/method-rule`](../../../data/iberia/method-rule/README.md).
 
-In short: the COI alignments were worse than they needed to be, for two reasons that are now fixed (`align: codon`, `trim`): whole-gene records made them twice the barcode's length and half gaps, and MAFFT put gaps inside codons in 12% of ingroup units, none of which has a stop codon. With codon-aware alignment and trimmed ends, 987 of 1,039 genera take the ML route, 34 are too large and take K2P, and 18 have gappy alignments and take k-mers. With ML topologies and K2P branch lengths, crown ages hardly move (median ratio 1.000, 10th to 90th percentile 0.98 to 1.01) and within-genus PD rises by 0.8% (median), while the topology differs from the BioNJ tree in a quarter of its splits. The k-mer route moves crown ages a lot in a few genera, because k-mer distances are not on the K2P scale the crown age tests were set on; whether COI should have a k-mer route at all is left open below.
+In short: the COI alignments were worse than they needed to be, for two reasons that are now fixed (`align: codon`, `trim`): whole-gene records made them twice the barcode's length and half gaps, and MAFFT put gaps inside codons in 12% of ingroup units, none of which has a stop codon. With codon-aware alignment and trimmed ends, 987 of 1,039 genera take the ML route, 34 are too large and take K2P, and 18 have gappy alignments and take k-mers. With ML topologies and K2P branch lengths, crown ages hardly move (median ratio 1.000, 10th to 90th percentile 0.98 to 1.01) and within-genus PD rises by 0.8% (median), while the topology differs from the BioNJ tree in a quarter of its splits. The k-mer route moves crown ages a lot in a few genera, because k-mer distances are not on the K2P scale the crown age tests were set on; COI therefore has no k-mer route (decisions below).
 
 ## The alignments
 
@@ -22,7 +22,7 @@ None of the 23,435 ingroup units has a stop codon in its best reading frame (the
 
 ## The rule
 
-With `tree: auto`, per genus, on the trimmed alignment (`build.route`):
+With `tree: auto`, per genus, on the trimmed alignment (`build.route`), with the thresholds as measured here (for COI the k-mer route was then turned off, below):
 
 1. more than `route.max_gap_cells` (0.10) gap cells, or more than `route.max_frame_breaking` (0.05) of the ingroup units with a frame-breaking gap: **k-mer** distances (k = 8) and BioNJ, on the unaligned sequences;
 2. otherwise, at most `route.ml_max_sequences` (100) sequences, outgroup included: **ML** (IQ-TREE, ModelFinder, ultrafast bootstrap);
@@ -51,7 +51,9 @@ RF is over genera of at least 4 units. 23 genera are flagged as divergent (*Acar
 - **K2P route.** The 34 largest genera keep BioNJ on K2P; only the alignment changed, and their trees change little (RF 0.08).
 - **k-mer route.** 18 genera have more than 10% gap cells after trimming: sponges (*Aaptos*, *Cladorhiza*, *Chondrocladia*, *Myxilla*), echinoderms (*Holothuria*, *Ophiothrix*, *Psolus*, *Coscinasterias*, *Marthasterias*), and some crustaceans. Their gaps come from short and partial records, which K2P with pairwise deletion handles, not from sequences that cannot be aligned. k-mer distances are not on the K2P scale: in *Holothuria* the TimeTree crown that K2P demoted is accepted, and the crown goes from 46 to 209 Ma (PD 4.6 times); in *Aaptos* and *Cladorhiza* TimeTree crowns are demoted and the crowns fall to a third.
 
-## What is left to decide
+## Decisions
 
-1. **Whether COI should have a k-mer route.** For COI, a gappy alignment after codon alignment and trimming means fragments, not unalignable sequences, and the k-mer route then changes crown ages through a distance scale the crown tests were not set on. Setting `route.max_gap_cells` to 1 for COI would send these 18 genera to ML or K2P instead. For ITS, where the k-mer route is the main one, the thresholds stay.
-2. **Whether `tree: auto` becomes the default** for COI at Gate 1, with `align: codon` and `trim: 0.5`. As it stands, the defaults are unchanged (`tree: bionj`, `trim: 0`), and the rule is an option.
+Taken on 10 December 2026, on this evidence:
+
+1. **COI has no k-mer route.** For COI, a gappy alignment after codon alignment and trimming means short or partial records, which K2P with pairwise deletion handles, and the k-mer route would change crown ages through a distance scale the crown tests were not set on. `route.max_gap_cells` and `route.max_frame_breaking` are 1 for COI, so the 18 genera above take ML or K2P. The thresholds of 0.10 and 0.05 remain the code's defaults for other markers with `tree: auto`; for ITS, where k-mers are the main route, they are to be checked on fungal data before `tree: auto` is used there.
+2. **`tree: auto` with `align: codon` and `trim: 0.5` is the COI default**, to be frozen at Gate 1 ([#147](https://github.com/naturalis/timegraft/issues/147)). `config/iberia.yaml` follows it. The reference run (#77) was made with the method before #148, so the release gate of Gate 1 (metric 1) is run on the new default.

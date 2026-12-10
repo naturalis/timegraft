@@ -218,20 +218,21 @@ markers:
       genetic_code: 5        # NCBI table; 5 is the invertebrate mitochondrial code
       genetic_codes: {}      # rank: {name: code}, e.g. {class: {Ascidiacea: 13}}
       genetic_code_table:    # optional: your own name-to-code mapping instead of the shipped one
-    align: none              # none (input already aligned) or mafft
+    align: codon             # none (input already aligned), mafft, or codon: MAFFT, then by codons (#148)
     distance:
       method: k2p
-    trim: 0                  # cut alignment ends covered by fewer than this share of sequences (0: none; #148)
-    tree: bionj              # genus trees: bionj (on the distances above), ml (IQ-TREE with ModelFinder and
+    trim: 0.5                # cut alignment ends covered by fewer than this share of sequences (0: none; #148)
+    tree: auto               # genus trees: bionj (on the distances above), ml (IQ-TREE with ModelFinder and
                              # ultrafast bootstrap on the alignment; #149), or auto: per genus by the route below
                              # (#148). align: codon aligns by codons, following a MAFFT alignment (#148)
     route:                   # tree: auto (#148)
       ml_max_sequences: 100  # more sequences (outgroup included): K2P and BioNJ; provisional until #150
-      max_gap_cells: 0.10    # trimmed alignment with more gap cells: k-mer distances
-      max_frame_breaking: 0.05   # or more ingroup units with a gap that is not whole codons: k-mer distances
+      max_gap_cells: 1.0     # trimmed alignment with more gap cells: k-mer distances; 1: never. For COI a gappy
+                             # alignment after codon alignment means fragments, which K2P handles (#148)
+      max_frame_breaking: 1.0    # more ingroup units with a gap that is not whole codons: k-mer distances; 1: never
       max_divergence: 0.30   # largest ingroup p-distance above this: flagged (divergence_flag), route unchanged
       kmer_k: 8              # k of the k-mer route
-    ml:                      # tree: ml only
+    ml:                      # tree: ml, or auto where a genus takes the ML route
       model: MFP             # ModelFinder Plus (best model by BIC), or a model such as GTR+F+I+G4
       mset:                  # restrict ModelFinder to these base models (IQ-TREE -mset), e.g. HKY,TN,GTR
       bootstrap: 1000        # UFBoot replicates; 1000 is IQ-TREE's minimum; 0: none

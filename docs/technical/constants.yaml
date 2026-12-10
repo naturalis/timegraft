@@ -423,13 +423,13 @@ constants:
     effect: optional
     basis: tree ml only; combined with the genus name into IQ-TREE's seed, so a genus gets the same tree whatever shard or run it is in
   markers.coi.trim:
-    value: 0
+    value: 0.5
     stage: Genus trees
     origin: measured
     iberia: after
     since: "#148"
     effect: optional
-    basis: off by default; at 0.5 the alignments of all 1,039 Iberian genera come back from a median of 1,502 columns and 44% gap cells to 658 columns and 2% (data/iberia/method-rule)
+    basis: at 0.5 the alignments of all 1,039 Iberian genera come back from a median of 1,502 columns and 44% gap cells to 658 columns and 2%, as whole-gene records lose their overhangs (data/iberia/method-rule); the default with tree auto (#148)
   markers.coi.route.ml_max_sequences:
     value: 100
     stage: Genus trees
@@ -440,21 +440,21 @@ constants:
     basis: tree auto only; provisional size limit for ML trees, about 3 minutes per genus on one thread (#149 timings); 34 of 1,039 Iberian genera are larger
     next: "#150"
   markers.coi.route.max_gap_cells:
-    value: 0.10
+    value: 1.0
     stage: Genus trees
     origin: measured
     iberia: after
     since: "#148"
     effect: tree
-    basis: tree auto only; codon-aligned, trimmed Iberian alignments have a median of 2% gap cells and 18 of 1,039 genera above 10%, which then take k-mers (data/iberia/method-rule); whether COI should have this route is open (results page)
+    basis: tree auto only; 1 turns the k-mer route off for COI, as decided in issue 148; after codon alignment and trimming a gappy COI alignment means short or partial records, which K2P with pairwise deletion handles, and k-mer distances are not on the K2P scale the crown age tests were set on (18 Iberian genera would otherwise move, data/iberia/method-rule)
   markers.coi.route.max_frame_breaking:
-    value: 0.05
+    value: 1.0
     stage: Genus trees
     origin: measured
     iberia: after
     since: "#148"
     effect: tree
-    basis: tree auto only; no Iberian ingroup unit has a stop in its best frame, so a gap that is not whole codons is the aligner's; with align codon there are none
+    basis: tree auto only; 1 turns the k-mer route off for COI, as max_gap_cells; with align codon no unit has a frame-breaking gap anyway (#148)
   markers.coi.route.max_divergence:
     value: 0.30
     stage: Genus trees
