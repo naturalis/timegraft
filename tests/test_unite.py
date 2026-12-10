@@ -103,3 +103,34 @@ def test_chimeras_of_abundant_parents_are_rejected_denovo():
 def test_extraction_refuses_an_unknown_region():
     with pytest.raises(ValueError, match="region"):
         its.extract([{"record_id": "x", "sequence": "ACGT"}], region="LSU")
+
+
+TOY = __import__("pathlib").Path(__file__).parent / "data" / "toy_its"
+
+
+def _toy_records():
+    return [{**unite.parse_header(h), "sequence": s} for h, s in unite._fasta(open(TOY / "unite.fasta"))]
+
+
+@pytest.mark.skipif(shutil.which("ITSx") is None, reason="ITSx not installed")
+def test_itsx_cuts_out_the_region_and_keeps_the_5_8s():
+    records = _toy_records()
+    kept, rejected, five_eight = its.extract(records, region="ITS2")
+    assert len(kept) == len(records) and rejected == []
+    assert all(100 < len(r["sequence"]) < len(o["sequence"]) for r, o in zip(kept, records))
+    assert all(r["sequence"] in o["sequence"] for r, o in zip(kept, records))  # a piece, same strand
+    assert [rid for rid, _ in five_eight] == [r["record_id"] for r in records]
+    assert all(140 <= len(s) <= 170 for _, s in five_eight)  # the fungal 5.8S is about 155 to 160 bp
+    # a sequence without ITS is rejected with the region as reason
+    junk = {**records[0], "record_id": "junk", "sequence": "ACGT" * 150}
+    kept, rejected, _ = its.extract([junk], region="ITS1")
+    assert kept == [] and rejected[0]["reason"] == "no_ITS1"
+
+
+@pytest.mark.skipif(shutil.which("ITSx") is None, reason="ITSx not installed")
+def test_itsx_failure_is_not_taken_for_records_without_its(monkeypatch, tmp_path):
+    fake = tmp_path / "ITSx"
+    fake.write_text("#!/bin/sh\necho 'FATAL ERROR :: The specified profile database could not be found.'\nexit 0\n")
+    fake.chmod(0o755)
+    with pytest.raises(RuntimeError, match="ITSx failed"):
+        its.extract(_toy_records()[:2], executable=str(fake))

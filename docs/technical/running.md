@@ -34,6 +34,16 @@ python -m timegraft.bcdm BOLD.parquet records.tsv --taxon genus=@genera.txt --ma
 
 `rank=@file` reads names from a file, one per line. A list of genera from the samples themselves is a better filter than a country, as a regional BOLD subset also holds terrestrial and freshwater taxa.
 
+### Fungal ITS from UNITE
+
+A UNITE release can be read directly (`unite.path`; [#113](https://github.com/naturalis/timegraft/issues/113)), with `marker: its`. The fungal toy set reads an excerpt of the general release of 19 February 2025 (four genera of Boletales):
+
+```bash
+snakemake --cores 2 --use-conda --configfile config/config.yaml tests/data/toy_its/config.yaml
+```
+
+On its own, `python -m timegraft.unite sh_general_release_dynamic_s_19.02.2025_dev.fasta records.tsv --taxon order=Boletales` writes the record table. Use the untrimmed (`_dev`) file, so that ITSx has the flanks it finds the regions by.
+
 ### The Iberian run
 
 The run in [the first results](../science/results/2026-11-iberia.md) used the BOLD public data package of 27 March 2026 and `config/iberia.yaml`. The records, the TimeTree answers and the outputs are in `data/iberia/`; the run of the current pipeline is `iberia-reference.tar.gz` (#77), and its README says how to rebuild it without the data package and without querying TimeTree or ChecklistBank; to cut the records yourself:
@@ -141,7 +151,9 @@ All under `outdir`.
 | `backbone/col_species.tsv` | With `backbone_build.col.species`: each species name of the records resolved in the Catalogue of Life, with its NCBI id ([provenance](provenance.md#catalogue-of-life-as-identifier-hub)) |
 | `backbone/concordance.tsv` | Per genus: three independent checks of its placement in OToL (reference lineage, merged NCBI ids, barcode neighbours) and a flag where two fail, sorted for review, with what was done about it ([provenance](provenance.md#placement-concordance)); flagged genera are moved before dating ([re-anchoring](provenance.md#re-anchoring-flagged-genera)) |
 | `backbone/metadata.json` | Releases the backbone was built from, the format version of each output and of the TimeTree cache, and a summary of the TimeTree evidence |
-| `units/rejected.tsv` | Records rejected by the filter, with the reason |
+| `units/source.tsv` | With `unite.path`: the UNITE file read, its release and SHA-256, and how many records were read, kept and filtered out ([#113](https://github.com/naturalis/timegraft/issues/113)) |
+| `units/preprocessed.tsv`, `units/5_8S.fasta` | With ITS extraction or the chimera check on: the records with their sequence cut down to the chosen region, and the 5.8S of each record |
+| `units/rejected.tsv` | Records rejected by the filter, with the reason; with ITS preprocessing also those rejected there (`no_ITS2`, `chimera` and so on) |
 | `units/representatives.tsv`, `units/unassigned.tsv` | One representative per unit; units without a usable genus |
 | `units/screened.tsv` | Per unit: the screening decision (`keep`, `other_genus`, `isolated`, `numt_like`, `kept_whole_genus`, or `not_screened` with screening off), its nearest unit of the same genus and of another genus with their identities and where they came from, the thresholds that applied, the reason in words, and the codon comparison with its nearest relative ([#38](https://github.com/naturalis/timegraft/issues/38), [#55](https://github.com/naturalis/timegraft/issues/55); columns in [provenance](provenance.md#screening-units)) |
 | `units/screening_calibration.tsv` | Per class: the identities to the nearest congener, the shares nearer to another genus and set aside, and a suggested `min_identity` ([configuration](configuration.md#thresholds-per-class)) |

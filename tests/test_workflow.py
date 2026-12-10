@@ -125,3 +125,31 @@ def test_toy_workflow_with_ml_genus_trees_and_their_bootstrap_trees(tmp_path):
     draws = [r for i in range(len(list((outdir / "replicates" / "draws").glob("shard_*.tsv"))))
              for r in read_tsv(outdir / "replicates" / "draws" / f"shard_{i}.tsv")]
     assert any(r["source"] == "genus_topologies" for r in draws)
+
+
+@pytest.mark.skipif(shutil.which("snakemake") is None or shutil.which("vsearch") is None
+                    or shutil.which("ITSx") is None, reason="snakemake, vsearch or ITSx not installed")
+def test_toy_its_workflow_from_a_unite_release(tmp_path):
+    """marker: its end to end (#113): UNITE reader, ITSx, chimera check, k-mer genus trees, placement."""
+    outdir = tmp_path / "out"
+    subprocess.run(
+        ["snakemake", "--cores", "2", "--quiet", "rules", "--snakefile", str(REPO / "workflow" / "Snakefile"),
+         "--directory", str(REPO), "--configfile", str(REPO / "config" / "config.yaml"),
+         str(REPO / "tests" / "data" / "toy_its" / "config.yaml"), "--config", f"outdir={outdir}"],
+        check=True,
+    )
+    source = {r["key"]: r["value"] for r in read_tsv(outdir / "units" / "source.tsv")}
+    assert source["source"] == "UNITE" and source["kept"] == "17" and source["filtered_out"] == "1"
+    records = {r["record_id"]: r for r in read_tsv(outdir / "units" / "preprocessed.tsv")}
+    raw = {r["record_id"]: r for r in read_tsv(outdir / "units" / "records.tsv")}
+    assert set(records) == set(raw)
+    assert all(len(records[k]["sequence"]) < len(raw[k]["sequence"]) for k in records)  # ITS2 cut out
+    assert (outdir / "units" / "5_8S.fasta").read_text().count(">") == 17
+    status = {r["genus"]: r for r in read_tsv(outdir / "provenance.tsv")}
+    assert {g for g, r in status.items() if r["status"] == "subtree"} == {"Boletus", "Rhizopogon", "Suillus",
+                                                                           "Tylopilus"}
+    tree = dendropy.Tree.get(path=str(outdir / "timegraft.tre"), schema="newick", preserve_underscores=True,
+                             rooting="force-rooted")
+    assert is_ultrametric(tree, tolerance=1e-6) and len(tree.leaf_nodes()) == 16
+    alpha = {r["sample"]: r for r in read_tsv(outdir / "diversity" / "alpha.tsv")}
+    assert set(alpha) == {"soil_1", "soil_2"} and float(alpha["soil_2"]["faith_pd"]) > 0

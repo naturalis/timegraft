@@ -69,9 +69,11 @@ def extract(records: list[dict], region: str = "ITS2", taxa: str = "F", cpu: int
                    "--save_regions", "ITS1,5.8S,ITS2", "--complement", "T",  # the full region is always written
                    "--silent", "T", "--graphical", "F", "--positions", "F", "--not_found", "F", "--summary", "F",
                    "--detailed_results", "F"]
-        result = subprocess.run(command, capture_output=True, text=True)
-        if result.returncode != 0:
-            raise RuntimeError(f"ITSx failed ({result.returncode}): {result.stderr[-2000:]}")
+        # ITSx writes a temporary folder in the working directory, so it runs in the temporary one
+        result = subprocess.run(command, capture_output=True, text=True, cwd=tmp)
+        written = Path(f"{prefix}.ITS1.fasta").exists()  # --save_regions writes it even when empty
+        if result.returncode != 0 or not written or "ERROR" in result.stdout + result.stderr:
+            raise RuntimeError(f"ITSx failed ({result.returncode}): {(result.stdout + result.stderr)[-2000:]}")
         found = _read_fasta(Path(f"{prefix}.{REGIONS[region]}.fasta"))
         five_eight = _read_fasta(Path(f"{prefix}.{FIVE_EIGHT_S}.fasta"))
     kept, rejected = [], []
