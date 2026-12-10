@@ -7,8 +7,10 @@ RESULTS is the unpacked reference run (``data/iberia/iberia-reference.tar.gz``).
 
 - ``nt``: MAFFT on the nucleotides, as the run aligns them;
 - ``nt_trim``: the same, with the leading and trailing columns that fewer than half the sequences cover cut off;
-- ``codon``: each sequence translated in its best frame (genetic code 5 or 2, whichever gives fewer stops),
-  the proteins aligned with MAFFT and the codons put back in their place, then trimmed as ``nt_trim``.
+- ``codon``: a first, naive codon alignment (each sequence in its own best frame). It misaligned some genera,
+  because a code with few stops leaves two frames of a barcode open; ``timegraft.alignment.codon_align``
+  chooses frames by the nucleotide alignment instead. Its rows are left out of ``results/alignments.tsv``,
+  and the codon alignment as the pipeline makes it is measured by ``run.py`` (``aln_*`` columns).
 
 Per genus and alignment it records the length, the share of gap cells, and among the ingroup units the share
 with an internal gap whose length is not a multiple of 3 (frame-breaking), the largest p-distance and the

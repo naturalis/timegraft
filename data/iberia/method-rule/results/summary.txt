@@ -1,5 +1,10 @@
-genera: 1039
-nt: length 1502 (683 to 1554); gap cells 0.442 (0.056 to 0.566); genera with frame-breaking ingroup units 215; ingroup units frame-breaking, mean share 0.124; max p 0.191 (0.076 to 0.266)
-nt_trim: length 658 (652 to 663); gap cells 0.021 (0.005 to 0.055); genera with frame-breaking ingroup units 181; ingroup units frame-breaking, mean share 0.120; max p 0.191 (0.076 to 0.265)
-codon: length 657 (651 to 666); gap cells 0.021 (0.005 to 0.060); genera with frame-breaking ingroup units 0; ingroup units frame-breaking, mean share 0.000; max p 0.193 (0.077 to 0.274)
-genera with an ingroup unit with a stop in its best frame: 0; units: 0 of 23435
+genera built both ways: 1039
+routes: ml 987, k2p 34, kmer 18
+  reasons: ml: alignment good and genus small enough (987); kmer: gap cells (18); k2p: 192 sequences (2); k2p: 123 sequences (2); k2p: 108 sequences (2); k2p: 118 sequences (1); k2p: 314 sequences (1); k2p: 102 sequences (1); k2p: 141 sequences (1); k2p: 153 sequences (1); k2p: 166 sequences (1); k2p: 163 sequences (1); k2p: 111 sequences (1); k2p: 110 sequences (1); k2p: 132 sequences (1); k2p: 177 sequences (1); k2p: 148 sequences (1); k2p: 117 sequences (1); k2p: 291 sequences (1); k2p: 176 sequences (1); k2p: 894 sequences (1); k2p: 154 sequences (1); k2p: 116 sequences (1); k2p: 133 sequences (1); k2p: 183 sequences (1); k2p: 113 sequences (1); k2p: 200 sequences (1); k2p: 1037 sequences (1); k2p: 115 sequences (1); k2p: 396 sequences (1); k2p: 161 sequences (1); k2p: 164 sequences (1); k2p: 139 sequences (1)
+alignment: codon 1039
+divergence flags: 23
+all (1039 genera): crown rule/current median 1.000 (0.979 to 1.013), moved more than 1% in 310; crown source changed in 9; within-genus PD median 1.007 (0.983 to 1.097); RF to the current tree median 0.25, identical 190 of 807
+kmer (18 genera): crown rule/current median 1.003 (0.294 to 1.116), moved more than 1% in 15; crown source changed in 3; within-genus PD median 1.013 (0.294 to 1.154); RF to the current tree median 0.31, identical 4 of 12
+ml (987 genera): crown rule/current median 1.000 (0.980 to 1.012), moved more than 1% in 288; crown source changed in 6; within-genus PD median 1.008 (0.984 to 1.096); RF to the current tree median 0.27, identical 186 of 761
+k2p (34 genera): crown rule/current median 1.000 (0.999 to 1.007), moved more than 1% in 7; crown source changed in 0; within-genus PD median 1.000 (0.983 to 1.007); RF to the current tree median 0.08, identical 0 of 34
+ML route: IQ-TREE time 4.63 h in all, median 7.3 s per genus

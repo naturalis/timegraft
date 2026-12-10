@@ -446,7 +446,7 @@ constants:
     iberia: after
     since: "#148"
     effect: tree
-    basis: tree auto only; trimmed Iberian alignments have a median of 2% gap cells and 20 of 1,039 genera above 10% (data/iberia/method-rule)
+    basis: tree auto only; codon-aligned, trimmed Iberian alignments have a median of 2% gap cells and 18 of 1,039 genera above 10%, which then take k-mers (data/iberia/method-rule); whether COI should have this route is open (results page)
   markers.coi.route.max_frame_breaking:
     value: 0.05
     stage: Genus trees
@@ -462,7 +462,7 @@ constants:
     iberia: after
     since: "#148"
     effect: optional
-    basis: tree auto only; flag only, the route does not change; a COI p-distance above 0.30 within a genus is close to saturation; 37 of 1,039 Iberian genera (data/iberia/method-rule)
+    basis: tree auto only; flag only, the route does not change; a COI p-distance above 0.30 within a genus is close to saturation; 23 of 1,039 Iberian genera on codon-aligned, trimmed alignments (data/iberia/method-rule)
   markers.coi.route.kmer_k:
     value: 8
     stage: Genus trees
