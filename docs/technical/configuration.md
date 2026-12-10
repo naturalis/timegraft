@@ -134,7 +134,7 @@ Everything that differs between markers sits in `markers.<name>`:
 | `chimera.enabled` | | `true` | ITS only: look for chimeras with UCHIME as VSEARCH implements it; chimeras are rejected (`chimera`) |
 | `chimera.method` | | `denovo` | `denovo`: against more abundant sequences of the same set, identical sequences counting as abundance; finds little in a curated reference set where most sequences occur once. `reference`: against `chimera.reference`, a FASTA of non-chimeric sequences such as UNITE's UCHIME reference data set |
 | `align` | `none` | `none` | `none` (input already aligned) or `mafft` |
-| `distance.method` | `k2p` | `kmer` | `k2p` needs aligned sequences; `kmer` takes `k` |
+| `distance.method` | `k2p` | `kmer` | `k2p` needs aligned sequences; `kmer` takes `k` (8 for ITS, kept on a comparison of k = 8 to 14 against within-genus alignments of Boletales, `data/boletales/README.md`) |
 | `tree` | `bionj` | `bionj` | How a genus tree is built: `bionj` on the distances above, or `ml`, a maximum-likelihood tree by IQ-TREE on the alignment, with ModelFinder and ultrafast bootstrap ([#149](https://github.com/naturalis/timegraft/issues/149)). `ml` needs aligned sequences (`align: mafft`, or aligned input) and IQ-TREE on the path (in the conda environments); genera with fewer than four sequences, outgroup included, get BioNJ. Rooting and dating are the same for both. See [ML genus trees](#ml-genus-trees) |
 | `ml.model` | `MFP` | | `tree: ml`: ModelFinder Plus, the best model by BIC with rate heterogeneity, or a fixed model such as `GTR+F+I+G4` |
 | `ml.mset` | | | Restrict ModelFinder to these base models (IQ-TREE `-mset`), e.g. `HKY,TN,GTR` |
