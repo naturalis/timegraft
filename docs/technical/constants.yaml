@@ -368,6 +368,23 @@ constants:
     effect: diagnostic
     basis: Query budget; the node check only reports with the default mode report (#108)
     next: "#123"
+  backbone_build.ages.node_check.tolerance:
+    value: 0.1
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#123"
+    effect: optional
+    basis: Only with node_check.basis clade. OTT and NCBI differ, and the synthesis moves genera, so whole clades rarely hold exactly the same genera. On the Iberian run with mode bound, 0.05, 0.1 and 0.2 flag 80, 69 and 57 answers, and give 5c of 1.201, 1.220 and 1.220 and 5d of 1.415, 1.436 and 1.430 (results_123/tolerance); 0.1 was set before these were measured
+    next: "#123"
+  backbone_build.ages.node_check.sigma_factor:
+    value: 3.0
+    stage: Backbone ages
+    origin: convention
+    iberia: after
+    since: "#123"
+    effect: optional
+    basis: Only with node_check.mode downweight; the factor of timetree_time.sigma_factor (#108)
 
   # ---- genus trees
   rooting.n_outgroup:
@@ -612,6 +629,11 @@ constants:
 # Constants fixed in the code that shape the tree. Not settable, and not checked by the test: listed so
 # that the register is complete for a reader, and to be moved into the configuration when one is calibrated.
 fixed:
+  - name: Rounds of the bounds of the node check
+    value: "20"
+    where: "`backbone_build.BOUND_ROUNDS`"
+    origin: technical
+    basis: "With node_check.mode bound, broken bounds become calibrations and the ages are fitted again; on the Iberian run the bounds settle within a few rounds (#123)"
   - name: Largest distance
     value: "2.0"
     where: "`distances.DEFAULT_MAX_DISTANCE`"

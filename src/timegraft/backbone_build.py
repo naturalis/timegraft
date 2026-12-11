@@ -30,8 +30,12 @@ from .timetree import EVIDENCE_COLUMNS, TimeTree
 
 # which of TimeTree's two times a calibration uses (#108): see date_topology
 TIMETREE_TIMES = ("raw", "downweight", "replace", "adjusted")
-# whether to check which node TimeTree dated (#108, step 2): see date_topology
-NODE_CHECK_MODES = ("reject", "report", "off")
+# whether to check which node TimeTree dated (#108, step 2), and what to do with an answer that dates another
+# node (#123): see date_topology
+NODE_CHECK_MODES = ("reject", "report", "off", "bound", "downweight", "attach", "attach_bound")
+# a bound that the fit and interpolation already respect is not used; one they break becomes a calibration at
+# the bound, and the ages are fitted again, at most this many times (#123)
+BOUND_ROUNDS = 20
 
 REPORT_COLUMNS = (
     "node", "parent", "n_genera", "clade_genera", "age", "source", "timetree_age", "conflict_ratio", "query_ids",
@@ -59,6 +63,13 @@ REPORT_COLUMNS = (
     # and lacks of it, and the genera probed for an unnamed answer
     "timetree_node_check", "timetree_ncbi_ancestor", "timetree_genera_outside", "timetree_genera_missing",
     "timetree_probes",
+    # what ages.node_check.mode did with an answer that dates another node (#123): rejected, downweighted,
+    # upper_bound or lower_bound (with ":used" where the bound became a calibration), attached_to:<node>;
+    # and, for a node calibrated with another node's answer, that node
+    "timetree_check_use", "calibration_from",
+    # with ages.node_check.basis clade (#123): the outcome on whole clades, with the share of the clade's
+    # genera missing from TimeTree's taxon and of the taxon's genera outside the clade
+    "timetree_clade_check",
 )
 # columns reserved for later issues, written empty until those land
 RESERVED_COLUMNS = ()
@@ -244,6 +255,7 @@ def date_topology(
     timetree_time: dict | None = None,
     node_check: dict | None = None,
     lineage: Callable[[str], Sequence[str] | None] | None = None,
+    clade_check: Callable[[dendropy.Node, object], dict | None] | None = None,
 ) -> tuple[dendropy.Tree, list[dict]]:
     """Set branch lengths in Ma on a genus-level topology, in place.
 
@@ -311,6 +323,20 @@ def date_topology(
     ``interpolated_timetree_other_node``). The root keeps its answer whatever
     the check says. With ``report`` the outcome is only recorded. Either way the report
     gives both times and the age the calibration used.
+
+    What to do instead with an answer that dates another node, so that ages
+    depend less on the genera a run samples (#123), is chosen by the other
+    modes (``downweight``, ``bound``, ``attach``, ``attach_bound``; see
+    :func:`_other_node_use`; ``sigma_factor`` for ``downweight``). Which
+    answers date another node is decided by ``basis``: ``run`` compares the
+    genera of the run, as above; ``clade`` compares whole clades with
+    ``clade_check`` (a node and an NCBI id to the shares of
+    :meth:`timegraft.otol_static.CladeCheck.shares`), which does not depend on
+    the sample: an answer is ``narrower`` where more than ``tolerance`` of the
+    clade's genera are outside TimeTree's taxon, and a named one ``wider``
+    where more than ``tolerance`` of the taxon's genera are outside the
+    clade. An unnamed answer lies somewhere within the NCBI common ancestor,
+    so only ``narrower`` can be told; it is otherwise ``unchecked`` and kept.
     """
     if method not in AGE_METHODS:
         raise ValueError(f"unknown age method {method!r}; use one of {', '.join(AGE_METHODS)}")
@@ -361,6 +387,16 @@ def date_topology(
     if nc_mode not in NODE_CHECK_MODES:
         raise ValueError(f"ages.node_check.mode must be one of {', '.join(NODE_CHECK_MODES)}, not {nc_mode!r}")
     checked: dict[dendropy.Node, dict] = {}
+    by_clade: dict[dendropy.Node, dict] = {}  # the outcome on whole clades (#123)
+    basis = nc.get("basis", "run")
+    if basis not in ("run", "clade"):
+        raise ValueError(f"ages.node_check.basis must be run or clade, not {basis!r}")
+    if basis == "clade" and nc_mode != "off" and clade_check is None:
+        raise ValueError("ages.node_check.basis clade needs the static Open Tree files "
+                         "(backbone_build.source: static)")
+    if basis == "clade" and nc_mode.startswith("attach"):
+        raise ValueError("ages.node_check.mode attach compares the genera of the run; use it with basis run")
+    tolerance = float(nc.get("tolerance", 0.1))
     if nc_mode != "off":
         genus_ids = {g: (_ids(v) or [None])[0] for g, v in ncbi.items()}
         # every lineage needed, fetched a few at a time (the lookups are cached by the caller)
@@ -395,9 +431,30 @@ def date_topology(
                     result["outcome"] = "narrower"
             result["probes"] = tried
             checked[node] = result
-            if nc_mode == "reject" and result["outcome"] in ttcheck.REJECT and node is not tree.seed_node:
-                del age[node]
-                source[node] = "timetree_other_node"
+            if basis == "clade":
+                ancestor = str(reported) if reported else result["ancestor"]
+                shares = clade_check(node, ancestor) if ancestor else None
+                if shares is None:
+                    outcome = "unchecked"
+                elif shares["missing"] > tolerance:
+                    outcome = "narrower"
+                elif reported and shares["outside"] > tolerance:
+                    outcome = "wider"
+                else:
+                    outcome = "match" if reported else "unchecked"
+                by_clade[node] = {"outcome": outcome, "ancestor": ancestor, "shares": shares}
+
+    # what to do with answers that date another node (#123): see _other_node_use
+    named = {n: _cache_entry(timetree, used[n]).get("mrca_ncbi") or 0 for n in checked}
+    check_use, attached_from, bounds_of, check_factor = _other_node_use(
+        tree, by_clade if basis == "clade" else checked, nc_mode, named, known if nc_mode != "off" else {}, raw,
+        float(nc.get("sigma_factor", 3.0)))
+    for node in check_use:
+        if check_use[node] in ("rejected", "upper_bound", "lower_bound", "attached"):
+            del age[node]
+            source[node] = "timetree_other_node"
+    for target, origin in attached_from.items():
+        age[target], source[target] = raw[origin], "timetree_attached"
 
     # TimeTree's adjusted time of each answer, and which time each calibration uses (#108)
     adjusted: dict[dendropy.Node, float] = {}
@@ -405,11 +462,23 @@ def date_topology(
         value = _cache_entry(timetree, used[node]).get("adjusted_age")
         if value and value > 0:
             adjusted[node] = float(value)
-    out_of_order: set[dendropy.Node] = set()
+    sigma_factor: dict[dendropy.Node, float] = {}
     for node in [n for n in raw if n in age]:  # an answer rejected by the node check stays out (#108)
         age[node], differs = choose_time(raw[node], adjusted.get(node), tt_time)
         if differs and use_time == "downweight":
-            out_of_order.add(node)
+            sigma_factor[node] = float(tt_time.get("sigma_factor", 3.0))
+    for target, origin in attached_from.items():  # at the time its own node would have used (#123)
+        age[target], differs = choose_time(raw[origin], adjusted.get(origin), tt_time)
+        if differs and use_time == "downweight":
+            sigma_factor[target] = float(tt_time.get("sigma_factor", 3.0))
+    for node in check_factor:  # ages.node_check.mode downweight (#123)
+        sigma_factor[node] = sigma_factor.get(node, 1.0) * check_factor[node]
+    # the bounds of mode bound: (upper or lower, the time the answer would have calibrated with)
+    bounds = {n: (kind, choose_time(raw[n], adjusted.get(n), tt_time)[0]) for n, kind in bounds_of.items()}
+    # the answer behind each calibration: its own, or for an attached node the answer of the node it came from
+    evidence_ids = {**used, **{t: used[o] for t, o in attached_from.items()}}
+    higher = {n for n in raw if attempt_of.get(n) == "higher_taxa"}
+    higher |= {t for t, o in attached_from.items() if o in higher}
 
     root = tree.seed_node
     if root not in age:
@@ -436,8 +505,8 @@ def date_topology(
 
     # the calibrations and their uncertainty, whichever method, so that the conflict metrics of both
     # methods are computed with the same weights
-    calibrations, cal_parent, unresolved = _calibrations(tree, age, source, used, timetree, synth_nodes, support,
-                                                         fit, out_of_order, float(tt_time.get("sigma_factor", 3.0)))
+    calibrations, cal_parent, unresolved = _calibrations(tree, age, source, evidence_ids, timetree, synth_nodes,
+                                                         support, fit, sigma_factor, higher)
     calibration_rows = _calibration_rows(calibrations)
     requery = dict(requery or {})
     rq_mode = {False: "off", True: "classify"}.get(requery.get("mode"), requery.get("mode", "classify"))
@@ -453,6 +522,26 @@ def date_topology(
             requery_rows = _requery(tree, calibrations, {}, set(), conflict, conflict_with, p_age, used, ncbi,
                                     timetree, per_side, per_genus, requery, tt_time)
     else:
+        # a bound is used only where the ages without it break it (#123): fit and interpolate, make each broken
+        # bound a calibration at the bound, and fit again, until no bound is broken
+        for rounds in range(1, BOUND_ROUNDS + 1 if bounds else 0):
+            fitted, *_ = _fit(tree, calibrations, cal_parent, unresolved, source, fit)
+            full = {**fitted, **interpolate(tree, fitted, method=interpolation, richness=richness, anchors={})}
+            broken = [n for n, (kind, b) in bounds.items() if n not in age
+                      and (full[n] > b * (1 + 1e-9) if kind == "upper_bound" else full[n] < b * (1 - 1e-9))]
+            if not broken:
+                logging.getLogger(__name__).info("node check bounds: %d of %d used, settled in %d rounds",
+                                                 sum(1 for n in bounds if n in age), len(bounds), rounds)
+                break
+            if rounds == BOUND_ROUNDS:
+                logging.getLogger(__name__).warning("node check bounds: %d still broken after %d rounds",
+                                                    len(broken), rounds)
+            for node in broken:
+                age[node], source[node] = bounds[node][1], "timetree_bound"
+                check_use[node] += ":used"
+            calibrations, cal_parent, unresolved = _calibrations(tree, age, source, evidence_ids, timetree,
+                                                                 synth_nodes, support, fit, sigma_factor, higher)
+            calibration_rows = _calibration_rows(calibrations)
         age, source, fitted_rows, result = _fit(tree, calibrations, cal_parent, unresolved, source, fit)
         if rq_mode != "off":
             requery_rows = _requery(tree, calibrations, result.z, result.outlier, conflict, conflict_with,
@@ -539,6 +628,14 @@ def date_topology(
         row["timetree_genera_missing"] = str(len(result["missing"])) if result else ""
         row["timetree_probes"] = ";".join(f"{g}:{'in' if inside else 'out'}"
                                           for g, inside in result["probes"]) if result else ""
+        clade = by_clade.get(node)
+        row["timetree_clade_check"] = "" if clade is None else clade["outcome"] + (
+            "" if clade["shares"] is None else
+            f";missing={clade['shares']['missing']:.3f};outside={clade['shares']['outside']:.3f}")
+        attached_to = {o: t for t, o in attached_from.items()}
+        row["timetree_check_use"] = (f"attached_to:{names[attached_to[node]]}" if node in attached_to
+                                     else check_use.get(node, ""))
+        row["calibration_from"] = names[attached_from[node]] if node in attached_from else ""
         row.update({c: "" for c in REQUERY_COLUMNS})
         row.update(requery_rows.get(node, {}))
         row.update({c: "" for c in RESERVED_COLUMNS})
@@ -548,6 +645,67 @@ def date_topology(
             if node in anchors else "")
         row["query_genera"] = query_genera(node)
     return tree, report
+
+
+def _other_node_use(tree, checked, mode, reported, known, raw, factor=3.0):
+    """What ``ages.node_check.mode`` does with each answer that dates another node than intended (#123).
+
+    ``checked`` holds the outcome of :mod:`timegraft.ttcheck` per node, ``reported`` the NCBI taxon TimeTree
+    reports per answer (0 for an unnamed one), ``known`` the NCBI lineage of each genus of the run and ``raw``
+    TimeTree's answer per node. The root keeps its answer whatever the check says. The modes, for an answer
+    that is ``wider`` or ``narrower``:
+
+    - ``report`` (and ``off``): kept as a calibration;
+    - ``reject``: not used, the node is interpolated (#108);
+    - ``downweight``: kept, with its sigma multiplied by ``factor``;
+    - ``bound``: a one-sided constraint. A wider answer dates an ancestor of the node, so it is an upper bound
+      on its age; a narrower one dates a clade within it, so it is a lower bound. The bound is used only where
+      the ages without it break it (see :func:`date_topology`);
+    - ``attach``: a named answer is moved to the node of the backbone that holds exactly the genera of the run
+      within the taxon TimeTree reports, when that node has no answer of its own that is kept; the rest is
+      rejected. ``attach_bound``: the same, but the rest are bounds.
+
+    Returns, per node with such an answer, what was done with it (``rejected``, ``downweighted``,
+    ``upper_bound``, ``lower_bound`` or ``attached``); the attached nodes, each with the node whose answer it
+    takes; the bounds (``upper_bound`` or ``lower_bound``) per node; and the sigma factor per node.
+    """
+    use: dict = {}
+    attached_from: dict = {}
+    bounds: dict = {}
+    factors: dict = {}
+    if mode in ("off", "report"):
+        return use, attached_from, bounds, factors
+    root = tree.seed_node
+    flagged = [n for n in tree.preorder_node_iter()
+               if n in checked and checked[n]["outcome"] in ttcheck.REJECT and n is not root]
+    if mode.startswith("attach"):
+        # the youngest node holding each set of genera of the run whose lineages are known
+        node_of: dict[frozenset, dendropy.Node] = {}
+        for node in tree.postorder_node_iter():
+            if not node.is_leaf():
+                node_of.setdefault(frozenset(l.taxon.label for l in node.leaf_iter()) & set(known), node)
+        own = {n for n in raw if n not in flagged}  # nodes that keep an answer of their own
+        for node in flagged:
+            if not reported.get(node):
+                continue
+            ancestor = checked[node]["ancestor"]
+            within = frozenset(g for g, path in known.items() if ancestor in path)
+            target = node_of.get(within) if within else None
+            if target is None or target is root or target in own or target in attached_from:
+                continue
+            attached_from[target] = node
+            use[node] = "attached"
+    for node in flagged:
+        if node in use:
+            continue
+        if mode == "downweight":
+            use[node], factors[node] = "downweighted", factor
+        elif mode in ("bound", "attach_bound"):
+            kind = "upper_bound" if checked[node]["outcome"] == "wider" else "lower_bound"
+            use[node], bounds[node] = kind, kind
+        else:
+            use[node] = "rejected"
+    return use, attached_from, bounds, factors
 
 
 def _precedence(tree, age, source):
@@ -617,13 +775,15 @@ def _sigma(entry: dict, node, higher_taxa: bool, synth_nodes, support, settings)
         taxonomy_factor=float(settings.get("taxonomy_only_factor", agefit.TAXONOMY_ONLY_FACTOR)))
 
 
-def _calibrations(tree, age, source, used, timetree, synth_nodes, support, settings, out_of_order=(),
-                  out_of_order_factor=3.0):
+def _calibrations(tree, age, source, used, timetree, synth_nodes, support, settings, sigma_factor=None,
+                  higher=None):
     """Every usable calibration with its uncertainty, whichever age method is used (#52).
 
-    The sigma of a calibration in ``out_of_order`` (TimeTree's raw and
-    adjusted times differ too much, #108) is multiplied by
-    ``out_of_order_factor``.
+    ``used`` gives the ids of the answer behind each calibration. The sigma of a calibration is multiplied by
+    its ``sigma_factor``, if any: where TimeTree's raw and adjusted times differ too much
+    (``ages.timetree_time.use: downweight``, #108), or where the answer dates another node
+    (``ages.node_check.mode: downweight``, #123). ``higher`` holds the nodes whose answer comes from enclosing
+    taxa; without it, those whose source is ``timetree_higher_taxa``.
 
     Returns the calibrations, each one's nearest calibrated ancestor (None
     for the root), and the nodes left out because their TimeTree age equals
@@ -650,10 +810,9 @@ def _calibrations(tree, age, source, used, timetree, synth_nodes, support, setti
         if source[node] == "configured":
             calibrations[node] = agefit.Calibration(age[node], 1.0, "configured", fixed=True)
         else:
-            sigma = _sigma(_cache_entry(timetree, used[node]), node, source[node] == "timetree_higher_taxa",
-                           synth_nodes, support, settings)
-            if node in out_of_order:
-                sigma *= out_of_order_factor
+            from_higher = node in higher if higher is not None else source[node] == "timetree_higher_taxa"
+            sigma = _sigma(_cache_entry(timetree, used[node]), node, from_higher, synth_nodes, support, settings)
+            sigma *= (sigma_factor or {}).get(node, 1.0)
             calibrations[node] = agefit.Calibration(age[node], sigma, source[node])
         parent[node] = anc
     return calibrations, parent, unresolved

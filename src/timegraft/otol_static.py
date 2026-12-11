@@ -822,3 +822,85 @@ def crown_ages(taxonomy: Taxonomy, timetree, genera: list[str], max_species: int
                         (timetree.evidence(picks) if picks else {c: "" for c in EVIDENCE_COLUMNS}).items()})
         rows.append(row)
     return rows
+
+
+class CladeCheck:
+    """Which node did TimeTree date, judged on whole clades rather than the genera of a run (#123).
+
+    The node check of #108 (:mod:`timegraft.ttcheck`) compares the genera *of the run* inside TimeTree's
+    taxon with those of the backbone node, so its outcome changes with the genera a run samples. Here both
+    sides are all genera of the synthesis tree:
+
+    - a backbone node stands for its node in the synthesis tree (the MRCA of the anchors of its genera); its
+      genera are those of all tips below that node, through OTT (:meth:`SynthTree.tip_genera`). A clade that
+      two runs share is the same synthesis node in both, whatever else they sample;
+    - TimeTree's taxon, an NCBI id, stands for the OTT taxon with that NCBI id among its sources; its genera are
+      the genera of the synthesis tree below that taxon in OTT.
+
+    :meth:`shares` gives the share of the clade's genera missing from the taxon and the share of the taxon's
+    genera outside the clade. OTT and NCBI are not the same taxonomy, and the synthesis moves genera that
+    phylogenies place elsewhere, so the two rarely hold exactly the same genera even where TimeTree dated the
+    intended node: a caller compares the shares with a tolerance.
+    """
+
+    def __init__(self, synth: SynthTree, taxonomy: "Taxonomy", path: str | Path):
+        uids, parents, self.ott_of_ncbi = [], [], {}
+        for uid, parent, _name, _rank, sourceinfo, *_ in _rows(path):
+            uids.append(int(uid))
+            parents.append(int(parent) if parent else -1)
+            for source in _source_ids(sourceinfo, "ncbi"):
+                if source.isdigit():
+                    self.ott_of_ncbi.setdefault(int(source), int(uid))
+        uid_arr, parent_arr = np.array(uids, dtype=np.int64), np.array(parents, dtype=np.int64)
+        # preorder index and subtree size of every OTT taxon: a is within x iff pre[x] <= pre[a] < pre[x] + size[x]
+        n = int(uid_arr.max()) + 1
+        has_parent = parent_arr >= 0
+        kids, by_parent = uid_arr[has_parent], parent_arr[has_parent]
+        order = np.argsort(by_parent, kind="stable")
+        kids, by_parent = kids[order], by_parent[order]
+        start = np.searchsorted(by_parent, np.arange(n))
+        end = np.searchsorted(by_parent, np.arange(n), side="right")
+        self.pre = np.full(n, -1, dtype=np.int64)
+        self.size = np.zeros(n, dtype=np.int64)
+        counter = 0
+        for root in uid_arr[~has_parent].tolist():
+            stack = [(root, False)]
+            while stack:
+                node, done = stack.pop()
+                if done:
+                    self.size[node] = counter - self.pre[node]
+                    continue
+                self.pre[node] = counter
+                counter += 1
+                stack.append((node, True))
+                stack.extend((c, False) for c in kids[start[node]:end[node]].tolist())
+        self.synth = synth
+        self.genus_of = synth.tip_genera(taxonomy)
+        self.sizes = synth.subtree_sizes()
+        # every genus of the synthesis tree, by its place in OTT
+        genera = np.unique(self.genus_of[self.genus_of >= 0])
+        self.synth_pre = np.sort(self.pre[genera])
+
+    def clade(self, m: int) -> np.ndarray:
+        """OTT ids of the genera of all tips below synthesis node ``m``."""
+        values = np.unique(self.genus_of[m:m + int(self.sizes[m])])
+        return values[values >= 0]
+
+    def shares(self, m: int, ncbi_id) -> dict | None:
+        """Compare the clade of synthesis node ``m`` with the NCBI taxon ``ncbi_id``: the genera of each, those
+        in both, and the shares ``missing`` (of the clade, not in the taxon) and ``outside`` (of the taxon, not
+        in the clade). None where the taxon is not in OTT or either side has no genus."""
+        try:
+            x = self.ott_of_ncbi.get(int(ncbi_id))
+        except (TypeError, ValueError):
+            return None
+        if x is None or x >= len(self.pre) or self.pre[x] < 0:
+            return None
+        clade = self.clade(m)
+        lo, hi = self.pre[x], self.pre[x] + self.size[x]
+        both = int(((self.pre[clade] >= lo) & (self.pre[clade] < hi)).sum())
+        in_taxon = int(np.searchsorted(self.synth_pre, hi) - np.searchsorted(self.synth_pre, lo))
+        if not len(clade) or not in_taxon:
+            return None
+        return {"clade": len(clade), "taxon": in_taxon, "both": both,
+                "missing": (len(clade) - both) / len(clade), "outside": (in_taxon - both) / in_taxon}

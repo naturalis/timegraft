@@ -30,6 +30,7 @@ crowns = []
 lineage_of = records_lineage(read_tsv(snakemake.input.records)) if snakemake.input.records else {}
 extra = [lineage_of]
 synth_nodes, support = None, None
+clade_check = None  # the node check on whole clades (#123), with the static Open Tree files
 concordance = []
 id_screen = None  # the NCBI ids re-anchored genera may be dated with (#69)
 
@@ -205,8 +206,17 @@ try:
         # and which synthesis node stands behind each backbone node
         extra += [taxonomy.match_info, {g: lineage_names(taxonomy, g) for g in genera},
                   genus_anchor_info(synth, taxonomy, anchors)]
-        synth_nodes = {n: synth.label[m] for n, m in synth_node_index(synth, anchors, tree).items()
-                       if not n.is_leaf() and synth.label[m]}
+        synth_index = synth_node_index(synth, anchors, tree)
+        synth_nodes = {n: synth.label[m] for n, m in synth_index.items() if not n.is_leaf() and synth.label[m]}
+        nc_cfg = (settings.get("ages") or {}).get("node_check") or {}
+        if nc_cfg.get("basis", "run") == "clade" and nc_cfg.get("mode", "off") not in ("off", False):
+            # which node TimeTree dated, judged on whole clades of the synthesis (#123)
+            from timegraft.otol_static import CladeCheck
+
+            whole = CladeCheck(synth, taxonomy, snakemake.input.taxonomy)
+
+            def clade_check(node, ncbi_id):
+                return whole.shares(synth_index[node], ncbi_id) if node in synth_index else None
         if snakemake.input.annotations:
             support = synthesis_support(snakemake.input.annotations, set(synth_nodes.values()))
         if settings.get("crown_ages_from_timetree", True):
@@ -260,7 +270,7 @@ try:
                                  fit=(settings.get("ages") or {}).get("fit") or {},
                                  requery=(settings.get("ages") or {}).get("requery") or {},
                                  timetree_time=(settings.get("ages") or {}).get("timetree_time") or {},
-                                 node_check=node_check, lineage=lineage)
+                                 node_check=node_check, lineage=lineage, clade_check=clade_check)
 finally:
     cache.save()
 
@@ -275,7 +285,7 @@ write_tsv(snakemake.output.concordance, concordance, CONCORDANCE_COLUMNS)
 # what the backbone was built from, and in what format the outputs are (#47)
 entries = [v for k, v in cache.data.items() if k.startswith("mrca:") and isinstance(v, dict)]
 metadata = {
-    "output_format": {"genera.tsv": 8, "node_ages.tsv": 8, "crown_ages.tsv": 3, "concordance.tsv": 5,
+    "output_format": {"genera.tsv": 8, "node_ages.tsv": 9, "crown_ages.tsv": 3, "concordance.tsv": 5,
                       "timetree_cache": CACHE_VERSION},
     # which species the TimeTree crown ages are the crowns of (#54)
     "crowns": {"settings": settings.get("crown_query") or {},

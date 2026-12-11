@@ -1,0 +1,22 @@
+metric	report	reject	downweight	bound	attach	attach_bound	clade_reject	clade_bound
+answers	454	454	454	454	454	454	454	454
+calibrations (with sigma)	387	328	387	356	333	356	331	356
+answers kept as they are	387	328	326	328	328	328	331	331
+answers the same as an ancestor's	67	8	10	8	8	8	54	54
+answers rejected	0	118	0	0	113	0	69	0
+answers downweighted	0	0	118	0	0	0	0	0
+upper bounds (used)	0 (0)	0 (0)	0 (0)	99 (28)	0 (0)	94 (24)	0 (0)	33 (16)
+lower bounds (used)	0 (0)	0 (0)	0 (0)	19 (8)	0 (0)	19 (7)	0 (0)	36 (15)
+answers attached to another node	0	0	0	0	5	5	0	0
+2a calibrations off by more than 1.5	4 of 387	3 of 328	6 of 387	3 of 356	3 of 331	3 of 354	2 of 331	3 of 356
+2b weighted RMS of residuals	0.3542	0.2247	0.2366	0.2607	0.2237	0.2613	0.2933	0.3148
+5a noise, 90% quantile of node moves	1.492	1.483	1.494	1.467	1.482	1.48	1.492	1.492
+5b noise, share of nodes moving more than 1.5	0.092	0.087	0.096	0.081	0.085	0.085	0.093	0.092
+5c half the genera, 90% quantile of clade moves	1.255	1.329	1.271	1.261	1.269	1.258	1.273	1.22
+5c share of clades moving more than 1.5	0.056	0.069	0.057	0.05	0.054	0.047	0.05	0.052
+5d half the genera, 90% quantile of stem moves	1.495	1.419	1.54	1.344	1.326	1.334	1.468	1.436
+shared clades with an answer in both builds	1289	1289	1289	1289	1289	1289	1289	1289
+of which the mode's check flags in one build only	135	135	135	135	135	135	24	24
+those: 90% quantile of the age factor	1.204	1.701	1.275	1.512	1.587	1.483	2.041	1.611
+those: share moving more than 1.5	0.052	0.178	0.067	0.126	0.133	0.104	0.292	0.375
+the others: 90% quantile of the age factor	1.064	1.129	1.082	1.107	1.111	1.084	1.095	1.089

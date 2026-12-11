@@ -16,15 +16,15 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 
 ## Summary
 
-67 numeric settings, 51 of which shape the default tree.
+69 numeric settings, 51 of which shape the default tree.
 
 | Origin | All | Shape the tree | Set before Iberia | Set after Iberia |
 | --- | --- | --- | --- | --- |
 | Literature | 5 | 4 | 3 | 2 |
 | Measured | 5 | 5 | 0 | 5 |
-| Convention | 48 | 39 | 21 | 27 |
+| Convention | 50 | 39 | 21 | 29 |
 | Technical | 9 | 3 | 5 | 4 |
-| **All** | 67 | 51 | 29 | 38 |
+| **All** | 69 | 51 | 29 | 40 |
 
 ## Records and representatives
 
@@ -85,6 +85,8 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 | `backbone_build.ages.timetree_time.factor` | 1.5 | convention | after | [#108](https://github.com/naturalis/timegraft/issues/108) | yes | Where TimeTree's raw and adjusted times differ by more than this, the adjusted one calibrates; on the Iberian run 17 of 387 calibrations, with unchanged robustness to noise; the options were measured, the factor was not varied | [#145](https://github.com/naturalis/timegraft/issues/145) |
 | `backbone_build.ages.timetree_time.sigma_factor` | 3.0 | convention | after | [#108](https://github.com/naturalis/timegraft/issues/108) | no: non-default option only | Only with timetree_time.use downweight |  |
 | `backbone_build.ages.node_check.probes` | 3 | technical | after | [#108](https://github.com/naturalis/timegraft/issues/108) | no: reported only | Query budget; the node check only reports with the default mode report (#108) | [#123](https://github.com/naturalis/timegraft/issues/123) |
+| `backbone_build.ages.node_check.tolerance` | 0.1 | convention | after | [#123](https://github.com/naturalis/timegraft/issues/123) | no: non-default option only | Only with node_check.basis clade. OTT and NCBI differ, and the synthesis moves genera, so whole clades rarely hold exactly the same genera. On the Iberian run with mode bound, 0.05, 0.1 and 0.2 flag 80, 69 and 57 answers, and give 5c of 1.201, 1.220 and 1.220 and 5d of 1.415, 1.436 and 1.430 (results_123/tolerance); 0.1 was set before these were measured | [#123](https://github.com/naturalis/timegraft/issues/123) |
+| `backbone_build.ages.node_check.sigma_factor` | 3.0 | convention | after | [#123](https://github.com/naturalis/timegraft/issues/123) | no: non-default option only | Only with node_check.mode downweight; the factor of timetree_time.sigma_factor (#108) |  |
 
 ## Genus trees
 
@@ -139,6 +141,7 @@ Constants that shape the tree but cannot be set in the configuration. They are l
 
 | Constant | Value | Where | Origin | Basis |
 | --- | --- | --- | --- | --- |
+| Rounds of the bounds of the node check | 20 | `backbone_build.BOUND_ROUNDS` | technical | With node_check.mode bound, broken bounds become calibrations and the ages are fitted again; on the Iberian run the bounds settle within a few rounds (#123) |
 | Largest distance | 2.0 | `distances.DEFAULT_MAX_DISTANCE` | convention | Distance given to a pair that is saturated or for which K2P is undefined |
 | Species per TimeTree crown query | 12 | `otol_static.crown_ages(max_species)`, `otol_static.lookup_ids(n_species)` | technical | Species ids sent for the global crown of a genus, and with a genus for backbone queries; a query budget |
 | First screening search | 10 hits | `screen_units.py` (`screening.maxaccepts`, not in `config.yaml`) | technical | VSEARCH hits kept per unit before the second search of deep_maxaccepts |

@@ -79,8 +79,19 @@ backbone_build:
       factor: 1.5            # replace, downweight: raw and adjusted differ by more than this factor
       sigma_factor: 3.0      # downweight: multiply the calibration's sigma by this
     node_check:              # does each TimeTree answer date the intended node? (#108, step 2)
-      mode: report           # report: only record the outcome; reject: answers dating a wider or narrower
-                             # node are not used (the node is interpolated; less robust to sampling, #108); off
+      mode: report           # what to do with an answer that dates a wider or narrower node (#123):
+                             # report: keep it, only record the outcome; reject: leave it out and interpolate
+                             # the node (less robust to sampling, #108); bound: use it as an upper (wider) or
+                             # lower (narrower) bound, only where the ages without it break it; downweight: keep
+                             # it with its sigma times sigma_factor; attach, attach_bound: move a named answer
+                             # to the node holding exactly the run's genera of its taxon, and reject (or bound)
+                             # the rest; off: no check
+      basis: run             # which answers date another node (#123): run: compare the genera of the run
+                             # (changes with the sample, #108); clade: compare whole clades of the synthesis
+                             # with TimeTree's taxon in OTT, which does not depend on the sample
+      tolerance: 0.1         # basis clade: share of the clade's genera outside TimeTree's taxon (narrower), or
+                             # of the taxon's outside the clade (wider), above which an answer dates another node
+      sigma_factor: 3.0      # mode downweight: multiply the sigma of such an answer by this
       probes: 3              # genera to add, one at a time, to test an unnamed answer
   crown_query:               # TimeTree crown ages (#54)
     basis: sampled           # sampled: the crown of the species sampled in the run; global: of the genus
