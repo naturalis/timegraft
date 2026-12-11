@@ -6,8 +6,9 @@ RESULTS is the unpacked reference run. Every genus of its shards is built twice 
 ``config/config.yaml`` and ``config/iberia.yaml``, the TimeTree crowns of the run and its rate:
 
 - ``current``: as the run was made (MAFFT, K2P, BioNJ, no trimming);
-- ``rule``: ``align: codon``, ``trim: 0.5``, ``tree: auto`` with the route of ``config/config.yaml``, and
-  ``ml.lengths: k2p``. ``--bootstrap`` sets ``ml.bootstrap`` (0 by default: the point tree does not depend on
+- ``rule``: ``align: codon``, ``trim: 0.5``, ``tree: auto`` with the route of ``config/config.yaml`` but the
+  k-mer thresholds as measured (``max_gap_cells`` 0.10, ``max_frame_breaking`` 0.05; COI's defaults have since
+  turned that route off), and ``ml.lengths: k2p``. ``--bootstrap`` sets ``ml.bootstrap`` (0 by default: the point tree does not depend on
   it, and it triples the run time).
 
 Writes ``OUT/<variant>.tsv.gz``: the provenance row of each genus with its newick. Resumable.
@@ -47,7 +48,10 @@ MARKER = CFG["markers"][CFG["marker"]]
 
 def variants(bootstrap):
     current = {**MARKER, "align": "mafft", "trim": 0, "tree": "bionj"}
+    # the thresholds as measured, before the k-mer route was turned off for COI, so that the committed
+    # comparison (18 genera on k-mers) can be made again
     rule = {**MARKER, "align": "codon", "trim": 0.5, "tree": "auto",
+            "route": {**(MARKER.get("route") or {}), "max_gap_cells": 0.10, "max_frame_breaking": 0.05},
             "ml": {**(MARKER.get("ml") or {}), "bootstrap": bootstrap, "bootstrap_trees": 0, "lengths": "k2p"}}
     return {"current": current, "rule": rule}
 

@@ -70,63 +70,67 @@ def _mafft(args: list[str], items: list[tuple[str, str]], extra: list[tuple[str,
         return {name: seq.upper() for name, seq in read_fasta(out)}
 
 
-def _open_frames(seq: str) -> list[int]:
-    """Forward frames without a stop codon under at least one of :data:`CODES`."""
+def _open_frames(seq: str, code: int | None = None) -> list[int]:
+    """Forward frames without a stop codon under ``code``, the unit's genetic code as the record filter resolved
+    it, or, where it is not known, under at least one of :data:`CODES`."""
+    codes = (code,) if code else CODES
     return [f for f in range(3) if any(best_frame(seq[f:], c)[0] == 0 and best_frame(seq[f:], c)[1] == 0
-                                       for c in CODES)]
+                                       for c in codes)]
 
 
-def _phase_frames(items: list[tuple[str, str]], nt_aligned: list[tuple[str, str]]) -> list[int | None]:
-    """The reading frame of each sequence, chosen to agree with the nucleotide alignment.
+def _phase_frames(items: list[tuple[str, str]], nt_aligned: list[tuple[str, str]],
+                  codes: list[int | None]) -> tuple[list[int | None], str]:
+    """The reading frame of each sequence, chosen to agree with the nucleotide alignment, and why it may fail.
 
     A mitochondrial code with few stops (TAA and TAG only) can leave two frames of a barcode open, so the open
     frame alone does not identify the frame. In the nucleotide alignment the first base of every codon should fall
     in the same column phase; the phase is taken from the sequences with a single open frame, and every sequence
-    is then read in the open frame whose codon starts fall most often in that phase. ``None`` where a sequence
-    has no open frame.
+    is then read in the open frame whose codon starts fall most often in that phase. Returns the frames and ``""``,
+    or ``None`` frames and the reason: ``no open frame`` (a sequence has none under its code) or ``no phase
+    evidence`` (no sequence has a single open frame, so the phase would be a guess).
     """
-    columns = []
-    for _, aligned in nt_aligned:
-        columns.append([j for j, ch in enumerate(aligned) if ch != "-"])
-    opens = [_open_frames(seq.replace("-", "").upper()) for _, seq in items]
+    columns = [[j for j, ch in enumerate(aligned) if ch != "-"] for _, aligned in nt_aligned]
+    opens = [_open_frames(seq.replace("-", "").upper(), code) for (_, seq), code in zip(items, codes)]
+    if any(not frames for frames in opens):
+        return [None] * len(items), "no open frame"
     votes = np.zeros(3)
     for cols, frames in zip(columns, opens):
         if len(frames) == 1:
             for j in cols[frames[0]::3]:
                 votes[j % 3] += 1
+    if votes.sum() == 0:
+        return [None] * len(items), "no phase evidence"
     phase = int(votes.argmax())
-    out = []
-    for cols, frames in zip(columns, opens):
-        if not frames:
-            out.append(None)
-            continue
-        out.append(max(frames, key=lambda f: sum(j % 3 == phase for j in cols[f::3])))
-    return out
+    return [max(frames, key=lambda f: sum(j % 3 == phase for j in cols[f::3]))
+            for cols, frames in zip(columns, opens)], ""
 
 
 def codon_align(items: list[tuple[str, str]], nt_aligned: list[tuple[str, str]],
-                fragment_share: float = 0.8) -> list[tuple[str, str]] | None:
-    """A codon-aware alignment of ``items`` (name, nucleotide sequence), or ``None`` if one has no open frame.
+                codes: list[int | None] | None = None,
+                fragment_share: float = 0.8) -> tuple[list[tuple[str, str]] | None, str]:
+    """A codon-aware alignment of ``items`` (name, nucleotide sequence), and ``""``; or ``None`` and the reason.
 
     ``nt_aligned`` is a nucleotide alignment of the same sequences in the same order; it decides each
-    sequence's frame (:func:`_phase_frames`). A sequence with a stop codon in every frame cannot be aligned
-    this way, and the caller should keep the nucleotide alignment. Proteins of at least ``fragment_share`` of the
-    median length are aligned together; shorter ones are added to that alignment as fragments. Codons are put
-    back in place of the residues, ``---`` in place of gaps; the bases before the frame and an incomplete last
-    codon are dropped.
+    sequence's frame (:func:`_phase_frames`). ``codes`` are the sequences' genetic codes as the record filter
+    resolved them (``None`` where unknown, and then any of :data:`CODES`); each sequence is read and translated
+    under its own. Where a sequence has no open frame, or no sequence fixes the phase, the caller should keep the
+    nucleotide alignment. Proteins of at least ``fragment_share`` of the median length are aligned together;
+    shorter ones are added to that alignment as fragments. Codons are put back in place of the residues, ``---``
+    in place of gaps; the bases before the frame and an incomplete last codon are dropped.
     """
-    frames = _phase_frames(items, nt_aligned)
-    if any(f is None for f in frames):
-        return None
+    codes = list(codes) if codes is not None else [None] * len(items)
+    frames, reason = _phase_frames(items, nt_aligned, codes)
+    if reason:
+        return None, reason
     prots, codons = [], []
-    for i, ((_, seq), frame) in enumerate(zip(items, frames)):
+    for i, ((_, seq), frame, code) in enumerate(zip(items, frames, codes)):
         seq = seq.replace("-", "").upper()
         cod = [seq[j:j + 3] for j in range(frame, len(seq) - 2, 3)]
-        # code 5 for the residues: its only stops, TAA and TAG, are absent from an open frame
-        prots.append((f"s{i}", translate(seq, 5, frame).replace("*", "X")))
+        # without a known code, 5: its only stops, TAA and TAG, are absent from an open frame under any of CODES
+        prots.append((f"s{i}", translate(seq, code or 5, frame).replace("*", "X")))
         codons.append(cod)
     if len(prots) == 1:
-        return [(items[0][0], "".join(codons[0]))]
+        return [(items[0][0], "".join(codons[0]))], ""
     median = statistics.median(len(p) for _, p in prots)
     long = [p for p in prots if len(p[1]) >= fragment_share * median]
     short = [p for p in prots if len(p[1]) < fragment_share * median]
@@ -139,7 +143,7 @@ def codon_align(items: list[tuple[str, str]], nt_aligned: list[tuple[str, str]],
     for i, (name, _) in enumerate(items):
         it = iter(codons[i])
         out.append((name, "".join("---" if c == "-" else next(it) for c in aligned[f"s{i}"])))
-    return out
+    return out, ""
 
 
 def measures(items: list[tuple[str, str]], ingroup: set[str] | frozenset[str]) -> dict[str, float]:

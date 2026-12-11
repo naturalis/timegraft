@@ -40,19 +40,17 @@ def align_mafft(items: list[tuple[str, str]], threads: int = 1) -> list[tuple[st
     return [(name, aligned[f"s{i}"]) for i, (name, _) in enumerate(items)]
 
 
-def prepare_sequences(items: list[tuple[str, str]], method: str, align: str) -> list[tuple[str, str]]:
+def prepare_sequences(items: list[tuple[str, str]], method: str, align: str, trim: float = 0,
+                      codes: Mapping[str, int] | None = None) -> list[tuple[str, str]]:
+    """The sequences as a distance ``method`` needs them: unchanged for alignment-free methods, otherwise
+    aligned and trimmed as :func:`align_genus` does (``align`` ``none``, ``mafft`` or ``codon``)."""
     if not distances.NEEDS_ALIGNMENT.get(method, False):
         return items
-    if align == "mafft":
-        return align_mafft(items)
-    if align == "none":
-        lengths = {len(seq) for _, seq in items}
-        if len(lengths) > 1:
-            raise ValueError(
-                f"distance method {method!r} needs aligned sequences but lengths differ; set align: mafft"
-            )
-        return items
-    raise ValueError(f"unknown align option {align!r}")
+    if align == "none" and len({len(seq) for _, seq in items}) > 1:
+        raise ValueError(
+            f"distance method {method!r} needs aligned sequences but lengths differ; set align: mafft or codon"
+        )
+    return align_genus(items, {"align": align, "trim": trim}, codes)[0]
 
 
 def build_genus(
@@ -67,6 +65,7 @@ def build_genus(
     rate: tuple[float | None, str] | None = None,
     crown_basis: dict[str, str] | None = None,
     unit_species: Mapping[str, Iterable[str]] | None = None,
+    unit_codes: Mapping[str, int] | None = None,
 ) -> tuple[dendropy.Tree, dict]:
     """Return the dated ingroup subtree and a provenance record.
 
@@ -86,13 +85,15 @@ def build_genus(
     the crown of (``sampled``, ``global``, ``global_fallback``; #54).
     ``unit_species`` gives per unit the species named among its records
     (:func:`species_names`); where the units of the subtree lump species, the
-    barcodes do not cap the crown age (#79).
+    barcodes do not cap the crown age (#79). ``unit_codes`` gives per unit
+    its genetic code as the record filter resolved it, for ``align: codon``
+    (#148); units without one are read under any of the codes tried.
     """
     rooting = rooting or {}
     if len(ingroup) < 2:
         raise ValueError("build_genus needs at least two units")
     items, labels, unrooted, built = genus_tree(genus, ingroup + outgroup, marker_cfg,
-                                                {n for n, _ in ingroup})
+                                                {n for n, _ in ingroup}, unit_codes)
     in_names, out_names = [n for n, _ in ingroup], [n for n, _ in outgroup]
     uncertainty = rooting.get("uncertainty", True)
     before = copy_tree(unrooted) if uncertainty else None  # root_genus changes the tree it is given
@@ -107,7 +108,7 @@ def build_genus(
             # rebuild without them, once: units misplaced in the rebuilt tree are kept (#75)
             tree, provenance = build_genus(genus, kept, outgroup, stem_age, marker_cfg, known_crowns,
                                            timetree_crowns, {**rooting, "misplaced_action": "keep"}, rate,
-                                           crown_basis, unit_species)
+                                           crown_basis, unit_species, unit_codes)
             provenance.update(misplaced_set_aside=";".join(rooted["misplaced"]), misplaced_action="set_aside",
                               tree_seconds=_seconds(built, provenance))
             return tree, provenance
@@ -130,7 +131,7 @@ def build_genus(
             # rebuild without them; they are placed later like units set aside by screening
             flagged = {**marker_cfg, "screening": {**screening, "rate_outlier_action": "flag"}}
             tree, provenance = build_genus(genus, kept, outgroup, stem_age, flagged, known_crowns, timetree_crowns,
-                                           rooting, rate, crown_basis, unit_species)
+                                           rooting, rate, crown_basis, unit_species, unit_codes)
             provenance.update(rate_outliers=";".join(outliers["units"]), rate_outlier_z=outliers["max_z"],
                               rate_outlier_action="set_aside", tree_seconds=_seconds(built, provenance))
             return tree, provenance
@@ -248,12 +249,14 @@ ROUTE_DEFAULTS = {
 }
 
 
-def align_genus(items: list[tuple[str, str]], marker_cfg: dict) -> tuple[list[tuple[str, str]], str]:
+def align_genus(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[str, int] | None = None
+                ) -> tuple[list[tuple[str, str]], str]:
     """Align a genus as the marker says, then trim the ends (#148). Returns the alignment and how it was made.
 
     ``align``: ``none`` (the input is aligned), ``mafft`` (MAFFT on nucleotides) or ``codon`` (MAFFT, then a
-    codon-aware alignment whose frames follow it, :func:`timegraft.alignment.codon_align`; where a sequence has
-    no open frame, the nucleotide alignment is kept: ``mafft (no open frame)``). ``trim``: leading and trailing
+    codon-aware alignment whose frames follow it, :func:`timegraft.alignment.codon_align`, each unit read under
+    its genetic code from ``codes`` where given; where that fails, the nucleotide alignment is kept, and the
+    reason recorded: ``mafft (no open frame)`` or ``mafft (no phase evidence)``). ``trim``: leading and trailing
     columns covered by fewer than this share of the sequences are cut (0: none).
     """
     how = marker_cfg.get("align", "none")
@@ -265,14 +268,16 @@ def align_genus(items: list[tuple[str, str]], marker_cfg: dict) -> tuple[list[tu
         aligned = align_mafft(items)
     elif how == "codon":
         nt = align_mafft(items)
-        codon = alignment.codon_align(items, nt) if len(items) > 1 else nt
-        aligned, how = (codon, "codon") if codon is not None else (nt, "mafft (no open frame)")
+        unit_codes = [int(codes[n]) if codes and codes.get(n) else None for n, _ in items]
+        codon, reason = alignment.codon_align(items, nt, unit_codes) if len(items) > 1 else (nt, "")
+        aligned, how = (codon, "codon") if codon is not None else (nt, f"mafft ({reason})")
     else:
         raise ValueError(f"unknown align option {how!r}; none, mafft or codon")
     return alignment.trim(aligned, float(marker_cfg.get("trim", 0) or 0)), how
 
 
-def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingroup: set[str] | None = None):
+def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingroup: set[str] | None = None,
+               codes: Mapping[str, int] | None = None):
     """The unrooted tree of a genus and its outgroup units, built as the marker's ``tree`` says.
 
     ``bionj`` (the default): BioNJ on the marker's distances. ``ml`` (#149): IQ-TREE on the alignment, with
@@ -292,11 +297,11 @@ def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingro
     extra: dict = {}
     if choice == "bionj":
         if distances.NEEDS_ALIGNMENT.get(method, False):
-            prepared, _ = align_genus(items, marker_cfg)
+            prepared, _ = align_genus(items, marker_cfg, codes)
         else:
             prepared = items
         return _bionj(prepared, method, options, "bionj", extra)
-    prepared, aligned_how = align_genus(items, marker_cfg)
+    prepared, aligned_how = align_genus(items, marker_cfg, codes)
     if choice == "auto":
         rule = {**ROUTE_DEFAULTS, **(marker_cfg.get("route") or {})}
         measured = alignment.measures(prepared, ingroup if ingroup is not None else {n for n, _ in items})

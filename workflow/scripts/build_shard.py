@@ -26,17 +26,19 @@ if snakemake.input.timetree_crowns:
             timetree_crowns[r["genus"]] = float(r["crown_age"])
             crown_basis[r["genus"]] = r.get("crown_basis") or "global"
 
-groups = defaultdict(lambda: {"in": [], "out": [], "stem": None, "species": {}})
+groups = defaultdict(lambda: {"in": [], "out": [], "stem": None, "species": {}, "codes": {}})
 for row in read_tsv(snakemake.input.shard):
     group = groups[row["genus"]]
     group[row["role"]].append((row["unit_id"], row["sequence"]))
     group["stem"] = float(row["stem_age"])
     if row["role"] == "in" and row.get("species"):  # empty without names, or in shards written before #79
         group["species"][row["unit_id"]] = row["species"].split(";")
+    if row.get("genetic_code"):  # empty in shards written before #148
+        group["codes"][row["unit_id"]] = int(row["genetic_code"])
 
 marker_cfg = dict(snakemake.params.marker_cfg)
 crown_cfg = marker_cfg["crown_age"]
-if marker_cfg.get("tree") == "ml":
+if marker_cfg.get("tree") in ("ml", "auto"):
     # IQ-TREE gets the threads Snakemake allocated, which --cores can make fewer than ml.threads
     marker_cfg["ml"] = {**(marker_cfg.get("ml") or {}), "threads": int(snakemake.threads)}
 if "timetree_max_ratio" in crown_cfg:
@@ -54,7 +56,7 @@ for genus in sorted(groups):
     tree, provenance = build_genus(genus, group["in"], group["out"], group["stem"],
                                    marker_cfg, known, timetree_crowns, rooting=snakemake.params.rooting,
                                    rate=rates.resolve(taxonomy.get(genus)), crown_basis=crown_basis,
-                                   unit_species=group["species"])
+                                   unit_species=group["species"], unit_codes=group["codes"])
     out.append({**provenance, "newick": tree_to_newick(tree)})
     # for tree sets (#144): the chosen root (0, its tree being the subtree above) with the crown's inputs at full
     # precision, then the other plausible roots, dated
