@@ -1,0 +1,75 @@
+mode	seed	node	n_genera	example_genera	clean_check	subsample_check	clean_use	subsample_use	factor
+clade_bound_t0.05	1	n108	5	Boops;Pagellus;Pagrus	match	narrower	kept	lower_bound	1.127
+clade_bound_t0.05	1	n111	2	Boops;Sarpa	wider	probed_outside	same as ancestor	lower_bound	1.127
+clade_bound_t0.05	1	n180	10	Bregmaceros;Gadella;Gadiculus	match	narrower	kept	lower_bound	1.584
+clade_bound_t0.05	1	n181	9	Gadella;Gadiculus;Gaidropsarus	wider	narrower	same as ancestor	lower_bound	1.563
+clade_bound_t0.05	1	n187	6	Gadiculus;Gaidropsarus;Molva	narrower	narrower	lower_bound	kept	1.126
+clade_bound_t0.05	1	n542	15	Chamelea;Gibbomodiola;Glycymeris	match	narrower	kept	lower_bound	1.009
+clade_bound_t0.05	1	n877	4	Alpheus;Athanas;Hippolyte	probed_outside	narrower	kept	lower_bound	1.010
+clade_bound_t0.05	1	n894	23	Acanthonyx;Afruca;Atelecyclus	match	narrower	kept	lower_bound	1.509
+clade_bound_t0.05	1	n895	15	Afruca;Calappa;Ebalia	narrower	wider	lower_bound	kept	1.068
+clade_bound_t0.05	1	n896	14	Afruca;Ebalia;Eriocheir	narrower	wider	lower_bound	same as ancestor	1.066
+clade_bound_t0.05	1	n951	5	Funchalia;Metapenaeus;Penaeopsis	narrower	wider	lower_bound	kept	1.045
+clade_bound_t0.05	2	n200	9	Gadella;Gadus;Gaidropsarus	wider	narrower	same as ancestor	lower_bound	1.623
+clade_bound_t0.05	2	n210	4	Gadus;Gaidropsarus;Micromesistius	narrower	probed_outside	lower_bound	kept	1.775
+clade_bound_t0.05	2	n254	3	Centrophorus;Etmopterus;Squalus	match	match	kept	upper_bound:used	1.066
+clade_bound_t0.05	2	n859	3	Alpheus;Athanas;Eualus	probed_outside	match	kept	lower_bound:used	1.162
+clade_bound_t0.05	3	n61	3	Hypleurochilus;Lipophrys;Tripterygion	match	match	kept	lower_bound	1.190
+clade_bound_t0.05	3	n104	3	Dentex;Diplodus;Sarpa	match	match	kept	lower_bound	1.127
+clade_bound_t0.05	3	n215	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	lower_bound:used	kept	1.512
+clade_bound_t0.05	3	n225	3	Centroscymnus;Deania;Squalus	wider	wider	same as ancestor	upper_bound	1.030
+clade_bound_t0.05	3	n490	14	Cerastoderma;Chamelea;Corbicula	match	narrower	kept	lower_bound	1.009
+clade_bound_t0.05	3	n869	13	Afruca;Bathynectes;Carcinus	narrower	wider	lower_bound	same as ancestor	1.020
+clade_bound_t0.05	4	n116	4	Boops;Centracanthus;Diplodus	narrower	wider	lower_bound	same as ancestor	1.000
+clade_bound_t0.05	4	n692	148	Abludomelita;Acaeroplastes;Acanthephyra	narrower	unchecked	kept	lower_bound	1.149
+clade_bound_t0.05	4	n916	4	Metapenaeopsis;Parapenaeus;Penaeopsis	wider	match	kept	lower_bound	1.155
+clade_bound_t0.05	5	n242	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	lower_bound:used	kept	1.512
+clade_bound_t0.05	5	n544	17	Corbicula;Ensis;Laevicardium	match	narrower	kept	lower_bound	1.009
+clade_bound_t0.05	5	n603	30	Batracobdella;Bimastos;Bothrioneurum	match	narrower	kept	lower_bound	1.347
+clade_bound_t0.05	5	n884	15	Acanthonyx;Afruca;Bathynectes	match	narrower	kept	lower_bound	1.510
+clade_bound_t0.05	5	n885	9	Afruca;Bathynectes;Gecarcoidea	narrower	wider	lower_bound	kept	1.070
+clade_bound	1	n111	2	Boops;Sarpa	wider	probed_outside	kept	lower_bound	2.190
+clade_bound	1	n180	10	Bregmaceros;Gadella;Gadiculus	match	narrower	kept	lower_bound	1.584
+clade_bound	1	n181	9	Gadella;Gadiculus;Gaidropsarus	wider	narrower	same as ancestor	lower_bound	1.563
+clade_bound	1	n187	6	Gadiculus;Gaidropsarus;Molva	narrower	narrower	lower_bound	kept	1.126
+clade_bound	1	n542	15	Chamelea;Gibbomodiola;Glycymeris	match	narrower	kept	lower_bound	1.009
+clade_bound	1	n877	4	Alpheus;Athanas;Hippolyte	probed_outside	narrower	kept	lower_bound	1.010
+clade_bound	1	n894	23	Acanthonyx;Afruca;Atelecyclus	match	narrower	kept	lower_bound	1.509
+clade_bound	1	n895	15	Afruca;Calappa;Ebalia	narrower	wider	lower_bound	kept	1.068
+clade_bound	1	n896	14	Afruca;Ebalia;Eriocheir	narrower	wider	lower_bound	same as ancestor	1.066
+clade_bound	1	n951	5	Funchalia;Metapenaeus;Penaeopsis	narrower	wider	upper_bound:used	kept	1.046
+clade_bound	2	n200	9	Gadella;Gadus;Gaidropsarus	wider	narrower	same as ancestor	lower_bound	1.623
+clade_bound	2	n210	4	Gadus;Gaidropsarus;Micromesistius	narrower	probed_outside	lower_bound	kept	1.775
+clade_bound	2	n859	3	Alpheus;Athanas;Eualus	probed_outside	match	kept	lower_bound:used	1.162
+clade_bound	3	n61	3	Hypleurochilus;Lipophrys;Tripterygion	match	match	kept	lower_bound	1.190
+clade_bound	3	n215	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	lower_bound:used	kept	1.512
+clade_bound	3	n225	3	Centroscymnus;Deania;Squalus	wider	wider	same as ancestor	upper_bound	1.030
+clade_bound	3	n490	14	Cerastoderma;Chamelea;Corbicula	match	narrower	kept	lower_bound	1.009
+clade_bound	3	n869	13	Afruca;Bathynectes;Carcinus	narrower	wider	lower_bound	same as ancestor	1.020
+clade_bound	4	n692	148	Abludomelita;Acaeroplastes;Acanthephyra	narrower	unchecked	kept	lower_bound	1.149
+clade_bound	5	n242	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	lower_bound:used	kept	1.512
+clade_bound	5	n544	17	Corbicula;Ensis;Laevicardium	match	narrower	kept	lower_bound	1.009
+clade_bound	5	n603	30	Batracobdella;Bimastos;Bothrioneurum	match	narrower	kept	lower_bound	1.347
+clade_bound	5	n884	15	Acanthonyx;Afruca;Bathynectes	match	narrower	kept	lower_bound	1.510
+clade_bound	5	n885	9	Afruca;Bathynectes;Gecarcoidea	narrower	wider	lower_bound	kept	1.070
+clade_bound_t0.2	1	n180	10	Bregmaceros;Gadella;Gadiculus	match	narrower	kept	lower_bound	1.584
+clade_bound_t0.2	1	n181	9	Gadella;Gadiculus;Gaidropsarus	wider	narrower	same as ancestor	lower_bound	1.563
+clade_bound_t0.2	1	n187	6	Gadiculus;Gaidropsarus;Molva	narrower	narrower	lower_bound	kept	1.126
+clade_bound_t0.2	1	n542	15	Chamelea;Gibbomodiola;Glycymeris	match	narrower	kept	lower_bound	1.009
+clade_bound_t0.2	1	n877	4	Alpheus;Athanas;Hippolyte	probed_outside	narrower	kept	lower_bound	1.010
+clade_bound_t0.2	1	n895	15	Afruca;Calappa;Ebalia	narrower	wider	lower_bound	kept	1.013
+clade_bound_t0.2	1	n896	14	Afruca;Ebalia;Eriocheir	narrower	wider	lower_bound	same as ancestor	1.011
+clade_bound_t0.2	1	n951	5	Funchalia;Metapenaeus;Penaeopsis	narrower	wider	upper_bound:used	kept	1.046
+clade_bound_t0.2	2	n200	9	Gadella;Gadus;Gaidropsarus	wider	narrower	same as ancestor	lower_bound	1.623
+clade_bound_t0.2	2	n210	4	Gadus;Gaidropsarus;Micromesistius	narrower	probed_outside	lower_bound	kept	1.775
+clade_bound_t0.2	2	n859	3	Alpheus;Athanas;Eualus	probed_outside	match	kept	lower_bound:used	1.162
+clade_bound_t0.2	3	n61	3	Hypleurochilus;Lipophrys;Tripterygion	match	match	kept	lower_bound	1.190
+clade_bound_t0.2	3	n215	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	lower_bound:used	kept	1.512
+clade_bound_t0.2	3	n225	3	Centroscymnus;Deania;Squalus	wider	wider	same as ancestor	upper_bound	1.030
+clade_bound_t0.2	3	n490	14	Cerastoderma;Chamelea;Corbicula	match	narrower	kept	lower_bound	1.009
+clade_bound_t0.2	3	n869	13	Afruca;Bathynectes;Carcinus	narrower	wider	lower_bound	same as ancestor	1.020
+clade_bound_t0.2	4	n692	148	Abludomelita;Acaeroplastes;Acanthephyra	narrower	unchecked	kept	lower_bound	1.149
+clade_bound_t0.2	5	n242	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	lower_bound:used	kept	1.512
+clade_bound_t0.2	5	n544	17	Corbicula;Ensis;Laevicardium	match	narrower	kept	lower_bound	1.009
+clade_bound_t0.2	5	n603	30	Batracobdella;Bimastos;Bothrioneurum	match	narrower	kept	lower_bound	1.347
+clade_bound_t0.2	5	n885	9	Afruca;Bathynectes;Gecarcoidea	narrower	wider	lower_bound	kept	1.024
