@@ -1,0 +1,20 @@
+# The measurement run of #150 on the bare-metal node: the Iberian reference data at the defaults that Gate 1 is
+# to freeze, with a tree set of 100 replicates. On top of config/config.yaml and config/iberia.yaml:
+#   snakemake --cores 96 --configfile config/config.yaml config/iberia.yaml data/compute/node.yaml
+outdir: results/compute
+n_shards: 96                 # one shard per core, so the genus subtrees run 96 at a time
+replicates:
+  n: 100                     # the release size of Gate 1 (R = 100)
+  sources:                   # every source on, as metric 2a of Gate 1 asks
+    backbone_timetree: true
+    backbone_interpolation: true
+    backbone_polytomies: true
+    genus_crowns: true
+    genus_roots: true
+    genus_rate: true
+    genus_topologies: true
+    placement_stems: true
+markers:
+  coi:
+    ml:
+      threads: 1             # one thread per genus; genera run in parallel over the shards

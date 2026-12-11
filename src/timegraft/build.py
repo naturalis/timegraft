@@ -110,7 +110,8 @@ def build_genus(
                                            timetree_crowns, {**rooting, "misplaced_action": "keep"}, rate,
                                            crown_basis, unit_species, unit_codes)
             provenance.update(misplaced_set_aside=";".join(rooted["misplaced"]), misplaced_action="set_aside",
-                              tree_seconds=_seconds(built, provenance))
+                              tree_seconds=_seconds(built, provenance),
+                              align_seconds=_seconds(built, provenance, "align_seconds"))
             return tree, provenance
         misplaced_action = "kept: fewer than two units would be left"
 
@@ -133,7 +134,8 @@ def build_genus(
             tree, provenance = build_genus(genus, kept, outgroup, stem_age, flagged, known_crowns, timetree_crowns,
                                            rooting, rate, crown_basis, unit_species, unit_codes)
             provenance.update(rate_outliers=";".join(outliers["units"]), rate_outlier_z=outliers["max_z"],
-                              rate_outlier_action="set_aside", tree_seconds=_seconds(built, provenance))
+                              rate_outlier_action="set_aside", tree_seconds=_seconds(built, provenance),
+                              align_seconds=_seconds(built, provenance, "align_seconds"))
             return tree, provenance
         outliers["action"] = "kept: fewer than two units would be left"
 
@@ -224,6 +226,7 @@ def build_genus(
         "tree_method": built["method"],
         "tree_model": built["model"],
         "tree_seconds": f"{built['seconds']:.2f}",
+        "align_seconds": built.get("align_seconds", ""),
         # tree: auto (#148): the route, why, and the measures of the alignment it was decided on
         **{k: built.get(k, "") for k in ROUTE_COLUMNS},
         "outgroup": ";".join(n for n, _ in outgroup),
@@ -295,18 +298,21 @@ def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingro
     method = marker_cfg["distance"]["method"]
     options = {k: v for k, v in marker_cfg["distance"].items() if k != "method"}
     extra: dict = {}
+    start = time.perf_counter()  # alignment time, recorded apart from the tree's for #150
     if choice == "bionj":
         if distances.NEEDS_ALIGNMENT.get(method, False):
             prepared, _ = align_genus(items, marker_cfg, codes)
         else:
             prepared = items
+        extra["align_seconds"] = f"{time.perf_counter() - start:.2f}"
         return _bionj(prepared, method, options, "bionj", extra)
     prepared, aligned_how = align_genus(items, marker_cfg, codes)
+    extra["align_seconds"] = f"{time.perf_counter() - start:.2f}"
     if choice == "auto":
         rule = {**ROUTE_DEFAULTS, **(marker_cfg.get("route") or {})}
         measured = alignment.measures(prepared, ingroup if ingroup is not None else {n for n, _ in items})
         decision, reason = route(len(prepared), measured, rule)
-        extra = {"route": decision, "route_reason": reason, "align": aligned_how,
+        extra = {**extra, "route": decision, "route_reason": reason, "align": aligned_how,
                  "aln_gap_cells": f"{measured['gap_cells']:.4f}",
                  "aln_frame_breaking": f"{measured['frame_breaking']:.4f}",
                  "max_ingroup_p": f"{measured['max_p']:.4f}",
@@ -358,9 +364,11 @@ def _bionj(prepared, method, options, how, extra):
                                         "bootstrap": [], **extra}
 
 
-def _seconds(built: dict, provenance: dict) -> str:
-    """Tree-building time of a rebuilt genus: the first build and the rebuild together (#150)."""
-    return f"{built['seconds'] + float(provenance.get('tree_seconds') or 0):.2f}"
+def _seconds(built: dict, provenance: dict, key: str = "tree_seconds") -> str:
+    """Time of a rebuilt genus, of the tree (``tree_seconds``) or the alignment (``align_seconds``): the first
+    build and the rebuild together (#150)."""
+    first = built["seconds"] if key == "tree_seconds" else float(built.get("align_seconds") or 0)
+    return f"{first + float(provenance.get(key) or 0):.2f}"
 
 
 def _topologies(trees, ingroup, outgroup, rooting, choose_crown, date) -> list[dict]:

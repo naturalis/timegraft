@@ -42,6 +42,7 @@ PROVENANCE_COLUMNS = (
     "tree_method",
     "tree_model",
     "tree_seconds",
+    "align_seconds",
     "route",
     "route_reason",
     "align",

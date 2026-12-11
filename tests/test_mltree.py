@@ -76,7 +76,7 @@ def test_ml_genus_tree_is_rooted_dated_and_recorded():
     ingroup, outgroup = _genus()
     tree, prov = build_genus("Genus", ingroup, outgroup, STEM, MARKER, {})
     assert prov["tree_method"] == "ml topology, k2p lengths" and prov["tree_model"].startswith("HKY")
-    assert float(prov["tree_seconds"]) > 0
+    assert float(prov["tree_seconds"]) > 0 and float(prov["align_seconds"]) >= 0 and prov["align_seconds"] != ""
     assert sorted(t.label for t in tree.taxon_namespace if t.label.startswith("G")) == [f"G{i}" for i in range(6)]
     assert is_ultrametric(tree)
     assert prov["rooting"] == "outgroup"
