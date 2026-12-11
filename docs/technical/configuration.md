@@ -258,6 +258,8 @@ Screening is off for ITS. Identities across fungal genera are lower and less com
 
 Set `translation.enabled` to false for ITS: it is not coding, and `screen_units` marks the units `not_coding` regardless.
 
+**ITS as decided in [#113](https://github.com/naturalis/timegraft/issues/113).** The `its` marker block reads: ITSx extraction of ITS2 with a de novo chimera check (`extraction`, `chimera`), the ITS filter on the extracted region (at least 100 bp), k-mer distances with k = 8 (kept on a comparison of k = 6 to 14 against within-genus alignments of Boletales, `data/boletales/README.md`), `tree: bionj`, crown ages from TimeTree or half the stem (`method: fraction`), and screening off. The calibration above has not been done yet: it, coarse placement of units without a genus, and a decision on `rate_outlier_action` for ITS (now `flag`) are [#201](https://github.com/naturalis/timegraft/issues/201). The first fungal run, Boletales from UNITE, is `config/boletales.yaml`.
+
 ### Crown ages and rates
 
 The crown age of a genus lies between two bounds, and both are recorded ([#36](https://github.com/naturalis/timegraft/issues/36)):
