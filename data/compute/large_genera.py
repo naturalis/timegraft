@@ -13,7 +13,9 @@ seconds is stopped and recorded as such, a lower bound on its cost. Writes ``gen
 import argparse
 import csv
 import multiprocessing as mp
+import os
 import resource
+import signal
 import sys
 import time
 from pathlib import Path
@@ -23,7 +25,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from timegraft.build import align_genus, genus_tree  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bold_sql import columns, present, quote  # noqa: E402
+from timegraft.build import genus_tree  # noqa: E402
 
 
 def merge(a, b):
@@ -37,12 +41,16 @@ MARKER = CFG["markers"]["coi"]
 
 
 def records(con, package, genus, cols, limit=None):
-    marker = f"AND \"{cols['marker']}\" = 'COI-5P'" if cols.get("marker") else ""
-    q = (f'SELECT "{cols["bin"]}", "{cols["seq"]}" FROM read_parquet(\'{package}\') '
-         f'WHERE "{cols["genus"]}" = ? AND "{cols["bin"]}" IS NOT NULL AND "{cols["seq"]}" IS NOT NULL {marker}')
+    """One record per BIN of the genus (the longest sequence), BOLD's missing values excluded as in
+    ``genus_sizes.py``, so the units built are the units counted."""
+    where = [f"{quote(cols['genus'])} = ?", present(cols["bin"]), present(cols["seq"])]
+    if cols.get("marker"):
+        where.append(f"{quote(cols['marker'])} = 'COI-5P'")
+    q = (f"SELECT {quote(cols['bin'])}, {quote(cols['seq'])} FROM read_parquet('{package}') "
+         f"WHERE {' AND '.join(where)}")
     best = {}
     for b, s in con.execute(q, [genus]).fetchall():
-        s = s.replace("-", "").upper()
+        b, s = b.strip(), s.replace("-", "").strip().upper()
         if len(s) > len(best.get(b, "")):
             best[b] = s
     items = sorted(best.items())
@@ -50,14 +58,27 @@ def records(con, package, genus, cols, limit=None):
 
 
 def build(items, ingroup, queue):
-    start = time.perf_counter()
-    prepared, how = align_genus(items, MARKER)
-    align_s = time.perf_counter() - start
+    """Align and build once, as the pipeline does; its own process group, so a timeout stops MAFFT and IQ-TREE too."""
+    os.setsid()
     _, _, _, built = genus_tree("G", items, MARKER, ingroup)
-    queue.put({"align_seconds": round(align_s, 1), "tree_seconds": round(float(built["seconds"]), 1),
+    queue.put({"align_seconds": round(float(built.get("align_seconds") or 0), 1),
+               "tree_seconds": round(float(built["seconds"]), 1),
                "route": built.get("route", built["method"]),
                "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
                                     + resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024)})
+
+
+def stop(proc):
+    """Stop a build and everything it started (its process group), then reap it."""
+    for sig, wait in ((signal.SIGTERM, 30), (signal.SIGKILL, 10)):
+        try:
+            os.killpg(proc.pid, sig)
+        except ProcessLookupError:
+            break
+        proc.join(wait)
+        if not proc.is_alive():
+            break
+    proc.join()
 
 
 def main():
@@ -74,18 +95,18 @@ def main():
     if a.max:
         targets.append(max(table, key=lambda g: g[1]))
     con = duckdb.connect()
-    names = {c.lower(): c for c in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{a.package}')").fetchdf()["column_name"]}
-    cols = {"bin": names.get("bin_uri") or names.get("bin"), "seq": names.get("nuc") or names.get("nucleotides"),
-            "genus": names["genus"], "family": names.get("family"), "marker": names.get("marker_code") or names.get("markercode")}
+    cols = columns(con, a.package)
     runs = []
     for genus, n in dict.fromkeys(targets):
         ingroup = records(con, a.package, genus, cols)
-        fam = con.execute(f'SELECT ANY_VALUE("{cols["family"]}") FROM read_parquet(\'{a.package}\') WHERE "{cols["genus"]}" = ?',
+        g, f, b = quote(cols["genus"]), quote(cols["family"]), quote(cols["bin"])
+        fam = con.execute(f"SELECT ANY_VALUE({f}) FROM read_parquet('{a.package}') WHERE {g} = ? AND {present(cols['family'])}",
                           [genus]).fetchone()[0]
-        other = con.execute(f'SELECT "{cols["genus"]}", COUNT(DISTINCT "{cols["bin"]}") c FROM read_parquet(\'{a.package}\') '
-                            f'WHERE "{cols["family"]}" = ? AND "{cols["genus"]}" <> ? GROUP BY 1 ORDER BY 2 DESC LIMIT 1',
-                            [fam, genus]).fetchone()
-        outgroup = records(con, a.package, other[0], cols, 10) if other else []
+        other = con.execute(f"SELECT {g}, COUNT(DISTINCT {b}) FROM read_parquet('{a.package}') "
+                            f"WHERE {f} = ? AND {g} <> ? AND {present(cols['genus'])} AND {present(cols['bin'])} "
+                            f"GROUP BY 1 ORDER BY 2 DESC LIMIT 1", [fam, genus]).fetchone() if fam else None
+        seen = {u for u, _ in ingroup}  # a BIN shared across genera stays in the ingroup only
+        outgroup = [r for r in records(con, a.package, other[0], cols) if r[0] not in seen][:10] if other else []
         queue = mp.Queue()
         proc = mp.Process(target=build, args=(ingroup + outgroup, {b for b, _ in ingroup}, queue))
         runs.append(({"genus": genus, "n_units": len(ingroup), "n_sequences": len(ingroup) + len(outgroup)}, proc, queue))
@@ -97,7 +118,7 @@ def main():
     for row, proc, queue in runs:
         proc.join(max(1, a.timeout - (time.time() - start)))
         if proc.is_alive():
-            proc.terminate()
+            stop(proc)
             row.update(status=f"stopped after {a.timeout} s")
         else:
             row.update(queue.get() if not queue.empty() else {}, status="done" if proc.exitcode == 0 else f"failed ({proc.exitcode})")

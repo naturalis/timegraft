@@ -2,6 +2,7 @@
 # to freeze, with a tree set of 100 replicates. On top of config/config.yaml and config/iberia.yaml:
 #   snakemake --cores 96 --configfile config/config.yaml config/iberia.yaml data/compute/node.yaml
 outdir: results/compute
+samples: resources/compute/samples.tsv  # the PD designs of Gate 1, so the tree set's diversity step runs too
 n_shards: 96                 # one shard per core, so the genus subtrees run 96 at a time
 replicates:
   n: 100                     # the release size of Gate 1 (R = 100)

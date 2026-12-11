@@ -4,8 +4,9 @@
 #
 #   bash data/compute/run_node.sh [CORES] [BOLD_PACKAGE.parquet]
 #
-# 1. the Iberian reference data at the defaults Gate 1 is to freeze, with a tree set of 100 replicates, timed
-#    as a whole (wall time and peak memory) and per job;
+# 1. the Iberian reference data at the defaults Gate 1 is to freeze, with a tree set of 100 replicates, every
+#    replicate tree assembled and the diversity of the samples of Gate 1 on each, timed as a whole (wall time
+#    and peak memory) and per job;
 # 2. with a BOLD package given, the BINs per genus of all of BOLD, for the extrapolation;
 #    and the alignment and tree of the largest genera of BOLD (about 500, 1,000, 2,000 and 5,000 BINs, and the
 #    largest), timed one by one, since the Iberian genera stop at about 1,000 sequences;
@@ -16,6 +17,9 @@ CORES="${1:-96}"
 PACKAGE="${2:-}"
 mkdir -p resources/iberia data/compute/results
 [ -f resources/iberia/records.tsv ] || gunzip -c data/iberia/records.tsv.gz > resources/iberia/records.tsv
+# samples of the PD designs of Gate 1, so the run includes the tree set's diversity step (placements replayed)
+mkdir -p resources/compute
+[ -f resources/compute/samples.tsv ] || python data/compute/samples.py resources/iberia/records.tsv resources/compute/samples.tsv
 # the TimeTree and ChecklistBank answers of the reference run, so the run does not wait on either service
 [ -f resources/api_cache.json ] || cp data/iberia/timetree_cache.json resources/api_cache.json
 for tool in mafft vsearch snakemake; do command -v "$tool" > /dev/null || { echo "missing: $tool"; exit 1; }; done

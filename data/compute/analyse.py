@@ -7,7 +7,7 @@ RUN is the output folder of the measurement run (``results/compute``, made by ``
 tables go (``data/compute/results``). From the run it takes:
 
 - **time per job and per rule**, from Snakemake's job records (``.snakemake/metadata``, the jobs whose outputs
-  lie in RUN), summed over jobs as CPU time and counted;
+  lie in RUN): jobs, their summed wall times and the longest;
 - **time per genus**, from ``provenance.tsv``: alignment (``align_seconds``) and tree (``tree_seconds``), by
   route (``ml``, ``k2p``; ``bionj`` where ``tree`` is not ``auto``) and number of sequences (units and outgroup),
   with a power law ``seconds = a * n ** b`` fitted per part and route;
@@ -16,9 +16,10 @@ tables go (``data/compute/results``). From the run it takes:
 
 It then predicts a release: per 10,000 units at the run's mix of genus sizes, and, with ``--genus-sizes`` (BINs
 per genus, from ``genus_sizes.py``), for that set of genera. The genus subtrees are predicted genus by genus
-from the fits; every other rule is scaled by the number of units, linearly, which is optimistic for the
-searches (screening, placement) whose cost grows faster than that. Days on the node are the CPU time over the
-cores or the longest single genus, whichever is larger. Against the budget of Gate 1 (metric 5: 14 days on one
+from the fits; a size or route without a fit is not predicted, rather than taken as free. Every other rule is
+scaled by the number of units, linearly, which is optimistic for the searches (screening, placement) whose cost
+grows faster than that. Days on the node add up the steps: a rule run as one job takes its scaled wall time, a
+rule run as many jobs its summed time over the cores or its longest job. Against the budget of Gate 1 (metric 5: 14 days on one
 node) it reports whether the release fits, and if not, the fallbacks in the gate's order: a lower size limit for
 ML trees, then 50 replicates instead of 100.
 
@@ -39,6 +40,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 GENUS_RULES = {"build_shard"}
 REPLICATE_RULES = {"replicate_backbone", "replicate_genus", "assemble_replicate", "treeset_diversity"}
+PER_REPLICATE_RULES = {"assemble_replicate"}  # one job per replicate tree
 
 
 def read_tsv(path):
@@ -131,14 +133,14 @@ def main():
     replicates = a.replicates if a.replicates is not None else int((cfg.get("replicates") or {}).get("n", 0))
 
     # time per rule
-    per_rule = defaultdict(lambda: {"jobs": 0, "cpu_seconds": 0.0, "longest_job": 0.0})
+    per_rule = defaultdict(lambda: {"jobs": 0, "job_seconds": 0.0, "longest_job": 0.0})
     for rule, start, end in jobs(a.run, a.workdir):
         r = per_rule[rule]
         r["jobs"] += 1
-        r["cpu_seconds"] += end - start
+        r["job_seconds"] += end - start
         r["longest_job"] = max(r["longest_job"], end - start)
-    write_tsv(a.out / "rules.tsv", [{"rule": k, **v} for k, v in sorted(per_rule.items(), key=lambda kv: -kv[1]["cpu_seconds"])],
-              ["rule", "jobs", "cpu_seconds", "longest_job"])
+    write_tsv(a.out / "rules.tsv", [{"rule": k, **v} for k, v in sorted(per_rule.items(), key=lambda kv: -kv[1]["job_seconds"])],
+              ["rule", "jobs", "job_seconds", "longest_job"])
 
     # time per genus
     prov = read_tsv(a.run / "provenance.tsv")
@@ -182,40 +184,59 @@ def main():
         storage.append({"folder": sub.name, "bytes": size, "bytes_per_unit": size / units if units else 0})
     write_tsv(a.out / "storage.tsv", storage)
 
-    # prediction
-    other = {k: v["cpu_seconds"] for k, v in per_rule.items() if k not in GENUS_RULES}
-    other_seconds_per_unit = sum(v for k, v in other.items() if k not in REPLICATE_RULES) / units if units else 0
-    repl_seconds_per_unit = sum(v for k, v in other.items() if k in REPLICATE_RULES) / units if units else 0
+    # prediction. A rule run as one job (screening, placement, the backbone, the graft, the replicate backbones)
+    # is a step of its own: its wall time scales with the number of units and nothing runs beside it. A rule run
+    # as many jobs (the genus shards, the replicate genus shards, the replicate trees) spreads over the cores, one
+    # core per job as node.yaml sets: its wall time is its summed job time over the cores, or its longest job,
+    # whichever is longer. The steps are added up as if none overlapped, which the workflow's dependencies allow
+    # only in part, so the days are an upper bound on that account.
     bytes_per_unit = sum(s["bytes"] for s in storage) / units if units else 0
     # the genus step beyond alignment and tree (outgroups, rooting, dating, rebuilds), per unit
     run_genera = [g for g in genera if g["source"] == "run"]
-    shard_rest = sum(per_rule[r]["cpu_seconds"] for r in GENUS_RULES if r in per_rule) \
+    shard_rest = sum(per_rule[r]["job_seconds"] for r in GENUS_RULES if r in per_rule) \
         - sum(g["align_seconds"] + g["tree_seconds"] for g in run_genera)
     shard_rest_per_unit = max(shard_rest, 0) / units if units else 0
 
     def genus_cost(n_units, limit):
+        """Seconds of one genus, from the fits; raises KeyError naming the missing fit rather than guess."""
         if n_units < 2:
-            return 0.0, 0.0
+            return 0.0
         n = n_units + a.n_outgroup
         route = "ml" if n <= limit else "k2p"
-        al = fits.get(("align", "all"))
-        tr = fits.get(("tree", route)) or fits.get(("tree", "bionj"))
-        seconds = (al[0] * n ** al[1] if al else 0) + (tr[0] * n ** tr[1] if tr else 0)
-        return seconds, seconds
+        if ("align", "all") not in fits:
+            raise KeyError("alignment")
+        # a run with tree: bionj builds what the k2p route builds (K2P distances, BioNJ)
+        tree = fits.get(("tree", route)) or (fits.get(("tree", "bionj")) if route == "k2p" else None)
+        if tree is None:
+            raise KeyError(f"tree, route {route}")
+        al = fits[("align", "all")]
+        return al[0] * n ** al[1] + tree[0] * n ** tree[1]
 
     def release(sizes, limit, n_rep):
+        """The release: job hours per part, and days on the node; ``missing`` names a fit the prediction lacks."""
         total_units = sum(sizes)
-        per_genus = [genus_cost(n, limit) for n in sizes]
-        genus_cpu = sum(c for c, _ in per_genus)
-        longest = max((w for _, w in per_genus), default=0)
-        genus_cpu += shard_rest_per_unit * total_units
-        rest = other_seconds_per_unit * total_units
-        repl = repl_seconds_per_unit * total_units * (n_rep / replicates if replicates else 0)
-        cpu = genus_cpu + rest + repl
-        days = max(cpu / a.cores, longest) / 86400
-        return {"units": total_units, "genera": len(sizes), "genus_cpu_h": genus_cpu / 3600, "other_cpu_h": rest / 3600,
-                "replicates_cpu_h": repl / 3600, "cpu_h": cpu / 3600, "longest_genus_h": longest / 3600, "days": days,
-                "storage_gb": bytes_per_unit * total_units / 1e9}
+        f = total_units / units if units else 0
+        try:
+            per_genus = [genus_cost(n, limit) for n in sizes]
+        except KeyError as e:
+            return {"missing": f"no measurement of the {e.args[0]}"}
+        genus_jobs = sum(per_genus) + shard_rest_per_unit * total_units
+        steps = {"genus subtrees": max(genus_jobs / a.cores, max(per_genus, default=0))}
+        hours = {"genus": genus_jobs, "other": 0.0, "replicates": 0.0}
+        for rule, r in per_rule.items():
+            if rule in GENUS_RULES or rule == "all":
+                continue
+            k = f * (n_rep / replicates if rule in REPLICATE_RULES and replicates else 1)
+            if rule in PER_REPLICATE_RULES and replicates:  # one job per replicate: more jobs, not longer ones
+                total, longest = r["job_seconds"] * f * n_rep / replicates, r["longest_job"] * f
+            else:
+                total, longest = r["job_seconds"] * k, r["longest_job"] * k
+            hours["replicates" if rule in REPLICATE_RULES else "other"] += total
+            steps[rule] = longest if r["jobs"] == 1 else max(total / a.cores, longest)
+        return {"units": total_units, "genera": len(sizes), "genus_h": hours["genus"] / 3600,
+                "other_h": hours["other"] / 3600, "replicates_h": hours["replicates"] / 3600,
+                "job_h": sum(hours.values()) / 3600, "longest_genus_h": max(per_genus, default=0) / 3600,
+                "days": sum(steps.values()) / 86400, "steps": steps, "storage_gb": bytes_per_unit * total_units / 1e9}
 
     run_sizes = [int(r["n_units"] or 0) for r in prov]
     scale = 10000 / units if units else 0
@@ -227,9 +248,13 @@ def main():
         lines.append(f"Wall time {run_info.get('seconds', 0) / 3600:.2f} h; peak memory {run_info.get('peak_rss_mb', '?')} MB.")
     lines += ["", "## Per 10,000 units, at the run's mix of genus sizes", ""]
     est = release(run_sizes, ml_max, replicates)
-    for k in ("genus_cpu_h", "other_cpu_h", "replicates_cpu_h", "cpu_h"):
-        lines.append(f"- {k.replace('_', ' ')}: {est[k] * scale:.1f}")
-    lines.append(f"- storage (GB): {est['storage_gb'] * scale:.2f}")
+    if "missing" in est:
+        lines.append(f"Not predicted: {est['missing']}.")
+    else:
+        for k, label in (("genus_h", "genus subtrees"), ("other_h", "other rules"), ("replicates_h", "tree set"),
+                         ("job_h", "all")):
+            lines.append(f"- job hours, {label}: {est[k] * scale:.1f}")
+        lines.append(f"- storage (GB): {est['storage_gb'] * scale:.2f}")
     large = [r for r in read_tsv(a.large)] if a.large and a.large.exists() else []
     if large:
         lines += ["", "## The largest genera of BOLD, timed directly", "",
@@ -241,31 +266,43 @@ def main():
     if a.genus_sizes:
         sizes = [int(r["n_units"]) for r in read_tsv(a.genus_sizes)]
         lines += ["", f"## A release of {sum(sizes):,} units in {len(sizes):,} genera ({a.genus_sizes.name})", ""]
-        table = ["| ML size limit | Replicates | CPU hours | Longest genus (h) | Days on the node | Fits the budget |",
+        table = ["| ML size limit | Replicates | Job hours | Longest genus (h) | Days on the node | Fits the budget |",
                  "| --- | --- | --- | --- | --- | --- |"]
-        verdict = None
-        for limit in (ml_max, 50, 25, 0):
-            for n_rep in (replicates, 50):
+        verdict, frozen = None, None
+        # the gate's order: every lower ML size limit at the full tree set first, then 50 replicates
+        for n_rep in dict.fromkeys((replicates, 50)):
+            for limit in dict.fromkeys((ml_max, 50, 25, 0)):
                 e = release(sizes, limit, n_rep)
+                if "missing" in e:
+                    table.append(f"| {limit} | {n_rep} | {e['missing']} | | | not judged |")
+                    continue
                 ok = e["days"] <= a.budget_days
-                table.append(f"| {limit} | {n_rep} | {e['cpu_h']:,.0f} | {e['longest_genus_h']:.1f} | {e['days']:.1f} | "
+                table.append(f"| {limit} | {n_rep} | {e['job_h']:,.0f} | {e['longest_genus_h']:.1f} | {e['days']:.1f} | "
                              f"{'yes' if ok else 'no'} |")
+                if (limit, n_rep) == (ml_max, replicates):
+                    frozen = e
                 if ok and verdict is None:
                     verdict = (limit, n_rep, e)
         lines += table + [""]
-        e0 = release(sizes, ml_max, replicates)
-        lines.append(f"Storage: about {e0['storage_gb']:,.0f} GB, scaled from the run's bytes per unit "
-                     f"(the tree set's parts grow with the number of replicates).")
-        if verdict and verdict[:2] == (ml_max, replicates):
+        if frozen:
+            slowest = sorted(frozen["steps"].items(), key=lambda kv: -kv[1])[:3]
+            lines.append("Longest steps at the frozen settings: "
+                         + "; ".join(f"{k} {v / 3600:.1f} h" for k, v in slowest) + ".")
+            lines.append(f"Storage: about {frozen['storage_gb']:,.0f} GB, scaled from the run's bytes per unit.")
+        if frozen and verdict and verdict[:2] == (ml_max, replicates):
             lines.append(f"**Gate 1, metric 5: passes** at the frozen settings ({verdict[2]['days']:.1f} days).")
         elif verdict:
             lines.append(f"**Gate 1, metric 5: passes only with the fallback** ML size limit {verdict[0]}, "
                          f"{verdict[1]} replicates ({verdict[2]['days']:.1f} days), the first in the gate's order that fits.")
+        elif any("not judged" in row for row in table):
+            lines.append("**Gate 1, metric 5: not judged**: a measurement the prediction needs is missing (above).")
         else:
             lines.append("**Gate 1, metric 5: does not fit** with any fallback of the gate.")
-    lines += ["", "Rules other than the genus subtrees are scaled linearly with the number of units, which is optimistic "
-              "for the searches (screening, placement) whose cost grows faster. Days are CPU time over the cores, or the "
-              "longest single genus where that is longer."]
+    lines += ["", "Genus subtrees are predicted genus by genus from the fits. Every other rule is scaled linearly with the "
+              "number of units, which is optimistic for the searches (screening, placement) whose cost grows faster. A "
+              "rule run as one job is a step of its own, its wall time scaled; a rule run as many jobs spreads over the "
+              "cores, or takes its longest job. The steps are added as if none overlapped. Job hours are summed wall "
+              "times of jobs, not CPU hours: a job with several threads counts once."]
     (a.out / "estimate.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
