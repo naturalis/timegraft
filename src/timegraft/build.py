@@ -13,7 +13,7 @@ from pathlib import Path
 
 import dendropy
 
-from . import distances, mltree
+from . import alignment, distances, edgefit, mltree
 from .bionj import bionj
 from .dating import chronos_ultrametric, crown_age, lsd2_ultrametric, mean_root_to_tip, mpl_ultrametric
 from .rooting import _root_split, copy_tree, root_genus, root_uncertainty
@@ -40,19 +40,17 @@ def align_mafft(items: list[tuple[str, str]], threads: int = 1) -> list[tuple[st
     return [(name, aligned[f"s{i}"]) for i, (name, _) in enumerate(items)]
 
 
-def prepare_sequences(items: list[tuple[str, str]], method: str, align: str) -> list[tuple[str, str]]:
+def prepare_sequences(items: list[tuple[str, str]], method: str, align: str, trim: float = 0,
+                      codes: Mapping[str, int] | None = None) -> list[tuple[str, str]]:
+    """The sequences as a distance ``method`` needs them: unchanged for alignment-free methods, otherwise
+    aligned and trimmed as :func:`align_genus` does (``align`` ``none``, ``mafft`` or ``codon``)."""
     if not distances.NEEDS_ALIGNMENT.get(method, False):
         return items
-    if align == "mafft":
-        return align_mafft(items)
-    if align == "none":
-        lengths = {len(seq) for _, seq in items}
-        if len(lengths) > 1:
-            raise ValueError(
-                f"distance method {method!r} needs aligned sequences but lengths differ; set align: mafft"
-            )
-        return items
-    raise ValueError(f"unknown align option {align!r}")
+    if align == "none" and len({len(seq) for _, seq in items}) > 1:
+        raise ValueError(
+            f"distance method {method!r} needs aligned sequences but lengths differ; set align: mafft or codon"
+        )
+    return align_genus(items, {"align": align, "trim": trim}, codes)[0]
 
 
 def build_genus(
@@ -67,6 +65,7 @@ def build_genus(
     rate: tuple[float | None, str] | None = None,
     crown_basis: dict[str, str] | None = None,
     unit_species: Mapping[str, Iterable[str]] | None = None,
+    unit_codes: Mapping[str, int] | None = None,
 ) -> tuple[dendropy.Tree, dict]:
     """Return the dated ingroup subtree and a provenance record.
 
@@ -86,12 +85,15 @@ def build_genus(
     the crown of (``sampled``, ``global``, ``global_fallback``; #54).
     ``unit_species`` gives per unit the species named among its records
     (:func:`species_names`); where the units of the subtree lump species, the
-    barcodes do not cap the crown age (#79).
+    barcodes do not cap the crown age (#79). ``unit_codes`` gives per unit
+    its genetic code as the record filter resolved it, for ``align: codon``
+    (#148); units without one are read under any of the codes tried.
     """
     rooting = rooting or {}
     if len(ingroup) < 2:
         raise ValueError("build_genus needs at least two units")
-    items, labels, unrooted, built = genus_tree(genus, ingroup + outgroup, marker_cfg)
+    items, labels, unrooted, built = genus_tree(genus, ingroup + outgroup, marker_cfg,
+                                                {n for n, _ in ingroup}, unit_codes)
     in_names, out_names = [n for n, _ in ingroup], [n for n, _ in outgroup]
     uncertainty = rooting.get("uncertainty", True)
     before = copy_tree(unrooted) if uncertainty else None  # root_genus changes the tree it is given
@@ -106,7 +108,7 @@ def build_genus(
             # rebuild without them, once: units misplaced in the rebuilt tree are kept (#75)
             tree, provenance = build_genus(genus, kept, outgroup, stem_age, marker_cfg, known_crowns,
                                            timetree_crowns, {**rooting, "misplaced_action": "keep"}, rate,
-                                           crown_basis, unit_species)
+                                           crown_basis, unit_species, unit_codes)
             provenance.update(misplaced_set_aside=";".join(rooted["misplaced"]), misplaced_action="set_aside",
                               tree_seconds=_seconds(built, provenance))
             return tree, provenance
@@ -129,7 +131,7 @@ def build_genus(
             # rebuild without them; they are placed later like units set aside by screening
             flagged = {**marker_cfg, "screening": {**screening, "rate_outlier_action": "flag"}}
             tree, provenance = build_genus(genus, kept, outgroup, stem_age, flagged, known_crowns, timetree_crowns,
-                                           rooting, rate, crown_basis, unit_species)
+                                           rooting, rate, crown_basis, unit_species, unit_codes)
             provenance.update(rate_outliers=";".join(outliers["units"]), rate_outlier_z=outliers["max_z"],
                               rate_outlier_action="set_aside", tree_seconds=_seconds(built, provenance))
             return tree, provenance
@@ -222,6 +224,8 @@ def build_genus(
         "tree_method": built["method"],
         "tree_model": built["model"],
         "tree_seconds": f"{built['seconds']:.2f}",
+        # tree: auto (#148): the route, why, and the measures of the alignment it was decided on
+        **{k: built.get(k, "") for k in ROUTE_COLUMNS},
         "outgroup": ";".join(n for n, _ in outgroup),
         "status": "subtree",
         # not provenance columns: what tree sets need to recompute the crown at full precision (#144)
@@ -234,38 +238,124 @@ def build_genus(
     return tree, provenance
 
 
-def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict):
-    """The unrooted tree of a genus and its outgroup units, built as the marker's ``tree`` says (#149).
+ROUTE_COLUMNS = ("route", "route_reason", "align", "aln_gap_cells", "aln_frame_breaking", "max_ingroup_p",
+                 "divergence_flag")
+ROUTE_DEFAULTS = {
+    "ml_max_sequences": 100,   # genera with more sequences (outgroup included) get BioNJ, for run time (#150)
+    "max_gap_cells": 0.10,     # alignment worse than this: k-mer distances instead
+    "max_frame_breaking": 0.05,  # share of ingroup units with a frame-breaking gap above which the same holds
+    "max_divergence": 0.30,    # largest ingroup p-distance above which the genus is flagged
+    "kmer_k": 8,               # k of the k-mer route
+}
 
-    ``bionj`` (the default): BioNJ on the marker's distances. ``ml``: IQ-TREE on the alignment, with
+
+def align_genus(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[str, int] | None = None
+                ) -> tuple[list[tuple[str, str]], str]:
+    """Align a genus as the marker says, then trim the ends (#148). Returns the alignment and how it was made.
+
+    ``align``: ``none`` (the input is aligned), ``mafft`` (MAFFT on nucleotides) or ``codon`` (MAFFT, then a
+    codon-aware alignment whose frames follow it, :func:`timegraft.alignment.codon_align`, each unit read under
+    its genetic code from ``codes`` where given; where that fails, the nucleotide alignment is kept, and the
+    reason recorded: ``mafft (no open frame)`` or ``mafft (no phase evidence)``). ``trim``: leading and trailing
+    columns covered by fewer than this share of the sequences are cut (0: none).
+    """
+    how = marker_cfg.get("align", "none")
+    if how == "none":
+        if len({len(seq) for _, seq in items}) > 1:
+            raise ValueError("the sequences are not aligned; set the marker's align to mafft or codon")
+        aligned = items
+    elif how == "mafft":
+        aligned = align_mafft(items)
+    elif how == "codon":
+        nt = align_mafft(items)
+        unit_codes = [int(codes[n]) if codes and codes.get(n) else None for n, _ in items]
+        codon, reason = alignment.codon_align(items, nt, unit_codes) if len(items) > 1 else (nt, "")
+        aligned, how = (codon, "codon") if codon is not None else (nt, f"mafft ({reason})")
+    else:
+        raise ValueError(f"unknown align option {how!r}; none, mafft or codon")
+    return alignment.trim(aligned, float(marker_cfg.get("trim", 0) or 0)), how
+
+
+def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingroup: set[str] | None = None,
+               codes: Mapping[str, int] | None = None):
+    """The unrooted tree of a genus and its outgroup units, built as the marker's ``tree`` says.
+
+    ``bionj`` (the default): BioNJ on the marker's distances. ``ml`` (#149): IQ-TREE on the alignment, with
     ModelFinder and ultrafast bootstrap (:mod:`timegraft.mltree`); with fewer than four sequences, where there
-    is no tree to search for, BioNJ. Returns the prepared sequences, their names, the tree and what was built:
-    ``method``, ``model``, ``seconds`` and the ``bootstrap`` trees.
+    is no tree to search for, BioNJ. ``auto`` (#148): per genus, by the rule of :func:`route`. With
+    ``ml.lengths: k2p`` (the default) the branch lengths of an ML tree and of its bootstrap trees are fitted
+    again to the K2P distances of the alignment (:mod:`timegraft.edgefit`), so that crown ages are on the scale
+    the crown age settings were set on. Returns the prepared sequences, their names, the tree and what was
+    built: ``method``, ``model``, ``seconds``, the ``bootstrap`` trees and, for ``auto``, the route and the
+    measures it was decided on.
     """
     choice = marker_cfg.get("tree", "bionj")
-    if choice not in ("bionj", "ml"):
-        raise ValueError(f"the marker's tree must be bionj or ml, not {choice!r}")
-    if choice == "ml":
-        cfg = mltree.settings(marker_cfg)
-        if marker_cfg.get("align", "none") not in ("mafft", "none"):
-            raise ValueError(f"unknown align option {marker_cfg.get('align')!r}")
-        prepared = align_mafft(items) if marker_cfg.get("align", "none") == "mafft" else items
-        labels = [name for name, _ in prepared]
-        if len(prepared) >= mltree.MIN_SEQUENCES:
-            result = mltree.ml_tree(genus, prepared, cfg)
-            return prepared, labels, result.tree, {"method": "ml", "model": result.model,
-                                                   "seconds": result.seconds, "bootstrap": result.bootstrap}
+    if choice not in ("bionj", "ml", "auto"):
+        raise ValueError(f"the marker's tree must be bionj, ml or auto, not {choice!r}")
     method = marker_cfg["distance"]["method"]
     options = {k: v for k, v in marker_cfg["distance"].items() if k != "method"}
-    if choice == "bionj":  # with ml and too few sequences, they are aligned already
-        prepared = prepare_sequences(items, method, marker_cfg.get("align", "none"))
-        labels = [name for name, _ in prepared]
+    extra: dict = {}
+    if choice == "bionj":
+        if distances.NEEDS_ALIGNMENT.get(method, False):
+            prepared, _ = align_genus(items, marker_cfg, codes)
+        else:
+            prepared = items
+        return _bionj(prepared, method, options, "bionj", extra)
+    prepared, aligned_how = align_genus(items, marker_cfg, codes)
+    if choice == "auto":
+        rule = {**ROUTE_DEFAULTS, **(marker_cfg.get("route") or {})}
+        measured = alignment.measures(prepared, ingroup if ingroup is not None else {n for n, _ in items})
+        decision, reason = route(len(prepared), measured, rule)
+        extra = {"route": decision, "route_reason": reason, "align": aligned_how,
+                 "aln_gap_cells": f"{measured['gap_cells']:.4f}",
+                 "aln_frame_breaking": f"{measured['frame_breaking']:.4f}",
+                 "max_ingroup_p": f"{measured['max_p']:.4f}",
+                 "divergence_flag": "yes" if measured["max_p"] > rule["max_divergence"] else ""}
+        if decision == "kmer":
+            return _bionj(items, "kmer", {"k": int(rule["kmer_k"])}, "kmer", extra)
+        if decision == "k2p":
+            return _bionj(prepared, "k2p", {}, "bionj", extra)
+    if len(prepared) < mltree.MIN_SEQUENCES:
+        return _bionj(prepared, method if choice == "ml" else "k2p", options if choice == "ml" else {},
+                      f"bionj: fewer than {mltree.MIN_SEQUENCES} sequences", extra)
+    cfg = mltree.settings(marker_cfg)
+    result = mltree.ml_tree(genus, prepared, cfg)
+    labels = [name for name, _ in prepared]
+    method_name, model = "ml", result.model
+    if cfg["lengths"] == "k2p":
+        dist = distances.matrix([seq for _, seq in prepared], method="k2p")
+        edgefit.fit_lengths(result.tree, labels, dist)
+        for boot in result.bootstrap:
+            edgefit.fit_lengths(boot, labels, dist)
+        method_name, model = "ml topology, k2p lengths", f"{result.model}; lengths k2p"
+    return prepared, labels, result.tree, {"method": method_name, "model": model, "seconds": result.seconds,
+                                           "bootstrap": result.bootstrap, **extra}
+
+
+def route(n_sequences: int, measured: dict, rule: dict) -> tuple[str, str]:
+    """The route of a genus under ``tree: auto`` (#148): ``ml``, ``k2p`` or ``kmer``, and why.
+
+    A genus whose trimmed alignment has more gap cells than ``max_gap_cells``, or more ingroup units with a
+    frame-breaking gap than ``max_frame_breaking``, takes alignment-free k-mer distances. Otherwise a genus of at
+    most ``ml_max_sequences`` sequences (outgroup included) gets an ML tree, a larger one K2P and BioNJ. The
+    divergence flag does not change the route; it is recorded.
+    """
+    if measured["gap_cells"] > rule["max_gap_cells"]:
+        return "kmer", f"gap cells {measured['gap_cells']:.3f} above {rule['max_gap_cells']}"
+    if measured["frame_breaking"] > rule["max_frame_breaking"]:
+        return "kmer", f"frame-breaking units {measured['frame_breaking']:.3f} above {rule['max_frame_breaking']}"
+    if n_sequences > rule["ml_max_sequences"]:
+        return "k2p", f"{n_sequences} sequences above {rule['ml_max_sequences']}"
+    return "ml", "alignment good and genus small enough"
+
+
+def _bionj(prepared, method, options, how, extra):
+    labels = [name for name, _ in prepared]
     start = time.perf_counter()  # the tree only, as for IQ-TREE: alignment is the same for both
     dist = distances.matrix([seq for _, seq in prepared], method=method, **options)
     unrooted = bionj(labels, dist)
-    how = "bionj" if choice == "bionj" else f"bionj: fewer than {mltree.MIN_SEQUENCES} sequences"
     return prepared, labels, unrooted, {"method": how, "model": method, "seconds": time.perf_counter() - start,
-                                        "bootstrap": []}
+                                        "bootstrap": [], **extra}
 
 
 def _seconds(built: dict, provenance: dict) -> str:

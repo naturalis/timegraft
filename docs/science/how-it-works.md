@@ -64,13 +64,15 @@ Every value drawn is recorded, and with all three switched off every replicate i
 
 ```mermaid
 flowchart TB
-    bins["The genus's BINs<br/>+ ten BINs from<br/>the closest related genera"] --> distances["How different is each pair?<br/>(barcode distances)"]
-    distances --> join["Join the most similar<br/>step by step into a tree"]
-    join --> root["Find the root:<br/>where the related genera<br/>attach"]
+    bins["The genus's BINs<br/>+ ten BINs from<br/>the closest related genera"] --> align["Line up the barcodes<br/>codon by codon"]
+    align --> tree["Build the tree: maximum<br/>likelihood, or for very large<br/>genera by joining the most<br/>similar step by step"]
+    tree --> root["Find the root:<br/>where the related genera<br/>attach"]
     root --> drop["Remove the related genera"]
     drop --> crown["How old is the genus?<br/>(crown age, see below)"]
     crown --> date["Stretch the tree so its<br/>root sits at that age and<br/>all tips at the present"]
 ```
+
+The barcodes are lined up codon by codon, so that gaps never split a codon, and the overhangs of the few records that cover the whole gene rather than the barcode are cut off. Genera of up to 100 sequences then get a maximum-likelihood tree, with a choice of substitution model and a hundred bootstrap trees that tree sets can draw from; larger genera are joined step by step on barcode distances, as are all genera when the tree is built from fungal ITS. The lengths of the branches are always measured as barcode distances, the scale on which the crown ages below were set ([#148](https://github.com/naturalis/timegraft/issues/148)).
 
 A genus and its relatives are rarely separated perfectly by barcodes: a few BINs of the genus may fall among the related genera, or the other way round. The root is therefore put where the fewest BINs are on the wrong side; BINs of the genus that end up among the relatives stay in the tree as its earliest branches and are listed in the provenance, as some of them will be misidentified. When several places are equally good, the one that makes the genus tree most clock-like decides (minimal ancestor deviation, which is also used when there are no relatives to root with). Because the root is often uncertain, the provenance also says, per genus, how many other places are nearly as good, and how much the crown age and the genus's PD would change if the root were put there or if the genus's BINs among the relatives were left out. It also lists BINs that are much further from the root than the rest of their genus (a long branch can stretch the crown age); by default they are only listed.
 

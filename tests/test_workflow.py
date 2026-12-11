@@ -34,6 +34,10 @@ def test_toy_workflow(tmp_path):
     tips = {leaf.taxon.label for leaf in tree.leaf_node_iter()}
     # the ten units with a genus, plus the unit without a genus that was placed
     assert tips == {f"BOLD:AAA{i:04d}" for i in range(1, 11)} | {"BOLD:AAZ0002"}
+    # the genus shards carry each unit's genetic code, for align: codon (#148), and the default aligns by codons
+    shard_rows = [r for p in sorted((outdir / "genera").glob("shard_*.tsv")) for r in read_tsv(p)]
+    assert shard_rows and all(r["genetic_code"] for r in shard_rows)
+    assert {r["align"] for r in read_tsv(outdir / "provenance.tsv") if r["status"] == "subtree"} == {"codon"}
     units_placed = {r["unit_id"]: r for r in read_tsv(outdir / "units_placed.tsv")}
     assert units_placed["BOLD:AAZ0002"]["status"] == "placed"
     assert units_placed["BOLD:AAZ0002"]["nearest_units"] == "BOLD:AAA0009"
@@ -115,7 +119,8 @@ def test_toy_workflow_with_ml_genus_trees_and_their_bootstrap_trees(tmp_path):
     )
     status = {r["genus"]: r for r in read_tsv(outdir / "provenance.tsv")}
     for genus in ("Alpha", "Beta", "Gamma"):
-        assert status[genus]["tree_method"] == "ml" and status[genus]["tree_model"].startswith("HKY")
+        assert status[genus]["tree_method"] == "ml topology, k2p lengths"
+        assert status[genus]["tree_model"].startswith("HKY")
     tree = dendropy.Tree.get(path=str(outdir / "timegraft.tre"), schema="newick", preserve_underscores=True,
                              rooting="force-rooted")
     assert is_ultrametric(tree, tolerance=1e-6)

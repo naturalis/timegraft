@@ -40,7 +40,7 @@ rule build_shard:
         src=SRC,
         marker_cfg=MARKER_CFG,
         rooting=ROOTING,
-    threads: (MARKER_CFG.get("ml") or {}).get("threads", 1) if MARKER_CFG.get("tree") == "ml" else 1
+    threads: (MARKER_CFG.get("ml") or {}).get("threads", 1) if MARKER_CFG.get("tree") in ("ml", "auto") else 1
     log:
         f"{OUT}/logs/build_shard_{{i}}.log",
     conda:
