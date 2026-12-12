@@ -359,6 +359,7 @@ def date_topology(
                          f"not {rf_mode!r}")
     matched: dict[dendropy.Node, dict] = {}
     if rf_mode != "off":
+        reference.screen(tree)  # homonyms the reference places in another part of the tree of life
         for node in tree.postorder_node_iter():
             if not node.is_leaf():
                 matched[node] = reference.date([{l.taxon.label for l in c.leaf_iter()} for c in node.child_node_iter()])

@@ -303,6 +303,7 @@ metadata = {
     "reference": None if reference is None else {
         "settings": ref_cfg, "name": reference.name,
         "genera_usable": len(reference.usable()), "genera_scattered": sorted(reference.scattered()),
+        "genera_misplaced": sorted(reference.misplaced()),
         "nodes_by_outcome": dict(Counter(r["reference_match"] for r in report if r["reference_match"])),
     },
     "ages": {

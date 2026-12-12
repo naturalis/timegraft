@@ -41,6 +41,7 @@ def main(backbone_dir, raw, adjusted, out):
         rows = {r["node"]: r for r in csv.DictReader(fh, delimiter="\t")}
     genera = [leaf.taxon.label for leaf in tree.leaf_node_iter()]
     ref = Reference.from_files(genera, raw, adjusted)
+    misplaced = ref.screen(tree)
     table = []
     for i, node in enumerate(tree.preorder_node_iter()):
         if node.is_leaf():
@@ -67,8 +68,10 @@ def main(backbone_dir, raw, adjusted, out):
 
     lines = [f"# The Iberian backbone matched against {Path(raw).name}", ""]
     usable, scattered = ref.usable(), ref.scattered()
-    lines.append(f"Genera of the run: {len(genera):,}; in the reference as a group: {len(usable):,} "
-                 f"({len(usable) / len(genera):.0%}); scattered over it, left out: {len(scattered):,}.")
+    lines.append(f"Genera of the run: {len(genera):,}; used for matching: {len(usable):,} "
+                 f"({len(usable) / len(genera):.0%}). Left out: {len(scattered):,} scattered over the reference "
+                 f"({', '.join(sorted(scattered))}); {len(misplaced):,} misplaced, far from where the backbone "
+                 f"puts them ({', '.join(sorted(misplaced))}).")
     lines += ["", "## Nodes by outcome", "", "| Outcome | Nodes |", "| --- | --- |"]
     by = Counter(r["reference_match"] for r in table)
     lines += [f"| {k} | {by.get(k, 0)} |" for k in ("matched", "unresolved", "conflict", "untestable")]

@@ -117,3 +117,14 @@ def test_off_by_default():
     tt, _ = _fake_timetree(TT)
     _, report = date_topology(_backbone(), NCBI, tt, reference=Reference(NCBI, tree(REF)))
     assert all(r["reference_match"] == "" and r["timetree_attempt"] != "tree" for r in report)
+
+
+def test_screen_leaves_out_a_homonym_far_from_its_relatives():
+    # the backbone puts L with A, B and C; the reference holds an L only far away (a homonym in another kingdom)
+    backbone = tree("((((A,B),C),L),(D,E));")
+    ref = Reference(["A", "B", "C", "D", "E", "L"],
+                    tree("((((A_1:5,B_1:5):5,C_1:10):10,(D_1:15,E_1:15):5):980,L_1:1000);"))
+    assert ref.match([{"A", "B", "C"}, {"L"}])["outcome"] == "conflict"
+    assert ref.screen(backbone) == {"L"} and ref.misplaced() == {"L"}
+    assert ref.match([{"A", "B", "C"}, {"L"}])["outcome"] == "untestable"
+    assert ref.match([{"A", "B", "C", "L"}, {"D", "E"}])["outcome"] == "matched"

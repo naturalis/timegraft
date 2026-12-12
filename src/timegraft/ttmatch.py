@@ -12,6 +12,9 @@ and ``adjusted_age``. Tips are read as genera by the first word of their name.
 **Matching.** Only genera of the run that the reference holds count (the *covered* genera), and of those only
 the genera that are monophyletic in the reference among the covered genera: a genus scattered over the
 reference (a paraphyletic genus, or a homonym in another kingdom) would make every node around it look wrong.
+A genus held as a group but far from where the backbone puts it (a homonym that the reference holds only in
+the other kingdom, such as the orchid *Liparis* for the snailfish *Liparis*) is left out too, by
+:meth:`Reference.screen`.
 A backbone node is then
 
 - ``matched`` when the covered genera of at least two of its children are present, and their common ancestor in
@@ -31,6 +34,8 @@ from pathlib import Path
 import dendropy
 
 OUTCOMES = ("matched", "unresolved", "conflict", "untestable")
+MISPLACED_FACTOR = 3.0   # a genus that makes its backbone relatives' common ancestor this much older is left out
+MISPLACED_RELATIVES = 3  # usable relatives in the backbone to compare a genus with
 
 
 def genus_of_label(label: str) -> str:
@@ -49,6 +54,7 @@ class _Tree:
     genus_node: dict[int, int]            # per monophyletic genus (bit index), the common ancestor of its tips
     scattered: set[int] = field(default_factory=set)
     usable: int = 0                       # the monophyletic genera, as bits
+    misplaced: set[int] = field(default_factory=set)
 
     def lca(self, a: int, b: int) -> int:
         while self.depth[a] > self.depth[b]:
@@ -113,8 +119,62 @@ class Reference:
     @classmethod
     def from_files(cls, genera, raw: str | Path, adjusted: str | Path | None = None) -> "Reference":
         read = lambda p: dendropy.Tree.get(path=str(p), schema="newick", preserve_underscores=True,
-                                          rooting="force-rooted", suppress_internal_node_taxa=True)
+                                          rooting="force-rooted", suppress_internal_node_taxa=True,
+                                          suppress_leaf_node_taxa=True)  # tips repeat in TTOL 2015
         return cls(genera, read(raw), read(adjusted) if adjusted else None, name=Path(raw).name)
+
+    def screen(self, backbone: dendropy.Tree, factor: float = MISPLACED_FACTOR, relatives: int = MISPLACED_RELATIVES):
+        """Leave out genera the reference places far from where ``backbone`` (genus tips) puts them.
+
+        For each usable genus, its nearest relatives in the backbone are the usable genera of the smallest
+        backbone node that holds at least ``relatives`` of them besides the genus. The genus is *misplaced*
+        when, in the reference, adding it to those relatives makes their common ancestor more than ``factor``
+        times older: the reference puts it outside their group by far, as for a homonym. A genuine difference
+        between the trees moves a genus a few nodes, not that far. Misplaced genera are recorded
+        (:meth:`misplaced`) and left out of the matching, in the smoothed tree too.
+        """
+        tree = self.raw
+        covered: dict = {}
+        for node in backbone.postorder_node_iter():
+            if node.is_leaf():
+                i = self.index.get(node.taxon.label)
+                covered[node] = {i} if i is not None and i in tree.genus_node else set()
+            else:
+                covered[node] = set().union(*(covered[c] for c in node.child_node_iter()))
+
+        def lca(genera):
+            anc = None
+            for g in genera:
+                n = tree.genus_node[g]
+                anc = n if anc is None else tree.lca(anc, n)
+            return anc
+
+        out = set()
+        for leaf in backbone.leaf_node_iter():
+            i = self.index.get(leaf.taxon.label)
+            if i is None or i not in tree.genus_node:
+                continue
+            node = leaf
+            while node.parent_node is not None and len(covered[node] - {i}) < relatives:
+                node = node.parent_node
+            rel = covered[node] - {i}
+            if not rel:
+                continue
+            base = tree.time[lca(rel)]
+            if tree.time[lca(rel | {i})] > factor * max(base, 1e-9):
+                out.add(i)
+        for t in (self.raw, self.adjusted):
+            if t is None:
+                continue
+            for i in out:
+                t.genus_node.pop(i, None)
+                t.usable &= ~(1 << i)
+            t.misplaced = set(out)
+        return {self.genera[i] for i in out}
+
+    def misplaced(self) -> set[str]:
+        """The genera :meth:`screen` left out."""
+        return {self.genera[i] for i in self.raw.misplaced}
 
     def usable(self, tree: _Tree | None = None) -> set[str]:
         """The genera of the run the reference holds as a monophyletic group."""
