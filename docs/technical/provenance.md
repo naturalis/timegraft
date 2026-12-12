@@ -58,6 +58,7 @@ The first ten columns are as before. Added:
 | `age_source` | Where the final age comes from: `timetree` (TimeTree's age, kept as it is), `fit` (the weighted fit moved it), `interpolated` (no usable age: placed between two dated nodes) or `root`. Unlike `source`, which records what TimeTree answered, this records what the node ended up with ([#84](https://github.com/naturalis/timegraft/issues/84)) |
 | `interpolated_from` | For an `interpolated` node, the two nodes it was placed between: the nearest dated ancestor and the oldest dated descendant, as `n12;n40`, or `n12;tips` where no descendant is dated. An interpolated age moves when either of these moves, or when the clade richness of the node or its anchors changes |
 | `query_genera` | The genera of the node whose identifiers were in the query TimeTree answered (`query_ids`), separated by `;`. A changed identifier of one of these genera changes the query. Empty where TimeTree gave no age, and for queries on enclosing taxa (`timetree_attempt` `higher_taxa`), which do not depend on genus identifiers |
+| `reference_match`, `reference_time`, `reference_adjusted_time`, `reference_genera` | The node matched against a dated reference tree; see [below](#backbone-ages-from-a-reference-tree). Empty with `backbone_build.reference.mode: off` |
 
 The TimeTree columns describe the query in `query_ids`, the one whose age was used (or dropped, for `dropped_inconsistent` nodes).
 
@@ -157,6 +158,23 @@ With `ages.node_check.mode: reject`, `wider` and `narrower` answers are not used
 | `precedence_age`, `precedence_source` | Age and source of the node under the precedence rule, for comparison |
 
 `metadata.json` gives conflict metrics over all calibrations, for the final ages and for the precedence ages: the median, 90th percentile and largest factor between age and TimeTree's, the number off by more than a factor 1.5 (`severe`), the root mean square of residuals over sigma, and the number of outliers.
+
+## Backbone ages from a reference tree
+
+TimeTree answers an `mrca` query from its own tree, and #108 checks after the fact whether the answer dates the node that was asked about. With a copy of a dated TimeTree tree that check is not needed: `backbone_build.reference` (#118, `timegraft.ttmatch`) dates a backbone node by the node of the reference tree with the same genera. The reference is a Newick tree with branch lengths in Ma and species or genus names as tips (`raw`, the summary times), and optionally the same tree smoothed to be ultrametric (`adjusted`). For TimeTree's 2015 TimeTree of Life these are its unsmoothed and smoothed trees; their times of a node correspond to an answer's `age` and `adjusted_age`.
+
+Only genera of the run that the reference holds count, and of those only the genera that are monophyletic in the reference among them: a genus scattered over the reference (paraphyletic, or a homonym elsewhere) would make every node around it look wrong. `metadata.json` lists the scattered genera. Each internal node of the backbone then gets one of four outcomes in `reference_match`:
+
+| Outcome | Meaning |
+| --- | --- |
+| `matched` | The covered genera of at least two children are present, and their common ancestor in the reference holds no other covered genus: the reference has a node with the same content, up to genera it lacks. `reference_time` is that node's time, and `reference_adjusted_time` the time of the same node in the smoothed tree, where it holds that node too |
+| `unresolved` | The common ancestor holds other covered genera, but is a polytomy of which the node's genera make up whole children: the reference does not resolve the node |
+| `conflict` | The common ancestor holds other covered genera otherwise: the trees disagree |
+| `untestable` | Fewer than two children have a covered genus: the reference cannot tell this node from one below it |
+
+`reference_genera` is the number of covered genera in the reference's common ancestor of the node's genera.
+
+With `mode: match` a matched node takes the reference time as its calibration (source `timetree_tree`; `timetree_attempt` `tree`), with the adjusted time chosen under `ages.timetree_time` as for an answer, and is not queried. Every other node is queried and checked as before. With `mode: only` the other nodes are not queried but interpolated, with the outcome as their source (`interpolated_reference_unresolved`, `…_conflict`, `…_untestable`). A matched node has no study estimates behind it, so its calibration has the uncertainty of a single estimate (`ages.fit.sigma_single`), and the node check of #108 does not apply to it: it was matched by content.
 
 ## Re-querying conflicting nodes
 
@@ -413,6 +431,7 @@ New. What the backbone was built from: the format version of each output and of 
 - **`node_ages.tsv` format 6** (#86) drops `requery_sigma` and `requery_applied`, which only the removed `requery.mode: apply` used, and `metadata.json` drops `ages.final_against_requery`. A configuration with `mode: apply` is refused with a message. No age changes: with the default `classify`, every other column and output is as before.
 - **`node_ages.tsv` format 7** (#108) adds `timetree_adjusted_age` and `calibration_age`. With the default `ages.timetree_time.use: replace`, calibrations whose raw and adjusted TimeTree times differ by more than a factor 1.5 use the adjusted time, and backbone ages change around them (17 calibrations on the Iberian run). `use: raw` gives the ages before #108. Code that reads `timetree_age` as the calibration should read `calibration_age`.
 - **`node_ages.tsv` format 8** (#108) adds `timetree_node_check`, `timetree_ncbi_ancestor`, `timetree_genera_outside`, `timetree_genera_missing` and `timetree_probes`, and a new source, `interpolated_timetree_other_node`. With the default `ages.node_check.mode: report`, the outcome is recorded and no age changes: the ages are those of format 7, as with `mode: off`. With `mode: reject`, answers that date a wider or narrower node than intended no longer calibrate the backbone, and ages change around them (118 answers on the Iberian run). The first run on a cache asks ChecklistBank for NCBI lineages and TimeTree for probe queries.
+- **`node_ages.tsv` format 9** (#118) adds `reference_match`, `reference_time`, `reference_adjusted_time` and `reference_genera`, and the sources `timetree_tree` and `interpolated_reference_*`. With the default `backbone_build.reference.mode: off` the new columns are empty and no age changes.
 - **`crown_ages.tsv` format 3** (#54) adds the basis columns and rows with an empty `crown_age` for genera sampled with one species; code that reads `crown_age` as a number must skip those (the genus step does). With the defaults, TimeTree crowns are those of the sampled species, and an implausible one is demoted to an upper bound, so crown ages change. `crown_query.basis: global` and `crown_age.plausibility.enabled: false` give the earlier behaviour. `provenance.tsv` gains `crown_basis`, `crown_plausibility`, `timetree_ratio`, `ratio_allowed` and `crown_decision`, after `timetree_crown`.
 - **The build reads the filtered records** (`units/filtered.tsv`) for the reference lineage, besides the representatives, so it runs again when the records change.
 - **`provenance.tsv`** (#148) gains, for `tree: auto`, `route` (`ml`, `k2p` or `kmer`), `route_reason`, `align` (`codon`, `mafft`, or `mafft (no open frame)` where the codon alignment gave way), and the measures the route was decided on: `aln_gap_cells` (share of gap cells of the trimmed alignment), `aln_frame_breaking` (share of ingroup units with an internal gap that is not whole codons), `max_ingroup_p` (largest p-distance between two ingroup units over at least 100 shared sites) and `divergence_flag` (`yes` above `route.max_divergence`). Empty for `bionj` and `ml`. With `ml.lengths: k2p`, `tree_method` reads `ml topology, k2p lengths`.
