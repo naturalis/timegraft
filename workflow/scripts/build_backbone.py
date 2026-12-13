@@ -257,7 +257,10 @@ try:
     if ref_cfg.get("mode", "off") not in ("off", False):
         from timegraft.ttmatch import Reference
 
-        reference = Reference.from_files(genera, ref_cfg["raw"], ref_cfg.get("adjusted"))
+        # the rule declares the files as inputs, so replacing one rebuilds the backbone
+        raw_path = snakemake.input.get("reference_raw") or ref_cfg["raw"]
+        adjusted_path = snakemake.input.get("reference_adjusted") or ref_cfg.get("adjusted")
+        reference = Reference.from_files(genera, raw_path, adjusted_path)
     tree, report = date_topology(tree, ncbi, timetree, per_side=int(settings.get("per_side", 2)),
                                  root_age=settings.get("root_age"),
                                  per_genus=int(settings.get("species_per_genus", 3)), higher=higher,

@@ -413,7 +413,8 @@ def date_topology(
         genus_ids = {g: (_ids(v) or [None])[0] for g, v in ncbi.items()}
         # every lineage needed, fetched a few at a time (the lookups are cached by the caller)
         needed = {str(i) for i in genus_ids.values() if i}
-        needed |= {str(i) for n in raw for i in _cache_entry(timetree, used[n]).get("found") or []}
+        # nodes dated from the reference tree (#118) have no answer and are not checked
+        needed |= {str(i) for n in raw if n in used for i in _cache_entry(timetree, used[n]).get("found") or []}
         with ThreadPoolExecutor(max_workers=8) as pool:
             list(pool.map(lineage, sorted(needed)))
         known = ttcheck.genus_lineages(genus_ids, lineage)

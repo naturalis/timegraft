@@ -130,8 +130,12 @@ class Reference:
         backbone node that holds at least ``relatives`` of them besides the genus. The genus is *misplaced*
         when, in the reference, adding it to those relatives makes their common ancestor more than ``factor``
         times older: the reference puts it outside their group by far, as for a homonym. A genuine difference
-        between the trees moves a genus a few nodes, not that far. Misplaced genera are recorded
-        (:meth:`misplaced`) and left out of the matching, in the smoothed tree too.
+        between the trees moves a genus a few nodes, not that far. Two cases are kept whatever the ages: a
+        genus whose backbone node matches the reference by content (the reference's common ancestor of that
+        node's usable genera holds no other usable genus), since the genus then sits where the backbone puts
+        it, however old the node; and a genus with fewer than ``relatives`` usable relatives in the whole
+        backbone, which has nothing to be compared with. Misplaced genera are recorded (:meth:`misplaced`) and
+        left out of the matching, in the smoothed tree too.
         """
         tree = self.raw
         covered: dict = {}
@@ -158,7 +162,12 @@ class Reference:
             while node.parent_node is not None and len(covered[node] - {i}) < relatives:
                 node = node.parent_node
             rel = covered[node] - {i}
-            if not rel:
+            if len(rel) < relatives:
+                continue
+            whole = 0
+            for g in covered[node]:
+                whole |= 1 << g
+            if tree.mask[lca(covered[node])] & tree.usable == whole:  # where the backbone puts it, by content
                 continue
             base = tree.time[lca(rel)]
             if tree.time[lca(rel | {i})] > factor * max(base, 1e-9):
@@ -186,20 +195,23 @@ class Reference:
         tree = tree or self.raw
         return {self.genera[g] for g in tree.scattered}
 
-    def match(self, sides: list[set[str]], tree: _Tree | None = None) -> dict:
+    def match(self, sides: list[set[str]], tree: _Tree | None = None, universe: int | None = None) -> dict:
         """Match a backbone node, given the genera of each of its children.
 
+        ``universe`` is the set of genera (as bits) that count, by default the genera ``tree`` holds as
+        groups; :meth:`date` passes the raw tree's to the smoothed tree, so both compare the same genera.
         Returns ``outcome`` (one of :data:`OUTCOMES`), ``time`` (for ``matched``), ``covered`` (the node's
         genera the reference could use) and ``reference_genera`` (the covered genera of the run in the
         reference's common ancestor of them).
         """
         tree = tree or self.raw
+        universe = tree.usable if universe is None else universe
         masks = []
         for side in sides:
             m = 0
             for g in side:
                 i = self.index.get(g)
-                if i is not None and i in tree.genus_node:
+                if i is not None and universe >> i & 1:
                     m |= 1 << i
             if m:
                 masks.append(m)
@@ -212,23 +224,27 @@ class Reference:
         anc = None
         for i in range(want.bit_length()):
             if want >> i & 1:
-                node = tree.genus_node[i]
+                node = tree.genus_node.get(i)
+                if node is None:  # counted, but not a group in this tree (the smoothed one): no node to date
+                    return {"outcome": "conflict", "time": None, "covered": covered, "reference_genera": ""}
                 anc = node if anc is None else tree.lca(anc, node)
-        held = tree.mask[anc] & tree.usable
+        held = tree.mask[anc] & universe
         result = {"time": None, "covered": covered, "reference_genera": bin(held).count("1")}
         if held == want:
             return {**result, "outcome": "matched", "time": tree.time[anc]}
         # a polytomy of which the node's genera make up whole children does not resolve the node
-        whole = all(tree.mask[c] & tree.usable & want in (0, tree.mask[c] & tree.usable) for c in tree.children[anc])
+        whole = all(tree.mask[c] & universe & want in (0, tree.mask[c] & universe) for c in tree.children[anc])
         return {**result, "outcome": "unresolved" if len(tree.children[anc]) > 2 and whole else "conflict"}
 
     def date(self, sides: list[set[str]]) -> dict:
         """:meth:`match` on the raw tree, with the adjusted time of the same node from the smoothed tree where
-        that tree is given and matches too (``adjusted_time``)."""
+        that tree is given and matches too (``adjusted_time``). The smoothed tree is compared on the raw tree's
+        genera, so that resolving a polytomy cannot change which genera count, and its match has to cover the
+        same genera."""
         result = self.match(sides)
         result["adjusted_time"] = None
         if result["outcome"] == "matched" and self.adjusted is not None:
-            other = self.match(sides, self.adjusted)
-            if other["outcome"] == "matched":
+            other = self.match(sides, self.adjusted, universe=self.raw.usable)
+            if other["outcome"] == "matched" and other["covered"] == result["covered"]:
                 result["adjusted_time"] = other["time"]
         return result

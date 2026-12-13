@@ -128,3 +128,38 @@ def test_screen_leaves_out_a_homonym_far_from_its_relatives():
     assert ref.screen(backbone) == {"L"} and ref.misplaced() == {"L"}
     assert ref.match([{"A", "B", "C"}, {"L"}])["outcome"] == "untestable"
     assert ref.match([{"A", "B", "C", "L"}, {"D", "E"}])["outcome"] == "matched"
+
+
+def test_screen_keeps_genera_where_the_backbone_puts_them():
+    # identical trees: D is old relative to A, B and C, but the root holds exactly what the backbone holds
+    same = "((A_1:10,B_1:10,C_1:10):90,D_1:100);"
+    ref = Reference(["A", "B", "C", "D"], tree(same))
+    assert ref.screen(tree("((A,B,C),D);")) == set()
+    assert ref.match([{"A", "B", "C"}, {"D"}])["outcome"] == "matched"
+    # too few relatives to compare with: nothing is screened
+    ref = Reference(["A", "B"], tree("(A_1:10,B_1:100);"))
+    assert ref.screen(tree("(A,B);")) == set() and ref.match([{"A"}, {"B"}])["outcome"] == "matched"
+
+
+def test_the_smoothed_tree_counts_the_raw_trees_genera():
+    # the summary tree holds A in a polytomy with B (A not a group there); smoothing makes A a group. The raw
+    # match of (B, C) ignores A, and the smoothed tree must too, or it would see A as an extra genus
+    raw = "((A_1:10,A_2:10,B_1:10):10,C_1:20);"
+    smoothed = "(((A_1:5,A_2:5):3,B_1:8):12,C_1:20);"
+    ref = Reference(["A", "B", "C"], tree(raw), tree(smoothed))
+    r = ref.date([{"B"}, {"C"}])
+    assert r["outcome"] == "matched" and abs(r["time"] - 20) < 1e-9 and abs(r["adjusted_time"] - 20) < 1e-9
+
+
+def test_node_check_report_with_reference_matching():
+    # the node check prefetches lineages for every answer; nodes dated from the reference have none
+    from timegraft.backbone_build import date_topology
+
+    ref = Reference(NCBI, tree(REF))
+    tt, _ = _fake_timetree(TT)
+    lineage = lambda i: ["1", str(i)]
+    _, report = date_topology(_backbone(), NCBI, tt, reference=ref, reference_mode="match",
+                              node_check={"mode": "report"}, lineage=lineage)
+    rows = {r["example_genera"] if r["parent"] else "root": r for r in report}
+    assert rows["A;B"]["timetree_attempt"] == "tree" and rows["A;B"]["timetree_node_check"] == ""
+    assert rows["A;B;C"]["timetree_node_check"] != ""

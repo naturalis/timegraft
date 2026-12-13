@@ -1,15 +1,15 @@
 # The Iberian backbone matched against 1.TTOL_all_unsmoothed.nwk
 
-Genera of the run: 1,186; used for matching: 343 (29%). Left out: 6 scattered over the reference (Berthella, Coris, Epigonus, Parablennius, Ranzania, Theba); 4 misplaced, far from where the backbone puts them (Bythinella, Leonia, Limacia, Liparis).
+Genera of the run: 1,186; used for matching: 344 (29%). Left out: 6 scattered over the reference (Berthella, Coris, Epigonus, Parablennius, Ranzania, Theba); 3 misplaced, far from where the backbone puts them (Leonia, Limacia, Liparis).
 
 ## Nodes by outcome
 
 | Outcome | Nodes |
 | --- | --- |
-| matched | 169 |
+| matched | 170 |
 | unresolved | 0 |
 | conflict | 130 |
-| untestable | 485 |
+| untestable | 484 |
 
 ## Matched nodes against the calibrations of step 2
 

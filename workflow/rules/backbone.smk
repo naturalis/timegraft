@@ -50,6 +50,14 @@ rule download_otol_annotations:
         """
 
 
+def _reference_input(key):
+    """A file of backbone_build.reference (#118), when the matching is on; nothing otherwise."""
+    ref = BB.get("reference") or {}
+    if ref.get("mode", "off") in ("off", False) or not ref.get(key):
+        return []
+    return ref[key]
+
+
 rule build_backbone:
     input:
         reps=rules.representatives.output.reps,
@@ -59,6 +67,9 @@ rule build_backbone:
         taxonomy=TAXONOMY if STATIC else [],
         annotations=ANNOTATIONS if SUPPORT else [],
         overrides=(BB.get("reanchor") or {}).get("overrides") or [],
+        # the dated reference tree(s) of #118, so that replacing one rebuilds the backbone
+        reference_raw=_reference_input("raw"),
+        reference_adjusted=_reference_input("adjusted"),
     output:
         tree=f"{OUT}/backbone/backbone.tre",
         genera=f"{OUT}/backbone/genera.tsv",
