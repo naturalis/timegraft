@@ -1,0 +1,785 @@
+node	n_genera	example_genera	otol	ncbi	timetree
+n0	1186	Aaptos;Abavopsis;Abida	phylogeny	equal	match
+n1	1158	Abavopsis;Abida;Abludomelita	phylogeny	equal	match
+n2	1122	Abavopsis;Abida;Abludomelita	phylogeny	equal	match
+n3	267	Acantholabrus;Achondrostoma;Alburnus	phylogeny	conflict	match
+n4	256	Acantholabrus;Achondrostoma;Alburnus	phylogeny	equal	match
+n5	254	Acantholabrus;Achondrostoma;Alburnus	phylogeny	equal	match
+n6	224	Acantholabrus;Achondrostoma;Alburnus	phylogeny	equal	match
+n7	214	Acantholabrus;Achondrostoma;Alburnus	phylogeny	equal	match
+n8	27	Achondrostoma;Alburnus;Alepocephalus	phylogeny	equal	match
+n9	23	Achondrostoma;Alburnus;Alepocephalus	phylogeny	refines	probed_outside
+n10	21	Achondrostoma;Alburnus;Ameiurus	phylogeny	equal	match
+n11	17	Achondrostoma;Alburnus;Anaecypris	phylogeny	equal	match
+n12	15	Achondrostoma;Alburnus;Anaecypris	phylogeny	equal	match
+n13	12	Achondrostoma;Alburnus;Anaecypris	phylogeny	refines	narrower
+n14	11	Achondrostoma;Alburnus;Anaecypris	phylogeny	refines	probed_outside
+n15	9	Achondrostoma;Alburnus;Anaecypris	phylogeny	equal	match
+n17	8	Achondrostoma;Alburnus;Anaecypris	phylogeny	equal	match
+n18	7	Achondrostoma;Alburnus;Anaecypris	phylogeny	refines	probed_outside
+n19	5	Achondrostoma;Iberochondrostoma;Parachondrostoma	phylogeny	refines	no answer
+n20	4	Achondrostoma;Iberochondrostoma;Parachondrostoma	phylogeny	refines	probed_outside
+n21	3	Achondrostoma;Parachondrostoma;Pseudochondrostoma	phylogeny	refines	probed_outside
+n22	2	Achondrostoma;Pseudochondrostoma	phylogeny	refines	probed_outside
+n31	2	Gobio;Pseudorasbora	phylogeny	equal	match
+n35	3	Barbus;Carassius;Luciobarbus	phylogeny	equal	match
+n36	2	Barbus;Luciobarbus	phylogeny	equal	match
+n40	2	Barbatula;Cobitis	phylogeny	equal	match
+n43	4	Ameiurus;Ictalurus;Pangasianodon	phylogeny	equal	match
+n44	2	Pangasianodon;Silurus	phylogeny	refines	wider
+n47	2	Ameiurus;Ictalurus	phylogeny	equal	match
+n50	2	Alepocephalus;Xenodermichthys	phylogeny	equal	match
+n53	4	Alosa;Engraulis;Sardina	phylogeny	equal	match
+n54	3	Alosa;Sardina;Sardinella	phylogeny	equal	match
+n56	2	Alosa;Sardina	phylogeny	conflict	wider
+n60	187	Acantholabrus;Alepisaurus;Anthias	phylogeny	equal	match
+n61	7	Argentina;Argyropelecus;Maurolicus	phylogeny	refines	probed_outside
+n62	3	Argentina;Salmo;Salvelinus	phylogeny	equal	match
+n63	2	Salmo;Salvelinus	phylogeny	equal	match
+n67	4	Argyropelecus;Maurolicus;Polymetme	phylogeny	equal	narrower
+n68	3	Argyropelecus;Maurolicus;Polymetme	phylogeny	refines	wider
+n69	2	Argyropelecus;Maurolicus	phylogeny	equal	no answer
+n74	180	Acantholabrus;Alepisaurus;Anthias	phylogeny	equal	match
+n75	175	Acantholabrus;Anthias;Antigonia	phylogeny	equal	match
+n76	168	Acantholabrus;Anthias;Antigonia	phylogeny	equal	match
+n77	143	Acantholabrus;Anthias;Antigonia	phylogeny	refines	probed_outside
+n78	141	Acantholabrus;Anthias;Antigonia	phylogeny	equal	match
+n79	140	Acantholabrus;Anthias;Antigonia	phylogeny	conflict	wider
+n80	139	Acantholabrus;Anthias;Antigonia	phylogeny	equal	match
+n81	138	Acantholabrus;Anthias;Antigonia	phylogeny	refines	unchecked
+n82	125	Acantholabrus;Anthias;Antigonia	phylogeny	refines	probed_outside
+n83	107	Acantholabrus;Anthias;Antigonia	phylogeny	conflict	probed_outside
+n84	45	Aphanius;Arnoglossus;Atherina	phylogeny	conflict	wider
+n85	42	Aphanius;Arnoglossus;Atherina	phylogeny	refines	probed_outside
+n86	20	Aphanius;Atherina;Australoheros	phylogeny	equal	match
+n87	12	Blennius;Chelon;Chromis	phylogeny	refines	probed_outside
+n88	10	Blennius;Chromis;Hypleurochilus	phylogeny	refines	probed_outside
+n89	2	Chromis;Similiparma	phylogeny	equal	match
+n92	8	Blennius;Hypleurochilus;Lepadogaster	phylogeny	equal	match
+n93	2	Lepadogaster;Tripterygion	phylogeny	conflict	wider
+n96	6	Blennius;Hypleurochilus;Lipophrys	phylogeny	equal	match
+n97	5	Hypleurochilus;Lipophrys;Parablennius	phylogeny	equal	match
+n98	4	Hypleurochilus;Parablennius;Salaria	phylogeny	refines	probed_outside
+n99	3	Hypleurochilus;Parablennius;Scartella	phylogeny	refines	wider
+n101	2	Hypleurochilus;Parablennius	phylogeny	refines	no answer
+n107	2	Chelon;Mugil	phylogeny	equal	match
+n110	8	Aphanius;Atherina;Australoheros	phylogeny	refines	probed_outside
+n112	7	Aphanius;Atherina;Belone	phylogeny	equal	match
+n113	6	Aphanius;Belone;Cheilopogon	phylogeny	refines	wider
+n114	3	Aphanius;Gambusia;Valencia	phylogeny	equal	match
+n116	2	Aphanius;Valencia	phylogeny	refines	probed_outside
+n119	3	Belone;Cheilopogon;Scomberesox	phylogeny	equal	match
+n120	2	Belone;Scomberesox	phylogeny	equal	match
+n125	22	Arnoglossus;Bathysolea;Buglossidium	phylogeny	equal	match
+n126	19	Arnoglossus;Bathysolea;Buglossidium	phylogeny	conflict	wider
+n127	18	Arnoglossus;Bathysolea;Buglossidium	phylogeny	conflict	wider
+n128	13	Arnoglossus;Bathysolea;Buglossidium	phylogeny	equal	match
+n129	12	Arnoglossus;Bathysolea;Buglossidium	phylogeny	refines	unchecked
+n130	5	Arnoglossus;Lepidorhombus;Microstomus	phylogeny	refines	probed_outside
+n131	3	Arnoglossus;Microstomus;Platichthys	phylogeny	refines	probed_outside
+n133	2	Microstomus;Platichthys	phylogeny	equal	match
+n136	2	Lepidorhombus;Scophthalmus	phylogeny	equal	match
+n139	7	Bathysolea;Buglossidium;Dicologlossa	phylogeny	refines	probed_outside
+n140	6	Bathysolea;Buglossidium;Dicologlossa	phylogeny	equal	match
+n141	5	Bathysolea;Dicologlossa;Microchirus	phylogeny	refines	unchecked
+n142	2	Pegusa;Solea	phylogeny	refines	probed_outside
+n145	3	Bathysolea;Dicologlossa;Microchirus	phylogeny	refines	no answer
+n146	2	Bathysolea;Microchirus	phylogeny	refines	no answer
+n153	5	Lichia;Naucrates;Seriola	phylogeny	conflict	wider
+n154	4	Lichia;Naucrates;Seriola	phylogeny	refines	wider
+n155	2	Naucrates;Seriola	phylogeny	refines	probed_outside
+n158	2	Lichia;Trachinotus	phylogeny	refines	probed_outside
+n166	3	Centrolophus;Pomatomus;Scomber	phylogeny	conflict	wider
+n167	2	Centrolophus;Scomber	phylogeny	conflict	wider
+n171	62	Acantholabrus;Anthias;Antigonia	phylogeny	equal	narrower
+n172	61	Acantholabrus;Anthias;Antigonia	phylogeny	refines	wider
+n173	36	Acantholabrus;Antigonia;Balistes	phylogeny	refines	probed_outside
+n174	26	Antigonia;Balistes;Boops	phylogeny	refines	probed_outside
+n176	25	Antigonia;Balistes;Boops	phylogeny	conflict	wider
+n177	20	Antigonia;Balistes;Boops	phylogeny	refines	wider
+n178	10	Antigonia;Balistes;Capros	phylogeny	refines	probed_outside
+n179	6	Balistes;Ephippion;Lagocephalus	phylogeny	equal	match
+n180	3	Ephippion;Lagocephalus;Sphoeroides	phylogeny	equal	no answer
+n181	2	Lagocephalus;Sphoeroides	phylogeny	refines	unchecked
+n185	3	Balistes;Mola;Ranzania	phylogeny	refines	wider
+n187	2	Mola;Ranzania	phylogeny	equal	match
+n190	4	Antigonia;Capros;Chaunax	phylogeny	refines	wider
+n191	2	Chaunax;Lophius	phylogeny	equal	match
+n194	2	Antigonia;Capros	phylogeny	equal	match
+n197	10	Boops;Centracanthus;Dentex	phylogeny	equal	match
+n198	2	Dentex;Pagellus	phylogeny	refines	probed_outside
+n201	6	Boops;Centracanthus;Diplodus	phylogeny	conflict	narrower
+n202	5	Boops;Centracanthus;Diplodus	phylogeny	conflict	no answer
+n203	4	Boops;Centracanthus;Diplodus	phylogeny	conflict	wider
+n204	2	Boops;Centracanthus	phylogeny	conflict	wider
+n207	2	Diplodus;Sarpa	phylogeny	refines	no answer
+n214	5	Callanthias;Cepola;Cynoscion	phylogeny	conflict	wider
+n215	3	Callanthias;Cepola;Pomadasys	phylogeny	conflict	wider
+n216	2	Callanthias;Pomadasys	phylogeny	conflict	wider
+n220	2	Cynoscion;Micropogonias	phylogeny	equal	match
+n223	10	Acantholabrus;Coris;Ctenolabrus	phylogeny	refines	wider
+n224	7	Acantholabrus;Coris;Ctenolabrus	phylogeny	equal	match
+n225	5	Acantholabrus;Ctenolabrus;Labrus	phylogeny	refines	probed_outside
+n227	4	Acantholabrus;Ctenolabrus;Labrus	phylogeny	refines	probed_outside
+n228	3	Acantholabrus;Ctenolabrus;Symphodus	phylogeny	refines	probed_outside
+n230	2	Acantholabrus;Ctenolabrus	phylogeny	refines	probed_outside
+n234	2	Coris;Thalassoma	phylogeny	refines	probed_outside
+n237	3	Gymnammodytes;Hyperoplus;Uranoscopus	phylogeny	equal	match
+n238	2	Gymnammodytes;Hyperoplus	phylogeny	equal	no answer
+n242	25	Anthias;Chelidonichthys;Cottus	phylogeny	refines	wider
+n243	20	Anthias;Chelidonichthys;Cottus	phylogeny	equal	match
+n244	17	Chelidonichthys;Cottus;Cyclopterus	phylogeny	refines	wider
+n245	15	Chelidonichthys;Cottus;Cyclopterus	phylogeny	refines	probed_outside
+n246	10	Chelidonichthys;Cottus;Cyclopterus	phylogeny	refines	probed_outside
+n247	5	Cottus;Cyclopterus;Gasterosteus	phylogeny	equal	match
+n248	4	Cottus;Cyclopterus;Liparis	phylogeny	equal	match
+n249	3	Cyclopterus;Liparis;Paraliparis	phylogeny	refines	probed_outside
+n250	2	Liparis;Paraliparis	phylogeny	equal	match
+n256	5	Chelidonichthys;Eutrigla;Lepidotrigla	phylogeny	equal	match
+n257	4	Chelidonichthys;Eutrigla;Lepidotrigla	phylogeny	equal	match
+n258	3	Chelidonichthys;Eutrigla;Lepidotrigla	phylogeny	refines	unchecked
+n259	2	Chelidonichthys;Eutrigla	phylogeny	refines	probed_outside
+n265	5	Helicolenus;Neomerinthe;Pontinus	phylogeny	equal	match
+n266	4	Helicolenus;Pontinus;Scorpaena	phylogeny	conflict	wider
+n267	3	Helicolenus;Pontinus;Trachyscorpia	phylogeny	conflict	wider
+n268	2	Helicolenus;Trachyscorpia	phylogeny	equal	match
+n274	2	Echiichthys;Trachinus	phylogeny	equal	match
+n277	3	Anthias;Epinephelus;Serranus	phylogeny	refines	wider
+n278	2	Anthias;Epinephelus	phylogeny	conflict	wider
+n282	5	Epigonus;Kyphosus;Lepomis	phylogeny	refines	probed_outside
+n283	3	Kyphosus;Lepomis;Micropterus	phylogeny	equal	match
+n284	2	Lepomis;Micropterus	phylogeny	no NCBI ids	match
+n288	2	Epigonus;Polyprion	phylogeny	equal	match
+n292	18	Aphanopus;Auxis;Benthodesmus	phylogeny	conflict	probed_outside
+n293	7	Callionymus;Dactylopterus;Hippocampus	phylogeny	equal	match
+n294	6	Callionymus;Dactylopterus;Hippocampus	phylogeny	refines	wider
+n295	5	Callionymus;Hippocampus;Mullus	phylogeny	refines	probed_outside
+n296	3	Hippocampus;Mullus;Syngnathus	phylogeny	refines	wider
+n297	2	Hippocampus;Syngnathus	phylogeny	equal	match
+n301	2	Callionymus;Synchiropus	taxonomy only	equal	match
+n306	11	Aphanopus;Auxis;Benthodesmus	phylogeny	conflict	wider
+n307	7	Auxis;Brama;Sarda	phylogeny	conflict	wider
+n308	3	Auxis;Sarda;Thunnus	phylogeny	refines	probed_outside
+n310	2	Auxis;Thunnus	phylogeny	equal	match
+n313	4	Brama;Scombrolabrax;Stromateus	phylogeny	refines	probed_outside
+n315	3	Brama;Scombrolabrax;Taractichthys	phylogeny	refines	no answer
+n316	2	Brama;Taractichthys	phylogeny	equal	match
+n320	4	Aphanopus;Benthodesmus;Lepidocybium	phylogeny	refines	probed_outside
+n322	3	Aphanopus;Benthodesmus;Lepidopus	phylogeny	equal	match
+n323	2	Aphanopus;Lepidopus	phylogeny	conflict	wider
+n327	13	Apogon;Buenia;Chromogobius	phylogeny	equal	match
+n328	12	Buenia;Chromogobius;Didogobius	phylogeny	equal	narrower
+n329	4	Buenia;Gobiusculus;Pomatoschistus	phylogeny	refines	probed_outside
+n330	2	Gobiusculus;Pomatoschistus	phylogeny	refines	probed_outside
+n333	2	Buenia;Speleogobius	phylogeny	refines	no answer
+n336	7	Chromogobius;Didogobius;Gobius	phylogeny	refines	no answer
+n337	6	Chromogobius;Didogobius;Gobius	phylogeny	refines	no answer
+n338	4	Gobius;Mauligobius;Thorogobius	phylogeny	refines	wider
+n339	3	Gobius;Mauligobius;Thorogobius	phylogeny	refines	no answer
+n340	2	Mauligobius;Thorogobius	phylogeny	refines	no answer
+n345	2	Chromogobius;Didogobius	phylogeny	refines	no answer
+n354	2	Desmodema;Zu	phylogeny	equal	match
+n357	25	Bregmaceros;Coelorinchus;Cyttopsis	phylogeny	equal	match
+n358	20	Bregmaceros;Coelorinchus;Gadella	phylogeny	equal	match
+n359	19	Coelorinchus;Gadella;Gadiculus	phylogeny	conflict	wider
+n360	11	Coelorinchus;Gadella;Gadomus	phylogeny	conflict	wider
+n361	9	Coelorinchus;Gadella;Gadomus	phylogeny	conflict	wider
+n362	8	Coelorinchus;Gadella;Gadomus	phylogeny	conflict	narrower
+n363	7	Coelorinchus;Gadella;Gadomus	phylogeny	conflict	wider
+n364	5	Coelorinchus;Gadomus;Hymenogadus	phylogeny	refines	probed_outside
+n366	4	Coelorinchus;Hymenogadus;Malacocephalus	phylogeny	equal	match
+n371	2	Gadella;Lepidion	phylogeny	equal	match
+n376	2	Lyconus;Merluccius	taxonomy only	equal	no answer
+n379	8	Gadiculus;Gadus;Gaidropsarus	phylogeny	refines	narrower
+n380	7	Gadiculus;Gadus;Gaidropsarus	phylogeny	conflict	probed_outside
+n381	6	Gadiculus;Gadus;Gaidropsarus	phylogeny	conflict	probed_outside
+n383	5	Gadiculus;Gadus;Micromesistius	phylogeny	conflict	probed_outside
+n384	4	Gadiculus;Gadus;Micromesistius	phylogeny	refines	unchecked
+n386	3	Gadiculus;Micromesistius;Trisopterus	phylogeny	refines	probed_outside
+n388	2	Gadiculus;Micromesistius	phylogeny	refines	probed_outside
+n395	5	Cyttopsis;Grammicolepis;Zenion	phylogeny	equal	match
+n397	4	Cyttopsis;Grammicolepis;Zenopsis	phylogeny	refines	probed_outside
+n398	3	Grammicolepis;Zenopsis;Zeus	phylogeny	refines	probed_outside
+n400	2	Zenopsis;Zeus	phylogeny	equal	match
+n404	7	Bolinichthys;Ceratoscopelus;Hygophum	phylogeny	equal	match
+n405	6	Bolinichthys;Ceratoscopelus;Hygophum	phylogeny	equal	no answer
+n407	4	Ceratoscopelus;Lampadena;Lampanyctus	phylogeny	refines	no answer
+n408	3	Ceratoscopelus;Lampadena;Lampanyctus	phylogeny	refines	no answer
+n409	2	Ceratoscopelus;Lampanyctus	phylogeny	refines	wider
+n416	5	Alepisaurus;Aulopus;Chlorophthalmus	phylogeny	equal	no answer
+n417	3	Alepisaurus;Aulopus;Chlorophthalmus	phylogeny	conflict	no answer
+n418	2	Alepisaurus;Chlorophthalmus	phylogeny	equal	match
+n422	2	Synodus;Trachinocephalus	phylogeny	equal	match
+n425	10	Anguilla;Conger;Facciolella	phylogeny	equal	match
+n426	8	Anguilla;Conger;Facciolella	phylogeny	equal	match
+n427	7	Anguilla;Conger;Facciolella	phylogeny	refines	narrower
+n428	6	Conger;Facciolella;Muraena	phylogeny	refines	wider
+n429	5	Conger;Facciolella;Nettastoma	phylogeny	refines	probed_outside
+n430	4	Facciolella;Nettastoma;Ophichthus	phylogeny	refines	wider
+n431	2	Facciolella;Nettastoma	phylogeny	equal	match
+n434	2	Ophichthus;Ophisurus	phylogeny	equal	match
+n441	2	Lipogenys;Notacanthus	phylogeny	equal	no answer
+n444	30	Apristurus;Bathytoshia;Centrophorus	phylogeny	equal	match
+n445	29	Apristurus;Bathytoshia;Centrophorus	phylogeny	equal	match
+n446	12	Bathytoshia;Dasyatis;Dipturus	phylogeny	equal	match
+n447	6	Bathytoshia;Dasyatis;Mobula	phylogeny	refines	unchecked
+n448	5	Bathytoshia;Dasyatis;Mobula	phylogeny	equal	match
+n449	2	Bathytoshia;Dasyatis	phylogeny	equal	match
+n452	3	Mobula;Myliobatis;Rhinoptera	phylogeny	equal	match
+n454	2	Mobula;Rhinoptera	phylogeny	refines	probed_outside
+n458	6	Dipturus;Leucoraja;Neoraja	phylogeny	equal	no answer
+n459	4	Leucoraja;Neoraja;Rajella	phylogeny	refines	no answer
+n460	3	Leucoraja;Rajella;Rostroraja	phylogeny	refines	no answer
+n461	2	Leucoraja;Rajella	phylogeny	refines	no answer
+n466	2	Dipturus;Raja	phylogeny	refines	no answer
+n469	17	Apristurus;Centrophorus;Centroscymnus	phylogeny	equal	match
+n470	8	Apristurus;Galeorhinus;Galeus	phylogeny	equal	match
+n471	6	Apristurus;Galeorhinus;Galeus	phylogeny	equal	narrower
+n472	5	Apristurus;Galeorhinus;Galeus	phylogeny	conflict	wider
+n473	2	Apristurus;Galeus	phylogeny	refines	no answer
+n476	3	Galeorhinus;Mustelus;Prionace	phylogeny	refines	probed_outside
+n477	2	Mustelus;Prionace	phylogeny	conflict	probed_outside
+n482	2	Isurus;Mitsukurina	phylogeny	equal	match
+n485	9	Centrophorus;Centroscymnus;Deania	phylogeny	equal	match
+n486	8	Centrophorus;Centroscymnus;Deania	phylogeny	refines	unchecked
+n487	7	Centrophorus;Centroscymnus;Deania	phylogeny	equal	match
+n488	6	Centrophorus;Centroscymnus;Deania	phylogeny	refines	wider
+n489	4	Centrophorus;Deania;Somniosus	phylogeny	conflict	wider
+n490	2	Somniosus;Squalus	phylogeny	conflict	wider
+n493	2	Centrophorus;Deania	phylogeny	equal	match
+n496	2	Centroscymnus;Oxynotus	phylogeny	conflict	no answer
+n503	2	Lampetra;Petromyzon	taxonomy only	equal	no answer
+n506	11	Arbacia;Asterina;Astrospartus	phylogeny	conflict	match
+n507	6	Arbacia;Holothuria;Paracentrotus	phylogeny	conflict	match
+n508	4	Arbacia;Paracentrotus;Psammechinus	phylogeny	equal	match
+n510	3	Paracentrotus;Psammechinus;Sphaerechinus	phylogeny	refines	probed_outside
+n512	2	Psammechinus;Sphaerechinus	phylogeny	conflict	probed_outside
+n515	2	Holothuria;Psolus	phylogeny	equal	match
+n518	5	Asterina;Astrospartus;Coscinasterias	phylogeny	equal	match
+n519	2	Astrospartus;Ophiothrix	phylogeny	equal	no answer
+n522	3	Asterina;Coscinasterias;Marthasterias	phylogeny	equal	no answer
+n526	855	Abavopsis;Abida;Abludomelita	phylogeny	conflict	unchecked
+n527	572	Abavopsis;Abida;Acanthinula	phylogeny	conflict	match
+n528	25	Amathia;Bugula;Bugulina	taxonomy only	equal	match
+n529	23	Bugula;Bugulina;Caberea	taxonomy only	equal	no answer
+n530	22	Bugula;Bugulina;Caberea	phylogeny	equal	no answer
+n531	10	Celleporaria;Escharoides;Margaretta	phylogeny	refines	no answer
+n532	9	Celleporaria;Escharoides;Microporella	phylogeny	conflict	no answer
+n533	7	Celleporaria;Parasmittina;Pentapora	phylogeny	conflict	no answer
+n534	5	Parasmittina;Pentapora;Schizoporella	phylogeny	conflict	no answer
+n535	4	Parasmittina;Pentapora;Umbonula	phylogeny	conflict	no answer
+n536	2	Pentapora;Watersipora	phylogeny	refines	no answer
+n542	2	Celleporaria;Turbicellepora	phylogeny	no NCBI ids	no answer
+n545	2	Escharoides;Microporella	phylogeny	conflict	no answer
+n549	12	Bugula;Bugulina;Caberea	phylogeny	refines	no answer
+n550	9	Bugula;Bugulina;Caberea	phylogeny	refines	no answer
+n551	6	Bugula;Bugulina;Caberea	phylogeny	conflict	no answer
+n552	5	Bugula;Bugulina;Caberea	phylogeny	equal	no answer
+n553	4	Bugula;Bugulina;Caberea	phylogeny	equal	no answer
+n554	2	Bugula;Bugulina	phylogeny	equal	match
+n557	2	Caberea;Notoplites	phylogeny	no NCBI ids	match
+n562	3	Celleporella;Chartella;Onychocella	phylogeny	conflict	no answer
+n564	2	Chartella;Onychocella	phylogeny	no NCBI ids	no answer
+n567	3	Coronellina;Figularia;Mollia	phylogeny	no NCBI ids	no answer
+n569	2	Coronellina;Mollia	phylogeny	no NCBI ids	no answer
+n573	2	Amathia;Paludicella	taxonomy only	equal	no answer
+n576	547	Abavopsis;Abida;Acanthinula	phylogeny	conflict	wider
+n577	383	Abavopsis;Abida;Acanthinula	phylogeny	conflict	match
+n578	376	Abavopsis;Abida;Acanthinula	phylogeny	conflict	probed_outside
+n579	357	Abavopsis;Abida;Acanthinula	phylogeny	conflict	probed_outside
+n580	326	Abavopsis;Abida;Acanthinula	phylogeny	conflict	match
+n581	195	Abavopsis;Aegires;Aeolidia	phylogeny	conflict	probed_outside
+n582	62	Alvania;Aporrhais;Bivetiella	taxonomy only	equal	match
+n583	4	Cochlostoma;Obscurella;Pomacea	taxonomy only	equal	match
+n584	2	Cochlostoma;Obscurella	taxonomy only	equal	no answer
+n589	18	Bivetiella;Columbella;Coralliophila	taxonomy only	equal	match
+n590	4	Columbella;Fusinus;Nassarius	taxonomy only	equal	match
+n591	2	Nassarius;Tritia	phylogeny	equal	match
+n597	2	Daphnella;Raphitoma	taxonomy only	equal	no answer
+n600	11	Coralliophila;Hexaplex;Hirtomurex	taxonomy only	refines	no answer
+n601	10	Coralliophila;Hexaplex;Hirtomurex	taxonomy only	equal	match
+n602	2	Coralliophila;Hirtomurex	taxonomy only	refines	no answer
+n605	3	Nucella;Ocenebra;Ocinebrina	taxonomy only	refines	wider
+n609	2	Plicopurpura;Stramonita	taxonomy only	refines	wider
+n613	2	Pagodula;Trophonopsis	taxonomy only	refines	no answer
+n617	38	Alvania;Aporrhais;Botryphallus	taxonomy only	equal	match
+n620	12	Bythinella;Corrosella;Ecrobia	taxonomy only	equal	no answer
+n622	7	Corrosella;Ecrobia;Hydrobia	taxonomy only	refines	unchecked
+n624	2	Ecrobia;Hydrobia	taxonomy only	refines	wider
+n635	8	Echinolittorina;Leonia;Littorina	taxonomy only	equal	no answer
+n636	4	Echinolittorina;Littorina;Melarhaphe	taxonomy only	equal	match
+n641	3	Leonia;Pomatias;Tudorella	taxonomy only	equal	no answer
+n646	2	Crepidula;Crepipatella	taxonomy only	equal	no answer
+n649	6	Alvania;Botryphallus;Cingula	taxonomy only	equal	no answer
+n656	2	Calyptoconcha;Marsenina	taxonomy only	no NCBI ids	no answer
+n659	2	Dendropoma;Vermetus	taxonomy only	equal	no answer
+n663	3	Carinaria;Firoloida;Pterotrachea	taxonomy only	equal	no answer
+n664	2	Firoloida;Pterotrachea	taxonomy only	equal	no answer
+n670	133	Abavopsis;Aegires;Aeolidia	phylogeny	conflict	wider
+n671	119	Abavopsis;Aegires;Aeolidia	taxonomy only	conflict	wider
+n672	69	Aegires;Aeolidia;Aeolidiella	taxonomy only	equal	no answer
+n673	34	Aegires;Aldisa;Baptodoris	taxonomy only	equal	match
+n674	16	Aldisa;Baptodoris;Discodoris	taxonomy only	refines	probed_outside
+n675	3	Felimare;Felimida;Hypselodoris	taxonomy only	equal	no answer
+n679	11	Baptodoris;Discodoris;Gargamella	taxonomy only	conflict	no answer
+n693	3	Dendrodoris;Doriopsilla;Phyllidia	taxonomy only	refines	wider
+n694	2	Dendrodoris;Doriopsilla	taxonomy only	equal	no answer
+n698	5	Diaphorodoris;Goniodoris;Knoutsodonta	taxonomy only	refines	no answer
+n701	3	Goniodoris;Okenia;Trapania	taxonomy only	equal	no answer
+n705	10	Aegires;Crimora;Limacia	taxonomy only	conflict	no answer
+n707	8	Crimora;Limacia;Palio	taxonomy only	refines	no answer
+n708	3	Crimora;Limacia;Plocamopherus	taxonomy only	conflict	no answer
+n713	4	Palio;Polycera;Polycerella	taxonomy only	refines	no answer
+n719	35	Aeolidia;Aeolidiella;Anteaeolidiella	taxonomy only	equal	match
+n720	4	Doto;Marionia;Phylliroe	taxonomy only	refines	no answer
+n725	28	Aeolidia;Aeolidiella;Anteaeolidiella	taxonomy only	refines	no answer
+n726	5	Babakina;Edmundsella;Flabellina	taxonomy only	conflict	no answer
+n727	3	Babakina;Edmundsella;Flabellina	taxonomy only	conflict	no answer
+n728	2	Edmundsella;Flabellina	taxonomy only	refines	no answer
+n734	7	Calma;Cuthona;Eubranchus	taxonomy only	equal	no answer
+n742	16	Aeolidia;Aeolidiella;Anteaeolidiella	taxonomy only	refines	wider
+n743	8	Caloria;Cratena;Dicata	taxonomy only	conflict	no answer
+n752	6	Aeolidia;Aeolidiella;Anteaeolidiella	taxonomy only	equal	no answer
+n764	37	Abavopsis;Aglaja;Akera	phylogeny	conflict	probed_outside
+n765	14	Bosellia;Caliphylla;Cyerce	phylogeny	refines	wider
+n766	12	Bosellia;Caliphylla;Cyerce	taxonomy only	equal	match
+n767	11	Bosellia;Caliphylla;Cyerce	taxonomy only	refines	no answer
+n768	3	Bosellia;Elysia;Thuridilla	taxonomy only	equal	no answer
+n769	2	Elysia;Thuridilla	taxonomy only	equal	no answer
+n773	8	Caliphylla;Cyerce;Ercolania	taxonomy only	equal	no answer
+n774	4	Ercolania;Limapontia;Placida	taxonomy only	equal	no answer
+n780	3	Caliphylla;Cyerce;Mourgona	taxonomy only	equal	no answer
+n785	2	Microhedyle;Pontohedyle	taxonomy only	equal	no answer
+n788	23	Abavopsis;Aglaja;Akera	phylogeny	refines	wider
+n789	16	Abavopsis;Aglaja;Biuve	phylogeny	refines	wider
+n790	15	Abavopsis;Aglaja;Biuve	phylogeny	equal	match
+n791	12	Abavopsis;Aglaja;Biuve	phylogeny	refines	no answer
+n792	4	Abavopsis;Gastropteron;Philinoglossa	phylogeny	conflict	no answer
+n793	3	Abavopsis;Gastropteron;Philinoglossa	phylogeny	conflict	no answer
+n795	2	Abavopsis;Philinoglossa	taxonomy only	no NCBI ids	no answer
+n799	7	Aglaja;Biuve;Camachoaglaja	phylogeny	refines	no answer
+n800	5	Aglaja;Biuve;Camachoaglaja	phylogeny	equal	no answer
+n802	2	Aglaja;Camachoaglaja	phylogeny	refines	no answer
+n807	2	Hermania;Philine	phylogeny	no NCBI ids	no answer
+n811	3	Bulla;Haminoea;Weinkauffia	phylogeny	equal	match
+n813	2	Haminoea;Weinkauffia	phylogeny	no NCBI ids	no answer
+n817	7	Akera;Aplysia;Dolabrifera	phylogeny	equal	match
+n818	6	Aplysia;Dolabrifera;Notarchus	taxonomy only	equal	no answer
+n826	4	Berthella;Berthellina;Pleurobranchaea	taxonomy only	equal	match
+n827	3	Berthella;Berthellina;Pleurobranchus	taxonomy only	refines	probed_outside
+n833	7	Cavolinia;Clio;Corolla	taxonomy only	equal	no answer
+n834	5	Cavolinia;Clio;Creseis	taxonomy only	equal	no answer
+n835	2	Creseis;Hyalocylis	taxonomy only	conflict	no answer
+n841	2	Corolla;Peracle	taxonomy only	equal	no answer
+n845	14	Ampullaceana;Ancylus;Bulinus	phylogeny	equal	narrower
+n846	6	Ancylus;Bulinus;Ferrissia	taxonomy only	refines	wider
+n847	2	Ancylus;Ferrissia	taxonomy only	equal	no answer
+n854	8	Ampullaceana;Galba;Lymnaea	taxonomy only	refines	wider
+n856	7	Ampullaceana;Galba;Lymnaea	taxonomy only	equal	no answer
+n857	3	Ampullaceana;Orientogalba;Radix	taxonomy only	refines	no answer
+n858	2	Ampullaceana;Radix	taxonomy only	refines	no answer
+n862	4	Galba;Lymnaea;Pseudosuccinea	taxonomy only	refines	no answer
+n867	13	Calliostoma;Clanculus;Clelandella	phylogeny	refines	probed_outside
+n868	10	Calliostoma;Clanculus;Clelandella	phylogeny	equal	match
+n869	2	Diodora;Emarginula	taxonomy only	equal	match
+n872	6	Calliostoma;Clanculus;Clelandella	taxonomy only	refines	no answer
+n873	5	Clanculus;Clelandella;Gibbula	taxonomy only	equal	no answer
+n874	4	Clelandella;Gibbula;Jujubinus	taxonomy only	equal	match
+n883	3	Cymbula;Patella;Tectura	taxonomy only	equal	match
+n885	2	Cymbula;Patella	taxonomy only	conflict	match
+n888	16	Abida;Acanthinula;Chondrina	taxonomy only	conflict	no answer
+n889	14	Abida;Acanthinula;Chondrina	taxonomy only	conflict	no answer
+n891	5	Abida;Chondrina;Graniberia	taxonomy only	equal	no answer
+n898	3	Acanthinula;Plagyrona;Vallonia	taxonomy only	equal	no answer
+n903	2	Orculella;Sphyradium	taxonomy only	equal	match
+n909	7	Ambigolimax;Boettgerilla;Deroceras	taxonomy only	equal	no answer
+n910	6	Ambigolimax;Deroceras;Lehmannia	taxonomy only	refines	no answer
+n918	60	Actinella;Allognathus;Ashfordia	taxonomy only	equal	no answer
+n919	22	Ashfordia;Backeljaia;Canariella	taxonomy only	conflict	no answer
+n920	5	Cryptosaccus;Leptaxis;Mengoana	taxonomy only	equal	no answer
+n930	3	Backeljaia;Candidula;Xeroplexa	taxonomy only	refines	no answer
+n944	13	Allognathus;Cepaea;Chilostoma	taxonomy only	conflict	no answer
+n945	9	Allognathus;Cepaea;Cornu	phylogeny	refines	unchecked
+n946	7	Allognathus;Cepaea;Cornu	phylogeny	refines	probed_outside
+n947	4	Allognathus;Cepaea;Hemicycla	phylogeny	refines	probed_outside
+n948	3	Allognathus;Hemicycla;Iberus	phylogeny	refines	probed_outside
+n949	2	Allognathus;Hemicycla	phylogeny	refines	probed_outside
+n954	3	Cornu;Eobania;Theba	phylogeny	refines	probed_outside
+n955	2	Cornu;Theba	phylogeny	no NCBI ids	probed_outside
+n961	3	Chilostoma;Corneola;Helicigona	phylogeny	refines	no answer
+n969	7	Gasulliella;Hatumia;Mastigophallus	taxonomy only	equal	no answer
+n978	3	Atenia;Caracollina;Helicodonta	taxonomy only	conflict	no answer
+n993	4	Balea;Clausilia;Cochlodina	taxonomy only	equal	match
+n999	2	Ferussacia;Rumina	taxonomy only	equal	no answer
+n1004	2	Arion;Geomalacus	taxonomy only	equal	no answer
+n1008	3	Aegopinella;Oxychilus;Zonitoides	taxonomy only	conflict	no answer
+n1009	2	Aegopinella;Oxychilus	taxonomy only	equal	no answer
+n1016	4	Acteon;Espinosina;Hydatina	phylogeny	equal	no answer
+n1018	3	Espinosina;Hydatina;Micromelo	phylogeny	equal	no answer
+n1035	31	Anodonta;Cerastoderma;Chamelea	phylogeny	equal	match
+n1036	27	Cerastoderma;Chamelea;Corbicula	phylogeny	conflict	wider
+n1037	10	Gibbomodiola;Glycymeris;Idas	phylogeny	equal	match
+n1038	4	Magallana;Mimachlamys;Ostrea	phylogeny	refines	wider
+n1039	2	Mimachlamys;Spondylus	taxonomy only	equal	match
+n1042	2	Magallana;Ostrea	taxonomy only	equal	match
+n1045	4	Gibbomodiola;Idas;Mytilus	taxonomy only	equal	match
+n1050	2	Glycymeris;Striarca	phylogeny	equal	no answer
+n1053	17	Cerastoderma;Chamelea;Corbicula	taxonomy only	equal	match
+n1054	16	Cerastoderma;Chamelea;Corbicula	taxonomy only	equal	match
+n1055	5	Cerastoderma;Donax;Laevicardium	taxonomy only	equal	match
+n1056	3	Cerastoderma;Laevicardium;Parvicardium	taxonomy only	equal	match
+n1060	2	Donax;Scrobicularia	taxonomy only	equal	no answer
+n1064	5	Chamelea;Corbicula;Polititapes	taxonomy only	conflict	no answer
+n1065	4	Chamelea;Polititapes;Ruditapes	taxonomy only	equal	no answer
+n1071	2	Ensis;Solen	taxonomy only	equal	match
+n1074	2	Euglesa;Sphaerium	taxonomy only	no NCBI ids	no answer
+n1079	4	Anodonta;Margaritifera;Potomida	taxonomy only	equal	match
+n1080	3	Anodonta;Potomida;Unio	taxonomy only	equal	match
+n1081	2	Anodonta;Unio	taxonomy only	refines	wider
+n1086	19	Alloteuthis;Ancistroteuthis;Architeuthis	phylogeny	equal	match
+n1087	14	Alloteuthis;Ancistroteuthis;Architeuthis	phylogeny	equal	match
+n1088	11	Alloteuthis;Ancistroteuthis;Architeuthis	phylogeny	conflict	wider
+n1089	8	Ancistroteuthis;Architeuthis;Chiroteuthis	phylogeny	equal	match
+n1090	4	Ancistroteuthis;Architeuthis;Chiroteuthis	phylogeny	refines	wider
+n1091	3	Ancistroteuthis;Architeuthis;Chiroteuthis	phylogeny	refines	no answer
+n1093	2	Architeuthis;Chiroteuthis	phylogeny	refines	no answer
+n1097	4	Dosidicus;Illex;Todarodes	phylogeny	equal	match
+n1098	2	Dosidicus;Todarodes	phylogeny	refines	wider
+n1103	3	Alloteuthis;Loligo;Sepia	phylogeny	conflict	probed_outside
+n1105	2	Alloteuthis;Loligo	phylogeny	equal	no answer
+n1108	3	Rondeletiola;Sepietta;Sepiola	phylogeny	equal	match
+n1109	2	Rondeletiola;Sepietta	phylogeny	refines	no answer
+n1113	5	Bathypolypus;Haliphron;Macrotritopus	phylogeny	equal	match
+n1115	4	Bathypolypus;Haliphron;Macrotritopus	phylogeny	equal	match
+n1116	3	Bathypolypus;Macrotritopus;Octopus	phylogeny	equal	match
+n1121	7	Acanthochitona;Chaetopleura;Lepidochitona	phylogeny	equal	match
+n1122	5	Acanthochitona;Chaetopleura;Lepidochitona	phylogeny	equal	match
+n1123	2	Chaetopleura;Rhyssoplax	phylogeny	equal	match
+n1126	3	Acanthochitona;Lepidochitona;Placiphorella	phylogeny	equal	no answer
+n1127	2	Lepidochitona;Placiphorella	phylogeny	refines	no answer
+n1131	2	Lepidopleurus;Leptochiton	taxonomy only	equal	no answer
+n1134	164	Achaeta;Aglaophamus;Allolobophora	taxonomy only	equal	match
+n1135	152	Achaeta;Aglaophamus;Allolobophora	phylogeny	conflict	unchecked
+n1136	150	Achaeta;Aglaophamus;Allolobophora	phylogeny	conflict	no answer
+n1137	141	Achaeta;Aglaophamus;Allolobophora	phylogeny	conflict	unchecked
+n1138	139	Achaeta;Aglaophamus;Allolobophora	phylogeny	conflict	no answer
+n1139	87	Achaeta;Allolobophora;Ampharete	phylogeny	conflict	no answer
+n1140	85	Achaeta;Allolobophora;Ampharete	phylogeny	conflict	probed_outside
+n1141	70	Achaeta;Allolobophora;Ampharete	phylogeny	conflict	probed_outside
+n1142	66	Achaeta;Allolobophora;Ampharete	phylogeny	conflict	probed_outside
+n1143	53	Achaeta;Allolobophora;Aporrectodea	phylogeny	equal	match
+n1144	27	Achaeta;Allolobophora;Aporrectodea	phylogeny	conflict	wider
+n1145	19	Achaeta;Allolobophora;Aporrectodea	phylogeny	conflict	narrower
+n1146	2	Achaeta;Microscolex	phylogeny	conflict	no answer
+n1149	14	Allolobophora;Aporrectodea;Bimastos	taxonomy only	equal	no answer
+n1150	13	Allolobophora;Aporrectodea;Bimastos	taxonomy only	equal	no answer
+n1165	2	Hormogaster;Xana	taxonomy only	equal	no answer
+n1169	8	Barbronia;Batracobdella;Dina	phylogeny	equal	no answer
+n1170	6	Barbronia;Batracobdella;Dina	phylogeny	conflict	unchecked
+n1171	4	Barbronia;Dina;Haemopis	phylogeny	refines	no answer
+n1172	2	Haemopis;Hirudo	phylogeny	equal	no answer
+n1175	2	Barbronia;Dina	phylogeny	equal	no answer
+n1178	2	Batracobdella;Helobdella	phylogeny	equal	no answer
+n1181	2	Myzobdella;Trachelobdella	phylogeny	no NCBI ids	no answer
+n1184	12	Bothrioneurum;Branchiura;Dero	taxonomy only	equal	no answer
+n1185	4	Limnodrilus;Lophochaeta;Psammoryctides	taxonomy only	equal	no answer
+n1190	2	Bothrioneurum;Rhyacodrilus	taxonomy only	equal	no answer
+n1193	3	Dero;Nais;Pristina	taxonomy only	equal	no answer
+n1200	12	Buchholzia;Cernosvitoviella;Enchylea	taxonomy only	refines	no answer
+n1213	2	Lumbriculus;Stylodrilus	taxonomy only	equal	match
+n1216	13	Ampharete;Amphictene;Arenicola	phylogeny	conflict	wider
+n1218	6	Ampharete;Amphictene;Auchenoplax	phylogeny	conflict	wider
+n1219	5	Ampharete;Amphictene;Auchenoplax	phylogeny	refines	wider
+n1220	3	Ampharete;Auchenoplax;Lysippe	phylogeny	equal	no answer
+n1221	2	Ampharete;Auchenoplax	phylogeny	refines	no answer
+n1225	2	Amphictene;Lagis	phylogeny	equal	no answer
+n1229	6	Axiothella;Euclymene;Heteroclymene	taxonomy only	equal	no answer
+n1230	2	Euclymene;Heteroclymene	taxonomy only	no NCBI ids	no answer
+n1237	3	Heteromastus;Notomastus;Ophelina	phylogeny	refines	unchecked
+n1238	2	Heteromastus;Notomastus	taxonomy only	equal	no answer
+n1243	15	Amphiglena;Aphelochaeta;Branchiomma	phylogeny	conflict	wider
+n1244	9	Amphiglena;Branchiomma;Euchone	phylogeny	conflict	no answer
+n1245	4	Amphiglena;Branchiomma;Euchone	taxonomy only	equal	no answer
+n1250	5	Laonice;Prionospio;Sabellaria	phylogeny	conflict	wider
+n1251	4	Laonice;Prionospio;Scolelepis	phylogeny	equal	no answer
+n1257	6	Aphelochaeta;Chaetozone;Cirriformia	phylogeny	refines	no answer
+n1259	5	Aphelochaeta;Chaetozone;Cirriformia	taxonomy only	equal	no answer
+n1265	2	Mesonerilla;Scolaricia	phylogeny	conflict	no answer
+n1268	52	Aglaophamus;Amblyosyllis;Diopatra	phylogeny	conflict	no answer
+n1269	40	Aglaophamus;Amblyosyllis;Eteone	phylogeny	refines	no answer
+n1270	22	Amblyosyllis;Eurysyllis;Eusyllis	phylogeny	refines	no answer
+n1271	7	Gesiella;Harmothoe;Labioleanira	phylogeny	refines	no answer
+n1272	6	Gesiella;Harmothoe;Labioleanira	phylogeny	refines	no answer
+n1273	3	Gesiella;Harmothoe;Lepidonotus	phylogeny	equal	no answer
+n1274	2	Harmothoe;Lepidonotus	phylogeny	refines	no answer
+n1278	3	Labioleanira;Pisione;Sthenelais	phylogeny	refines	no answer
+n1283	15	Amblyosyllis;Eurysyllis;Eusyllis	phylogeny	equal	no answer
+n1299	18	Aglaophamus;Eteone;Eulalia	phylogeny	refines	no answer
+n1300	8	Aglaophamus;Hediste;Namanereis	phylogeny	refines	no answer
+n1301	6	Hediste;Namanereis;Neanthes	taxonomy only	equal	no answer
+n1302	2	Nereis;Platynereis	phylogeny	refines	no answer
+n1309	2	Aglaophamus;Nephtys	taxonomy only	equal	no answer
+n1312	10	Eteone;Eulalia;Eumida	phylogeny	refines	no answer
+n1313	9	Eteone;Eulalia;Eumida	phylogeny	equal	no answer
+n1314	6	Eumida;Mystides;Nereiphylla	phylogeny	refines	no answer
+n1316	5	Eumida;Mystides;Nereiphylla	phylogeny	refines	no answer
+n1317	3	Eumida;Pseudomystides;Pterocirrus	phylogeny	refines	no answer
+n1318	2	Pseudomystides;Pterocirrus	phylogeny	refines	no answer
+n1322	2	Mystides;Nereiphylla	phylogeny	refines	no answer
+n1329	12	Diopatra;Drilonereis;Eunice	phylogeny	refines	no answer
+n1330	3	Iphitime;Ophryotrocha;Protodorvillea	phylogeny	equal	no answer
+n1331	2	Iphitime;Ophryotrocha	phylogeny	refines	no answer
+n1335	9	Diopatra;Drilonereis;Eunice	phylogeny	refines	no answer
+n1336	7	Diopatra;Drilonereis;Eunice	phylogeny	conflict	no answer
+n1337	5	Drilonereis;Eunice;Leodice	phylogeny	refines	no answer
+n1338	2	Drilonereis;Marphysa	phylogeny	conflict	no answer
+n1344	2	Diopatra;Lumbrineris	phylogeny	conflict	no answer
+n1349	2	Hipponoe;Sipunculus	phylogeny	conflict	wider
+n1352	3	Amphiduros;Podarkeopsis;Syllidia	taxonomy only	equal	no answer
+n1356	2	Glycinde;Goniada	taxonomy only	equal	no answer
+n1359	2	Chrysopetalum;Dysponetus	taxonomy only	equal	no answer
+n1364	2	Mesochaetopterus;Spiochaetopterus	phylogeny	equal	no answer
+n1369	3	Aricidea;Levinsenia;Paradoneis	taxonomy only	equal	no answer
+n1373	3	Galathowenia;Magelona;Owenia	phylogeny	conflict	wider
+n1374	2	Galathowenia;Owenia	taxonomy only	equal	no answer
+n1382	283	Abludomelita;Acaeroplastes;Acanthephyra	phylogeny	equal	narrower
+n1383	53	Acanthocyclops;Acartia;Aetideus	phylogeny	equal	match
+n1384	17	Alona;Artemia;Bosmina	phylogeny	equal	match
+n1385	13	Alona;Bosmina;Ceriodaphnia	phylogeny	equal	match
+n1386	12	Alona;Bosmina;Ceriodaphnia	phylogeny	equal	match
+n1387	11	Alona;Bosmina;Ceriodaphnia	phylogeny	equal	match
+n1388	3	Alona;Chydorus;Pleuroxus	taxonomy only	equal	no answer
+n1392	4	Ceriodaphnia;Daphnia;Scapholeberis	phylogeny	equal	match
+n1394	2	Ceriodaphnia;Simocephalus	phylogeny	refines	no answer
+n1398	2	Ilyocryptus;Macrothrix	taxonomy only	equal	no answer
+n1405	4	Artemia;Branchinecta;Branchipus	phylogeny	equal	no answer
+n1407	2	Artemia;Phallocryptus	phylogeny	refines	no answer
+n1411	36	Acanthocyclops;Acartia;Aetideus	phylogeny	equal	no answer
+n1412	35	Acanthocyclops;Acartia;Aetideus	phylogeny	conflict	wider
+n1413	23	Acartia;Aetideus;Anomalocera	phylogeny	equal	no answer
+n1414	22	Aetideus;Anomalocera;Calanoides	phylogeny	refines	no answer
+n1415	17	Aetideus;Anomalocera;Calanoides	phylogeny	refines	unchecked
+n1416	4	Anomalocera;Centropages;Eudiaptomus	phylogeny	refines	no answer
+n1418	3	Anomalocera;Centropages;Temora	phylogeny	refines	no answer
+n1420	2	Anomalocera;Temora	phylogeny	refines	no answer
+n1423	13	Aetideus;Calanoides;Calanus	phylogeny	refines	no answer
+n1424	4	Calanoides;Calanus;Nannocalanus	phylogeny	conflict	no answer
+n1426	2	Calanus;Nannocalanus	phylogeny	refines	no answer
+n1430	8	Aetideus;Clausocalanus;Ctenocalanus	phylogeny	conflict	no answer
+n1431	7	Aetideus;Clausocalanus;Diaixis	phylogeny	refines	no answer
+n1432	6	Aetideus;Diaixis;Euchaeta	phylogeny	refines	no answer
+n1433	4	Aetideus;Euchaeta;Euchirella	phylogeny	refines	no answer
+n1434	2	Aetideus;Euchirella	phylogeny	equal	no answer
+n1437	2	Euchaeta;Paraeuchaeta	taxonomy only	equal	no answer
+n1440	2	Diaixis;Scolecithricella	phylogeny	refines	no answer
+n1446	4	Heterorhabdus;Lucicutia;Metridia	phylogeny	refines	no answer
+n1448	3	Heterorhabdus;Metridia;Pleuromamma	phylogeny	refines	no answer
+n1449	2	Metridia;Pleuromamma	taxonomy only	equal	no answer
+n1455	12	Acanthocyclops;Caligus;Eucyclops	phylogeny	conflict	no answer
+n1456	11	Acanthocyclops;Caligus;Eucyclops	phylogeny	refines	probed_outside
+n1457	4	Caligus;Euterpina;Goniopsyllus	phylogeny	refines	wider
+n1458	2	Caligus;Pennella	phylogeny	equal	match
+n1461	2	Euterpina;Goniopsyllus	phylogeny	equal	no answer
+n1464	7	Acanthocyclops;Eucyclops;Lernaea	phylogeny	equal	no answer
+n1465	6	Acanthocyclops;Eucyclops;Mesocyclops	phylogeny	equal	no answer
+n1466	4	Acanthocyclops;Mesocyclops;Thermocyclops	phylogeny	refines	no answer
+n1467	3	Acanthocyclops;Mesocyclops;Thermocyclops	phylogeny	refines	wider
+n1468	2	Mesocyclops;Thermocyclops	phylogeny	refines	no answer
+n1473	2	Eucyclops;Paracyclops	phylogeny	refines	no answer
+n1479	230	Abludomelita;Acaeroplastes;Acanthephyra	phylogeny	conflict	unchecked
+n1480	226	Abludomelita;Acaeroplastes;Acanthephyra	phylogeny	equal	match
+n1481	211	Abludomelita;Acaeroplastes;Acanthephyra	phylogeny	equal	match
+n1482	101	Abludomelita;Acaeroplastes;Agabiformius	taxonomy only	equal	match
+n1483	36	Acaeroplastes;Agabiformius;Alpioniscus	phylogeny	equal	match
+n1484	4	Anthura;Cyathura;Eurydice	taxonomy only	equal	wider
+n1485	2	Eurydice;Natatolana	taxonomy only	equal	no answer
+n1488	2	Anthura;Cyathura	taxonomy only	equal	no answer
+n1491	18	Acaeroplastes;Agabiformius;Alpioniscus	taxonomy only	equal	match
+n1493	8	Acaeroplastes;Agabiformius;Leptotrichus	taxonomy only	equal	match
+n1502	2	Armadillidium;Eluma	taxonomy only	equal	no answer
+n1505	6	Alpioniscus;Androniscus;Catalauniscus	taxonomy only	equal	match
+n1513	6	Campecopea;Cymodoce;Dynamene	taxonomy only	equal	no answer
+n1520	6	Bragasellus;Janira;Joeropsis	taxonomy only	equal	match
+n1521	4	Bragasellus;Proasellus;Stenasellus	taxonomy only	equal	match
+n1522	3	Bragasellus;Proasellus;Synasellus	taxonomy only	equal	match
+n1527	2	Janira;Joeropsis	taxonomy only	equal	no answer
+n1532	4	Haplostylus;Hemimysis;Paramysis	taxonomy only	equal	no answer
+n1533	3	Hemimysis;Paramysis;Schistomysis	taxonomy only	equal	no answer
+n1535	2	Paramysis;Schistomysis	taxonomy only	refines	no answer
+n1539	54	Abludomelita;Ampelisca;Ampithoe	taxonomy only	equal	match
+n1540	11	Ampelisca;Apolochus;Dexamine	taxonomy only	conflict	wider
+n1552	43	Abludomelita;Ampithoe;Aora	taxonomy only	conflict	wider
+n1553	17	Ampithoe;Aora;Aoroides	taxonomy only	equal	no answer
+n1554	8	Caprella;Gammaropsis;Jassa	taxonomy only	equal	no answer
+n1555	5	Caprella;Paracaprella;Phtisica	taxonomy only	equal	no answer
+n1556	4	Caprella;Paracaprella;Phtisica	taxonomy only	equal	no answer
+n1557	3	Caprella;Paracaprella;Pseudoprotella	taxonomy only	refines	no answer
+n1563	3	Gammaropsis;Jassa;Parajassa	taxonomy only	equal	no answer
+n1564	2	Jassa;Parajassa	taxonomy only	equal	no answer
+n1568	9	Ampithoe;Aora;Aoroides	taxonomy only	equal	no answer
+n1569	4	Aora;Aoroides;Microdeutopus	taxonomy only	conflict	no answer
+n1570	3	Aora;Aoroides;Microdeutopus	taxonomy only	equal	no answer
+n1575	5	Ampithoe;Corophium;Laticorophium	taxonomy only	refines	no answer
+n1576	2	Ampithoe;Pleonexes	taxonomy only	no NCBI ids	no answer
+n1579	3	Corophium;Laticorophium;Monocorophium	taxonomy only	equal	no answer
+n1583	7	Apohyale;Hyale;Orchestia	taxonomy only	equal	match
+n1584	3	Orchestia;Platorchestia;Talitrus	taxonomy only	equal	match
+n1588	4	Apohyale;Hyale;Protohyale	taxonomy only	equal	no answer
+n1593	11	Bathyporeia;Echinogammarus;Gammarus	taxonomy only	conflict	wider
+n1594	3	Haploginglymus;Niphargus;Pseudoniphargus	taxonomy only	equal	match
+n1595	2	Haploginglymus;Niphargus	taxonomy only	equal	match
+n1599	8	Bathyporeia;Echinogammarus;Gammarus	taxonomy only	conflict	wider
+n1600	7	Echinogammarus;Gammarus;Iberogammarus	taxonomy only	equal	match
+n1609	8	Abludomelita;Apherusa;Cheirocratus	taxonomy only	equal	no answer
+n1610	6	Abludomelita;Elasmopus;Gammarella	taxonomy only	equal	match
+n1613	2	Elasmopus;Quadrimaera	taxonomy only	conflict	no answer
+n1616	2	Abludomelita;Melita	taxonomy only	refines	no answer
+n1619	2	Apherusa;Cheirocratus	taxonomy only	equal	no answer
+n1622	2	Iphinoe;Vemakylindrus	taxonomy only	equal	no answer
+n1625	4	Apseudes;Chondrochelia;Tanais	taxonomy only	equal	no answer
+n1626	3	Chondrochelia;Tanais;Zeuxo	phylogeny	equal	no answer
+n1627	2	Tanais;Zeuxo	taxonomy only	equal	no answer
+n1633	107	Acanthephyra;Acanthonyx;Aegaeon	taxonomy only	equal	match
+n1634	91	Acanthephyra;Acanthonyx;Aegaeon	phylogeny	equal	match
+n1635	20	Acanthephyra;Aegaeon;Alpheus	phylogeny	equal	match
+n1636	3	Atyaephyra;Dugastella;Typhlatya	phylogeny	equal	match
+n1638	2	Atyaephyra;Dugastella	phylogeny	refines	probed_outside
+n1641	9	Acanthephyra;Alpheus;Athanas	phylogeny	refines	probed_outside
+n1642	6	Alpheus;Athanas;Eualus	phylogeny	refines	probed_outside
+n1643	4	Alpheus;Athanas;Palaemon	phylogeny	conflict	wider
+n1644	2	Palaemon;Periclimenes	phylogeny	equal	no answer
+n1647	2	Alpheus;Athanas	taxonomy only	equal	no answer
+n1650	2	Eualus;Hippolyte	phylogeny	equal	match
+n1653	3	Acanthephyra;Oplophorus;Systellaspis	taxonomy only	equal	no answer
+n1655	2	Oplophorus;Systellaspis	taxonomy only	refines	no answer
+n1658	3	Chlorotocus;Pandalus;Plesionika	taxonomy only	equal	no answer
+n1663	2	Aegaeon;Pontophilus	taxonomy only	equal	no answer
+n1668	71	Acanthonyx;Afruca;Anapagurus	phylogeny	refines	narrower
+n1669	64	Acanthonyx;Afruca;Anapagurus	phylogeny	refines	wider
+n1670	62	Acanthonyx;Afruca;Anapagurus	phylogeny	refines	wider
+n1671	60	Acanthonyx;Afruca;Anapagurus	phylogeny	refines	probed_outside
+n1672	47	Acanthonyx;Afruca;Atelecyclus	phylogeny	equal	match
+n1673	44	Acanthonyx;Afruca;Atelecyclus	phylogeny	equal	match
+n1674	28	Afruca;Bathynectes;Calappa	phylogeny	conflict	narrower
+n1675	27	Afruca;Bathynectes;Callinectes	phylogeny	conflict	narrower
+n1676	18	Afruca;Callinectes;Ebalia	phylogeny	conflict	wider
+n1677	10	Afruca;Eriocheir;Gecarcoidea	taxonomy only	equal	no answer
+n1679	2	Nepinnotheres;Pinnotheres	taxonomy only	equal	match
+n1682	5	Afruca;Eriocheir;Grapsus	phylogeny	conflict	no answer
+n1684	4	Eriocheir;Grapsus;Pachygrapsus	phylogeny	refines	no answer
+n1686	3	Grapsus;Pachygrapsus;Planes	taxonomy only	equal	match
+n1692	7	Callinectes;Ebalia;Geryon	phylogeny	conflict	no answer
+n1693	4	Lophozozymus;Monodaeus;Panopeus	phylogeny	refines	probed_outside
+n1694	3	Lophozozymus;Monodaeus;Xantho	phylogeny	equal	no answer
+n1699	3	Callinectes;Ebalia;Geryon	phylogeny	conflict	wider
+n1700	2	Callinectes;Geryon	phylogeny	refines	wider
+n1705	5	Bathynectes;Liocarcinus;Macropipus	taxonomy only	equal	match
+n1711	4	Carcinus;Derilambrus;Parthenopoides	phylogeny	conflict	wider
+n1712	3	Derilambrus;Parthenopoides;Spinolambrus	taxonomy only	equal	no answer
+n1718	2	Atelecyclus;Cancer	taxonomy only	equal	no answer
+n1721	10	Acanthonyx;Ergasticus;Eurynome	phylogeny	equal	match
+n1722	3	Acanthonyx;Herbstia;Pisa	phylogeny	refines	no answer
+n1726	2	Inachus;Macropodia	taxonomy only	refines	no answer
+n1734	2	Pilumnopeus;Pilumnus	taxonomy only	equal	no answer
+n1739	3	Dromia;Homola;Latreillia	phylogeny	equal	match
+n1740	2	Homola;Latreillia	taxonomy only	equal	no answer
+n1744	13	Anapagurus;Calcinus;Cestopagurus	phylogeny	equal	match
+n1745	8	Anapagurus;Calcinus;Cestopagurus	phylogeny	equal	narrower
+n1747	7	Anapagurus;Calcinus;Cestopagurus	phylogeny	refines	unchecked
+n1748	3	Anapagurus;Cestopagurus;Pagurus	phylogeny	equal	no answer
+n1752	4	Calcinus;Clibanarius;Dardanus	phylogeny	equal	match
+n1753	3	Calcinus;Clibanarius;Diogenes	phylogeny	refines	no answer
+n1754	2	Calcinus;Clibanarius	phylogeny	refines	wider
+n1759	4	Galathea;Munida;Pisidia	phylogeny	refines	probed_outside
+n1761	3	Galathea;Pisidia;Porcellana	phylogeny	refines	probed_outside
+n1762	2	Pisidia;Porcellana	phylogeny	equal	match
+n1767	2	Jaxea;Upogebia	phylogeny	equal	match
+n1770	2	Necallianassa;Pestarella	taxonomy only	equal	no answer
+n1773	7	Austropotamobius;Nephrops;Palinurus	phylogeny	refines	wider
+n1774	6	Austropotamobius;Nephrops;Palinurus	phylogeny	refines	probed_outside
+n1775	3	Austropotamobius;Nephrops;Procambarus	phylogeny	equal	match
+n1776	2	Austropotamobius;Procambarus	phylogeny	equal	match
+n1780	3	Palinurus;Scyllarides;Scyllarus	phylogeny	equal	match
+n1782	2	Scyllarides;Scyllarus	phylogeny	equal	match
+n1786	16	Aristaeomorpha;Deosergestes;Eusergestes	taxonomy only	equal	match
+n1787	13	Aristaeomorpha;Funchalia;Gennadas	phylogeny	equal	match
+n1788	7	Funchalia;Metapenaeopsis;Metapenaeus	phylogeny	conflict	narrower
+n1789	6	Metapenaeopsis;Metapenaeus;Parapenaeus	phylogeny	conflict	wider
+n1790	3	Metapenaeus;Sicyonia;Trachysalambria	phylogeny	conflict	wider
+n1792	2	Metapenaeus;Trachysalambria	phylogeny	refines	probed_outside
+n1795	3	Metapenaeopsis;Parapenaeus;Penaeopsis	phylogeny	refines	probed_outside
+n1796	2	Parapenaeus;Penaeopsis	phylogeny	refines	no answer
+n1801	5	Aristaeomorpha;Gennadas;Hymenopenaeus	phylogeny	refines	probed_outside
+n1802	2	Aristaeomorpha;Gennadas	phylogeny	refines	probed_outside
+n1805	3	Hymenopenaeus;Pleoticus;Solenocera	phylogeny	equal	match
+n1806	2	Hymenopenaeus;Pleoticus	phylogeny	refines	no answer
+n1811	3	Deosergestes;Eusergestes;Sergia	taxonomy only	no NCBI ids	match
+n1815	3	Iberobathynella;Paraiberobathynella;Vejdovskybathynella	taxonomy only	equal	no answer
+n1816	2	Iberobathynella;Paraiberobathynella	taxonomy only	equal	no answer
+n1820	15	Amphibalanus;Austrominius;Balanus	phylogeny	equal	match
+n1821	11	Amphibalanus;Austrominius;Balanus	phylogeny	refines	probed_outside
+n1822	10	Amphibalanus;Austrominius;Balanus	phylogeny	refines	probed_outside
+n1823	9	Amphibalanus;Austrominius;Balanus	phylogeny	equal	match
+n1824	7	Amphibalanus;Austrominius;Balanus	phylogeny	refines	probed_outside
+n1825	6	Amphibalanus;Balanus;Conopea	phylogeny	equal	no answer
+n1826	5	Amphibalanus;Balanus;Conopea	phylogeny	equal	match
+n1827	3	Amphibalanus;Conopea;Megabalanus	phylogeny	refines	wider
+n1835	2	Chthamalus;Euraphia	phylogeny	equal	no answer
+n1840	4	Conchoderma;Dosima;Heteralepas	phylogeny	equal	narrower
+n1841	2	Conchoderma;Heteralepas	phylogeny	conflict	no answer
+n1846	4	Cypridopsis;Eucypris;Heterocypris	taxonomy only	equal	no answer
+n1851	36	Actinia;Antennella;Anthopleura	phylogeny	equal	match
+n1852	16	Actinia;Anthopleura;Callogorgia	phylogeny	equal	match
+n1853	9	Actinia;Anthopleura;Caryophyllia	phylogeny	refines	no answer
+n1854	8	Actinia;Anthopleura;Caryophyllia	phylogeny	equal	match
+n1855	5	Caryophyllia;Dendrophyllia;Oculina	phylogeny	refines	wider
+n1856	4	Caryophyllia;Dendrophyllia;Oculina	phylogeny	equal	match
+n1858	3	Caryophyllia;Oculina;Stephanocyathus	phylogeny	equal	match
+n1859	2	Caryophyllia;Oculina	phylogeny	conflict	wider
+n1864	3	Actinia;Anthopleura;Telmatactis	phylogeny	equal	no answer
+n1865	2	Actinia;Anthopleura	phylogeny	equal	no answer
+n1870	7	Callogorgia;Cavernularia;Gyrophyllum	phylogeny	equal	match
+n1871	5	Callogorgia;Cavernularia;Gyrophyllum	phylogeny	equal	match
+n1873	4	Cavernularia;Gyrophyllum;Pteroeides	phylogeny	equal	no answer
+n1874	2	Gyrophyllum;Pteroeides	taxonomy only	equal	no answer
+n1877	2	Cavernularia;Veretillum	taxonomy only	equal	no answer
+n1880	2	Leptogorgia;Litophyton	phylogeny	equal	match
+n1883	20	Antennella;Aurelia;Blackfordia	phylogeny	refines	probed_outside
+n1884	12	Antennella;Blackfordia;Craspedacusta	phylogeny	equal	match
+n1886	11	Antennella;Blackfordia;Hydra	phylogeny	equal	match
+n1887	10	Antennella;Blackfordia;Macrorhynchia	phylogeny	conflict	no answer
+n1888	7	Antennella;Blackfordia;Macrorhynchia	phylogeny	conflict	wider
+n1889	5	Antennella;Blackfordia;Macrorhynchia	phylogeny	equal	no answer
+n1891	4	Antennella;Macrorhynchia;Monostaechas	phylogeny	refines	no answer
+n1893	3	Antennella;Monostaechas;Plumularia	phylogeny	refines	no answer
+n1895	2	Antennella;Monostaechas	phylogeny	conflict	no answer
+n1898	2	Oceania;Turritopsis	phylogeny	equal	no answer
+n1901	3	Odessia;Sphaerocoryne;Zanclea	phylogeny	equal	no answer
+n1906	8	Aurelia;Cassiopea;Copula	phylogeny	refines	no answer
+n1907	7	Aurelia;Cassiopea;Copula	phylogeny	refines	probed_outside
+n1908	6	Aurelia;Cassiopea;Pelagia	phylogeny	equal	match
+n1909	5	Aurelia;Cassiopea;Phacellophora	phylogeny	conflict	wider
+n1910	3	Cassiopea;Phyllorhiza;Rhizostoma	phylogeny	equal	no answer
+n1912	2	Cassiopea;Phyllorhiza	phylogeny	refines	no answer
+n1915	2	Aurelia;Phacellophora	phylogeny	equal	no answer
+n1921	28	Aaptos;Aplysina;Caminella	phylogeny	equal	match
+n1922	23	Aaptos;Caminella;Characella	phylogeny	equal	narrower
+n1923	19	Aaptos;Caminella;Characella	phylogeny	conflict	no answer
+n1924	18	Aaptos;Caminella;Characella	phylogeny	conflict	no answer
+n1925	10	Aaptos;Cliona;Halichondria	phylogeny	conflict	no answer
+n1926	9	Aaptos;Cliona;Halichondria	phylogeny	conflict	no answer
+n1927	2	Cliona;Tethya	phylogeny	conflict	no answer
+n1930	7	Aaptos;Halichondria;Hymeniacidon	phylogeny	conflict	probed_outside
+n1931	4	Myxilla;Ophlitaspongia;Phorbas	phylogeny	refines	no answer
+n1933	2	Ophlitaspongia;Tedania	phylogeny	refines	no answer
+n1937	3	Aaptos;Halichondria;Hymeniacidon	phylogeny	equal	no answer
+n1938	2	Halichondria;Hymeniacidon	phylogeny	equal	match
+n1943	8	Caminella;Characella;Geodia	phylogeny	conflict	no answer
+n1944	7	Caminella;Characella;Geodia	phylogeny	conflict	no answer
+n1945	6	Caminella;Characella;Geodia	phylogeny	equal	match
+n1946	2	Penares;Stelletta	phylogeny	conflict	no answer
+n1957	2	Chondrocladia;Cladorhiza	taxonomy only	equal	no answer
+n1961	5	Aplysina;Hexadella;Ircinia	phylogeny	refines	probed_outside
+n1962	2	Aplysina;Hexadella	phylogeny	equal	match
+n1965	3	Ircinia;Sarcotragus;Spongia	phylogeny	equal	no answer
+n1966	2	Ircinia;Sarcotragus	phylogeny	equal	no answer

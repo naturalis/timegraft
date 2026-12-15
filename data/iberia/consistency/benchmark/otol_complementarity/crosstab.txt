@@ -1,0 +1,10 @@
+784 internal nodes; genera with NCBI id 1146
+otol           ncbi                  match          wider       narrower probed_outside      unchecked      no answer   total
+phylogeny      equal                   165              0              9              0              0             54     228
+phylogeny      refines                   0             36              4             75             12             82     209
+phylogeny      conflict                  6             49              6             16              5             38     120
+phylogeny      no NCBI ids               2              0              0              1              0              7      10
+taxonomy only  equal                    49              1              0              0              0            105     155
+taxonomy only  refines                   0              8              0              2              1             23      34
+taxonomy only  conflict                  1              5              0              0              0             16      22
+taxonomy only  no NCBI ids               1              0              0              0              0              5       6
