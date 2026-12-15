@@ -3,7 +3,11 @@
   - relation to the NCBI taxonomy restricted to the backbone's genera
     (equal to a taxon / refines NCBI / conflicts with NCBI),
   - the #108 TimeTree node check (match, wider, narrower, probed_outside,
-    unchecked; 'no answer' for nodes TimeTree gave no age for).
+    unchecked; 'no answer' for nodes TimeTree gave no age for). A 'wider'
+    answer is marked 'wider (enclosing query)' when an id TimeTree recognised
+    is an NCBI taxon holding backbone genera outside the node: such a query
+    forces a wider answer whether or not TimeTree has the clade, so it does
+    not show that the clade is absent.
 
 usage: python3 -I iberia_crosstab.py BACKBONE_DIR GENERA_TSV NODE_CHECK_TSV NCBI_DIR OUT_TSV
 
@@ -102,18 +106,24 @@ for v in order:
     sup = a.get("synth_supported_by") or "0"
     otol = "phylogeny" if sup.isdigit() and int(sup) > 0 else "taxonomy only"
     tt = check.get((a["n_genera"], a["example_genera"]), "no answer")
+    found = [merged.get(int(t), int(t)) for t in (a.get("timetree_found_ids") or "").split("+") if t.isdigit()]
+    enclosing = [t for t in found if t in under and not under[t] <= leaves[v]]
+    if tt == "wider" and enclosing:
+        tt = "wider (enclosing query)"
     rows.append({"node": node, "n_genera": a["n_genera"], "example_genera": a["example_genera"],
-                 "otol": otol, "ncbi": ncbi_class(leaves[v]), "timetree": tt})
+                 "otol": otol, "ncbi": ncbi_class(leaves[v]), "timetree": tt,
+                 "timetree_attempt": a.get("timetree_attempt", ""),
+                 "enclosing_query_ids": "+".join(map(str, enclosing))})
 with open(out, "w") as h:
     w = csv.DictWriter(h, fieldnames=list(rows[0]), delimiter="\t")
     w.writeheader(); w.writerows(rows)
 
 print(f"{len(rows)} internal nodes; genera with NCBI id {len(gen_ncbi)}")
-tts = ["match", "wider", "narrower", "probed_outside", "unchecked", "no answer"]
-print(f"{'otol':14s} {'ncbi':12s} " + " ".join(f"{t:>14s}" for t in tts) + "   total")
+tts = ["match", "probed_outside", "wider", "wider (enclosing query)", "narrower", "unchecked", "no answer"]
+print(f"{'otol':14s} {'ncbi':12s} " + " ".join(f"{t:>23s}" for t in tts) + "   total")
 tab = collections.Counter((r["otol"], r["ncbi"], r["timetree"]) for r in rows)
 for o in ("phylogeny", "taxonomy only"):
     for n in ("equal", "refines", "conflict", "no NCBI ids"):
         vals = [tab[(o, n, t)] for t in tts]
         if sum(vals):
-            print(f"{o:14s} {n:12s} " + " ".join(f"{x:>14d}" for x in vals) + f"   {sum(vals):5d}")
+            print(f"{o:14s} {n:12s} " + " ".join(f"{x:>23d}" for x in vals) + f"   {sum(vals):5d}")

@@ -125,11 +125,17 @@ for v in range(N - 1, -1, -1):  # children have larger indices
     else:
         cls = "refines" if sum(ncnt[t] for t in tset) == cnt[v] else "conflict"
     res.append((v, cls, l))
-# propagate support up unary chains (support of a collapsed chain)
-for v in range(N):
+# a collapsed chain (nodes with the same kept tips) is one induced node,
+# supported if any node in it is: pass support up, then down to the
+# branching node that represents the chain in res
+for v in range(N - 1, 0, -1):
     p = parent[v]
-    if p >= 0 and cnt[v] and cnt[p] == cnt[v] and sup[v]:
+    if cnt[v] and cnt[p] == cnt[v] and sup[v]:
         sup[p] = True
+for v in range(1, N):
+    p = parent[v]
+    if cnt[v] and cnt[p] == cnt[v] and sup[p]:
+        sup[v] = True
 
 def table(rows, title):
     t = collections.Counter((("phylogeny" if sup[v] else "taxonomy only"), c) for v, c, _ in rows)
