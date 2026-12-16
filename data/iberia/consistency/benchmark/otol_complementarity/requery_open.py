@@ -19,9 +19,10 @@ first, which tend to be the well-studied species); attempt 3 takes up to 25 gene
 The answer is then checked as the backbone build does (#108, ``timegraft.ttcheck``): ``check`` against the
 reported or common NCBI ancestor, outside probes for an unnamed ``wider``, coverage probes for an unnamed
 ``match`` or ``probed_outside`` (3 probes each). Lineages come from the local NCBI taxdump, not ChecklistBank.
-If no attempt reaches two child clades, every NCBI species of each child clade (up to 400 per clade) is asked in
+If no attempt reaches two child clades, every NCBI species of each child clade (up to 2,000 per clade) is asked in
 chunks of 40, then each genus id on its own, each with one id recognised in another clade, to find ids TimeTree
-recognises; up to 3 per clade are then asked together (attempt ``exhaustive``). A node where even that does not reach two child
+recognises; up to 3 per clade are then asked together (attempt ``exhaustive``). If a clade with no recognised id
+has more species than were searched, the node is ``unchecked (search truncated)``, not ``no taxa on two sides``. A node where even that does not reach two child
 clades is ``no taxa on two sides``: TimeTree recognises none of the clade's genera or their NCBI species on one
 side, so it has no data to resolve it.
 
@@ -41,7 +42,7 @@ from timegraft.webapi import JsonCache
 bdir, genera_tsv, crosstab_tsv, ncbidir, cache_path, out = sys.argv[1:7]
 OPEN = ("no answer", "unchecked", "wider (enclosing query)")
 PER_SIDE, PER_GENUS, ATTEMPTS, WIDE_SIDE = 8, 3, 3, 25
-EXHAUSTIVE, CHUNK = 400, 40
+EXHAUSTIVE, CHUNK = 2000, 40
 
 # NCBI
 npar, nrank = {}, {}
@@ -149,10 +150,10 @@ for k, r in enumerate(rows):
         pools = []
         for c in node.child_node_iter():
             gs = sorted(l.taxon.label for l in c.leaf_iter() if l.taxon.label in genus_ids)
-            pool = [i for g in gs for i in species_of.get(genus_ids[g], [])][:EXHAUSTIVE]
-            pools.append((pool, [genus_ids[g] for g in gs]))
+            pool = [i for g in gs for i in species_of.get(genus_ids[g], [])]
+            pools.append((pool[:EXHAUSTIVE], [genus_ids[g] for g in gs], len(pool) > EXHAUSTIVE))
         recognised = [[] for _ in pools]
-        for j, (pool, gids) in enumerate(pools):
+        for j, (pool, gids, _) in enumerate(pools):
             # species in chunks, then each genus id on its own with the anchor
             for chunk in [pool[k:k + CHUNK] for k in range(0, len(pool), CHUNK)] + [[g] for g in gids]:
                 if recognised[j]:
@@ -171,7 +172,9 @@ for k, r in enumerate(rows):
     row = {"node": r["node"], "n_genera": r["n_genera"], "example_genera": r["example_genera"], "ncbi": r["ncbi"],
            "old_timetree": r["timetree"], "attempt": attempt_used}
     if used is None:
-        row.update(timetree="no taxa on two sides")
+        # a clade whose search was cut off at EXHAUSTIVE species may hold a species TimeTree knows
+        cut = any(trunc and not recognised[j] for j, (_, _, trunc) in enumerate(pools))
+        row.update(timetree="unchecked (search truncated)" if cut else "no taxa on two sides")
     else:
         entry = tt._query(used)
         found, reported, ttid = entry.get("found") or [], entry.get("mrca_ncbi") or 0, entry.get("mrca_ttid")
@@ -205,7 +208,7 @@ with open(out, "w") as h:
     w.writeheader()
     w.writerows(results)
 
-outcomes = ["match", "probed_outside", "wider", "narrower", "unchecked", "no taxa on two sides"]
+outcomes = ["match", "probed_outside", "wider", "narrower", "unchecked", "unchecked (search truncated)", "no taxa on two sides"]
 print(f"{len(results)} open nodes asked again")
 for n in ("refines", "conflict"):
     for old in OPEN:

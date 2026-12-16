@@ -57,7 +57,7 @@ n1127	2	Lepidochitona;Placiphorella	refines	no answer	0	probed_outside	no		129.8
 n1135	152	Achaeta;Aglaophamus;Allolobophora	conflict	unchecked	exhaustive	wider	no		500.63602425334034	1723709+3230161	1723709+3230161	Sternaspis:in
 n1136	150	Achaeta;Aglaophamus;Allolobophora	conflict	no answer		no taxa on two sides						
 n1137	141	Achaeta;Aglaophamus;Allolobophora	conflict	unchecked	0	wider	no		566.0350979	6412+6413+6446+34588+60948+61662+146601+146602+188772+210804+222015+226053+251482+272779+283778+360546+398485+442487+547545+735357+880614+913632+913700+1421358+2135385+2135386+3400935+3560289+3597318	6412+6446+60948+61662+360546+1421358+2135386	Sternaspis:in
-n1138	139	Achaeta;Aglaophamus;Allolobophora	conflict	no answer		no taxa on two sides						
+n1138	139	Achaeta;Aglaophamus;Allolobophora	conflict	no answer		unchecked (search truncated)						
 n1139	87	Achaeta;Allolobophora;Ampharete	conflict	no answer	exhaustive	wider	no		500.63602425334034	1436083+3230161	1436083+3230161	Sipunculus:out;Sternaspis:in
 n1144	27	Achaeta;Allolobophora;Aporrectodea	conflict	wider (enclosing query)	0	wider	yes	42113	273.2321	6412+6413+6421+27389+34588+38567+42736+51991+60948+83995+83998+92798+100968+100969+169940+188772+195581+302031+302032+307846+307847+311461+415538+452201+452202+735357+888296+913632+914164+914165+1046289+1302609+1302610+1437085+1537951+1537953+1537955+1537962+1537963+1608225+1880931+2202375+2963395+3400935+3597318	6412+27389+51991+195581+302031+302032+415538+452202+913632+1302610+1537951+1537953+1537955+1537962+1537963	
 n1146	2	Achaeta;Microscolex	conflict	no answer	0	wider	yes	6381		188772+415538+735357+913632+914164+914165	188772+415538	
@@ -72,7 +72,7 @@ n1244	9	Amphiglena;Branchiomma;Euchone	conflict	no answer		no taxa on two sides
 n1250	5	Laonice;Prionospio;Sabellaria	conflict	wider (enclosing query)		no taxa on two sides						
 n1257	6	Aphelochaeta;Chaetozone;Cirriformia	refines	no answer		no taxa on two sides						
 n1265	2	Mesonerilla;Scolaricia	conflict	no answer		no taxa on two sides						
-n1268	52	Aglaophamus;Amblyosyllis;Diopatra	conflict	no answer		no taxa on two sides						
+n1268	52	Aglaophamus;Amblyosyllis;Diopatra	conflict	no answer		unchecked (search truncated)						
 n1269	40	Aglaophamus;Amblyosyllis;Eteone	refines	no answer		no taxa on two sides						
 n1270	22	Amblyosyllis;Eurysyllis;Eusyllis	refines	no answer		no taxa on two sides						
 n1271	7	Gesiella;Harmothoe;Labioleanira	refines	no answer		no taxa on two sides						
