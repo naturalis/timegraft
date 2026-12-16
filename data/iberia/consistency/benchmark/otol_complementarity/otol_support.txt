@@ -1,0 +1,26 @@
+
+== whole synthesis 16.1
+tips 2,385,875; internal nodes 339,807 (max possible 2,385,874)
+resolution (all internal / n-1): 14.242%
+phylogeny-supported internal nodes: 139,293 (41.0% of internal); resolution from phylogeny alone: 5.838%
+taxonomy-only internal nodes: 200,514
+internal nodes that are named taxa: 213789
+internal nodes that are named taxa AND phylo-supported: 13275
+tips in a source tree (terminal/supported): 159925
+
+== induced on tips that are NCBI-mapped species
+tips 547,499; internal nodes 153,765 (max possible 547,498)
+resolution (all internal / n-1): 28.085%
+phylogeny-supported internal nodes: 115,755 (75.3% of internal); resolution from phylogeny alone: 21.143%
+taxonomy-only internal nodes: 38,010
+
+== induced on tips with any NCBI mapping
+tips 623,540; internal nodes 173,714 (max possible 623,539)
+resolution (all internal / n-1): 27.859%
+phylogeny-supported internal nodes: 126,367 (72.7% of internal); resolution from phylogeny alone: 20.266%
+taxonomy-only internal nodes: 47,347
+
+== above genus level (NCBI species tips, 81,341 genera)
+internal nodes spanning >=2 genera: 50,329 (max possible ~81,340)
+phylogeny-supported: 45,067 (89.5%); taxonomy-only: 5,262
+resolution vs genus count: all 61.9%, phylogeny-only 55.4%
