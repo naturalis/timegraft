@@ -63,10 +63,41 @@ How to read the node check here (see `../results_108/README.md`): a named answer
 - **Conversely,** about two thirds of Open Tree's checkable refinements are also in TimeTree. Where they agree, Open Tree adds topology but no new information.
 - **TimeTree's authors are right about part of it:** 217 nodes (28%) are taxonomy only in Open Tree, most of them (155) identical to NCBI taxa. There Open Tree adds nothing that TimeTree's NCBI backbone does not have.
 
+## Step 3: asking TimeTree again about the open nodes
+
+Step 2 left 150 of the 329 nodes open: 120 TimeTree was never asked about successfully in the run of #108, 17 unchecked, and 13 answered only through an enclosing query. `requery_open.py` asks TimeTree again about each of them, with ids from inside the node only, and checks the answers as the backbone build does (`timegraft.ttcheck`, with outside and coverage probes). Output: `requery.tsv` (per node: old and new outcome, query, ids found, probes); the answers are in `requery_cache.json.gz` (gunzip to `requery_cache.json` to rerun without the network).
+
+**A quirk of TimeTree's MRCA endpoint.** A genus id sent together with other ids can be dropped, and with it that genus's own species: `13675+75033+94948` (*Scomber*, *Pomatomus* and *P. saltatrix*) finds only *Scomber*, while `13675+94948` finds both and `75033+9606` finds *Pomatomus*. timegraft's queries send genus ids alongside their species (`backbone_build._side`), so some of the run's "no answer" nodes come from the query, not from TimeTree's data. `requery_open.py` therefore sends species ids (lowest NCBI ids first, up to 8 genera per child clade and 3 species each, in three disjoint attempts, then 25 genera with one species), and genus ids only for genera without NCBI species. If that does not reach two child clades, it searches every NCBI species of each clade (up to 400, in chunks of 40), then each genus id on its own. Sending genus ids alongside species, as the build does, left 88 nodes without taxa on two sides; species first left 73.
+
+| Open Tree vs NCBI | Re-asked | has the clade | deeper node | narrower node | no taxa on one side | unchecked |
+| --- | --- | --- | --- | --- | --- | --- |
+| refines, no answer | 82 | 11 | 17 | 0 | 54 | 0 |
+| refines, unchecked | 12 | 4 | 1 | 0 | 2 | 5 |
+| conflict, no answer | 38 | 0 | 25 | 0 | 13 | 0 |
+| conflict, unchecked | 5 | 0 | 2 | 1 | 0 | 2 |
+| conflict, enclosing query | 13 | 0 | 8 | 0 | 4 | 1 |
+
+"No taxa on one side": TimeTree recognises none of the NCBI species (nor genus ids) of one child clade, so it has no data to resolve the node at all (for example *Ophelina* in `n1237`).
+
+**All 329 phylogeny-supported Open Tree nodes beyond NCBI**, step 2's settled outcomes with step 3's for the open ones:
+
+| | TimeTree has the clade | lacks it: deeper node | lacks it: narrower node | no taxa on one side | unchecked | Total |
+| --- | --- | --- | --- | --- | --- | --- |
+| Refines NCBI | 90 | 54 | 4 | 56 | 5 | 209 |
+| Conflicts with NCBI | 22 | 71 | 7 | 17 | 3 | 120 |
+| **Total** | **112** | **125** | **11** | **73** | **8** | **329** |
+
+**The range of step 2 is closed:**
+- **209 of the 784 backbone nodes (27%)** rest on an Open Tree resolution that TimeTree does not provide. For 136 of them TimeTree's tree is resolved differently (a deeper or narrower node); for the other 73 it has no data for one side.
+- **Only 8 nodes (1%) stay unchecked,** so the share is 27 to 28%.
+- **112 of Open Tree's 329 resolutions beyond NCBI (34%) are also in TimeTree.** Most of these are refinements of NCBI (90), not conflicts with it (22).
+- **Conflicts with NCBI:** TimeTree rarely shares them (22 of 120). Where it has data, it mostly keeps the taxonomy or resolves differently (78). These 78 are the nodes an explicit comparison of the two trees would have to decide.
+
 ## Limits
 
 - One region and one taxon set, rich in marine invertebrates, which are poorly covered by both resources. The global numbers of step 1 are only an upper bound.
-- The node check was run on the answers of one build, and some of its answers come from the `higher_taxa` fallback; those with an enclosing query are left unresolved rather than counted either way. Nodes that build did not ask TimeTree about (330) have no outcome, and they are a large share of the refinements and conflicts.
+- The node check was run on the answers of one build, and some of its answers come from the `higher_taxa` fallback; those with an enclosing query were left unresolved in step 2 and asked again in step 3.
+- Step 3 picks species by NCBI id, not by what TimeTree holds; the exhaustive search covers up to 400 species per clade, so a clade with more species could still hide one TimeTree knows. Step 3's lineages come from today's NCBI taxdump, step 2's from ChecklistBank's NCBI. Nodes that build did not ask TimeTree about (330) have no outcome, and they are a large share of the refinements and conflicts.
 - `probed_outside` rests on at most three outside probes, which can miss a deeper TimeTree node (the outside probe was validated on named `wider` answers: 31 of 31 decided correctly).
 - NCBI is today's (taxdump of 15 December 2026); TimeTree refines a somewhat older release (#108 step 2.1), and OTT 3.7.3 maps to an older one still.
 
@@ -82,4 +113,13 @@ python3 -I data/iberia/consistency/benchmark/otol_complementarity/iberia_crossta
     data/iberia/consistency/benchmark/results_108/node_check.tsv NCBI_DIR crosstab.tsv
 ```
 
-Each takes under half a minute on two cores. They use the standard library only.
+Each takes under half a minute on two cores and uses the standard library only.
+
+Step 3 (needs network unless `requery_cache.json` is present; about seven minutes):
+
+```
+PYTHONPATH=src python3 data/iberia/consistency/benchmark/otol_complementarity/requery_open.py \
+    data/iberia/consistency/agefit data/iberia/consistency/backbone/genera.tsv \
+    data/iberia/consistency/benchmark/otol_complementarity/crosstab.tsv NCBI_DIR \
+    requery_cache.json requery.tsv
+```
