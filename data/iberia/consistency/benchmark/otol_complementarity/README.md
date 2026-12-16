@@ -1,6 +1,6 @@
 # How much does Open Tree add to TimeTree? A cheap first estimate
 
-timegraft takes its backbone topology above genus level from the Open Tree of Life synthesis and its ages from TimeTree. TimeTree's authors see Open Tree as largely a taxonomy, with real resolution only in places. If that holds, Open Tree adds little that TimeTree's own tree does not already give, and TimeTree could supply the topology as well. This is an internal review of that question: how complementary the two are, estimated cheaply from data we already have, before any explicit comparison of the two trees.
+timegraft takes its backbone topology above genus level from the Open Tree of Life synthesis and its ages from TimeTree. Both resources start from a taxonomic scaffold and resolve it with published trees, so it is a fair question how much of Open Tree's resolution TimeTree's own tree already provides. If most of it, TimeTree could supply the topology as well. This is an internal review of that question: how complementary the two are, estimated cheaply from data we already have, before any explicit comparison of the two trees.
 
 Two steps, neither of which needs anything from TimeTree beyond the answers already cached:
 
@@ -17,7 +17,7 @@ Two steps, neither of which needs anything from TimeTree beyond the answers alre
 | Induced on tips that are NCBI species | 547,499 | 153,765 | 115,755 (75%) | 21% |
 | Same, nodes spanning two or more genera | | 50,329 | 45,067 (90%) | 55% of 81,340 |
 
-"Mostly a taxonomy" is fair for the whole synthesis, but not for the part that overlaps with TimeTree (NCBI species), and least of all above genus level, which is the part timegraft uses.
+Across the whole synthesis, most internal nodes come from the taxonomy alone. That is not so for the part that overlaps with TimeTree (NCBI species), and least of all above genus level, which is the part timegraft uses.
 
 `otol_vs_ncbi.py` classifies every internal node of the synthesis induced on NCBI species (544,171 tips, one per NCBI id; a chain collapsed by pruning is one node, supported if any node in it is) against the current NCBI taxonomy: **equal** (the same tips as an NCBI taxon), **refines** (compatible with NCBI but not a taxon: it resolves an NCBI polytomy) or **conflict** (incompatible with NCBI). Output: `otol_vs_ncbi.txt`.
 
@@ -61,7 +61,7 @@ How to read the node check here (see `../results_108/README.md`): a named answer
 - **At least 72 nodes (9% of 784)** rest on an Open Tree resolution that TimeTree demonstrably lacks (`wider` among refinements and conflicts, excluding enclosing queries).
 - **At most about 230 nodes (30%)**, if all the refinements and conflicts with no TimeTree age, an enclosing query, unchecked or narrower are also absent from TimeTree.
 - **Conversely,** about two thirds of Open Tree's checkable refinements are also in TimeTree. Where they agree, Open Tree adds topology but no new information.
-- **TimeTree's authors are right about part of it:** 217 nodes (28%) are taxonomy only in Open Tree, most of them (155) identical to NCBI taxa. There Open Tree adds nothing that TimeTree's NCBI backbone does not have.
+- **Where Open Tree adds nothing:** 217 nodes (28%) are taxonomy only in Open Tree, most of them (155) identical to NCBI taxa. There Open Tree adds nothing that TimeTree's NCBI backbone does not have.
 
 ## Step 3: asking TimeTree again about the open nodes
 
