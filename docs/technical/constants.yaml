@@ -405,15 +405,97 @@ constants:
     effect: tree
     basis: As n_outgroup
     next: "#149"
+  markers.coi.ml.bootstrap:
+    value: 1000
+    stage: Genus trees
+    origin: technical
+    iberia: after
+    since: "#149"
+    effect: optional
+    basis: tree ml only; ultrafast bootstrap replicates, at IQ-TREE's minimum for UFBoot (Hoang et al. 2018)
+    next: "#150"
+  markers.coi.ml.bootstrap_trees:
+    value: 100
+    stage: Genus trees
+    origin: convention
+    iberia: after
+    since: "#149"
+    effect: optional
+    basis: tree ml only; bootstrap trees kept per genus for genus_topologies, one per replicate at the release size of 100 (Gate 1)
+  markers.coi.ml.threads:
+    value: 1
+    stage: Genus trees
+    origin: technical
+    iberia: after
+    since: "#149"
+    effect: compute
+    basis: tree ml only; IQ-TREE threads per genus; genera run in parallel over shards, which suits the many small genera
+    next: "#150"
+  markers.coi.ml.seed:
+    value: 1
+    stage: Genus trees
+    origin: technical
+    iberia: after
+    since: "#149"
+    effect: optional
+    basis: tree ml only; combined with the genus name into IQ-TREE's seed, so a genus gets the same tree whatever shard or run it is in
+  markers.coi.trim:
+    value: 0.5
+    stage: Genus trees
+    origin: measured
+    iberia: after
+    since: "#148"
+    effect: optional
+    basis: at 0.5 the alignments of all 1,039 Iberian genera come back from a median of 1,502 columns and 44% gap cells to 658 columns and 2%, as whole-gene records lose their overhangs (data/iberia/method-rule); the default with tree auto (#148)
+  markers.coi.route.ml_max_sequences:
+    value: 100
+    stage: Genus trees
+    origin: measured
+    iberia: after
+    since: "#148"
+    effect: compute
+    basis: tree auto only; provisional size limit for ML trees, about 3 minutes per genus on one thread (#149 timings); 34 of 1,039 Iberian genera are larger
+    next: "#150"
+  markers.coi.route.max_gap_cells:
+    value: 1.0
+    stage: Genus trees
+    origin: measured
+    iberia: after
+    since: "#148"
+    effect: tree
+    basis: tree auto only; 1 turns the k-mer route off for COI, as decided in issue 148; after codon alignment and trimming a gappy COI alignment means short or partial records, which K2P with pairwise deletion handles, and k-mer distances are not on the K2P scale the crown age tests were set on (18 Iberian genera would otherwise move, data/iberia/method-rule)
+  markers.coi.route.max_frame_breaking:
+    value: 1.0
+    stage: Genus trees
+    origin: measured
+    iberia: after
+    since: "#148"
+    effect: tree
+    basis: tree auto only; 1 turns the k-mer route off for COI, as max_gap_cells; with align codon no unit has a frame-breaking gap anyway (#148)
+  markers.coi.route.max_divergence:
+    value: 0.30
+    stage: Genus trees
+    origin: convention
+    iberia: after
+    since: "#148"
+    effect: optional
+    basis: tree auto only; flag only, the route does not change; a COI p-distance above 0.30 within a genus is close to saturation; 23 of 1,039 Iberian genera on codon-aligned, trimmed alignments (data/iberia/method-rule)
+  markers.coi.route.kmer_k:
+    value: 8
+    stage: Genus trees
+    origin: measured
+    iberia: after
+    since: "#148"
+    effect: tree
+    basis: tree auto only; as markers.its.distance.k, chosen on Boletales ITS (#113, data/boletales/kmer)
   markers.its.distance.k:
     value: 8
     stage: Genus trees
-    origin: convention
+    origin: measured
     iberia: before
     since: ebd481d
     effect: tree
-    basis: ITS only; k-mer length of the alignment-free distance
-    next: "#113"
+    basis: ITS only; k-mer length of the alignment-free distance. Kept on evidence (#113, data/boletales/kmer); k = 6, 7 and 8 agree about equally well with K2P on within-genus alignments of 61 Boletales genera (rank correlation 0.84 to 0.85, RF 0.46 to 0.49), longer k-mers worse as they saturate in large and divergent genera, and shorter ones share more words by chance between genera
   markers.coi.dating.seq_length:
     value: 658
     stage: Genus trees
@@ -617,6 +699,71 @@ constants:
     since: 3d8a824
     effect: diagnostic
     basis: k-mer length of the alignment-free distance in the validation
+  replicates.n:
+    value: 0
+    stage: Validation and compute
+    origin: technical
+    iberia: after
+    since: "#142"
+    effect: optional
+    basis: Number of replicate trees of a tree set; 0 builds the point tree only, as before
+    next: "#147"
+  replicates.seed:
+    value: 1
+    stage: Validation and compute
+    origin: technical
+    iberia: after
+    since: "#142"
+    effect: optional
+    basis: Run seed of a tree set; each replicate and each genus derive their own seed from it, so that one genus can be redrawn without changing the others
+  replicates.timetree_crown_sigma:
+    value: 0.4
+    stage: Validation and compute
+    origin: measured
+    iberia: after
+    since: "#144"
+    effect: optional
+    basis: Spread (sd of the log age) of a genus crown drawn around its TimeTree crown, cut at the stem cap and symmetrically below so that TimeTree's age stays the median; TimeTree gives no interval for a genus crown, so the median draw spread of the 49 backbone calibrations younger than 30 Myr, as calibrated on held-out TimeTree ages (#145)
+  replicates.rate_range:
+    value: 1.9
+    stage: Validation and compute
+    origin: literature
+    iberia: after
+    since: "#144"
+    effect: optional
+    basis: The shared COI rate of a replicate is the configured rate (0.0115) times a factor log-uniform between 1 / 1.9 and 1.9, i.e. 0.0061 to 0.0219 substitutions per site per lineage per Myr, spanning the published arthropod COI rates (0.006 in cave beetles to 0.0177 in tenebrionids, Papadopoulou et al. 2010; 0.007 in Alpheus snapping shrimp, Knowlton and Weigt 1998) and the 95% interval of 0.006 to 0.0188 that Marshall et al. (2012) put on 0.0115 (#145)
+  replicates.sigma_scale:
+    value: 1.0
+    stage: Validation and compute
+    origin: measured
+    iberia: after
+    since: "#145"
+    effect: optional
+    basis: Multiplies the draw spread of every backbone calibration; held-out TimeTree ages of the reference run put the centre of the predictive distributions right at 1 (50% intervals hold 50 to 55%), the kinds of calibration being widened or narrowed by the two factors below
+  replicates.interval_sigma_factor:
+    value: 1.75
+    stage: Validation and compute
+    origin: measured
+    iberia: after
+    since: "#145"
+    effect: optional
+    basis: The draw of a calibration whose fitted sigma comes from TimeTree's confidence interval is this much wider; the interval treats the studies behind it as independent, and at 1 only 84% of held-out ages of such nodes fell in the central 95% of their predictive distribution (the drawn trees plus the estimate's own noise), at 1.75 93.6% (40 random halves of the reference run's calibrations hidden)
+  replicates.higher_taxa_sigma_factor:
+    value: 1.0
+    stage: Validation and compute
+    origin: measured
+    iberia: after
+    since: "#145"
+    effect: optional
+    basis: Replaces, in the draws, the fit's factor 2 on ages taken from enclosing taxa (agefit.HIGHER_TAXA_FACTOR); with 2, 95% to 100% of held-out ages of such nodes fell in the central 95% of their predictive distribution and 59% to 86% in the central 50%, too wide; with 1, 94.5% and 56%
+  replicates.interpolation_sigma:
+    value: 0.39
+    stage: Validation and compute
+    origin: measured
+    iberia: after
+    since: "#143"
+    effect: optional
+    basis: Spread (sd of the log age) of the age drawn for a backbone node TimeTree does not date, around its pure-birth position; ln(1.30) / 0.6745 from the median error factor 1.30 of pure-birth interpolation on held-out TimeTree ages (#16). Kept after calibration (#145), as held-out coverage barely depends on it (94.2% of held-out ages in the central 95% of their predictive distribution at 0.39, 94.6% at 0.5), as the draws are cut at the nearer of parent and child; widening per phylum waits for interpolation errors per phylum (#158)
   n_shards:
     value: 4
     stage: Validation and compute

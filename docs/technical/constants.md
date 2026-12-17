@@ -16,15 +16,15 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 
 ## Summary
 
-69 numeric settings, 51 of which shape the default tree.
+87 numeric settings, 54 of which shape the default tree.
 
 | Origin | All | Shape the tree | Set before Iberia | Set after Iberia |
 | --- | --- | --- | --- | --- |
-| Literature | 5 | 4 | 3 | 2 |
-| Measured | 5 | 5 | 0 | 5 |
-| Convention | 50 | 39 | 21 | 29 |
-| Technical | 9 | 3 | 5 | 4 |
-| **All** | 69 | 51 | 29 | 40 |
+| Literature | 6 | 4 | 3 | 3 |
+| Measured | 16 | 9 | 1 | 15 |
+| Convention | 51 | 38 | 20 | 31 |
+| Technical | 14 | 3 | 5 | 9 |
+| **All** | 87 | 54 | 29 | 58 |
 
 ## Records and representatives
 
@@ -94,7 +94,17 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `rooting.n_outgroup` | 10 | measured | after | [#19](https://github.com/naturalis/timegraft/issues/19) | yes | Ten units over the nearest sister clades, with tolerant rooting, rooted all 300 simulated genera and all 184 Iberian genera that failed strict rooting; compared with other outgroup choices, not with other counts | [#149](https://github.com/naturalis/timegraft/issues/149) |
 | `rooting.outgroup_levels` | 3 | measured | after | [#19](https://github.com/naturalis/timegraft/issues/19) | yes | As n_outgroup | [#149](https://github.com/naturalis/timegraft/issues/149) |
-| `markers.its.distance.k` | 8 | convention | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | ITS only; k-mer length of the alignment-free distance | [#113](https://github.com/naturalis/timegraft/issues/113) |
+| `markers.coi.ml.bootstrap` | 1000 | technical | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: non-default option only | tree ml only; ultrafast bootstrap replicates, at IQ-TREE's minimum for UFBoot (Hoang et al. 2018) | [#150](https://github.com/naturalis/timegraft/issues/150) |
+| `markers.coi.ml.bootstrap_trees` | 100 | convention | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: non-default option only | tree ml only; bootstrap trees kept per genus for genus_topologies, one per replicate at the release size of 100 (Gate 1) |  |
+| `markers.coi.ml.threads` | 1 | technical | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: run time only | tree ml only; IQ-TREE threads per genus; genera run in parallel over shards, which suits the many small genera | [#150](https://github.com/naturalis/timegraft/issues/150) |
+| `markers.coi.ml.seed` | 1 | technical | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: non-default option only | tree ml only; combined with the genus name into IQ-TREE's seed, so a genus gets the same tree whatever shard or run it is in |  |
+| `markers.coi.trim` | 0.5 | measured | after | [#148](https://github.com/naturalis/timegraft/issues/148) | no: non-default option only | at 0.5 the alignments of all 1,039 Iberian genera come back from a median of 1,502 columns and 44% gap cells to 658 columns and 2%, as whole-gene records lose their overhangs (data/iberia/method-rule); the default with tree auto (#148) |  |
+| `markers.coi.route.ml_max_sequences` | 100 | measured | after | [#148](https://github.com/naturalis/timegraft/issues/148) | no: run time only | tree auto only; provisional size limit for ML trees, about 3 minutes per genus on one thread (#149 timings); 34 of 1,039 Iberian genera are larger | [#150](https://github.com/naturalis/timegraft/issues/150) |
+| `markers.coi.route.max_gap_cells` | 1.0 | measured | after | [#148](https://github.com/naturalis/timegraft/issues/148) | yes | tree auto only; 1 turns the k-mer route off for COI, as decided in issue 148; after codon alignment and trimming a gappy COI alignment means short or partial records, which K2P with pairwise deletion handles, and k-mer distances are not on the K2P scale the crown age tests were set on (18 Iberian genera would otherwise move, data/iberia/method-rule) |  |
+| `markers.coi.route.max_frame_breaking` | 1.0 | measured | after | [#148](https://github.com/naturalis/timegraft/issues/148) | yes | tree auto only; 1 turns the k-mer route off for COI, as max_gap_cells; with align codon no unit has a frame-breaking gap anyway (#148) |  |
+| `markers.coi.route.max_divergence` | 0.3 | convention | after | [#148](https://github.com/naturalis/timegraft/issues/148) | no: non-default option only | tree auto only; flag only, the route does not change; a COI p-distance above 0.30 within a genus is close to saturation; 23 of 1,039 Iberian genera on codon-aligned, trimmed alignments (data/iberia/method-rule) |  |
+| `markers.coi.route.kmer_k` | 8 | measured | after | [#148](https://github.com/naturalis/timegraft/issues/148) | yes | tree auto only; as markers.its.distance.k, chosen on Boletales ITS (#113, data/boletales/kmer) |  |
+| `markers.its.distance.k` | 8 | measured | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | ITS only; k-mer length of the alignment-free distance. Kept on evidence (#113, data/boletales/kmer); k = 6, 7 and 8 agree about equally well with K2P on within-genus alignments of 61 Boletales genera (rank correlation 0.84 to 0.85, RF 0.46 to 0.49), longer k-mers worse as they saturate in large and divergent genera, and shorter ones share more words by chance between genera |  |
 | `markers.coi.dating.seq_length` | 658 | literature | before | [`2d90e18`](https://github.com/naturalis/timegraft/commit/2d90e18) | no: non-default option only | Length of the COI barcode region (Folmer); only for LSD2's variance model, and MPL is the default |  |
 | `markers.its.dating.seq_length` | 500 | convention | before | [`2d90e18`](https://github.com/naturalis/timegraft/commit/2d90e18) | no: non-default option only | ITS only; a typical ITS length, only for LSD2 |  |
 
@@ -133,6 +143,14 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 | `validation.per_stratum` | 200 | technical | before | [`3d8a824`](https://github.com/naturalis/timegraft/commit/3d8a824) | no: reported only | Pairs sampled per stratum for the distance validation |  |
 | `validation.seed` | 1 | technical | before | [`3d8a824`](https://github.com/naturalis/timegraft/commit/3d8a824) | no: reported only | Random seed of that sample |  |
 | `validation.methods.kmer.k` | 8 | convention | before | [`3d8a824`](https://github.com/naturalis/timegraft/commit/3d8a824) | no: reported only | k-mer length of the alignment-free distance in the validation |  |
+| `replicates.n` | 0 | technical | after | [#142](https://github.com/naturalis/timegraft/issues/142) | no: non-default option only | Number of replicate trees of a tree set; 0 builds the point tree only, as before | [#147](https://github.com/naturalis/timegraft/issues/147) |
+| `replicates.seed` | 1 | technical | after | [#142](https://github.com/naturalis/timegraft/issues/142) | no: non-default option only | Run seed of a tree set; each replicate and each genus derive their own seed from it, so that one genus can be redrawn without changing the others |  |
+| `replicates.timetree_crown_sigma` | 0.4 | measured | after | [#144](https://github.com/naturalis/timegraft/issues/144) | no: non-default option only | Spread (sd of the log age) of a genus crown drawn around its TimeTree crown, cut at the stem cap and symmetrically below so that TimeTree's age stays the median; TimeTree gives no interval for a genus crown, so the median draw spread of the 49 backbone calibrations younger than 30 Myr, as calibrated on held-out TimeTree ages (#145) |  |
+| `replicates.rate_range` | 1.9 | literature | after | [#144](https://github.com/naturalis/timegraft/issues/144) | no: non-default option only | The shared COI rate of a replicate is the configured rate (0.0115) times a factor log-uniform between 1 / 1.9 and 1.9, i.e. 0.0061 to 0.0219 substitutions per site per lineage per Myr, spanning the published arthropod COI rates (0.006 in cave beetles to 0.0177 in tenebrionids, Papadopoulou et al. 2010; 0.007 in Alpheus snapping shrimp, Knowlton and Weigt 1998) and the 95% interval of 0.006 to 0.0188 that Marshall et al. (2012) put on 0.0115 (#145) |  |
+| `replicates.sigma_scale` | 1.0 | measured | after | [#145](https://github.com/naturalis/timegraft/issues/145) | no: non-default option only | Multiplies the draw spread of every backbone calibration; held-out TimeTree ages of the reference run put the centre of the predictive distributions right at 1 (50% intervals hold 50 to 55%), the kinds of calibration being widened or narrowed by the two factors below |  |
+| `replicates.interval_sigma_factor` | 1.75 | measured | after | [#145](https://github.com/naturalis/timegraft/issues/145) | no: non-default option only | The draw of a calibration whose fitted sigma comes from TimeTree's confidence interval is this much wider; the interval treats the studies behind it as independent, and at 1 only 84% of held-out ages of such nodes fell in the central 95% of their predictive distribution (the drawn trees plus the estimate's own noise), at 1.75 93.6% (40 random halves of the reference run's calibrations hidden) |  |
+| `replicates.higher_taxa_sigma_factor` | 1.0 | measured | after | [#145](https://github.com/naturalis/timegraft/issues/145) | no: non-default option only | Replaces, in the draws, the fit's factor 2 on ages taken from enclosing taxa (agefit.HIGHER_TAXA_FACTOR); with 2, 95% to 100% of held-out ages of such nodes fell in the central 95% of their predictive distribution and 59% to 86% in the central 50%, too wide; with 1, 94.5% and 56% |  |
+| `replicates.interpolation_sigma` | 0.39 | measured | after | [#143](https://github.com/naturalis/timegraft/issues/143) | no: non-default option only | Spread (sd of the log age) of the age drawn for a backbone node TimeTree does not date, around its pure-birth position; ln(1.30) / 0.6745 from the median error factor 1.30 of pure-birth interpolation on held-out TimeTree ages (#16). Kept after calibration (#145), as held-out coverage barely depends on it (94.2% of held-out ages in the central 95% of their predictive distribution at 0.39, 94.6% at 0.5), as the draws are cut at the nearer of parent and child; widening per phylum waits for interpolation errors per phylum (#158) |  |
 | `n_shards` | 4 | technical | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | no: run time only | Parallel shards of genera (8 in config/iberia.yaml) |  |
 
 ## Fixed in the code

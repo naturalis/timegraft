@@ -14,6 +14,14 @@ bcdm:
   taxa:                      # rank: [names]; all must match
     # phylum: [Annelida, Mollusca, Arthropoda, Echinodermata, Cnidaria]
   countries: []              # country/ocean values, e.g. [Portugal, Spain]
+
+# Or read records from a UNITE release (general FASTA release; plain, gzipped or zipped; #113). When
+# unite.path is set it replaces `records` (not together with bcdm.path). Species hypotheses (SH) become units.
+unite:
+  path:                      # e.g. resources/sh_general_release_dynamic_19.02.2025.fasta
+  release:                   # recorded in units/source.tsv; default: the date in the file name
+  taxa:                      # rank: [names]; all must match, e.g. order: [Boletales]
+  max_per_unit:              # keep at most this many records per SH (in file order); empty: all
 backbone: tests/data/toy/backbone.tre      # dated, ultrametric, genera at the tips, ages in Ma
                                            # (ignored when backbone_build.enabled is true)
 crown_ages: tests/data/toy/crown_ages.tsv  # optional: genus and crown_age (Ma, used as given) and/or
@@ -93,6 +101,11 @@ backbone_build:
                              # of the taxon's outside the clade (wider), above which an answer dates another node
       sigma_factor: 3.0      # mode downweight: multiply the sigma of such an answer by this
       probes: 3              # genera to add, one at a time, to test an unnamed answer
+  reference:                 # date backbone nodes by matching a dated reference tree, such as TimeTree's (#118)
+    mode: off                # off; match: a node the reference holds with the same genera takes its time, the rest
+                             # is queried as before; only: the rest is interpolated, not queried
+    raw: null                # Newick, branch lengths in Ma, species or genus names as tips: summary times
+    adjusted: null           # optional: the same tree smoothed to be ultrametric, for ages.timetree_time
   crown_query:               # TimeTree crown ages (#54)
     basis: sampled           # sampled: the crown of the species sampled in the run; global: of the genus
     min_sampled: 2           # sampled species with an NCBI id needed; fewer: the global crown
@@ -166,6 +179,44 @@ genus_agreement: 0.8       # share of records that must agree on the genus
 # Genera in the backbone without any units are removed from the output.
 prune_empty: true
 
+# Tree sets (#142, epic #129): n replicate trees beside the point tree, each one draw from the uncertainty that
+# the point tree collapses to a single value. 0 keeps the point tree only. Replicates are stored by parts
+# (replicates/backbone, replicates/genus) and assembled on request (rule assemble_replicate).
+replicates:
+  n: 0                     # number of replicate trees
+  seed: 1                  # run seed; every replicate and genus derives its own seed from it
+  sources: {}              # sources of uncertainty to sample, each true or false (#143, #144):
+                           #   backbone_timetree: raw or adjusted TimeTree time, and its age, per calibration;
+                           #     all ages refitted (needs backbone_build with ages.method fit)
+                           #   backbone_interpolation: the age of each node TimeTree does not date, around its
+                           #     pure-birth position (needs backbone_build)
+                           #   backbone_polytomies: a random resolution of each polytomy of the backbone
+                           #   genus_crowns: each crown age between its bounds, or around TimeTree's crown
+                           #   genus_roots: one of the other plausible roots of each genus, all equally likely
+                           #   genus_rate: one factor on every genus's substitution rate per replicate
+                           #   genus_topologies: one bootstrap tree of each ML genus tree (tree: ml; #149),
+                           #     in place of genus_roots for that genus
+                           #   placement_stems: where along its genus's stem a unit placed there branches off
+  # The spreads below are calibrated on held-out TimeTree ages of the reference run (#145): predicted from the
+  # drawn backbones plus each estimate's own noise, 94.2% of held-out ages fall in the central 95% (87.9%
+  # before) and 54.8% in the central 50%
+  interpolation_sigma: 0.39  # backbone_interpolation: sd of the log age, from the median error factor 1.30 of
+                             # pure-birth interpolation on held-out TimeTree ages (#16)
+  sigma_scale: 1.0         # backbone_timetree: every calibration's draw spread times this
+  interval_sigma_factor: 1.75  # backbone_timetree: draws of calibrations whose sigma comes from TimeTree's
+                               # interval are this much wider (it treats the studies as independent)
+  higher_taxa_sigma_factor: 1.0  # backbone_timetree: in place of the fit's factor 2 for ages from enclosing taxa
+  timetree_crown_sigma: 0.4  # genus_crowns: sd of the log crown age around a TimeTree crown, as for backbone
+                             # calibrations younger than 30 Myr
+  crown_distribution: exponential  # genus_crowns: how a midpoint crown is drawn between the barcode age and its
+                           # upper bound: exponential (offset at the barcode age, median at the point crown, as a
+                           # BEAST hard-minimum calibration prior), or log_uniform; the exponential fits where
+                           # TimeTree's genus crowns fall far better
+  rate_range: 1.9          # genus_rate: rate factor log-uniform in [1 / 1.9, 1.9], i.e. 0.0061 to 0.0219 per
+                           # lineage per Myr, spanning published arthropod COI rates
+  stem_floor: true         # backbone draws: no genus stem younger than its crown's lower bound over the
+                           # cap fraction (#146); the backbone draws then wait for the genus step
+
 # Units without a genus (or with conflicting genera) are placed next to their
 # nearest unit in the finished tree, using the marker's placement settings.
 place_unassigned_units: true
@@ -183,9 +234,30 @@ markers:
       genetic_code: 5        # NCBI table; 5 is the invertebrate mitochondrial code
       genetic_codes: {}      # rank: {name: code}, e.g. {class: {Ascidiacea: 13}}
       genetic_code_table:    # optional: your own name-to-code mapping instead of the shipped one
-    align: none              # none (input already aligned) or mafft
+    align: codon             # none (input already aligned), mafft, or codon: MAFFT, then by codons (#148)
     distance:
       method: k2p
+    trim: 0.5                # cut alignment ends covered by fewer than this share of sequences (0: none; #148)
+    tree: auto               # genus trees: bionj (on the distances above), ml (IQ-TREE with ModelFinder and
+                             # ultrafast bootstrap on the alignment; #149), or auto: per genus by the route below
+                             # (#148). align: codon aligns by codons, following a MAFFT alignment (#148)
+    route:                   # tree: auto (#148)
+      ml_max_sequences: 100  # more sequences (outgroup included): K2P and BioNJ; provisional until #150
+      max_gap_cells: 1.0     # trimmed alignment with more gap cells: k-mer distances; 1: never. For COI a gappy
+                             # alignment after codon alignment means fragments, which K2P handles (#148)
+      max_frame_breaking: 1.0    # more ingroup units with a gap that is not whole codons: k-mer distances; 1: never
+      max_divergence: 0.30   # largest ingroup p-distance above this: flagged (divergence_flag), route unchanged
+      kmer_k: 8              # k of the k-mer route
+    ml:                      # tree: ml, or auto where a genus takes the ML route
+      model: MFP             # ModelFinder Plus (best model by BIC), or a model such as GTR+F+I+G4
+      mset:                  # restrict ModelFinder to these base models (IQ-TREE -mset), e.g. HKY,TN,GTR
+      bootstrap: 1000        # UFBoot replicates; 1000 is IQ-TREE's minimum; 0: none
+      bootstrap_trees: 100   # of which this many are kept, rooted and dated, for tree sets (genus_topologies)
+      threads: 1             # per genus; genera run in parallel over shards
+      seed: 1                # with the genus name, IQ-TREE's seed: a genus gets the same tree in every run
+      executable:            # default: the first of iqtree3, iqtree2, iqtree on PATH
+      lengths: k2p           # k2p: branch lengths of the ML topology refitted to K2P distances, the scale the
+                             # crown age settings were set on (#148); ml: IQ-TREE's own lengths
     screening:               # set aside units that do not fit their genus before subtrees are built
       enabled: true
       margin: 0.02           # ... at least this much more similar to another genus than to any congener
@@ -253,6 +325,14 @@ markers:
                              # their own genus, this fraction of the way from its crown to its stem node
 
   its:
+    extraction:              # cut the unit sequence out of each record with ITSx (#113)
+      enabled: true
+      region: ITS2           # ITS1, ITS2 or full (ITS1, 5.8S, ITS2): match the region the ASVs' primers cover
+      taxa: F                # ITSx profile set: F, fungi; the filter below then applies to the region
+    chimera:                 # UCHIME via VSEARCH (#113)
+      enabled: true
+      method: denovo         # denovo (identical sequences give the abundance) or reference
+      reference:             # FASTA of non-chimeric sequences, for method: reference (e.g. UNITE's UCHIME set)
     filter:
       min_length: 100
       max_ambiguous: 0.01

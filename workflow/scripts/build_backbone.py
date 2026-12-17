@@ -261,6 +261,16 @@ try:
         from timegraft.col import ChecklistBank
 
         lineage = (clb or ChecklistBank(col_cfg.get("release", 316691), cache)).ncbi_lineage
+    # a dated reference tree to match nodes against (#118); its paths are relative to the working directory
+    ref_cfg = settings.get("reference") or {}
+    reference = None
+    if ref_cfg.get("mode", "off") not in ("off", False):
+        from timegraft.ttmatch import Reference
+
+        # the rule declares the files as inputs, so replacing one rebuilds the backbone
+        raw_path = snakemake.input.get("reference_raw") or ref_cfg["raw"]
+        adjusted_path = snakemake.input.get("reference_adjusted") or ref_cfg.get("adjusted")
+        reference = Reference.from_files(genera, raw_path, adjusted_path)
     tree, report = date_topology(tree, ncbi, timetree, per_side=int(settings.get("per_side", 2)),
                                  root_age=settings.get("root_age"),
                                  per_genus=int(settings.get("species_per_genus", 3)), higher=higher,
@@ -270,7 +280,8 @@ try:
                                  fit=(settings.get("ages") or {}).get("fit") or {},
                                  requery=(settings.get("ages") or {}).get("requery") or {},
                                  timetree_time=(settings.get("ages") or {}).get("timetree_time") or {},
-                                 node_check=node_check, lineage=lineage, clade_check=clade_check)
+                                 node_check=node_check, lineage=lineage, clade_check=clade_check,
+                                 reference=reference, reference_mode=ref_cfg.get("mode", "off"))
 finally:
     cache.save()
 
@@ -300,6 +311,13 @@ metadata = {
         "settings": settings.get("concordance") or {},
         "genera_by_flag": dict(Counter(r["concordance_flag"] or "concordant" for r in concordance)),
         "flagged_by_rule": dict(Counter(r["flag_rule"] for r in concordance if r.get("flag_rule"))),
+    },
+    # the reference tree nodes were matched against (#118)
+    "reference": None if reference is None else {
+        "settings": ref_cfg, "name": reference.name,
+        "genera_usable": len(reference.usable()), "genera_scattered": sorted(reference.scattered()),
+        "genera_misplaced": sorted(reference.misplaced()),
+        "nodes_by_outcome": dict(Counter(r["reference_match"] for r in report if r["reference_match"])),
     },
     "ages": {
         "settings": settings.get("ages") or {},

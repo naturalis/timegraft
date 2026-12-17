@@ -1,6 +1,9 @@
 """Dated genus-level backbone from Open Tree of Life and TimeTree."""
 
 BB = config.get("backbone_build", {})
+# the dated reference tree(s) of #118, inputs of build_backbone when the matching is on
+REFERENCE = BB.get("reference") or {}
+REFERENCE_ON = REFERENCE.get("mode", "off") not in ("off", False)
 STATIC = BB.get("source", "static") == "static"
 OTOL_DIR = BB.get("otol_dir", "resources/otol")
 SYNTH = f"{OTOL_DIR}/{BB.get('synthesis', 'opentree16.1')}/labelled_supertree.tre"
@@ -59,6 +62,9 @@ rule build_backbone:
         taxonomy=TAXONOMY if STATIC else [],
         annotations=ANNOTATIONS if SUPPORT else [],
         overrides=(BB.get("reanchor") or {}).get("overrides") or [],
+        # the dated reference tree(s) of #118, so that replacing one rebuilds the backbone
+        reference_raw=REFERENCE.get("raw") or [] if REFERENCE_ON else [],
+        reference_adjusted=REFERENCE.get("adjusted") or [] if REFERENCE_ON else [],
     output:
         tree=f"{OUT}/backbone/backbone.tre",
         genera=f"{OUT}/backbone/genera.tsv",

@@ -34,6 +34,10 @@ def test_toy_workflow(tmp_path):
     tips = {leaf.taxon.label for leaf in tree.leaf_node_iter()}
     # the ten units with a genus, plus the unit without a genus that was placed
     assert tips == {f"BOLD:AAA{i:04d}" for i in range(1, 11)} | {"BOLD:AAZ0002"}
+    # the genus shards carry each unit's genetic code, for align: codon (#148), and the default aligns by codons
+    shard_rows = [r for p in sorted((outdir / "genera").glob("shard_*.tsv")) for r in read_tsv(p)]
+    assert shard_rows and all(r["genetic_code"] for r in shard_rows)
+    assert {r["align"] for r in read_tsv(outdir / "provenance.tsv") if r["status"] == "subtree"} == {"codon"}
     units_placed = {r["unit_id"]: r for r in read_tsv(outdir / "units_placed.tsv")}
     assert units_placed["BOLD:AAZ0002"]["status"] == "placed"
     assert units_placed["BOLD:AAZ0002"]["nearest_units"] == "BOLD:AAA0009"
@@ -94,3 +98,74 @@ def test_toy_workflow(tmp_path):
     assert (rejected["BAD_standard_stop"]["genetic_code"], rejected["BAD_standard_stop"]["genetic_code_source"]) == ("1", "column")
     assert (rejected["BAD_stop"]["genetic_code"], rejected["BAD_stop"]["genetic_code_source"]) == ("5", "default")
     assert {r["genetic_code"] for r in read_tsv(outdir / "units" / "filtered.tsv")} == {"5"}
+
+
+@pytest.mark.skipif(shutil.which("snakemake") is None or shutil.which("vsearch") is None
+                    or not any(shutil.which(e) for e in ("iqtree3", "iqtree2", "iqtree")),
+                    reason="snakemake, vsearch or IQ-TREE not installed")
+def test_toy_workflow_with_ml_genus_trees_and_their_bootstrap_trees(tmp_path):
+    """tree: ml end to end, with genus topologies drawn in a small tree set (#149)."""
+    outdir = tmp_path / "out"
+    extra = tmp_path / "ml.yaml"
+    extra.write_text(
+        "markers:\n  coi:\n    tree: ml\n    ml:\n      model: HKY+G4\n      bootstrap_trees: 5\n      threads: 8\n"
+        "replicates:\n  n: 3\n  sources:\n    genus_topologies: true\n"
+    )
+    subprocess.run(
+        ["snakemake", "--cores", "2", "--quiet", "rules", "--snakefile", str(REPO / "workflow" / "Snakefile"),
+         "--directory", str(REPO), "--configfile", str(REPO / "config" / "config.yaml"), str(extra),
+         "--config", f"outdir={outdir}"],
+        check=True,
+    )
+    status = {r["genus"]: r for r in read_tsv(outdir / "provenance.tsv")}
+    for genus in ("Alpha", "Beta", "Gamma"):
+        assert status[genus]["tree_method"] == "ml topology, k2p lengths"
+        assert status[genus]["tree_model"].startswith("HKY")
+    tree = dendropy.Tree.get(path=str(outdir / "timegraft.tre"), schema="newick", preserve_underscores=True,
+                             rooting="force-rooted")
+    assert is_ultrametric(tree, tolerance=1e-6)
+    tops = [r for i in range(len(list((outdir / "subtrees").glob("topologies_*.tsv"))))
+            for r in read_tsv(outdir / "subtrees" / f"topologies_{i}.tsv")]
+    assert {r["genus"] for r in tops} >= {"Beta", "Gamma"} and all(1 <= int(r["tree"]) <= 5 for r in tops)
+    draws = [r for i in range(len(list((outdir / "replicates" / "draws").glob("shard_*.tsv"))))
+             for r in read_tsv(outdir / "replicates" / "draws" / f"shard_{i}.tsv")]
+    assert any(r["source"] == "genus_topologies" for r in draws)
+
+
+@pytest.mark.skipif(shutil.which("snakemake") is None or shutil.which("vsearch") is None
+                    or shutil.which("ITSx") is None, reason="snakemake, vsearch or ITSx not installed")
+def test_toy_its_workflow_from_a_unite_release(tmp_path):
+    """marker: its end to end (#113): UNITE reader, ITSx, chimera check, k-mer genus trees, placement."""
+    outdir = tmp_path / "out"
+    subprocess.run(
+        ["snakemake", "--cores", "2", "--quiet", "rules", "--snakefile", str(REPO / "workflow" / "Snakefile"),
+         "--directory", str(REPO), "--configfile", str(REPO / "config" / "config.yaml"),
+         str(REPO / "tests" / "data" / "toy_its" / "config.yaml"), "--config", f"outdir={outdir}"],
+        check=True,
+    )
+    source = {r["key"]: r["value"] for r in read_tsv(outdir / "units" / "source.tsv")}
+    assert source["source"] == "UNITE" and source["kept"] == "17" and source["filtered_out"] == "1"
+    records = {r["record_id"]: r for r in read_tsv(outdir / "units" / "preprocessed.tsv")}
+    raw = {r["record_id"]: r for r in read_tsv(outdir / "units" / "records.tsv")}
+    assert set(records) == set(raw)
+    assert all(len(records[k]["sequence"]) < len(raw[k]["sequence"]) for k in records)  # ITS2 cut out
+    assert (outdir / "units" / "5_8S.fasta").read_text().count(">") == 17
+    status = {r["genus"]: r for r in read_tsv(outdir / "provenance.tsv")}
+    assert {g for g, r in status.items() if r["status"] == "subtree"} == {"Boletus", "Rhizopogon", "Suillus",
+                                                                           "Tylopilus"}
+    tree = dendropy.Tree.get(path=str(outdir / "timegraft.tre"), schema="newick", preserve_underscores=True,
+                             rooting="force-rooted")
+    assert is_ultrametric(tree, tolerance=1e-6) and len(tree.leaf_nodes()) == 16
+    alpha = {r["sample"]: r for r in read_tsv(outdir / "diversity" / "alpha.tsv")}
+    assert set(alpha) == {"soil_1", "soil_2"} and float(alpha["soil_2"]["faith_pd"]) > 0
+    # the table of records rejected by preprocessing is an input of the filter: when the filter runs again
+    # without it, it is made again rather than missed
+    (outdir / "units" / "rejected_preprocessing.tsv").unlink()
+    subprocess.run(
+        ["snakemake", "--cores", "2", "--quiet", "rules", "--snakefile", str(REPO / "workflow" / "Snakefile"),
+         "--directory", str(REPO), "--configfile", str(REPO / "config" / "config.yaml"),
+         str(REPO / "tests" / "data" / "toy_its" / "config.yaml"), "--config", f"outdir={outdir}",
+         "--forcerun", "filter_records"],
+        check=True,
+    )
+    assert (outdir / "units" / "rejected_preprocessing.tsv").exists()

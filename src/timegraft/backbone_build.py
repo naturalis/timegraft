@@ -70,7 +70,12 @@ REPORT_COLUMNS = (
     # with ages.node_check.basis clade (#123): the outcome on whole clades, with the share of the clade's
     # genera missing from TimeTree's taxon and of the taxon's genera outside the clade
     "timetree_clade_check",
+    # the node matched against a dated reference tree (#118, see timegraft.ttmatch): matched, unresolved,
+    # conflict or untestable; the reference's summary and smoothed times of the matched node; and how many
+    # covered genera of the run the reference's common ancestor of the node's genera holds
+    "reference_match", "reference_time", "reference_adjusted_time", "reference_genera",
 )
+REFERENCE_MODES = ("off", "match", "only")
 # columns reserved for later issues, written empty until those land
 RESERVED_COLUMNS = ()
 AGE_METHODS = ("fit", "precedence")
@@ -159,6 +164,8 @@ def interpolate(
     method: str = "pure_birth",
     richness: dict[dendropy.Node, int] | None = None,
     anchors: dict | None = None,
+    perturb: Callable[[dendropy.Node, float, float, float], float] | None = None,
+    minimum: dict[dendropy.Node, float] | None = None,
 ) -> dict[dendropy.Node, float]:
     """Ages for the internal nodes missing from ``age``; the root must be dated.
 
@@ -185,6 +192,13 @@ def interpolate(
     Given a dict as ``anchors``, it gets for each interpolated node the two
     dated nodes its age is placed between: its nearest dated ancestor and its
     oldest dated descendant (a leaf when there is none, at age 0) (#84).
+
+    ``perturb``, for tree sets (#143), is called for each interpolated node, from the root down, with the node,
+    its interpolated age, and the ages it must lie between (its oldest dated descendant and its parent); it
+    returns the age to use. Nodes below are then placed relative to that age. Without it, nothing changes.
+
+    ``minimum``, for tree sets (#146), raises the floor a node is placed above to at least its value: the node
+    is then placed between its parent and the higher of the two. Without it, nothing changes.
     """
     if method not in INTERPOLATION_METHODS:
         raise ValueError(f"unknown interpolation method {method!r}; use one of {', '.join(INTERPOLATION_METHODS)}")
@@ -222,12 +236,16 @@ def interpolate(
         parent = node.parent_node
         parent_age = age[parent] if parent in age else out[parent]
         floor, steps, floor_node = below[node]
+        if minimum is not None and minimum.get(node, 0.0) > floor:
+            floor = min(minimum[node], parent_age * (1.0 - 1e-6))
         fraction = 1.0 / (steps + 1)
         if method == "pure_birth":
             h_parent, h_node, h_floor = heights[parent], heights[node], heights[floor_node]
             if h_parent > h_node > h_floor:
                 fraction = (h_parent - h_node) / (h_parent - h_floor)
         out[node] = parent_age - (parent_age - floor) * fraction
+        if perturb is not None:
+            out[node] = perturb(node, out[node], floor, parent_age)
         if anchors is not None:
             up = parent
             while up not in age:
@@ -256,6 +274,8 @@ def date_topology(
     node_check: dict | None = None,
     lineage: Callable[[str], Sequence[str] | None] | None = None,
     clade_check: Callable[[dendropy.Node, object], dict | None] | None = None,
+    reference=None,
+    reference_mode: str = "off",
 ) -> tuple[dendropy.Tree, list[dict]]:
     """Set branch lengths in Ma on a genus-level topology, in place.
 
@@ -337,6 +357,14 @@ def date_topology(
     where more than ``tolerance`` of the taxon's genera are outside the
     clade. An unnamed answer lies somewhere within the NCBI common ancestor,
     so only ``narrower`` can be told; it is otherwise ``unchecked`` and kept.
+
+    ``reference`` (#118, step 3 of #108; a :class:`timegraft.ttmatch.Reference`) dates nodes by matching a
+    dated reference tree, such as TimeTree's, by content. With ``reference_mode`` ``match`` a node the
+    reference holds with the same genera takes its time (source ``timetree_tree``; the smoothed tree's time as
+    the adjusted time, under ``timetree_time`` as for an answer), and is not queried; every other node is
+    queried as before. With ``only`` the other nodes are not queried but interpolated. With ``off`` (the
+    default) the reference is not used. A matched node has no study estimates behind it, so its calibration
+    has the uncertainty of a single estimate (``fit.sigma_single``); the node check does not apply to it.
     """
     if method not in AGE_METHODS:
         raise ValueError(f"unknown age method {method!r}; use one of {', '.join(AGE_METHODS)}")
@@ -349,17 +377,37 @@ def date_topology(
     source: dict[dendropy.Node, str] = {}
     raw: dict[dendropy.Node, float] = {}  # TimeTree's answer, kept even when it is later dropped
     used: dict[dendropy.Node, list[int]] = {}
-    attempt_of: dict[dendropy.Node, str] = {}  # which picks gave the age: 0, 1, ... or "higher_taxa"
+    attempt_of: dict[dendropy.Node, str] = {}  # which picks gave the age: 0, 1, ... "higher_taxa" or "tree"
+    # the reference tree first (#118): a node it matches is dated from it and not queried
+    rf_mode = {False: "off"}.get(reference_mode, reference_mode) if reference is not None else "off"
+    if rf_mode not in REFERENCE_MODES:
+        raise ValueError(f"backbone_build.reference.mode must be one of {', '.join(REFERENCE_MODES)}, "
+                         f"not {rf_mode!r}")
+    matched: dict[dendropy.Node, dict] = {}
+    if rf_mode != "off":
+        reference.screen(tree)  # homonyms the reference places in another part of the tree of life
+        for node in tree.postorder_node_iter():
+            if not node.is_leaf():
+                matched[node] = reference.date([{l.taxon.label for l in c.leaf_iter()} for c in node.child_node_iter()])
+    from_tree = {n for n, m in matched.items() if m["outcome"] == "matched"}
+    query = (lambda n: False) if rf_mode == "only" else (lambda n: n not in from_tree)
     # first picks for every node, fetched concurrently; later attempts are fetched as needed
     if hasattr(timetree, "prefetch"):
         timetree.prefetch(
             [i for s in (_side(c, ncbi, per_side, 0, per_genus) for c in node.child_node_iter()) for i in s]
             for node in tree.postorder_node_iter()
-            if not node.is_leaf()
+            if not node.is_leaf() and query(node)
         )
     for node in tree.postorder_node_iter():
         if node.is_leaf():
             age[node], source[node] = 0.0, "tip"
+            continue
+        if node in from_tree:
+            age[node], source[node] = matched[node]["time"], "timetree_tree"
+            raw[node], attempt_of[node] = matched[node]["time"], "tree"
+            continue
+        if not query(node):  # reference_mode only: left to interpolation, with the reason
+            source[node] = f"reference_{matched[node]['outcome']}"
             continue
         for attempt in range(attempts):
             sides = [_side(child, ncbi, per_side, attempt, per_genus) for child in node.child_node_iter()]
@@ -372,7 +420,7 @@ def date_topology(
                 raw[node], used[node] = value, sorted({i for side in sides for i in side})
                 attempt_of[node] = str(attempt)
                 break
-        if node not in age and higher:
+        if node not in age and higher and query(node):
             sides = _higher_sides(node, higher, per_side * per_genus)
             value = timetree.split_age(sides)
             if value is not None:
@@ -401,12 +449,13 @@ def date_topology(
         genus_ids = {g: (_ids(v) or [None])[0] for g, v in ncbi.items()}
         # every lineage needed, fetched a few at a time (the lookups are cached by the caller)
         needed = {str(i) for i in genus_ids.values() if i}
-        needed |= {str(i) for n in raw for i in _cache_entry(timetree, used[n]).get("found") or []}
+        # nodes dated from the reference tree (#118) have no answer and are not checked
+        needed |= {str(i) for n in raw if n in used for i in _cache_entry(timetree, used[n]).get("found") or []}
         with ThreadPoolExecutor(max_workers=8) as pool:
             list(pool.map(lineage, sorted(needed)))
         known = ttcheck.genus_lineages(genus_ids, lineage)
         for node in tree.preorder_node_iter():
-            if node not in raw:
+            if node not in raw or node not in used:  # a node dated from the reference tree is checked by content
                 continue
             entry = _cache_entry(timetree, used[node])
             genera = {leaf.taxon.label for leaf in node.leaf_iter()}
@@ -459,7 +508,8 @@ def date_topology(
     # TimeTree's adjusted time of each answer, and which time each calibration uses (#108)
     adjusted: dict[dendropy.Node, float] = {}
     for node in raw:  # recorded for every answer, used or not
-        value = _cache_entry(timetree, used[node]).get("adjusted_age")
+        value = (matched[node]["adjusted_time"] if node in from_tree
+                 else _cache_entry(timetree, used[node]).get("adjusted_age"))
         if value and value > 0:
             adjusted[node] = float(value)
     sigma_factor: dict[dendropy.Node, float] = {}
@@ -501,7 +551,7 @@ def date_topology(
             "dropped_inconsistent": "interpolated_after_drop",
             "timetree_same_as_ancestor": "interpolated_unresolved_in_timetree",
             "timetree_other_node": "interpolated_timetree_other_node",
-        }.get(p_source.get(node), "interpolated")
+        }.get(p_source.get(node), _interpolated(p_source.get(node)))
 
     # the calibrations and their uncertainty, whichever method, so that the conflict metrics of both
     # methods are computed with the same weights
@@ -552,8 +602,8 @@ def date_topology(
         for node, value in interpolate(tree, age, method=interpolation, richness=richness, anchors=anchors).items():
             age[node] = value
             source[node] = {"timetree_same_as_ancestor": "interpolated_unresolved_in_timetree",
-                            "timetree_other_node": "interpolated_timetree_other_node"}.get(source.get(node),
-                                                                                           "interpolated")
+                            "timetree_other_node": "interpolated_timetree_other_node"}.get(
+                source.get(node), _interpolated(source.get(node)))
 
     for node in tree.preorder_node_iter():
         if node is root:
@@ -644,6 +694,11 @@ def date_topology(
             f"{names[anchors[node][0]]};{'tips' if anchors[node][1].is_leaf() else names[anchors[node][1]]}"
             if node in anchors else "")
         row["query_genera"] = query_genera(node)
+        m = matched.get(node)
+        row["reference_match"] = m["outcome"] if m else ""
+        row["reference_time"] = f"{m['time']:.4f}" if m and m["time"] is not None else ""
+        row["reference_adjusted_time"] = f"{m['adjusted_time']:.4f}" if m and m.get("adjusted_time") else ""
+        row["reference_genera"] = str(m["reference_genera"]) if m else ""
     return tree, report
 
 
@@ -706,6 +761,11 @@ def _other_node_use(tree, checked, mode, reported, known, raw, factor=3.0):
         else:
             use[node] = "rejected"
     return use, attached_from, bounds, factors
+
+
+def _interpolated(source: str | None) -> str:
+    """The source of an interpolated node: with the reason where a reference tree left it undated (#118)."""
+    return f"interpolated_{source}" if source and source.startswith("reference_") else "interpolated"
 
 
 def _precedence(tree, age, source):
@@ -811,7 +871,9 @@ def _calibrations(tree, age, source, used, timetree, synth_nodes, support, setti
             calibrations[node] = agefit.Calibration(age[node], 1.0, "configured", fixed=True)
         else:
             from_higher = node in higher if higher is not None else source[node] == "timetree_higher_taxa"
-            sigma = _sigma(_cache_entry(timetree, used[node]), node, from_higher, synth_nodes, support, settings)
+            # a node dated from the reference tree has no study estimates: the sigma of a single estimate
+            entry = _cache_entry(timetree, used[node]) if node in used else {}
+            sigma = _sigma(entry, node, from_higher, synth_nodes, support, settings)
             sigma *= (sigma_factor or {}).get(node, 1.0)
             calibrations[node] = agefit.Calibration(age[node], sigma, source[node])
         parent[node] = anc
@@ -832,7 +894,8 @@ def _fit(tree, calibrations, parent, unresolved, source, settings):
     new_source = {n: s for n, s in source.items() if n.is_leaf()}
     new_source.update({n: "timetree_same_as_ancestor" for n in unresolved})
     # answers that date another node than intended (#108): kept out of the fit, and interpolated
-    new_source.update({n: s for n, s in source.items() if s == "timetree_other_node"})
+    new_source.update({n: s for n, s in source.items()
+                       if s == "timetree_other_node" or s.startswith("reference_")})
     result = agefit.fit_ages(parent, depth, calibrations, min_gap=float(settings.get("min_gap", agefit.MIN_GAP)),
                              huber_k=float(settings.get("huber_k", agefit.HUBER_K)),
                              outlier_z=float(settings.get("outlier_z", agefit.OUTLIER_Z)))

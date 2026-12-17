@@ -2,7 +2,7 @@
 
 import logging
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, snakemake.params.src)
@@ -25,6 +25,12 @@ levels = int(rooting.get("outgroup_levels", 3))
 # the species named among the records of each unit, for the barcode cap on crown ages (#79)
 records = read_tsv(snakemake.input.records)
 unit_species = species_names(records)
+# the genetic code of each unit, the commonest among its records as the filter resolved them, for align: codon
+codes_seen = defaultdict(Counter)
+for record in records:
+    if record.get("genetic_code") and record.get("unit_id"):
+        codes_seen[record["unit_id"]][record["genetic_code"]] += 1
+unit_code = {unit: counts.most_common(1)[0][0] for unit, counts in codes_seen.items()}
 
 by_genus = defaultdict(list)
 for rep in reps:
@@ -44,13 +50,15 @@ for genus in sorted(available):
     for unit in units:
         rows.append({"genus": genus, "role": "in", "unit_id": unit["unit_id"],
                      "stem_age": stems[genus], "sequence": unit["sequence"],
-                     "species": ";".join(sorted(unit_species.get(unit["unit_id"], ())))})
+                     "species": ";".join(sorted(unit_species.get(unit["unit_id"], ()))),
+                     "genetic_code": unit_code.get(unit["unit_id"], "")})
     picked = pick_outgroup(backbone, genus, by_genus, available, n_outgroup, choice, levels)
     for unit in picked:
         rows.append({"genus": genus, "role": "out", "unit_id": unit["unit_id"],
-                     "stem_age": stems[genus], "sequence": unit["sequence"], "species": ""})
+                     "stem_age": stems[genus], "sequence": unit["sequence"], "species": "",
+                     "genetic_code": unit_code.get(unit["unit_id"], "")})
 
-columns = ["genus", "role", "unit_id", "stem_age", "sequence", "species"]
+columns = ["genus", "role", "unit_id", "stem_age", "sequence", "species", "genetic_code"]
 for i, path in enumerate(snakemake.output.shards):
     write_tsv(path, shards.get(i, []), columns)
 write_tsv(snakemake.output.singles, singles, ["genus", "unit_id"])
