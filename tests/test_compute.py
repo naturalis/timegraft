@@ -110,3 +110,95 @@ def test_bold_missing_values_are_not_units(tmp_path):
     cols = bold_sql.columns(con, str(package))
     q = f"SELECT DISTINCT bin_uri FROM read_parquet('{package}') WHERE genus = 'Aus' AND {bold_sql.present(cols['bin'])}"
     assert sorted(r[0] for r in con.execute(q).fetchall()) == ["BOLD:A0", "BOLD:A1", "BOLD:A2", "BOLD:A9"]
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"data/compute/{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(ROOT / "data/compute"))
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_slice_takes_whole_genera_up_to_the_target():
+    slice_genera = _load("slice_genera")
+    sizes = {f"G{i}": n for i, n in enumerate((5, 50, 500, 1, 20, 200, 2000, 7))}
+    genera = slice_genera.draw(sizes, 300, seed=150)
+    total = sum(sizes[g] for g in genera)
+    assert total >= 300 and genera == sorted(genera)
+    assert slice_genera.draw(sizes, 300, seed=150) == genera  # the same seed, the same slice
+    assert slice_genera.draw(sizes, 10 ** 9, seed=1) == sorted(sizes)
+
+
+def test_script_memory_names_jobs_by_their_script():
+    script_memory = _load("script_memory")
+    cmd = ["/env/bin/python3.15", "/home/u/timegraft/.snakemake/scripts/tmpq5w8l9d6.treeset_diversity.py"]
+    assert script_memory.kind(cmd, "python3.15") == "treeset_diversity"
+    assert script_memory.kind(["/env/bin/vsearch", "--usearch_global"], "vsearch") == "vsearch"
+    assert script_memory.kind(["/usr/bin/bash"], "bash") is None
+
+
+def _provenance(run, sizes):
+    run.mkdir(parents=True, exist_ok=True)
+    rows = ["genus\tstatus\tn_units\toutgroup\troute\ttree_method\talign_seconds\ttree_seconds"]
+    rows += [f"G{i}\tsubtree\t{n}\tO1;O2\tml\tml\t{0.01 * n:.3f}\t{0.05 * (n + 2) ** 1.7:.3f}" for i, n in enumerate(sizes)]
+    (run / "provenance.tsv").write_text("\n".join(rows) + "\n")
+
+
+def test_exponents_from_two_runs(tmp_path, monkeypatch):
+    slice_scaling = _load("slice_scaling")
+    assert abs(slice_scaling.exponent(10, 100, 40, 200) - 2.0) < 1e-12
+    meta = tmp_path / ".snakemake" / "metadata"
+    meta.mkdir(parents=True)
+    _provenance(tmp_path / "results/ref", [50] * 20)      # 1,000 units
+    _provenance(tmp_path / "results/slice", [50] * 80)    # 4,000 units
+    # placement quadratic; the tree set's diversity linear per replicate, with 100 and 20 replicates
+    _record(meta, "results/ref/units_placed.tsv", "place_units", 0, 100, 1)
+    _record(meta, "results/slice/units_placed.tsv", "place_units", 0, 1600, 2)
+    _record(meta, "results/ref/replicates/diversity/intervals.tsv", "treeset_diversity", 0, 1000, 3)
+    _record(meta, "results/slice/replicates/diversity/intervals.tsv", "treeset_diversity", 0, 800, 4)
+    (tmp_path / "memory.tsv").write_text("name\tprocesses\tpeak_mb\ntreeset_diversity\t1\t2048\n")
+    (tmp_path / "sizes.tsv").write_text("genus\tn_units\tn_records\nA\t8000\t8000\n")
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["slice_scaling.py", str(tmp_path / "results/ref"), str(tmp_path / "results/slice"),
+                                      str(tmp_path / "memory.tsv"), str(tmp_path / "sizes.tsv"), str(out),
+                                      "--workdir", str(tmp_path), "--rules", "place_units", "treeset_diversity"])
+    slice_scaling.main()
+    rows = {r["rule"]: r for r in analyse.read_tsv(out / "scaling.tsv")}
+    assert abs(float(rows["place_units"]["exponent"]) - 2.0) < 1e-9
+    assert abs(float(rows["treeset_diversity"]["exponent"]) - 1.0) < 1e-9
+    assert float(rows["treeset_diversity"]["release_memory_gib"]) == 4.0  # 2 GiB at 4,000 units, twice the units
+    assert rows["place_units"]["release_memory_gib"] == ""
+
+
+def test_measured_exponents_and_sharding_change_the_prediction(tmp_path, monkeypatch):
+    # a dear tree-set diversity step, run as one job; the release is 623 units, 0.37 times the run's 1,675
+    scaling = tmp_path / "scaling.tsv"
+    scaling.write_text("rule\texponent\trelease_units\trelease_memory_gib\n"
+                       "replicate_backbone\t1.0\t623\t500\n")
+    _, linear = _run(tmp_path / "a", monkeypatch, [ML, K2P], replicate_seconds=10 ** 6)
+    _, sharded = _run(tmp_path / "b", monkeypatch, [ML, K2P], replicate_seconds=10 ** 6,
+                      extra=["--scaling", str(scaling), "--sharded", "replicate_backbone", "--node-memory-gib", "1154"])
+    assert "Sharded by replicate: replicate_backbone, 100 jobs" in sharded
+    # 0.9 * 1154 GiB at 500 GiB a job: two at a time, so 50 waves of 1/100 of the step, half the time
+    days = lambda text: float(text.split("at the frozen settings (")[1].split(" days")[0]) if "frozen settings (" in text else None
+    row = lambda text: next(r for r in text.splitlines() if r.startswith("| 100 | 100 |"))
+    lin_days, sh_days = float(row(linear).split(" | ")[4]), float(row(sharded).split(" | ")[4])
+    assert sh_days < lin_days and abs(sh_days / lin_days - 0.5) < 0.05
+    assert "exponents measured on the slice" in sharded
+
+
+def test_a_measured_exponent_replaces_linear_scaling(tmp_path, monkeypatch):
+    # the release (623 units) is smaller than the run (1,675), so an exponent below one makes the step dearer
+    # than linear scaling would, and an exponent above one cheaper
+    days = lambda text: float(next(r for r in text.splitlines() if r.startswith("| 100 | 100 |")).split(" | ")[4])
+    _, linear = _run(tmp_path / "a", monkeypatch, [ML, K2P], replicate_seconds=10 ** 6)
+    results = {}
+    for b in ("0.5", "2.0"):
+        scaling = tmp_path / f"scaling{b}.tsv"
+        scaling.write_text(f"rule\texponent\trelease_units\trelease_memory_gib\nreplicate_backbone\t{b}\t623\t\n")
+        _, results[b] = _run(tmp_path / b, monkeypatch, [ML, K2P], replicate_seconds=10 ** 6,
+                             extra=["--scaling", str(scaling)])
+    assert days(results["0.5"]) > days(linear) > days(results["2.0"])
+    f = 623 / 1675
+    assert abs(days(results["2.0"]) / days(linear) - f) < 0.05
