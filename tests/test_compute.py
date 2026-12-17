@@ -65,7 +65,8 @@ K2P = ("k2p", 1e-4, 2.0, (120, 200, 400, 800))
 
 def test_estimate_and_verdict(tmp_path, monkeypatch):
     out, text = _run(tmp_path, monkeypatch, [ML, K2P])
-    assert "1,675 units in 10 genera, 100 replicates" in text and "Gate 1, metric 5: passes** at the frozen" in text
+    assert "1,675 units in 10 genera, 100 replicates" in text and "Gate 1, metric 5: passes under linear scaling only** at the frozen" in text
+    assert "Not yet measured: how screen_units grows" in text and "- ml (5 genera" in text and "- k2p (4 genera" in text
     assert (out / "fits.tsv").read_text().count("\n") == 4  # alignment, ml, k2p, and the header
     rules = analyse.read_tsv(out / "rules.tsv")
     assert {r["rule"]: float(r["job_seconds"]) for r in rules} == {"build_shard": 1000, "screen_units": 100}
@@ -186,6 +187,7 @@ def test_measured_exponents_and_sharding_change_the_prediction(tmp_path, monkeyp
     lin_days, sh_days = float(row(linear).split(" | ")[4]), float(row(sharded).split(" | ")[4])
     assert sh_days < lin_days and abs(sh_days / lin_days - 0.5) < 0.05
     assert "exponents measured on the slice" in sharded
+    assert "on condition that replicate_backbone is sharded by replicate (#152)" in sharded
 
 
 def test_a_measured_exponent_replaces_linear_scaling(tmp_path, monkeypatch):

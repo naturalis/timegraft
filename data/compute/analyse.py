@@ -283,9 +283,24 @@ def main():
     if "missing" in est:
         lines.append(f"Not predicted: {est['missing']}.")
     else:
-        for k, label in (("genus_h", "genus subtrees"), ("other_h", "other rules"), ("replicates_h", "tree set"),
-                         ("job_h", "all")):
-            lines.append(f"- job hours, {label}: {est[k] * scale:.1f}")
+        # the genus step by route, as measured in the run (alignment and tree), and the rest of the genus step
+        by_route = defaultdict(lambda: {"genera": 0, "units": 0, "align": 0.0, "tree": 0.0})
+        for g in run_genera:
+            r = by_route[g["route"] or "?"]
+            r["genera"] += 1
+            r["units"] += g["n_units"]
+            r["align"] += g["align_seconds"]
+            r["tree"] += g["tree_seconds"]
+        h = lambda seconds: seconds * scale / 3600
+        lines.append(f"- job hours, point tree (no replicates): {(est['genus_h'] + est['other_h']) * scale:.1f}")
+        lines.append(f"  - genus subtrees: {est['genus_h'] * scale:.1f}, of which by route:")
+        for route, r in sorted(by_route.items()):
+            lines.append(f"    - {route} ({r['genera']:,} genera, {r['units']:,} units in the run): alignment "
+                         f"{h(r['align']):.2f}, tree {h(r['tree']):.2f}")
+        lines.append(f"    - rest of the genus step (outgroups, rooting, dating, rebuilds): {h(max(shard_rest, 0)):.2f}")
+        lines.append(f"  - other rules (screening, placement, backbone, graft): {est['other_h'] * scale:.1f}")
+        lines.append(f"- job hours, tree set ({replicates} replicates): {est['replicates_h'] * scale:.1f}")
+        lines.append(f"- job hours, point tree and tree set: {est['job_h'] * scale:.1f}")
         lines.append(f"- storage (GB): {est['storage_gb'] * scale:.2f}")
     large = [r for r in read_tsv(a.large)] if a.large and a.large.exists() else []
     if large:
@@ -324,11 +339,29 @@ def main():
             for rule, (slots, per_job_h) in sorted(frozen["sharding"].items()):
                 lines.append(f"Sharded by replicate: {rule}, {replicates} jobs of {per_job_h:.1f} h each, "
                              f"{slots} at a time (cores and memory).")
+        # what the verdict rests on: single-job rules that take a tenth of the time or more and are scaled
+        # linearly, without a measured exponent, and rules costed as sharded that are not sharded yet
+        basis = frozen or (verdict[2] if verdict else None)
+        linear = sorted(rule for rule, r in per_rule.items()
+                        if r["jobs"] == 1 and rule not in exponents and rule not in GENUS_RULES and rule != "all"
+                        and basis and basis["days"] and basis["steps"].get(rule, 0) / 86400 >= 0.1 * basis["days"])
+        condition = ""
+        if linear:
+            condition += " under linear scaling only"
+        if a.sharded:
+            condition += f", on condition that {', '.join(a.sharded)} is sharded by replicate (#152)"
         if frozen and verdict and verdict[:2] == (ml_max, replicates):
-            lines.append(f"**Gate 1, metric 5: passes** at the frozen settings ({verdict[2]['days']:.1f} days).")
+            lines.append(f"**Gate 1, metric 5: passes{condition}** at the frozen settings ({verdict[2]['days']:.1f} days).")
         elif verdict:
             lines.append(f"**Gate 1, metric 5: passes only with the fallback** ML size limit {verdict[0]}, "
-                         f"{verdict[1]} replicates ({verdict[2]['days']:.1f} days), the first in the gate's order that fits.")
+                         f"{verdict[1]} replicates ({verdict[2]['days']:.1f} days), the first in the gate's order that "
+                         f"fits{';' + condition if condition else ''}.")
+        if verdict and linear:
+            many = len(linear) > 1
+            lines.append(f"Not yet measured: how {', '.join(linear)} {'grow' if many else 'grows'} with the number of "
+                         f"units. {'Each runs' if many else 'It runs'} as one job and takes a tenth or more of the "
+                         "predicted time, scaled here linearly; the scaling slice (run_slice.sh) measures "
+                         f"{'their exponents' if many else 'its exponent'}.")
         elif any("not judged" in row for row in table):
             lines.append("**Gate 1, metric 5: not judged**: a measurement the prediction needs is missing (above).")
         else:
