@@ -674,7 +674,7 @@ attach	5	n884	15	Acanthonyx;Afruca;Bathynectes	match	narrower	kept	rejected	1.52
 attach	5	n913	3	Anapagurus;Calcinus;Dardanus	unchecked	wider	kept	rejected	1.254
 attach	5	n964	6	Dendrophyllia;Gyrophyllum;Isarachnanthus	match	narrower	kept	rejected	1.170
 attach	5	n978	3	Antennella;Plumularia;Turritopsis	wider	unchecked	rejected	same as ancestor	1.000
-attach_bound	1	n34	2	Maurolicus;Stomias	narrower	match	lower_bound	kept	1.123
+attach_bound	1	n34	2	Maurolicus;Stomias	narrower	match	rejected	kept	1.123
 attach_bound	1	n65	2	Aphanius;Scomberesox	wider	match	upper_bound	kept	1.049
 attach_bound	1	n89	28	Anthias;Boops;Capros	wider	match	upper_bound	kept	1.010
 attach_bound	1	n93	14	Boops;Capros;Cepola	wider	probed_outside	upper_bound	kept	1.148
@@ -685,13 +685,13 @@ attach_bound	1	n155	5	Aphanopus;Lepidopus;Sarda	wider	unchecked	upper_bound:used
 attach_bound	1	n158	2	Scombrolabrax;Stromateus	probed_outside	wider	kept	upper_bound	1.443
 attach_bound	1	n161	2	Aphanopus;Lepidopus	wider	match	upper_bound	kept	1.055
 attach_bound	1	n165	6	Chromogobius;Didogobius;Gobiusculus	narrower	match	lower_bound	kept	1.967
-attach_bound	1	n180	10	Bregmaceros;Gadella;Gadiculus	match	narrower	kept	lower_bound	1.038
+attach_bound	1	n180	10	Bregmaceros;Gadella;Gadiculus	match	narrower	kept	rejected	1.038
 attach_bound	1	n188	5	Gadiculus;Gaidropsarus;Molva	probed_outside	wider	kept	upper_bound	1.621
 attach_bound	1	n189	4	Gadiculus;Gaidropsarus;Molva	probed_outside	wider	kept	upper_bound:used	1.000
 attach_bound	1	n218	4	Anguilla;Facciolella;Muraena	narrower	probed_outside	lower_bound:used	kept	1.299
 attach_bound	1	n220	2	Facciolella;Ophisurus	wider	probed_outside	upper_bound:used	kept	1.022
-attach_bound	1	n445	7	Ampullaceana;Ancylus;Bulinus	narrower	match	lower_bound	kept	1.000
-attach_bound	1	n542	15	Chamelea;Gibbomodiola;Glycymeris	match	narrower	kept	lower_bound	1.000
+attach_bound	1	n445	7	Ampullaceana;Ancylus;Bulinus	narrower	match	rejected	kept	1.000
+attach_bound	1	n542	15	Chamelea;Gibbomodiola;Glycymeris	match	narrower	kept	rejected	1.000
 attach_bound	1	n569	4	Ancistroteuthis;Architeuthis;Chiroteuthis	wider	match	upper_bound	kept	1.129
 attach_bound	1	n591	81	Achaeta;Aglaophamus;Allolobophora	unchecked	wider	kept	upper_bound	1.150
 attach_bound	1	n870	12	Aegaeon;Alpheus;Athanas	match	narrower	kept	lower_bound	1.032
@@ -699,7 +699,7 @@ attach_bound	1	n877	4	Alpheus;Athanas;Hippolyte	probed_outside	narrower	kept	low
 attach_bound	1	n894	23	Acanthonyx;Afruca;Atelecyclus	match	narrower	kept	lower_bound	1.509
 attach_bound	1	n986	10	Actinia;Anthopleura;Callogorgia	match	narrower	kept	lower_bound:used	1.000
 attach_bound	1	n1008	3	Antennella;Oceania;Turritopsis	wider	match	upper_bound	kept	1.082
-attach_bound	2	n35	2	Maurolicus;Stomias	narrower	match	lower_bound	kept	1.123
+attach_bound	2	n35	2	Maurolicus;Stomias	narrower	match	rejected	kept	1.123
 attach_bound	2	n61	4	Aphanius;Gambusia;Scomberesox	wider	match	upper_bound	kept	1.049
 attach_bound	2	n69	12	Arnoglossus;Buglossidium;Dicologlossa	wider	probed_outside	upper_bound	kept	1.042
 attach_bound	2	n77	4	Buglossidium;Dicologlossa;Microchirus	match	narrower	kept	lower_bound:used	1.261
@@ -717,7 +717,7 @@ attach_bound	2	n210	4	Gadus;Gaidropsarus;Micromesistius	narrower	probed_outside	
 attach_bound	2	n229	2	Nettastoma;Ophichthus	wider	match	upper_bound:used	kept	1.022
 attach_bound	2	n342	2	Ecrobia;Hydrobia	wider	match	upper_bound	kept	4.085
 attach_bound	2	n364	19	Aegires;Aldisa;Baptodoris	match	narrower	kept	lower_bound	1.590
-attach_bound	2	n459	7	Bulinus;Ferrissia;Galba	narrower	match	lower_bound	kept	1.000
+attach_bound	2	n459	7	Bulinus;Ferrissia;Galba	narrower	match	rejected	kept	1.000
 attach_bound	2	n611	70	Allolobophora;Amblyosyllis;Amphictene	match	narrower	kept	lower_bound	1.133
 attach_bound	2	n614	60	Allolobophora;Amblyosyllis;Amphictene	unchecked	wider	kept	upper_bound	1.150
 attach_bound	2	n618	30	Allolobophora;Amphictene;Aporrectodea	probed_outside	wider	same as ancestor	upper_bound	1.435
@@ -735,7 +735,7 @@ attach_bound	2	n935	2	Funchalia;Metapenaeus	narrower	match	lower_bound:used	kept
 attach_bound	2	n964	10	Actinia;Callogorgia;Dendrophyllia	match	narrower	kept	lower_bound:used	1.000
 attach_bound	2	n985	4	Antennella;Monostaechas;Plumularia	wider	unchecked	upper_bound	kept	1.082
 attach_bound	2	n997	12	Chondrocladia;Ephydatia;Halichondria	narrower	match	lower_bound	kept	1.237
-attach_bound	3	n44	3	Argyropelecus;Polymetme;Stomias	narrower	match	lower_bound	kept	1.000
+attach_bound	3	n44	3	Argyropelecus;Polymetme;Stomias	narrower	match	rejected	kept	1.000
 attach_bound	3	n52	58	Aphanius;Aphanopus;Apogon	wider	match	upper_bound	kept	1.035
 attach_bound	3	n71	6	Aphanius;Belone;Cheilopogon	wider	match	upper_bound	kept	1.049
 attach_bound	3	n83	5	Bathysolea;Buglossidium;Microchirus	wider	probed_outside	upper_bound	kept	1.042
@@ -748,12 +748,12 @@ attach_bound	3	n142	5	Aphanopus;Benthodesmus;Lepidopus	wider	match	upper_bound:u
 attach_bound	3	n157	3	Gobius;Mauligobius;Vanneaugobius	wider	unchecked	upper_bound:used	kept	1.000
 attach_bound	3	n167	12	Gadella;Gadiculus;Gadus	wider	match	upper_bound:used	kept	1.021
 attach_bound	3	n197	2	Ceratoscopelus;Lampanyctus	wider	probed_outside	upper_bound	kept	1.172
-attach_bound	3	n215	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	lower_bound	kept	1.000
-attach_bound	3	n224	4	Centroscymnus;Deania;Etmopterus	match	narrower	kept	lower_bound	1.066
+attach_bound	3	n215	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	rejected	kept	1.000
+attach_bound	3	n224	4	Centroscymnus;Deania;Etmopterus	match	narrower	kept	rejected	1.066
 attach_bound	3	n289	2	Nucella;Ocenebra	wider	probed_outside	upper_bound:used	kept	1.000
 attach_bound	3	n346	8	Anteaeolidiella;Baeolidia;Dicata	wider	match	upper_bound:used	kept	1.000
-attach_bound	3	n400	6	Ancylus;Lymnaea;Planorbella	narrower	match	lower_bound	kept	1.000
-attach_bound	3	n490	14	Cerastoderma;Chamelea;Corbicula	match	narrower	kept	lower_bound	1.000
+attach_bound	3	n400	6	Ancylus;Lymnaea;Planorbella	narrower	match	rejected	kept	1.000
+attach_bound	3	n490	14	Cerastoderma;Chamelea;Corbicula	match	narrower	kept	rejected	1.000
 attach_bound	3	n549	81	Amblyosyllis;Ampharete;Amphiglena	unchecked	wider	same as ancestor	upper_bound:used	1.128
 attach_bound	3	n551	74	Amblyosyllis;Ampharete;Amphiglena	unchecked	wider	kept	upper_bound	1.150
 attach_bound	3	n554	33	Ampharete;Aporrectodea;Arenicola	probed_outside	wider	same as ancestor	upper_bound	1.435
@@ -762,7 +762,7 @@ attach_bound	3	n841	14	Acanthephyra;Aegaeon;Atyaephyra	match	narrower	kept	lower
 attach_bound	3	n886	2	Carcinus;Spinolambrus	wider	probed_outside	upper_bound	kept	1.840
 attach_bound	3	n953	7	Cavernularia;Isarachnanthus;Leptogorgia	match	narrower	kept	lower_bound:used	1.000
 attach_bound	4	n33	2	Alosa;Sardina	wider	match	upper_bound	kept	2.702
-attach_bound	4	n42	3	Argyropelecus;Maurolicus;Stomias	narrower	match	lower_bound	kept	1.123
+attach_bound	4	n42	3	Argyropelecus;Maurolicus;Stomias	narrower	match	rejected	kept	1.123
 attach_bound	4	n77	4	Aphanius;Cheilopogon;Gambusia	wider	match	upper_bound	kept	1.049
 attach_bound	4	n84	7	Bathysolea;Buglossidium;Dicologlossa	wider	match	upper_bound	kept	1.104
 attach_bound	4	n97	30	Antigonia;Balistes;Boops	wider	match	upper_bound	kept	1.021
@@ -776,7 +776,7 @@ attach_bound	4	n212	3	Facciolella;Muraena;Ophisurus	wider	probed_outside	upper_b
 attach_bound	4	n213	2	Facciolella;Ophisurus	wider	probed_outside	upper_bound:used	kept	1.022
 attach_bound	4	n242	2	Centroscymnus;Deania	wider	match	upper_bound	kept	1.042
 attach_bound	4	n262	273	Abavopsis;Abida;Acteon	match	narrower	kept	lower_bound	1.007
-attach_bound	4	n432	7	Bulinus;Ferrissia;Lymnaea	narrower	match	lower_bound	kept	1.161
+attach_bound	4	n432	7	Bulinus;Ferrissia;Lymnaea	narrower	match	rejected	kept	1.161
 attach_bound	4	n581	29	Amphictene;Aporrectodea;Arenicola	probed_outside	wider	same as ancestor	upper_bound	1.000
 attach_bound	4	n585	7	Aporrectodea;Cernosvitovia;Dendrobaena	narrower	match	lower_bound:used	kept	2.663
 attach_bound	4	n616	3	Amphictene;Auchenoplax;Pista	wider	match	upper_bound:used	kept	1.000
@@ -786,7 +786,7 @@ attach_bound	4	n856	34	Acanthonyx;Bathynectes;Calcinus	narrower	probed_outside	l
 attach_bound	4	n916	4	Metapenaeopsis;Parapenaeus;Penaeopsis	wider	match	upper_bound	kept	1.017
 attach_bound	4	n948	10	Callogorgia;Cavernularia;Dendrophyllia	match	narrower	kept	lower_bound:used	1.000
 attach_bound	4	n970	3	Antennella;Macrorhynchia;Turritopsis	wider	unchecked	upper_bound	kept	1.082
-attach_bound	5	n40	2	Maurolicus;Stomias	narrower	match	lower_bound	kept	1.123
+attach_bound	5	n40	2	Maurolicus;Stomias	narrower	match	rejected	kept	1.123
 attach_bound	5	n50	52	Anthias;Antigonia;Bathysolea	probed_outside	narrower	kept	lower_bound	1.036
 attach_bound	5	n83	35	Anthias;Antigonia;Boops	narrower	match	lower_bound	kept	1.031
 attach_bound	5	n86	13	Antigonia;Boops;Chaunax	wider	probed_outside	upper_bound	kept	1.148
@@ -795,13 +795,13 @@ attach_bound	5	n107	2	Cynoscion;Pomadasys	wider	probed_outside	upper_bound	kept	
 attach_bound	5	n118	14	Anthias;Chelidonichthys;Cottus	match	narrower	kept	lower_bound	1.083
 attach_bound	5	n163	2	Aphanopus;Lepidopus	wider	match	upper_bound	kept	1.055
 attach_bound	5	n180	9	Gadiculus;Gadomus;Gadus	wider	match	upper_bound:used	kept	1.163
-attach_bound	5	n242	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	lower_bound	kept	1.000
+attach_bound	5	n242	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	rejected	kept	1.000
 attach_bound	5	n263	299	Abida;Acanthinula;Actinella	match	narrower	kept	lower_bound:used	1.001
-attach_bound	5	n439	7	Ancylus;Bulinus;Galba	narrower	match	lower_bound	kept	1.000
-attach_bound	5	n544	17	Corbicula;Ensis;Laevicardium	match	narrower	kept	lower_bound	1.000
+attach_bound	5	n439	7	Ancylus;Bulinus;Galba	narrower	match	rejected	kept	1.000
+attach_bound	5	n544	17	Corbicula;Ensis;Laevicardium	match	narrower	kept	rejected	1.000
 attach_bound	5	n597	77	Aglaophamus;Ampharete;Amphiglena	unchecked	wider	kept	upper_bound	1.150
 attach_bound	5	n601	40	Ampharete;Auchenoplax;Axiothella	probed_outside	wider	same as ancestor	upper_bound	1.435
-attach_bound	5	n603	30	Batracobdella;Bimastos;Bothrioneurum	match	narrower	kept	lower_bound	1.000
+attach_bound	5	n603	30	Batracobdella;Bimastos;Bothrioneurum	match	narrower	kept	rejected	1.000
 attach_bound	5	n605	10	Bimastos;Cernosvitovia;Dendrobaena	narrower	match	lower_bound:used	kept	1.000
 attach_bound	5	n645	4	Ampharete;Auchenoplax;Lysippe	wider	unchecked	upper_bound:used	kept	1.052
 attach_bound	5	n748	18	Aetideus;Centropages;Ctenocalanus	wider	match	attached_to	kept	1.026
@@ -809,51 +809,51 @@ attach_bound	5	n884	15	Acanthonyx;Afruca;Bathynectes	match	narrower	kept	lower_b
 attach_bound	5	n913	3	Anapagurus;Calcinus;Dardanus	unchecked	wider	kept	upper_bound:used	1.000
 attach_bound	5	n964	6	Dendrophyllia;Gyrophyllum;Isarachnanthus	match	narrower	kept	lower_bound:used	1.000
 attach_bound	5	n978	3	Antennella;Plumularia;Turritopsis	wider	unchecked	upper_bound	same as ancestor	1.000
-clade_reject	1	n111	2	Boops;Sarpa	wider	probed_outside	kept	rejected	2.190
+clade_reject	1	n111	2	Boops;Sarpa	unchecked	narrower	kept	rejected	2.190
 clade_reject	1	n180	10	Bregmaceros;Gadella;Gadiculus	match	narrower	kept	rejected	2.044
-clade_reject	1	n181	9	Gadella;Gadiculus;Gaidropsarus	wider	narrower	same as ancestor	rejected	2.034
-clade_reject	1	n187	6	Gadiculus;Gaidropsarus;Molva	narrower	narrower	rejected	kept	1.109
-clade_reject	1	n542	15	Chamelea;Gibbomodiola;Glycymeris	match	narrower	kept	rejected	1.009
-clade_reject	1	n877	4	Alpheus;Athanas;Hippolyte	probed_outside	narrower	kept	rejected	1.010
-clade_reject	1	n894	23	Acanthonyx;Afruca;Atelecyclus	match	narrower	kept	rejected	1.509
-clade_reject	1	n895	15	Afruca;Calappa;Ebalia	narrower	wider	rejected	kept	1.068
-clade_reject	1	n896	14	Afruca;Ebalia;Eriocheir	narrower	wider	rejected	same as ancestor	1.066
-clade_reject	1	n951	5	Funchalia;Metapenaeus;Penaeopsis	narrower	wider	rejected	kept	1.045
-clade_reject	2	n200	9	Gadella;Gadus;Gaidropsarus	wider	narrower	same as ancestor	rejected	2.054
-clade_reject	2	n210	4	Gadus;Gaidropsarus;Micromesistius	narrower	probed_outside	rejected	kept	1.747
-clade_reject	2	n859	3	Alpheus;Athanas;Eualus	probed_outside	match	kept	rejected	1.326
-clade_reject	3	n61	3	Hypleurochilus;Lipophrys;Tripterygion	match	match	kept	rejected	1.190
+clade_reject	1	n181	9	Gadella;Gadiculus;Gaidropsarus	match	narrower	same as ancestor	rejected	2.034
+clade_reject	1	n187	6	Gadiculus;Gaidropsarus;Molva	narrower	unchecked	rejected	kept	1.109
+clade_reject	1	n542	15	Chamelea;Gibbomodiola;Glycymeris	unchecked	narrower	kept	rejected	1.009
+clade_reject	1	n877	4	Alpheus;Athanas;Hippolyte	unchecked	narrower	kept	rejected	1.010
+clade_reject	1	n894	23	Acanthonyx;Afruca;Atelecyclus	unchecked	narrower	kept	rejected	1.509
+clade_reject	1	n895	15	Afruca;Calappa;Ebalia	narrower	unchecked	rejected	kept	1.068
+clade_reject	1	n896	14	Afruca;Ebalia;Eriocheir	narrower	unchecked	rejected	same as ancestor	1.066
+clade_reject	1	n951	5	Funchalia;Metapenaeus;Penaeopsis	wider	unchecked	rejected	kept	1.045
+clade_reject	2	n200	9	Gadella;Gadus;Gaidropsarus	match	narrower	same as ancestor	rejected	2.054
+clade_reject	2	n210	4	Gadus;Gaidropsarus;Micromesistius	narrower	unchecked	rejected	kept	1.747
+clade_reject	2	n859	3	Alpheus;Athanas;Eualus	unchecked	narrower	kept	rejected	1.326
+clade_reject	3	n61	3	Hypleurochilus;Lipophrys;Tripterygion	match	narrower	kept	rejected	1.190
 clade_reject	3	n215	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	rejected	kept	1.237
-clade_reject	3	n225	3	Centroscymnus;Deania;Squalus	wider	wider	same as ancestor	rejected	1.030
-clade_reject	3	n490	14	Cerastoderma;Chamelea;Corbicula	match	narrower	kept	rejected	1.009
-clade_reject	3	n869	13	Afruca;Bathynectes;Carcinus	narrower	wider	rejected	same as ancestor	1.020
-clade_reject	4	n692	148	Abludomelita;Acaeroplastes;Acanthephyra	narrower	unchecked	kept	rejected	1.149
+clade_reject	3	n225	3	Centroscymnus;Deania;Squalus	unchecked	wider	same as ancestor	rejected	1.030
+clade_reject	3	n490	14	Cerastoderma;Chamelea;Corbicula	unchecked	narrower	kept	rejected	1.009
+clade_reject	3	n869	13	Afruca;Bathynectes;Carcinus	narrower	unchecked	rejected	same as ancestor	1.020
+clade_reject	4	n692	148	Abludomelita;Acaeroplastes;Acanthephyra	unchecked	narrower	kept	rejected	1.149
 clade_reject	5	n242	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	rejected	kept	1.237
-clade_reject	5	n544	17	Corbicula;Ensis;Laevicardium	match	narrower	kept	rejected	1.009
+clade_reject	5	n544	17	Corbicula;Ensis;Laevicardium	unchecked	narrower	kept	rejected	1.009
 clade_reject	5	n603	30	Batracobdella;Bimastos;Bothrioneurum	match	narrower	kept	rejected	1.468
-clade_reject	5	n884	15	Acanthonyx;Afruca;Bathynectes	match	narrower	kept	rejected	1.510
-clade_reject	5	n885	9	Afruca;Bathynectes;Gecarcoidea	narrower	wider	rejected	kept	1.070
-clade_bound	1	n111	2	Boops;Sarpa	wider	probed_outside	kept	lower_bound	2.190
+clade_reject	5	n884	15	Acanthonyx;Afruca;Bathynectes	unchecked	narrower	kept	rejected	1.510
+clade_reject	5	n885	9	Afruca;Bathynectes;Gecarcoidea	narrower	unchecked	rejected	kept	1.070
+clade_bound	1	n111	2	Boops;Sarpa	unchecked	narrower	kept	lower_bound	2.190
 clade_bound	1	n180	10	Bregmaceros;Gadella;Gadiculus	match	narrower	kept	lower_bound	1.584
-clade_bound	1	n181	9	Gadella;Gadiculus;Gaidropsarus	wider	narrower	same as ancestor	lower_bound	1.563
-clade_bound	1	n187	6	Gadiculus;Gaidropsarus;Molva	narrower	narrower	lower_bound	kept	1.126
-clade_bound	1	n542	15	Chamelea;Gibbomodiola;Glycymeris	match	narrower	kept	lower_bound	1.009
-clade_bound	1	n877	4	Alpheus;Athanas;Hippolyte	probed_outside	narrower	kept	lower_bound	1.010
-clade_bound	1	n894	23	Acanthonyx;Afruca;Atelecyclus	match	narrower	kept	lower_bound	1.509
-clade_bound	1	n895	15	Afruca;Calappa;Ebalia	narrower	wider	lower_bound	kept	1.068
-clade_bound	1	n896	14	Afruca;Ebalia;Eriocheir	narrower	wider	lower_bound	same as ancestor	1.066
-clade_bound	1	n951	5	Funchalia;Metapenaeus;Penaeopsis	narrower	wider	upper_bound:used	kept	1.046
-clade_bound	2	n200	9	Gadella;Gadus;Gaidropsarus	wider	narrower	same as ancestor	lower_bound	1.623
-clade_bound	2	n210	4	Gadus;Gaidropsarus;Micromesistius	narrower	probed_outside	lower_bound	kept	1.775
-clade_bound	2	n859	3	Alpheus;Athanas;Eualus	probed_outside	match	kept	lower_bound:used	1.162
-clade_bound	3	n61	3	Hypleurochilus;Lipophrys;Tripterygion	match	match	kept	lower_bound	1.190
+clade_bound	1	n181	9	Gadella;Gadiculus;Gaidropsarus	match	narrower	same as ancestor	lower_bound	1.563
+clade_bound	1	n187	6	Gadiculus;Gaidropsarus;Molva	narrower	unchecked	lower_bound	kept	1.126
+clade_bound	1	n542	15	Chamelea;Gibbomodiola;Glycymeris	unchecked	narrower	kept	lower_bound	1.009
+clade_bound	1	n877	4	Alpheus;Athanas;Hippolyte	unchecked	narrower	kept	lower_bound	1.010
+clade_bound	1	n894	23	Acanthonyx;Afruca;Atelecyclus	unchecked	narrower	kept	lower_bound	1.509
+clade_bound	1	n895	15	Afruca;Calappa;Ebalia	narrower	unchecked	lower_bound	kept	1.068
+clade_bound	1	n896	14	Afruca;Ebalia;Eriocheir	narrower	unchecked	lower_bound	same as ancestor	1.066
+clade_bound	1	n951	5	Funchalia;Metapenaeus;Penaeopsis	wider	unchecked	upper_bound:used	kept	1.046
+clade_bound	2	n200	9	Gadella;Gadus;Gaidropsarus	match	narrower	same as ancestor	lower_bound	1.623
+clade_bound	2	n210	4	Gadus;Gaidropsarus;Micromesistius	narrower	unchecked	lower_bound	kept	1.775
+clade_bound	2	n859	3	Alpheus;Athanas;Eualus	unchecked	narrower	kept	lower_bound:used	1.162
+clade_bound	3	n61	3	Hypleurochilus;Lipophrys;Tripterygion	match	narrower	kept	lower_bound	1.190
 clade_bound	3	n215	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	lower_bound:used	kept	1.512
-clade_bound	3	n225	3	Centroscymnus;Deania;Squalus	wider	wider	same as ancestor	upper_bound	1.030
-clade_bound	3	n490	14	Cerastoderma;Chamelea;Corbicula	match	narrower	kept	lower_bound	1.009
-clade_bound	3	n869	13	Afruca;Bathynectes;Carcinus	narrower	wider	lower_bound	same as ancestor	1.020
-clade_bound	4	n692	148	Abludomelita;Acaeroplastes;Acanthephyra	narrower	unchecked	kept	lower_bound	1.149
+clade_bound	3	n225	3	Centroscymnus;Deania;Squalus	unchecked	wider	same as ancestor	upper_bound	1.030
+clade_bound	3	n490	14	Cerastoderma;Chamelea;Corbicula	unchecked	narrower	kept	lower_bound	1.009
+clade_bound	3	n869	13	Afruca;Bathynectes;Carcinus	narrower	unchecked	lower_bound	same as ancestor	1.020
+clade_bound	4	n692	148	Abludomelita;Acaeroplastes;Acanthephyra	unchecked	narrower	kept	lower_bound	1.149
 clade_bound	5	n242	3	Galeorhinus;Prionace;Scyliorhinus	narrower	match	lower_bound:used	kept	1.512
-clade_bound	5	n544	17	Corbicula;Ensis;Laevicardium	match	narrower	kept	lower_bound	1.009
+clade_bound	5	n544	17	Corbicula;Ensis;Laevicardium	unchecked	narrower	kept	lower_bound	1.009
 clade_bound	5	n603	30	Batracobdella;Bimastos;Bothrioneurum	match	narrower	kept	lower_bound	1.347
-clade_bound	5	n884	15	Acanthonyx;Afruca;Bathynectes	match	narrower	kept	lower_bound	1.510
-clade_bound	5	n885	9	Afruca;Bathynectes;Gecarcoidea	narrower	wider	lower_bound	kept	1.070
+clade_bound	5	n884	15	Acanthonyx;Afruca;Bathynectes	unchecked	narrower	kept	lower_bound	1.510
+clade_bound	5	n885	9	Afruca;Bathynectes;Gecarcoidea	narrower	unchecked	lower_bound	kept	1.070

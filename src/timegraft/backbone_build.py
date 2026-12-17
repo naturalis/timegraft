@@ -616,11 +616,6 @@ def date_topology(
         for node in active:
             check_use[node] += ":used"
         age, source, fitted_rows, result = _fit(tree, calibrations, cal_parent, unresolved, source, fit)
-        if bounds:
-            still = [abs(math.log(age[n] / bounds[n][1])) for n in active if _bound_side(age[n], *bounds[n]) > 0]
-            logging.getLogger(__name__).info(
-                "node check bounds: %d of %d in use after %d rounds; %d of those broken by the fit, by a factor of "
-                "at most %.3f", len(active), len(bounds), rounds, len(still), math.exp(max(still, default=0.0)))
         if rq_mode != "off":
             requery_rows = _requery(tree, calibrations, result.z, result.outlier, conflict, conflict_with,
                                     result.age, used, ncbi, timetree, per_side, per_genus, requery, tt_time)
@@ -632,6 +627,11 @@ def date_topology(
             source[node] = {"timetree_same_as_ancestor": "interpolated_unresolved_in_timetree",
                             "timetree_other_node": "interpolated_timetree_other_node"}.get(
                 source.get(node), _interpolated(source.get(node)))
+        if bounds:  # on the final ages: a bound in use may be no calibration of its own (same age as its ancestor)
+            still = [abs(math.log(age[n] / bounds[n][1])) for n in active if _bound_side(age[n], *bounds[n]) > 0]
+            logging.getLogger(__name__).info(
+                "node check bounds: %d of %d in use after %d rounds; %d of those broken by the fit, by a factor of "
+                "at most %.3f", len(active), len(bounds), rounds, len(still), math.exp(max(still, default=0.0)))
 
     for node in tree.preorder_node_iter():
         if node is root:

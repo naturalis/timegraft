@@ -13,7 +13,7 @@ The node check of #108 records whether each TimeTree answer dates the intended b
 | `tolerance` | 0.1: with `basis: clade`, the share of genera on one side but not the other above which an answer dates another node |
 | `sigma_factor` | 3.0: with `mode: downweight` |
 
-- **`bound`.** A `wider` answer dates an ancestor of the node, so it is an upper bound on the node's age; a `narrower` one dates a clade within it, so it is a lower bound. The ages are fitted and interpolated without the bounds; each bound the result breaks becomes a calibration at the bound (with the answer's sigma), and the ages are fitted again (at most `BOUND_ROUNDS`, 20; the clean Iberian build with clade bounds settles in 3). A bound that holds changes nothing. A bound is a one-sided soft constraint, so a bound in use can still be broken where other calibrations outweigh it, and one whose age moves to its own side is released again (both since the review of PR #204; the numbers below were computed before the release step was added). `timetree_check_use` records `upper_bound` or `lower_bound`, with `:used` where it became a calibration (source `timetree_bound_fit`).
+- **`bound`.** A `wider` answer dates an ancestor of the node, so it is an upper bound on the node's age; a `narrower` one dates a clade within it, so it is a lower bound. The ages are fitted and interpolated without the bounds; each bound the result breaks becomes a calibration at the bound (with the answer's sigma), and the ages are fitted again (at most `BOUND_ROUNDS`, 20; the clean Iberian build with clade bounds settles in 3). A bound that holds changes nothing. A bound is a one-sided soft constraint, so a bound in use can still be broken where other calibrations outweigh it, and one whose age moves to its own side is released again (both since the review of PR #204). On the clean Iberian builds the fit leaves 14 of the 33 bounds in use broken with `bound` (by a factor of at most 1.21) and 10 of the 30 with clade `bound` (at most 1.53), where other calibrations outweigh them; the build logs report it. Rebuilt with the release step and the fixes of that review on 17 December 2026, 5c and 5d are unchanged for every mode; a few bounds fewer are in use, and the 2a and 2b of `attach` now count its attached calibrations. `timetree_check_use` records `upper_bound` or `lower_bound`, with `:used` where it became a calibration (source `timetree_bound_fit`).
 - **`downweight`.** The answer is kept, with its sigma multiplied by `sigma_factor`.
 - **`attach`.** A named answer is moved to the backbone node that holds exactly the genera of the run within the taxon TimeTree reports, if that node has no answer of its own that is kept (source `timetree_attached_fit`; `calibration_from` names the node it came from). The rest is rejected (`attach`) or bounded (`attach_bound`). Only with `basis: run`, since it matches genera of the run.
 - **`basis: clade`.** Instead of the genera of the run, both sides are whole clades. The backbone node stands for its node in the synthesis tree (the MRCA of its genera's anchors), with the genera of all tips below it. TimeTree's taxon stands for the OTT taxon with that NCBI id, with the genera of the synthesis below it in OTT. An answer is `narrower` where more than `tolerance` of the clade's genera are outside the taxon, and a named answer `wider` where more than `tolerance` of the taxon's genera are outside the clade (`timetree_clade_check`, with both shares). A clade that two runs share is the same synthesis node in both, so the outcome no longer depends on what else is sampled. An unnamed answer (a clade TimeTree made inside an NCBI polytomy) lies somewhere within the NCBI common ancestor of the ids it recognised. Only `narrower` can be told from that ancestor; it is otherwise `unchecked` and kept. Telling `wider` needs the probes of #108, which use genera of the run.
@@ -40,12 +40,12 @@ Every build is offline, from the units of the reference run of #77 (`iberia-refe
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Calibrations | 387 | 328 | 387 | 356 | 333 | 356 | 331 | 356 |
 | Answers flagged (of 454) | (118) | 118 | 118 | 118 | 118 | 118 | 69 | 69 |
-| Bounds used, upper / lower | | | | 28 / 8 | | 24 / 7 | | 16 / 15 |
+| Bounds used, upper / lower | | | | 25 / 8 | | 21 / 7 | | 15 / 15 |
 | Answers attached | | | | | 5 | 5 | | |
 | 2a off by more than 1.5 | 4 | 3 | 6 | 3 | 3 | 3 | 2 | 3 |
-| 2b weighted RMS | 0.354 | 0.225 | 0.237 | 0.261 | 0.224 | 0.261 | 0.293 | 0.315 |
+| 2b weighted RMS | 0.354 | 0.225 | 0.237 | 0.261 | 0.223 | 0.261 | 0.293 | 0.315 |
 | 5a noise, 90% quantile | 1.492 | 1.483 | 1.494 | 1.467 | 1.482 | 1.480 | 1.492 | 1.492 |
-| 5b noise, share over 1.5 | 0.092 | 0.087 | 0.096 | 0.081 | 0.085 | 0.085 | 0.093 | 0.092 |
+| 5b noise, share over 1.5 | 0.092 | 0.087 | 0.096 | 0.081 | 0.085 | 0.085 | 0.093 | 0.094 |
 | **5c** half the genera, clades | **1.255** | 1.329 | 1.271 | 1.261 | 1.269 | 1.258 | 1.273 | **1.220** |
 | **5d** half the genera, stems | **1.495** | 1.419 | 1.540 | 1.344 | 1.326 | 1.334 | 1.468 | **1.436** |
 | Shared clades flagged in one build only (of 1,289) | 135 | 135 | 135 | 135 | 135 | 135 | 24 | 24 |
@@ -54,7 +54,7 @@ Every build is offline, from the units of the reference run of #77 (`iberia-refe
 
 The acceptance criterion of #123 is 5c at most 1.255 and 5d at most 1.495 (`report`), and 6f passing.
 
-**Only `basis: clade` with `mode: bound` meets both.** 5c is 1.220 and 5d 1.436, with robustness to noise unchanged (5a 1.492, 5b 0.092) and 2b lower than `report` (0.315 against 0.354).
+**Only `basis: clade` with `mode: bound` meets both.** 5c is 1.220 and 5d 1.436, with robustness to noise practically unchanged (5a 1.492, 5b 0.094 against 0.092) and 2b lower than `report` (0.315 against 0.354).
 
 **Bounds help, but cannot fix a check that depends on the sample.** With `basis: run`, `bound` and `attach_bound` bring 5d down to 1.33 to 1.34, well below `report`. 5c stays at 1.258 to 1.261, just above it. The last rows show why. In 135 shared clades the check gives `wider` or `narrower` in one build and not in the other: when the genera outside a node are dropped, a wider answer looks like a match. A bound limits how far such a clade moves (90% quantile 1.51 against 1.70 when rejected), but where the check is blind the same answer is used as a point calibration. The detection itself switches, whatever is done with what it detects.
 
