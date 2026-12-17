@@ -19,7 +19,21 @@ class ApiError(RuntimeError):
         self.body = body
 
 
-def request_json(url: str, payload: dict | None = None, retries: int = 5, timeout: int = 120):
+def _wait(attempt: int, retry_after: str | None = None) -> float:
+    """Seconds to wait before attempt ``attempt + 1``: the server's Retry-After where it gives one (capped),
+    otherwise 5 s doubling to at most 5 minutes, so an outage of a service of up to about 15 minutes is
+    waited out rather than failing a run that has been going for hours (#150)."""
+    if retry_after and retry_after.strip().isdigit():
+        return min(float(retry_after), MAX_WAIT)
+    return min(5.0 * 2 ** attempt, MAX_WAIT)
+
+
+MAX_WAIT = 300.0
+
+
+def request_json(url: str, payload: dict | None = None, retries: int = 9, timeout: int = 120, sleep=time.sleep):
+    """GET (or POST ``payload``) and parse JSON. Server errors (5xx), rate limits (429) and dropped connections
+    are retried with backoff (``_wait``); other client errors raise ``ApiError`` at once."""
     data = json.dumps(payload).encode() if payload is not None else None
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     if data is not None:
@@ -31,14 +45,14 @@ def request_json(url: str, payload: dict | None = None, retries: int = 5, timeou
                 return json.loads(resp.read().decode())
         except urllib.error.HTTPError as err:
             body = err.read().decode(errors="replace")
-            if err.code >= 500 and attempt < retries - 1:
-                time.sleep(2 ** attempt)
+            if (err.code >= 500 or err.code == 429) and attempt < retries - 1:
+                sleep(_wait(attempt, err.headers.get("Retry-After") if err.headers else None))
                 continue
             raise ApiError(err.code, body) from None
         except (urllib.error.URLError, http.client.HTTPException, OSError):
             # connection resets and dropped tunnels surface as several exception types
             if attempt < retries - 1:
-                time.sleep(2 ** attempt)
+                sleep(_wait(attempt))
                 continue
             raise
 
