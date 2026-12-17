@@ -69,6 +69,7 @@ settings() {  # the backbone.py options of a mode
 } | tr '\n' '\0' | xargs -0 -n 1 -P "$JOBS" bash -c 'eval "$1"' _
 
 for mode in $DOWN_MODES; do
+  mkdir -p "$W/down"  # the logs below are written there before downstream.py creates anything
   for name in clean s1 s2; do
     out=$W/down/$mode/$name
     [ -s "$out/seconds.txt" ] && continue

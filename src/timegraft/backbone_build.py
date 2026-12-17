@@ -434,6 +434,10 @@ def date_topology(
     nc_mode = {False: "off"}.get(nc.get("mode", "off"), nc.get("mode", "off")) if lineage is not None else "off"
     if nc_mode not in NODE_CHECK_MODES:
         raise ValueError(f"ages.node_check.mode must be one of {', '.join(NODE_CHECK_MODES)}, not {nc_mode!r}")
+    if method == "precedence" and nc_mode in ("bound", "attach_bound"):
+        # the precedence rule drops calibrations rather than fitting them, so it has no place for a one-sided
+        # constraint: without this, the bounds would silently be left out and the mode would act as reject
+        raise ValueError(f"ages.node_check.mode {nc_mode} needs ages.method: fit; precedence cannot apply bounds")
     checked: dict[dendropy.Node, dict] = {}
     by_clade: dict[dendropy.Node, dict] = {}  # the outcome on whole clades (#123)
     basis = nc.get("basis", "run")
@@ -513,8 +517,15 @@ def date_topology(
         if value and value > 0:
             adjusted[node] = float(value)
     sigma_factor: dict[dendropy.Node, float] = {}
-    for node in [n for n in raw if n in age]:  # an answer rejected by the node check stays out (#108)
-        age[node], differs = choose_time(raw[node], adjusted.get(node), tt_time)
+    for node in raw:
+        # an answer rejected by the node check stays out (#108). A bound keeps the weight of its time, so that it
+        # has it if it becomes a calibration (#123). A node that takes another node's answer (attach) gets its
+        # time and weight from that answer, below, not from an answer of its own that was not used
+        if node in attached_from or (node not in age and node not in bounds_of):
+            continue
+        value, differs = choose_time(raw[node], adjusted.get(node), tt_time)
+        if node in age:
+            age[node] = value
         if differs and use_time == "downweight":
             sigma_factor[node] = float(tt_time.get("sigma_factor", 3.0))
     for target, origin in attached_from.items():  # at the time its own node would have used (#123)
@@ -527,8 +538,9 @@ def date_topology(
     bounds = {n: (kind, choose_time(raw[n], adjusted.get(n), tt_time)[0]) for n, kind in bounds_of.items()}
     # the answer behind each calibration: its own, or for an attached node the answer of the node it came from
     evidence_ids = {**used, **{t: used[o] for t, o in attached_from.items()}}
-    higher = {n for n in raw if attempt_of.get(n) == "higher_taxa"}
-    higher |= {t for t, o in attached_from.items() if o in higher}
+    # whether each calibration's answer comes from enclosing taxa: for an attached node, the answer it takes
+    higher = {n for n in raw if attempt_of.get(n) == "higher_taxa" and n not in attached_from}
+    higher |= {t for t, o in attached_from.items() if attempt_of.get(o) == "higher_taxa"}
 
     root = tree.seed_node
     if root not in age:
@@ -572,27 +584,43 @@ def date_topology(
             requery_rows = _requery(tree, calibrations, {}, set(), conflict, conflict_with, p_age, used, ncbi,
                                     timetree, per_side, per_genus, requery, tt_time)
     else:
-        # a bound is used only where the ages without it break it (#123): fit and interpolate, make each broken
-        # bound a calibration at the bound, and fit again, until no bound is broken
+        # a bound is a one-sided soft constraint (#123), like every TimeTree answer a soft one: it adds nothing
+        # where the ages hold it, and where they break it, it pulls the age towards the bound with the weight
+        # of the answer (a calibration at the bound). The bounds in use (the active set) are found by refitting:
+        # a broken bound is added; a bound in use whose age has moved to its own side is released, since there
+        # it would pull the age back across. Settled when neither happens. A bound in use can then still be
+        # broken, by less than without it, where other calibrations outweigh it: that is reported, not forced
+        active: set = set()
+        settled = not bounds
         for rounds in range(1, BOUND_ROUNDS + 1 if bounds else 0):
             fitted, *_ = _fit(tree, calibrations, cal_parent, unresolved, source, fit)
             full = {**fitted, **interpolate(tree, fitted, method=interpolation, richness=richness, anchors={})}
-            broken = [n for n, (kind, b) in bounds.items() if n not in age
-                      and (full[n] > b * (1 + 1e-9) if kind == "upper_bound" else full[n] < b * (1 - 1e-9))]
-            if not broken:
-                logging.getLogger(__name__).info("node check bounds: %d of %d used, settled in %d rounds",
-                                                 sum(1 for n in bounds if n in age), len(bounds), rounds)
+            add = [n for n in bounds if n not in active and _bound_side(full[n], *bounds[n]) > 0]
+            release = [n for n in active if _bound_side(full[n], *bounds[n]) < 0]
+            if not add and not release:
+                settled = True
                 break
-            if rounds == BOUND_ROUNDS:
-                logging.getLogger(__name__).warning("node check bounds: %d still broken after %d rounds",
-                                                    len(broken), rounds)
-            for node in broken:
+            for node in add:
                 age[node], source[node] = bounds[node][1], "timetree_bound"
-                check_use[node] += ":used"
+                active.add(node)
+            for node in release:
+                del age[node]
+                source[node] = "timetree_other_node"
+                active.discard(node)
             calibrations, cal_parent, unresolved = _calibrations(tree, age, source, evidence_ids, timetree,
                                                                  synth_nodes, support, fit, sigma_factor, higher)
             calibration_rows = _calibration_rows(calibrations)
+        if bounds and not settled:
+            logging.getLogger(__name__).warning("node check bounds: not settled after %d rounds; %d in use",
+                                                BOUND_ROUNDS, len(active))
+        for node in active:
+            check_use[node] += ":used"
         age, source, fitted_rows, result = _fit(tree, calibrations, cal_parent, unresolved, source, fit)
+        if bounds:
+            still = [abs(math.log(age[n] / bounds[n][1])) for n in active if _bound_side(age[n], *bounds[n]) > 0]
+            logging.getLogger(__name__).info(
+                "node check bounds: %d of %d in use after %d rounds; %d of those broken by the fit, by a factor of "
+                "at most %.3f", len(active), len(bounds), rounds, len(still), math.exp(max(still, default=0.0)))
         if rq_mode != "off":
             requery_rows = _requery(tree, calibrations, result.z, result.outlier, conflict, conflict_with,
                                     result.age, used, ncbi, timetree, per_side, per_genus, requery, tt_time)
@@ -753,6 +781,11 @@ def _other_node_use(tree, checked, mode, reported, known, raw, factor=3.0):
     for node in flagged:
         if node in use:
             continue
+        if node in attached_from:
+            # its own answer dates another node, and it takes the answer it was attached instead: its own is not
+            # used, not even as a bound, so that the node has one calibration and one source of evidence
+            use[node] = "rejected"
+            continue
         if mode == "downweight":
             use[node], factors[node] = "downweighted", factor
         elif mode in ("bound", "attach_bound"):
@@ -761,6 +794,16 @@ def _other_node_use(tree, checked, mode, reported, known, raw, factor=3.0):
         else:
             use[node] = "rejected"
     return use, attached_from, bounds, factors
+
+
+def _bound_side(value: float, kind: str, bound: float, tolerance: float = 1e-6) -> int:
+    """Where an age lies against a bound of the node check (#123): 1 where it breaks the bound, -1 where it
+    holds it with room to spare, 0 at the bound (within ``tolerance``, relative, so that a bound in use whose
+    age sits on it is neither released nor counted as broken)."""
+    over = math.log(value / bound) if value > 0 and bound > 0 else (value - bound)
+    if kind == "lower_bound":
+        over = -over
+    return 1 if over > tolerance else -1 if over < -tolerance else 0
 
 
 def _interpolated(source: str | None) -> str:
@@ -1005,11 +1048,12 @@ def age_fit_summary(report: list[dict], severe: float = 1.5) -> dict:
     """Conflict metrics over all calibrations, for the final ages and for the precedence rule (#52)."""
     calibrations, final, precedence = {}, {}, {}
     for row in report:
-        # the calibrations of the fit, which carry their uncertainty in either method
-        if not row.get("timetree_age") or not row.get("calibration_sigma"):
+        # the calibrations of the fit, which carry their uncertainty in either method. The age a calibration
+        # used: TimeTree's raw or adjusted time (#108), or the time of the answer a node was attached (#123),
+        # which has no TimeTree answer of its own in timetree_age; older reports have only the raw time
+        used_age = row.get("calibration_age") or row.get("timetree_age")
+        if not used_age or not row.get("calibration_sigma"):
             continue
-        # the age the calibration used: TimeTree's raw or adjusted time (#108); older reports have only the raw
-        used_age = row.get("calibration_age") or row["timetree_age"]
         calibrations[row["node"]] = agefit.Calibration(float(used_age), float(row["calibration_sigma"]))
         final[row["node"]] = float(row["age"])
         precedence[row["node"]] = float(row["precedence_age"])

@@ -159,7 +159,7 @@ Constants that shape the tree but cannot be set in the configuration. They are l
 
 | Constant | Value | Where | Origin | Basis |
 | --- | --- | --- | --- | --- |
-| Rounds of the bounds of the node check | 20 | `backbone_build.BOUND_ROUNDS` | technical | With node_check.mode bound, broken bounds become calibrations and the ages are fitted again; on the Iberian run the bounds settle within a few rounds (#123) |
+| Rounds of the bounds of the node check | 20 | `backbone_build.BOUND_ROUNDS` | technical | With node_check.mode bound, broken bounds become calibrations, bounds in use whose ages have moved to their own side are released, and the ages are fitted again until neither happens; on the Iberian run the bounds settle within a few rounds (#123) |
 | Largest distance | 2.0 | `distances.DEFAULT_MAX_DISTANCE` | convention | Distance given to a pair that is saturated or for which K2P is undefined |
 | Species per TimeTree crown query | 12 | `otol_static.crown_ages(max_species)`, `otol_static.lookup_ids(n_species)` | technical | Species ids sent for the global crown of a genus, and with a genus for backbone queries; a query budget |
 | First screening search | 10 hits | `screen_units.py` (`screening.maxaccepts`, not in `config.yaml`) | technical | VSEARCH hits kept per unit before the second search of deep_maxaccepts |

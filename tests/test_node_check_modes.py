@@ -4,7 +4,7 @@ import dendropy
 import numpy as np
 import pytest
 
-from timegraft.backbone_build import date_topology
+from timegraft.backbone_build import _bound_side, age_fit_summary, date_topology
 from timegraft.otol_static import CladeCheck, SynthTree
 from timegraft.timetree import TimeTree
 
@@ -148,3 +148,100 @@ def test_clade_check_shares(tmp_path):
     cd = check.shares(synth.index["cd"], "30")
     assert cd["both"] == 1 and cd["missing"] == 0.5
     assert check.shares(synth.index["ab"], 999) is None
+
+
+def _date_attached(mode, abc_higher=False, abc_adjusted=None, **settings):
+    """The node of A, B and C has an answer of its own that dates a wider node (taxon 10 also holds D), and the
+    answer for A and B names taxon 30, which holds exactly A, B and C: it is attached to the node of A, B and C.
+    With ``abc_higher`` that node's own answer comes from enclosing taxa (800 for A and B, 900 for C); with
+    ``abc_adjusted`` it has an adjusted time that differs from its raw one (50)."""
+
+    def fetch(url, payload=None):
+        ids = {int(i) for i in url.split("/mrca/id/")[1].split("/")[0].split("+")}
+        if 104 in ids:
+            age, taxon, ttid, adjusted = 100.0, 10, 1, None
+        elif 103 in ids or 900 in ids:
+            if abc_higher and 103 in ids:
+                return {"error": "MRCA node not found"}
+            age, taxon, ttid, adjusted = 50.0, 10, 3, abc_adjusted
+        else:
+            age, taxon, ttid, adjusted = 40.0, 30, 5, None
+        answer = {"found_ids": sorted(ids), "precomputed_age": age, "taxon_id": taxon, "mrca_ttid": ttid,
+                  "time_estimates": "{" + str(age) + "}"}
+        if adjusted:
+            answer["adjusted_age"] = adjusted
+        return answer
+
+    tree = dendropy.Tree.get(data="(((A,B),C),D);", schema="newick", rooting="force-rooted")
+    higher = {"A": [(800, 800)], "B": [(800, 800)], "C": [(900, 900)]} if abc_higher else None
+    # the enclosing taxa: 800 holds A and B, 900 holds C, both within taxon 30
+    known = {**LINEAGE, "800": ["1", "10", "30", "800"], "900": ["1", "10", "30", "900"]}
+    _, report = date_topology(tree, dict(IDS), TimeTree(fetch=fetch), per_side=2, higher=higher,
+                              node_check={"mode": mode, "probes": 3}, lineage=lambda t: known.get(str(t)),
+                              interpolation="even",
+                              **settings)
+    by = {r["example_genera"]: r for r in report if int(r["n_genera"]) < 4}
+    by["report"] = report
+    return by
+
+
+def test_attached_node_takes_the_weight_of_the_answer_it_takes():
+    # the node's own answer, not used, has raw and adjusted times that differ: under timetree_time downweight
+    # that answer would have had three times the sigma, but the attached answer has no such disagreement (#123)
+    raw = _date_attached("attach", abc_adjusted=120.0, timetree_time={"use": "raw"})
+    down = _date_attached("attach", abc_adjusted=120.0, timetree_time={"use": "downweight", "factor": 1.5})
+    assert down["A;B;C"]["calibration_from"] == down["A;B"]["node"]
+    assert float(down["A;B;C"]["calibration_age"]) == pytest.approx(40.0)
+    assert down["A;B;C"]["calibration_sigma"] == raw["A;B;C"]["calibration_sigma"]
+
+
+def test_attached_node_is_not_treated_as_dated_from_enclosing_taxa():
+    # the node's own answer came from enclosing taxa; the answer it takes was a direct one, so the sigma of the
+    # calibration is that of a direct answer, without the higher-taxa factor
+    by = _date_attached("attach", abc_higher=True)
+    assert by["A;B;C"]["timetree_attempt"] == "higher_taxa"
+    assert by["A;B;C"]["calibration_from"] == by["A;B"]["node"]
+    direct = _date_attached("report")["A;B"]  # the same answer as a calibration of its own node
+    assert by["A;B;C"]["calibration_sigma"] == direct["calibration_sigma"]
+
+
+def test_attached_node_s_own_answer_is_not_also_a_bound():
+    # attach_bound: the node's own wider answer would be an upper bound, but the node takes another answer
+    by = _date_attached("attach_bound")
+    assert by["A;B;C"]["timetree_check_use"] == "rejected"
+    assert by["A;B"]["timetree_check_use"].startswith("attached_to:")
+
+
+def test_age_fit_summary_counts_attached_calibrations():
+    # the node of A, B and C has no answer of its own, so no timetree_age: it calibrates with the attached one
+    tree = dendropy.Tree.get(data="(((A,B),C),D);", schema="newick", rooting="force-rooted")
+    _, report = date_topology(tree, dict(IDS), TimeTree(fetch=_fetch(abc_answers=False)), per_side=2,
+                              node_check={"mode": "attach", "probes": 3}, lineage=lineage, interpolation="even")
+    calibrated = [r for r in report if r["calibration_sigma"]]
+    assert any(r["calibration_from"] and not r["timetree_age"] for r in calibrated)
+    assert age_fit_summary(report)["final"]["n"] == len(calibrated)
+
+
+def test_bounds_need_the_fit():
+    for mode in ("bound", "attach_bound"):
+        with pytest.raises(ValueError, match="precedence"):
+            _date_attached(mode, method="precedence")
+    _date_attached("attach", method="precedence")  # attaching moves an answer, which precedence can use
+
+
+def test_bound_side():
+    assert _bound_side(12.0, "upper_bound", 10.0) == 1 and _bound_side(8.0, "upper_bound", 10.0) == -1
+    assert _bound_side(8.0, "lower_bound", 10.0) == 1 and _bound_side(12.0, "lower_bound", 10.0) == -1
+    assert _bound_side(10.0 * (1 + 1e-9), "upper_bound", 10.0) == 0
+
+
+def test_bounds_in_use_are_those_the_fit_would_break():
+    # with the bound in use, the age lies on the broken side of it or at it, never on its own side: a bound
+    # that would pull an age back across itself is released (#123)
+    for ab_age in (10.0, 20.0, 40.0):
+        ab = _date("bound", ab_age=ab_age)["A;B"]
+        side = _bound_side(float(ab["age"]), "upper_bound", ab_age)
+        if ab["timetree_check_use"].endswith(":used"):
+            assert side >= 0
+        else:
+            assert side <= 0 and ab["calibration_sigma"] == ""

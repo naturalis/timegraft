@@ -131,8 +131,8 @@ def evaluate(folder):
             moved["switch" if a != b else "rest"].append(f)
             if a != b:
                 switch_rows.append({"seed": s, "node": x["node"], "n_genera": len(genera),
-                                    "example_genera": x["example_genera"], "clean_check": c["timetree_node_check"],
-                                    "subsample_check": x["timetree_node_check"], "clean_use": use_of(c),
+                                    "example_genera": x["example_genera"], "clean_check": outcome(c),
+                                    "subsample_check": outcome(x), "clean_use": use_of(c),
                                     "subsample_use": use_of(x), "factor": f"{f:.3f}"})
     sw, rest = moved["switch"], moved["rest"]
     out["shared clades with an answer in both builds"] = len(sw) + len(rest)
@@ -143,13 +143,18 @@ def evaluate(folder):
     return out, switch_rows
 
 
+def outcome(row):
+    """The outcome of the check the mode decides by: on whole clades where the build has that check
+    (``basis: clade``), otherwise on the genera of the run; empty without an answer."""
+    return (row.get("timetree_clade_check") or "").split(";")[0] or row["timetree_node_check"]
+
+
 def flagged(row):
-    """Whether the check the mode decides by says the node's answer dates another node: on whole clades where
-    the build has that check (``basis: clade``), otherwise on the genera of the run; None without an answer."""
-    outcome = (row.get("timetree_clade_check") or "").split(";")[0] or row["timetree_node_check"]
-    if not outcome:
+    """Whether the check the mode decides by says the node's answer dates another node; None without an answer."""
+    result = outcome(row)
+    if not result:
         return None
-    return outcome in ("wider", "narrower")
+    return result in ("wider", "narrower")
 
 
 if __name__ == "__main__":

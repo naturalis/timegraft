@@ -780,7 +780,7 @@ fixed:
     value: "20"
     where: "`backbone_build.BOUND_ROUNDS`"
     origin: technical
-    basis: "With node_check.mode bound, broken bounds become calibrations and the ages are fitted again; on the Iberian run the bounds settle within a few rounds (#123)"
+    basis: "With node_check.mode bound, broken bounds become calibrations, bounds in use whose ages have moved to their own side are released, and the ages are fitted again until neither happens; on the Iberian run the bounds settle within a few rounds (#123)"
   - name: Largest distance
     value: "2.0"
     where: "`distances.DEFAULT_MAX_DISTANCE`"

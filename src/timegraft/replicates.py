@@ -432,7 +432,9 @@ def draw_sigma(settings: Settings, row: dict, sigma: float, fit_higher_factor: f
         interval = False
     if interval:
         sigma *= settings.interval_sigma_factor
-    if "higher_taxa" in (row.get("source") or ""):
+    # from enclosing taxa: by its source, or by the attempt that gave the answer, which also holds for a bound or
+    # an attached answer of the node check (#123), whose source names how it was used rather than where it came from
+    if "higher_taxa" in (row.get("source") or "") or row.get("timetree_attempt") == "higher_taxa":
         sigma *= settings.higher_taxa_sigma_factor / fit_higher_factor
     return settings.sigma_scale * sigma
 
@@ -563,7 +565,10 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
             for node, cal in list(calibrations.items()):
                 if cal.fixed:
                     continue
-                row, name = nodes[names[node]], names[node]
+                name = names[node]
+                # the answer behind the calibration: a node the node check attached an answer to (#123) is drawn
+                # around that answer, with its times and interval, not around an answer of its own it did not use
+                row = nodes.get(nodes[name].get("calibration_from") or "", nodes[name])
                 raw = float(row["timetree_age"]) if row.get("timetree_age") else cal.age
                 adjusted = float(row["timetree_adjusted_age"]) if row.get("timetree_adjusted_age") else None
                 base = cal.age
