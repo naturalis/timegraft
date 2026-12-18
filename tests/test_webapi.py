@@ -58,3 +58,11 @@ def test_client_errors_are_not_retried_and_a_long_outage_still_fails(monkeypatch
     with pytest.raises(webapi.ApiError) as err:
         webapi.request_json("http://x", sleep=lambda s: None)
     assert err.value.status == 503
+
+
+def test_retry_after_as_an_http_date():
+    now = 1_800_000_000.0  # 2027-01-15T08:00:00Z
+    assert webapi._wait(0, "Fri, 15 Jan 2027 08:01:00 GMT", now=now) == 60
+    assert webapi._wait(0, "Fri, 15 Jan 2027 09:00:00 GMT", now=now) == webapi.MAX_WAIT
+    assert webapi._wait(0, "Fri, 15 Jan 2027 07:00:00 GMT", now=now) == 0
+    assert webapi._wait(2, "not a date", now=now) == 20
