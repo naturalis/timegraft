@@ -1,0 +1,22 @@
+Config file config/config.yaml is extended by additional config specified via the command line.
+Assuming unrestricted shared filesystem usage.
+
+SNAKEMAKE
+=========
+  Date: 2026-12-18 15:17:51
+  Workflow ID: 7091c9fd-d593-4422-bc0e-867af4bfcb51
+  Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
+  Host: srv-0002
+  User: rutger.vos
+  Snakemake version: 9.27.2
+  Python version: 3.15.3 | packaged by conda-forge | (main, Dec 13 2026, 07:00:37) [GCC 15.3.0]
+  Command: /home/rutger.vos/miniforge3/envs/timegraft/bin/snakemake --cores 96 --configfile config/config.yaml config/iberia.yaml resources/calibration/cand43/run.yaml -- results/calibration/cand43/provenance.tsv
+  Snakefile: /data/rutger.vos/timegraft-83/workflow/Snakefile
+  Base directory: /data/rutger.vos/timegraft-83/workflow
+  Run directory: /data/rutger.vos/timegraft-83
+  Working directory: /data/rutger.vos/timegraft-83
+  Config file(s): [PosixPath('/data/rutger.vos/timegraft-83/config/config.yaml'), PosixPath('/data/rutger.vos/timegraft-83/config/iberia.yaml'), PosixPath('/data/rutger.vos/timegraft-83/resources/calibration/cand43/run.yaml'), 'config/config.yaml']
+  Config MD5: ac8fb825d5cc629d8d1abdf53b6ead8c
+
+Building DAG of jobs...
+Nothing to be done (all requested files are present and up to date).
