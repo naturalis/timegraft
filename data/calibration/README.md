@@ -90,3 +90,21 @@ These need the groups run through the pipeline (`groups.tsv`):
 | tree-set spreads of #145 | `data/iberia/consistency/calibration/backbone_coverage.py` and `crown_shape.py` on each group's run | Gate 1 metric 3 |
 
 `groups.tsv` takes the clade of each tree as it was mapped: cand02's ingroup is all tiger beetles (Cicindelinae, in Carabidae in COL XR), not only Manticorini. cand49 sampled 23 Cucujiformia families, together a large share of BOLD's beetles; its run should be costed against [#150](https://github.com/naturalis/timegraft/issues/150) before it is started on the in-house node, or narrowed to the families with most mapped tips.
+
+## Tree-set spreads of #145 on the calibration groups (Gate 1 metric 3)
+
+`run_groups.sh` ran cand02, cand10, cand17, cand43 and cand46 on srv-0002 on 18 December 2026: whole-clade BOLD records (`groups.tsv`), the workflow at the defaults with the Iberian rooting, then `backbone_coverage.py` (40 halves x 40 replicates, the adopted #145 settings) and `crown_shape.py`. Results in `results/spreads/<group>/`. TimeTree had no age for the root of every group's backbone, so each root has the ingroup crown age of the group's reference tree (`root_age.py`; a calibration tree, so Gate 1 metric 6 holds), fixed in the refit as in the draws.
+
+The backbone of one family has few nodes TimeTree dates, so very little can be held out:
+
+| Group | Held-out nodes | In the central 95% | In the central 50% | Below / above |
+| --- | --- | --- | --- | --- |
+| cand02 (tiger beetles) | 3 | 72.5% | 40% | 7.5% / 20% |
+| cand10 (Vespidae) | 3 | 100% | 77.5% | 0 / 0 |
+| cand17 (Alestidae) | 4 | 96.3% | 32.5% | 0 / 3.7% |
+| cand43, cand46 | 0 or 1 | not defined | | |
+| pooled | 10 | 91.2% (160 held-out ages) | | |
+
+(Interpolation sigma 0.39; 0.5 changes only cand17, to 98.8%.) In cand02 the misses are two nodes: one TimeTree places at 18 Ma, interpolated at about 3 Ma, and one at 41 Ma, interpolated at 105 to 132 Ma below a root of 161 Ma. With three or four nodes a group's share moves by a third with each node, so a single group's figure cannot pass or fail the 85% to 98% band in any meaningful sense; pooled, the ten nodes fall within it.
+
+Crown shape: 2, 2, 4, 0 and 0 genera have a TimeTree crown (8 in all, one younger than its barcode age), too few to compare the shapes; the exponential default is not contradicted.
