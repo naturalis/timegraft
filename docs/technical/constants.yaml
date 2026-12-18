@@ -437,7 +437,7 @@ constants:
     iberia: after
     since: "#148"
     effect: compute
-    basis: "tree auto only; about 3 minutes per genus on one thread (#149 timings); 34 of 1,039 Iberian genera are larger. Kept at 100 by #150, the cost of a BOLD release on the node of Gate 1: 1.2 days at 100 against 1.1 with no ML trees at all, out of 14 (data/compute/results/slice/as-is/estimate.md)"
+    basis: "tree auto only; about 3 minutes per genus on one thread (#149 timings); 34 of 1,039 Iberian genera are larger. Kept at 100 by #150, the cost of a BOLD release on the node of Gate 1: 0.4 days at 100 against 0.3 with no ML trees at all, out of 14 (data/compute/results/slice/as-is/estimate.md)"
   markers.coi.route.max_gap_cells:
     value: 1.0
     stage: Genus trees
