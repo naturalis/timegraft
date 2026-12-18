@@ -362,6 +362,8 @@ def main():
                          f"units. {'Each runs' if many else 'It runs'} as one job and takes a tenth or more of the "
                          "predicted time, scaled here linearly; the scaling slice (run_slice.sh) measures "
                          f"{'their exponents' if many else 'its exponent'}.")
+        elif verdict:
+            pass  # the verdict line above says it all; nothing rests on linear scaling
         elif any("not judged" in row for row in table):
             lines.append("**Gate 1, metric 5: not judged**: a measurement the prediction needs is missing (above).")
         else:

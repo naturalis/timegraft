@@ -204,3 +204,13 @@ def test_a_measured_exponent_replaces_linear_scaling(tmp_path, monkeypatch):
     assert days(results["0.5"]) > days(linear) > days(results["2.0"])
     f = 623 / 1675
     assert abs(days(results["2.0"]) / days(linear) - f) < 0.05
+
+
+def test_a_pass_with_every_exponent_measured_is_not_also_a_failure(tmp_path, monkeypatch):
+    # with nothing left scaled linearly, the verdict line stands alone: no "does not fit" after it
+    scaling = tmp_path / "scaling.tsv"
+    scaling.write_text("rule\texponent\trelease_units\trelease_memory_gib\n"
+                       "screen_units\t1.0\t623\t\nreplicate_backbone\t1.0\t623\t\n")
+    _, text = _run(tmp_path / "a", monkeypatch, [ML, K2P], extra=["--scaling", str(scaling)])
+    assert "Gate 1, metric 5: passes** at the frozen settings" in text
+    assert "does not fit" not in text and "Not yet measured" not in text
