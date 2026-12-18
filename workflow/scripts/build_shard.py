@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, snakemake.params.src)
 logging.basicConfig(filename=snakemake.log[0], level=logging.INFO, format="%(message)s")
+logging.captureWarnings(True)  # warnings from the library (e.g. k2p pairs with no site in common) go to the log too
 
 from timegraft.build import build_genus, tree_to_newick
 from timegraft.calibrate import read_crown_table
