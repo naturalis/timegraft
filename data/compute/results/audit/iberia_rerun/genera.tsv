@@ -1,0 +1,1187 @@
+genus	status_before	status_after	units_before	units_after	crown_before	crown_after	ratio	route_before	route_after	aln_columns	min_pair_overlap	overlap_set_aside
+Aaptos	subtree	subtree	2	2	7.7410	7.6689	0.991	ml	ml	1086	672	
+Abavopsis	single_unit	single_unit	1	1								
+Abida	subtree	subtree	86	86	25.7885	25.4894	0.988	ml	ml	615	588	
+Abludomelita	subtree	subtree	2	2	16.0138	16.0138	1.000	ml	ml	657	657	
+Acaeroplastes	subtree	subtree	2	2	19.5908	19.5908	1.000	ml	ml	657	651	
+Acanthephyra	subtree	subtree	22	21	28.4458	28.0229	0.985	ml	ml	702	525	
+Acanthinula	single_unit	single_unit	1	1								
+Acanthochitona	subtree	subtree	43	43	39.4324	39.8657	1.011	ml	ml	657	498	
+Acanthocyclops	subtree	subtree	13	13	26.8467	26.8443	1.000	ml	ml	657	521	
+Acantholabrus	single_unit	single_unit	1	1								
+Acanthonyx	subtree	subtree	5	4	21.6232	21.0861	0.975	ml	ml	669	612	
+Acartia	subtree	subtree	68	68	48.9175	48.8478	0.999	ml	ml	636	489	
+Achaeta	subtree	subtree	47	47	40.9756	40.4207	0.986	ml	ml	657	552	
+Achondrostoma	subtree	subtree	2	2	1.8325	1.8325	1.000	ml	ml	1548	651	
+Acteon	subtree	subtree	3	3	14.9166	14.8897	0.998	ml	ml	669	657	
+Actinella	subtree	subtree	6	6	45.5110	45.5273	1.000	ml	ml	654	621	
+Actinia	single_unit	single_unit	1	1								
+Aegaeon	subtree	subtree	2	2	13.2267	13.2267	1.000	ml	ml	669	612	
+Aegires	subtree	subtree	10	10	21.3307	21.2721	0.997	ml	ml	660	650	
+Aegopinella	subtree	subtree	7	7	26.2885	26.4684	1.007	ml	ml	660	583	
+Aeolidia	subtree	subtree	5	5	13.5543	12.3999	0.915	ml	ml	657	654	
+Aeolidiella	subtree	subtree	6	4	13.7275	12.8791	0.938	ml	ml	666	651	
+Aetideus	subtree	subtree	6	6	33.3621	33.3259	0.999	ml	ml	642	537	
+Afruca	single_unit	single_unit	1	1								
+Agabiformius	single_unit	single_unit	1	1								
+Aglaja	subtree	single_unit	3	1	12.2635			ml				
+Aglaophamus	subtree	subtree	19	18	35.5848	34.2000	0.961	ml	ml	660	546	
+Akera	single_unit	single_unit	1	1								
+Alburnus	subtree	subtree	18	18	11.6134	11.6134	1.000	ml	ml	651	548	
+Aldisa	subtree	subtree	15	16	18.2996	18.1946	0.994	ml	ml	660	630	
+Alepisaurus	subtree	subtree	2	2	28.7914	28.7914	1.000	ml	ml	687	657	
+Alepocephalus	subtree	subtree	17	16	19.2104	19.2104	1.000	ml	ml	669	534	
+Allognathus	subtree	subtree	24	25	6.9864	6.9864	1.000	ml	ml	669	669	
+Allolobophora	subtree	subtree	108	107	35.5996	34.9567	0.982	k2p	k2p	657	549	
+Alloteuthis	subtree	subtree	3	2	13.8227	11.5061	0.832	ml	ml	690	657	
+Alona	subtree	subtree	32	33	38.6609	41.1078	1.063	ml	ml	657	643	
+Alosa	subtree	subtree	5	5	7.5830	7.5830	1.000	ml	ml	1542	651	
+Alpheus	subtree	subtree	304	302	40.5721	39.8243	0.982	k2p	k2p	657	390	
+Alpioniscus	subtree	subtree	52	52	41.0844	40.9543	0.997	ml	ml	603	534	
+Alvania	subtree	subtree	18	18	29.6244	29.6426	1.001	ml	ml	657	591	
+Amathia	subtree	subtree	25	25	49.8946	48.1454	0.965	ml	ml	657	552	
+Ambigolimax	subtree	subtree	9	8	25.4225	25.0377	0.985	ml	ml	660	654	
+Amblyosyllis	subtree	subtree	12	12	54.6078	54.7979	1.003	ml	ml	660	567	
+Ameiurus	subtree	subtree	9	9	16.9120	16.9120	1.000	ml	ml	1548	620	
+Ampelisca	subtree	subtree	92	92	30.8586	30.7398	0.996	k2p	k2p	660	489	
+Ampharete	subtree	subtree	45	43	18.6811	18.6656	0.999	ml	ml	657	492	
+Amphibalanus	subtree	subtree	17	17	16.4786	16.5202	1.003	ml	ml	663	600	
+Amphictene	single_unit	single_unit	1	1								
+Amphiduros	subtree	subtree	2	2	46.3622	46.5089	1.003	ml	ml	678	612	
+Amphiglena	subtree	subtree	18	19	59.8026	59.7526	0.999	ml	ml	657	534	
+Ampithoe	subtree	subtree	65	65	20.7156	20.6715	0.998	ml	ml	657	375	
+Ampullaceana	subtree	subtree	12	14	13.9183	13.9344	1.001	ml	ml	654	486	
+Anaecypris	subtree	subtree	3	3	10.8900	10.8900	1.000	ml	ml	1548	588	
+Anapagurus	subtree	subtree	18	18	33.1099	33.6998	1.018	ml	ml	660	549	
+Ancistrosyllis	subtree	subtree	5	4	75.1116	73.3853	0.977	ml	ml	687	684	
+Ancistroteuthis	single_unit	single_unit	1	1								
+Ancylus	subtree	subtree	13	13	14.3495	14.4312	1.006	ml	ml	669	594	
+Androniscus	subtree	subtree	6	6	39.1107	38.6980	0.989	ml	ml	657	651	
+Anguilla	subtree	subtree	16	16	16.9246	16.9246	1.000	ml	ml	1590	504	
+Anodonta	subtree	subtree	13	13	30.7509	30.7509	1.000	ml	ml	654	567	
+Anomalocera	subtree	subtree	2	2	13.6894	13.6894	1.000	ml	ml	657	654	
+Anteaeolidiella	subtree	subtree	10	12	15.1058	15.1708	1.004	ml	ml	657	642	
+Antennella	subtree	subtree	2	2	21.4981	21.4981	1.000	ml	ml	660	522	
+Anthias	subtree	subtree	3	3	11.6636	11.6636	1.000	ml	ml	666	629	
+Anthopleura	subtree	subtree	6	6	34.2635	34.2667	1.000	ml	ml	663	576	
+Anthura	subtree	subtree	2	2	39.8143	38.5029	0.967	ml	ml	660	603	
+Antigonia	subtree	subtree	13	12	10.8834	10.8834	1.000	ml	ml	675	543	
+Aora	subtree	subtree	5	5	28.1364	27.7609	0.987	ml	ml	657	657	
+Aoroides	subtree	subtree	19	19	27.4127	26.9000	0.981	ml	ml	657	603	
+Aphanius	subtree	subtree	38	38	23.9810	23.9810	1.000	ml	ml	651	498	
+Aphanopus	subtree	subtree	2	2	0.9468	0.9468	1.000	ml	ml	666	510	
+Aphelochaeta	subtree	subtree	59	59	45.4701	46.1733	1.015	ml	ml	657	573	
+Apherusa	subtree	subtree	14	14	38.7138	37.5481	0.970	ml	ml	657	533	
+Aplysia	subtree	subtree	28	28	23.8701	24.0596	1.008	ml	ml	657	620	
+Aplysina	single_unit	single_unit	1	1								
+Apogon	subtree	subtree	87	87	38.8177	38.8177	1.000	ml	ml	654	546	
+Apohyale	subtree	subtree	25	24	25.0854	25.0442	0.998	ml	ml	549	504	
+Apolochus	subtree	single_unit	2	1	32.5424			ml				
+Aporrectodea	subtree	subtree	131	129	34.0070	33.6945	0.991	k2p	k2p	657	474	
+Aporrhais	subtree	subtree	3	3	24.8588	24.9464	1.004	ml	ml	657	657	
+Apristurus	subtree	subtree	28	27	14.8558	14.7727	0.994	ml	ml	663	591	
+Apseudes	subtree	subtree	2	2	19.4191	19.4191	1.000	ml	ml	657	651	
+Arbacia	subtree	subtree	8	8	8.8900	8.8900	1.000	ml	ml	825	618	
+Architeuthis	single_unit	single_unit	1	1								
+Arenicola	subtree	subtree	3	4	59.1530	59.1362	1.000	ml	ml	666	657	
+Argentina	subtree	subtree	13	13	16.7556	16.7556	1.000	ml	ml	669	603	
+Argyropelecus	subtree	subtree	16	16	11.6090	11.7209	1.010	ml	ml	663	542	
+Aricidea	subtree	subtree	70	66	40.3571	39.7970	0.986	ml	ml	657	450	
+Arion	subtree	subtree	143	143	32.8703	33.2483	1.011	k2p	k2p	660	472	
+Aristaeomorpha	subtree	subtree	3	3	27.5739	30.2773	1.098	ml	ml	684	642	
+Armadillidium	subtree	subtree	47	47	37.6037	37.6037	1.000	ml	ml	657	504	
+Armina	subtree	subtree	18	18	23.4705	23.2162	0.989	ml	ml	657	584	
+Arnoglossus	subtree	subtree	33	33	17.4121	17.4121	1.000	ml	ml	657	537	
+Artemia	subtree	subtree	21	21	35.0091	35.0091	1.000	ml	ml	666	417	
+Ashfordia	subtree	subtree	3	3	43.4224	43.1880	0.995	ml	ml	654	654	
+Asterina	subtree	subtree	6	7	39.8453	59.1622	1.485	ml	ml	888	657	
+Astrospartus	single_unit	single_unit	1	1								
+Atelecyclus	subtree	subtree	2	2	15.8264	15.7190	0.993	ml	ml	657	657	
+Atenia	subtree	subtree	2	2	22.3458	22.3458	1.000	ml	ml	654	579	
+Athanas	subtree	single_unit	3	1	40.1011			ml				
+Atherina	subtree	subtree	10	10	19.5992	19.5992	1.000	ml	ml	654	613	
+Atyaephyra	subtree	subtree	17	14	33.4121	33.5399	1.004	ml	ml	660	543	
+Auchenoplax	subtree	subtree	3	3	14.9006	14.8817	0.999	ml	ml	657	606	
+Aulopus	subtree	subtree	4	4	10.7527	10.2293	0.951	ml	ml	687	564	
+Aurelia	subtree	subtree	36	36	46.7698	46.5304	0.995	ml	ml	654	438	
+Australoheros	subtree	subtree	14	14	27.0072	27.1891	1.007	ml	ml	651	544	
+Austrominius	single_unit	single_unit	1	1								
+Austropotamobius	subtree	subtree	26	26	15.2611	15.2611	1.000	ml	ml	621	513	
+Auxis	subtree	subtree	2	2	5.2711	5.2711	1.000	ml	ml	657	630	
+Axiothella	subtree	subtree	2	2	35.0132	35.3122	1.009	ml	ml	672	666	
+Babakina	subtree	subtree	5	5	13.0293	12.9938	0.997	ml	ml	666	652	
+Backeljaia	subtree	subtree	17	18	26.6491	26.7498	1.004	ml	ml	618	612	
+Baeolidia	subtree	subtree	6	6	16.3654	16.3806	1.001	ml	ml	657	654	
+Balanus	subtree	subtree	13	14	19.7271	20.4764	1.038	ml	ml	657	591	
+Balea	subtree	subtree	3	3	21.0574	21.3933	1.016	ml	ml	669	652	
+Balistes	subtree	subtree	5	5	13.7488	13.7488	1.000	ml	ml	801	650	
+Baptodoris	single_unit	single_unit	1	1								
+Barbatula	subtree	subtree	36	35	27.2132	27.2132	1.000	ml	ml	651	533	
+Barbronia	subtree	subtree	7	6	28.7086	28.8304	1.004	ml	ml	1104	656	
+Barbus	subtree	subtree	75	74	11.4123	11.4123	1.000	ml	ml	651	563	
+Bathynectes	subtree	subtree	3	3	5.0868	5.6124	1.103	ml	ml	657	657	
+Bathypolypus	subtree	subtree	12	12	12.7600	12.7600	1.000	ml	ml	657	567	
+Bathyporeia	subtree	subtree	7	8	31.8002	31.6314	0.995	ml	ml	669	657	
+Bathysolea	single_unit	single_unit	1	1								
+Bathytoshia	subtree	subtree	3	3	7.6683	7.4694	0.974	ml	ml	1542	650	
+Batracobdella	subtree	subtree	8	8	28.4619	28.2343	0.992	ml	ml	705	549	
+Belone	subtree	subtree	5	5	7.4499	7.4499	1.000	ml	ml	663	618	
+Benthodesmus	subtree	subtree	11	11	4.3951	4.3951	1.000	ml	ml	654	609	
+Berghia	subtree	subtree	7	7	14.1494	14.3196	1.012	ml	ml	657	633	
+Berthella	subtree	subtree	22	21	20.3100	20.3100	1.000	ml	ml	657	588	
+Berthellina	subtree	subtree	14	14	7.4200	7.4200	1.000	ml	ml	657	450	
+Beryx	subtree	subtree	3	3	12.4152	12.4152	1.000	ml	ml	678	609	
+Bimastos	subtree	subtree	28	28	23.8961	23.8961	1.000	ml	ml	657	561	
+Biuve	subtree	subtree	4	4	14.4926	14.5663	1.005	ml	ml	669	652	
+Bivetiella	subtree	subtree	2	2	25.7521	25.8537	1.004	ml	ml	672	672	
+Blackfordia	subtree	subtree	3	3	45.8974	46.6938	1.017	ml	ml	663	588	
+Blennius	single_unit	single_unit	1	1								
+Boettgerilla	subtree	subtree	2	2	23.2749	23.2749	1.000	ml	ml	693	654	
+Bolinichthys	subtree	subtree	9	8	16.6513	16.4168	0.986	ml	ml	687	651	
+Boops	subtree	subtree	2	2	5.5310	5.7422	1.038	ml	ml	654	630	
+Bosellia	subtree	subtree	3	3	22.8433	24.0146	1.051	ml	ml	660	540	
+Bosmina	subtree	subtree	39	39	46.4542	46.4497	1.000	ml	ml	657	522	
+Bothrioneurum	subtree	subtree	3	3	14.2959	14.4359	1.010	ml	ml	657	654	
+Botryphallus	single_unit	single_unit	1	1								
+Bragasellus	subtree	subtree	27	27	37.7351	38.0840	1.009	ml	ml	648	474	
+Brama	subtree	subtree	6	6	9.3708	9.1997	0.982	ml	ml	654	621	
+Branchinecta	subtree	subtree	44	42	41.4046	40.8143	0.986	ml	ml	657	503	
+Branchiomma	subtree	subtree	13	12	50.5368	50.7265	1.004	ml	ml	657	645	
+Branchipus	subtree	subtree	16	16	48.4257	48.1019	0.993	ml	ml	657	501	
+Branchiura	subtree	subtree	4	4	36.7313	36.9055	1.005	ml	ml	657	657	
+Bregmaceros	subtree	subtree	33	32	19.0839	19.0839	1.000	ml	ml	654	525	
+Buchholzia	subtree	subtree	21	21	35.9169	36.0390	1.003	ml	ml	657	561	
+Buenia	subtree	subtree	3	3	10.0382	10.0759	1.004	ml	ml	663	519	
+Buglossidium	single_unit	single_unit	1	1								
+Bugula	subtree	subtree	12	12	27.9963	27.9132	0.997	ml	ml	660	543	
+Bugulina	subtree	subtree	9	9	27.0113	26.9751	0.999	ml	ml	660	495	
+Bulinus	subtree	subtree	59	58	20.2298	20.2298	1.000	ml	ml	636	420	
+Bulla	subtree	subtree	16	16	46.1000	46.1000	1.000	ml	ml	657	531	
+Bythinella	subtree	subtree	89	89	28.1500	28.2116	1.002	ml	ml	636	525	
+Caberea	subtree	subtree	9	9	37.8007	37.7873	1.000	ml	ml	663	526	
+Calanoides	subtree	subtree	5	5	29.0640	27.9889	0.963	ml	ml	675	633	
+Calanus	subtree	subtree	16	16	17.9436	17.9431	1.000	ml	ml	705	534	
+Calappa	subtree	subtree	24	24	35.8732	35.7850	0.998	ml	ml	660	615	
+Calcinus	subtree	subtree	63	63	27.2592	26.9590	0.989	ml	ml	642	511	
+Caligus	subtree	subtree	42	42	40.1257	39.9811	0.996	ml	ml	645	482	
+Caliphylla	subtree	subtree	5	5	18.4263	18.4271	1.000	ml	ml	657	654	
+Callanthias	subtree	subtree	6	6	19.0251	18.9647	0.997	ml	ml	669	546	
+Callina	single_unit	single_unit	1	1								
+Callinectes	subtree	subtree	15	17	14.0154	14.0154	1.000	ml	ml	657	621	
+Callionymus	subtree	subtree	55	58	16.3372	16.3930	1.003	ml	ml	654	504	
+Calliostoma	subtree	subtree	48	48	37.8891	37.9915	1.003	ml	ml	657	642	
+Callogorgia	subtree	subtree	3	3	25.2300	25.3176	1.003	ml	ml	774	759	
+Calma	subtree	subtree	2	2	14.0134	14.0287	1.001	ml	ml	657	657	
+Calocalanus	subtree	subtree	12	10	35.9511	33.6807	0.937	ml	ml	654	606	
+Caloria	subtree	subtree	10	11	17.9510	17.8225	0.993	ml	ml	657	648	
+Calyptoconcha	single_unit	single_unit	1	1								
+Camachoaglaja	subtree	subtree	2	2	7.8571	7.6291	0.971	ml	ml	690	681	
+Caminella	single_unit	single_unit	1	1								
+Campecopea	subtree	subtree	2	2	38.3332	37.6191	0.981	ml	ml	660	657	
+Canariella	subtree	subtree	2	2	24.4288	24.4288	1.000	ml	ml	654	654	
+Cancer	subtree	subtree	17	16	19.5000	19.5000	1.000	ml	ml	657	548	
+Candidula	subtree	subtree	16	16	29.2804	29.2479	0.999	ml	ml	633	582	
+Caprella	subtree	subtree	83	82	31.8531	31.8531	1.000	ml	ml	657	516	
+Capros	single_unit	single_unit	1	1								
+Caracollina	single_unit	single_unit	1	1								
+Carassius	subtree	subtree	7	6	13.0704	13.0704	1.000	ml	ml	1548	525	
+Carcinus	subtree	subtree	5	5	8.4480	8.4480	1.000	ml	ml	657	504	
+Carinaria	subtree	subtree	7	7	18.5307	18.5562	1.001	ml	ml	657	656	
+Carychium	subtree	subtree	38	38	15.8673	15.8673	1.000	ml	ml	657	591	
+Caryophyllia	subtree	subtree	9	8	24.6475	24.9442	1.012	ml	ml	618	510	
+Caseolus	subtree	subtree	2	2	23.8457	23.8457	1.000	ml	ml	654	654	
+Cassiopea	subtree	subtree	26	26	50.0807	49.5845	0.990	ml	ml	654	507	
+Catalauniscus	single_unit	single_unit	1	1								
+Cavernularia	single_unit	single_unit	1	1								
+Cavolinia	subtree	subtree	11	11	18.3000	18.3000	1.000	ml	ml	657	471	
+Celleporaria	subtree	subtree	19	19	41.4655	41.4472	1.000	ml	ml	657	565	
+Celleporella	subtree	subtree	50	50	44.0920	44.2560	1.004	ml	ml	576	556	
+Centracanthus	subtree	subtree	2	2	16.5318	16.4765	0.997	ml	ml	654	651	
+Centrolophus	single_unit	single_unit	1	1								
+Centropages	subtree	subtree	17	16	34.0136	34.1548	1.004	ml	ml	666	531	
+Centrophorus	subtree	subtree	10	10	24.1125	24.1125	1.000	ml	ml	657	651	
+Centroscymnus	subtree	subtree	5	5	15.9618	15.9291	0.998	ml	ml	657	588	
+Cepaea	subtree	subtree	61	61	18.0289	18.0289	1.000	ml	ml	627	399	
+Cepola	subtree	subtree	6	6	21.3175	21.3175	1.000	ml	ml	678	630	
+Cerastoderma	subtree	subtree	3	2	12.3620	12.3620	1.000	ml	ml	669	500	
+Ceratoscopelus	subtree	subtree	9	9	26.0733	26.0733	1.000	ml	ml	687	510	
+Ceriodaphnia	subtree	subtree	53	52	22.5748	22.6691	1.004	ml	ml	657	509	
+Cernosvitovia	single_unit	single_unit	1	1								
+Cernosvitoviella	subtree	subtree	65	65	39.4046	39.4476	1.001	ml	ml	657	530	
+Cernuella	subtree	subtree	25	22	35.6704	33.5201	0.940	ml	ml	654	618	
+Cestopagurus	subtree	subtree	3	3	27.4478	27.2249	0.992	ml	ml	684	618	
+Chaetopleura	subtree	subtree	13	14	33.4840	34.7089	1.037	ml	ml	657	642	
+Chaetozone	subtree	subtree	43	43	46.1405	46.3313	1.004	ml	ml	657	594	
+Chamelea	subtree	subtree	2	2	37.1317	37.1317	1.000	ml	ml	678	627	
+Characella	single_unit	single_unit	1	1								
+Chartella	single_unit	single_unit	1	1								
+Chaunax	subtree	subtree	18	18	25.9927	25.9927	1.000	ml	ml	666	526	
+Cheilopogon	subtree	subtree	18	18	9.8608	9.8608	1.000	ml	ml	666	516	
+Cheirocratus	subtree	subtree	7	7	30.6734	31.3297	1.021	ml	ml	657	561	
+Chelidonichthys	subtree	subtree	9	8	5.8289	5.7429	0.985	ml	ml	669	642	
+Chelon	subtree	subtree	15	15	19.2582	19.2582	1.000	ml	ml	654	423	
+Chilostoma	subtree	subtree	36	35	28.7924	28.7200	0.997	ml	ml	654	543	
+Chimaera	subtree	subtree	20	20	25.8939	26.9199	1.040	ml	ml	654	519	
+Chiroteuthis	subtree	subtree	10	9	35.2400	35.2400	1.000	ml	ml	657	645	
+Chlorophthalmus	subtree	subtree	15	15	30.6812	30.6812	1.000	ml	ml	663	552	
+Chlorotocus	subtree	subtree	2	2	28.6623	18.0272	0.629	ml	ml	675	657	
+Chondrina	subtree	subtree	156	156	23.5550	23.6037	1.002	k2p	k2p	621	519	
+Chondrochelia	subtree	subtree	12	12	49.2780	49.0095	0.995	ml	ml	657	581	
+Chondrocladia	subtree	subtree	5	5	26.5010	22.1718	0.837	ml	ml	1179	657	
+Chorizopora	subtree	subtree	2	2	39.2122	39.2122	1.000	ml	ml	663	606	
+Chromis	subtree	subtree	84	83	21.2688	21.2688	1.000	ml	ml	654	507	
+Chromogobius	subtree	subtree	2	4	6.2450	6.6831	1.070	ml	ml	678	627	
+Chrysopetalum	subtree	subtree	15	15	46.1199	45.6281	0.989	ml	ml	657	627	
+Chthamalus	subtree	subtree	42	41	14.3328	13.6612	0.953	ml	ml	666	459	
+Chydorus	subtree	subtree	34	31	41.4218	41.5807	1.004	ml	ml	657	633	
+Ciliella	subtree	subtree	3	3	28.1904	28.0506	0.995	ml	ml	654	582	
+Cinetorhynchus	subtree	subtree	8	6	57.8682	61.5937	1.064	ml	ml	663	627	
+Cingula	subtree	subtree	2	2	21.5913	14.0771	0.652	ml	ml	657	657	
+Cirriformia	subtree	subtree	24	25	43.9262	43.6742	0.994	ml	ml	699	510	
+Citharus	single_unit	single_unit	1	1								
+Cladorhiza	subtree	subtree	5	5	4.8468	5.1633	1.065	ml	ml	1179	1089	
+Clanculus	subtree	subtree	14	14	31.0279	30.9964	0.999	ml	ml	657	555	
+Clausilia	subtree	subtree	67	64	25.5945	25.5938	1.000	ml	ml	660	417	
+Clausocalanus	subtree	subtree	24	20	35.0343	34.8212	0.994	ml	ml	657	579	
+Clelandella	single_unit	single_unit	1	1								
+Clibanarius	subtree	subtree	64	68	50.7700	50.7700	1.000	ml	ml	657	474	
+Clio	subtree	subtree	9	11	22.6000	22.6000	1.000	ml	ml	657	570	
+Cliona	subtree	subtree	20	20	25.8055	26.8213	1.039	ml	ml	831	504	
+Cobitis	subtree	subtree	80	79	20.0968	20.0968	1.000	ml	ml	651	476	
+Cochlicella	subtree	subtree	10	10	53.5409	52.8111	0.986	ml	ml	660	524	
+Cochlicopa	subtree	subtree	4	4	25.7561	27.1851	1.055	ml	ml	654	651	
+Cochlodina	subtree	subtree	12	12	17.5033	17.5033	1.000	ml	ml	663	554	
+Cochlostoma	subtree	subtree	48	48	7.1400	7.1400	1.000	ml	ml	657	621	
+Coelorinchus	subtree	subtree	65	64	22.7686	22.7686	1.000	ml	ml	654	517	
+Columbella	subtree	subtree	15	15	21.3944	22.0515	1.031	ml	ml	657	627	
+Conchoderma	subtree	subtree	4	4	25.9015	25.5813	0.988	ml	ml	672	576	
+Conger	subtree	subtree	21	21	47.8841	47.8841	1.000	ml	ml	660	624	
+Conopea	subtree	subtree	15	15	16.3432	16.5597	1.013	ml	ml	639	578	
+Copula	subtree	subtree	6	6	69.2004	69.6368	1.006	ml	ml	669	567	
+Coralliophila	subtree	subtree	76	76	20.3651	20.4019	1.002	ml	ml	657	548	
+Corbicula	subtree	subtree	19	16	44.2016	43.0579	0.974	ml	ml	663	582	
+Coris	subtree	subtree	21	22	14.6146	14.7105	1.007	ml	ml	663	597	
+Corneola	subtree	subtree	2	2	14.6866	14.6866	1.000	ml	ml	660	648	
+Cornu	subtree	subtree	8	8	10.0457	10.1079	1.006	ml	ml	660	519	
+Corolla	subtree	subtree	3	3	16.2381	14.7297	0.907	ml	ml	657	606	
+Coronellina	single_unit	single_unit	1	1								
+Corophium	subtree	subtree	3	3	23.6850	23.7044	1.001	ml	ml	657	645	
+Corrosella	single_unit	single_unit	1	1								
+Coscinasterias	subtree	subtree	3	3	49.1893	47.1512	0.959	ml	ml	831	549	
+Cottus	subtree	subtree	55	55	11.1764	11.1764	1.000	ml	ml	654	528	
+Craspedacusta	subtree	subtree	3	3	58.0267	57.9215	0.998	ml	ml	672	630	
+Cratena	subtree	subtree	10	11	19.5885	19.4829	0.995	ml	ml	657	559	
+Crepidula	subtree	subtree	47	45	24.9294	23.4447	0.940	ml	ml	657	633	
+Crepipatella	subtree	subtree	5	5	21.9244	22.1436	1.010	ml	ml	657	543	
+Creseis	subtree	subtree	24	24	18.8135	18.9012	1.005	ml	ml	657	619	
+Crimora	subtree	subtree	4	4	13.0785	12.5513	0.960	ml	ml	657	654	
+Crisilla	subtree	subtree	3	3	35.2861	35.9092	1.018	ml	ml	657	657	
+Cryptosaccus	subtree	subtree	2	2	28.5634	28.9240	1.013	ml	ml	660	660	
+Ctenocalanus	subtree	subtree	2	2	30.7452	31.5587	1.026	ml	ml	816	662	
+Ctenolabrus	single_unit	single_unit	1	1								
+Cuthona	subtree	subtree	9	10	17.1848	17.2412	1.003	ml	ml	657	579	
+Cuvierina	subtree	subtree	3	3	12.6773	12.3408	0.973	ml	ml	657	654	
+Cyathura	subtree	subtree	2	2	28.0550	28.0669	1.000	ml	ml	660	657	
+Cyclopterus	single_unit	single_unit	1	1								
+Cyerce	subtree	subtree	24	24	22.2067	22.3199	1.005	ml	ml	657	552	
+Cymbula	subtree	subtree	5	5	30.6615	30.6309	0.999	ml	ml	678	654	
+Cymodoce	subtree	subtree	10	10	39.1339	39.9780	1.022	ml	ml	660	543	
+Cynoscion	subtree	subtree	19	17	11.0200	10.8233	0.982	ml	ml	666	561	
+Cypridopsis	subtree	subtree	36	36	46.9134	47.3851	1.010	ml	ml	657	530	
+Cyttopsis	subtree	subtree	6	6	16.2205	16.2205	1.000	ml	ml	672	632	
+Dactylopterus	subtree	subtree	2	2	9.6293	9.2985	0.966	ml	ml	1119	651	
+Daphnella	subtree	subtree	7	7	22.8459	22.8137	0.999	ml	ml	657	657	
+Daphnia	subtree	subtree	153	153	152.8381	152.8381	1.000	k2p	k2p	660	495	
+Dardanus	subtree	subtree	41	41	37.4400	37.4400	1.000	ml	ml	657	483	
+Dasyatis	subtree	subtree	9	11	14.8770	15.3204	1.030	ml	ml	654	507	
+Deania	subtree	subtree	4	4	17.9282	17.9282	1.000	ml	ml	657	645	
+Dendrobaena	subtree	subtree	101	102	35.0164	36.1150	1.031	k2p	k2p	657	515	
+Dendrodoris	subtree	subtree	29	28	26.4432	26.6634	1.008	ml	ml	675	570	
+Dendrophyllia	subtree	subtree	4	4	13.0096	13.1762	1.013	ml	ml	678	597	
+Dendropoma	subtree	subtree	100	100	29.5158	29.4526	0.998	k2p	k2p	528	525	
+Dentex	subtree	subtree	10	9	11.2864	11.1760	0.990	ml	ml	666	633	
+Deosergestes	subtree	subtree	4	4	15.8920	16.6679	1.049	ml	ml	1509	570	
+Derilambrus	single_unit	single_unit	1	1								
+Dero	subtree	subtree	14	14	24.1425	24.6585	1.021	ml	ml	657	537	
+Deroceras	subtree	subtree	122	122	30.3689	30.2584	0.996	k2p	k2p	660	453	
+Desmodema	subtree	subtree	2	2	15.7966	15.8914	1.006	ml	ml	678	651	
+Dexamine	subtree	subtree	6	6	28.1299	28.2787	1.005	ml	ml	660	651	
+Diaixis	subtree	subtree	2	2	31.3228	31.9260	1.019	ml	ml	939	624	
+Diaphanosoma	subtree	subtree	56	56	48.8690	48.8962	1.001	ml	ml	657	480	
+Diaphorodoris	subtree	subtree	8	8	15.8847	15.9303	1.003	ml	ml	660	644	
+Diapterus	subtree	subtree	6	6	26.3853	26.3853	1.000	ml	ml	675	648	
+Dicata	single_unit	single_unit	1	1								
+Dicentrarchus	subtree	subtree	3	4	22.2386	22.2386	1.000	ml	ml	1527	606	
+Dicologlossa	subtree	subtree	2	2	6.8193	6.8193	1.000	ml	ml	657	645	
+Didogobius	subtree	subtree	2	2	6.4705	6.4705	1.000	ml	ml	678	591	
+Dina	subtree	subtree	31	31	29.4990	29.6232	1.004	ml	ml	657	452	
+Diodora	subtree	subtree	38	39	67.8239	67.8239	1.000	ml	ml	657	501	
+Diogenes	subtree	subtree	67	69	29.2338	30.0813	1.029	ml	ml	657	528	
+Diopatra	subtree	subtree	23	23	18.4272	18.4834	1.003	ml	ml	657	537	
+Diplodus	subtree	subtree	10	10	9.2653	9.1629	0.989	ml	ml	654	471	
+Dipturus	subtree	subtree	27	27	12.7787	12.4853	0.977	ml	ml	651	558	
+Discodoris	subtree	subtree	8	8	19.7493	19.5015	0.987	ml	ml	660	656	
+Discula	subtree	subtree	10	10	26.6706	26.5996	0.997	ml	ml	654	654	
+Dodecaceria	subtree	subtree	10	10	44.4381	44.5618	1.003	ml	ml	660	624	
+Dolabrifera	subtree	subtree	8	8	23.5115	22.7023	0.966	ml	ml	657	639	
+Donax	subtree	subtree	32	33	57.8744	57.9181	1.001	ml	ml	663	531	
+Doriopsilla	subtree	subtree	17	17	15.1395	15.1884	1.003	ml	ml	660	519	
+Doris	subtree	subtree	72	70	21.7846	21.1450	0.971	ml	ml	657	450	
+Dosidicus	single_unit	single_unit	1	1								
+Dosima	subtree	subtree	2	2	13.4363	11.2041	0.834	ml	ml	675	639	
+Doto	subtree	subtree	58	58	17.7076	17.5293	0.990	ml	ml	657	441	
+Drilonereis	subtree	subtree	15	15	46.2993	45.8429	0.990	ml	ml	657	572	
+Dromia	subtree	subtree	3	4	22.6696	22.7008	1.001	ml	ml	660	645	
+Dugastella	subtree	subtree	2	2	43.8094	43.8094	1.000	ml	ml	672	615	
+Dynamene	subtree	subtree	11	11	41.9124	41.9869	1.002	ml	ml	660	657	
+Dysponetus	subtree	subtree	10	9	44.8929	45.0118	1.003	ml	ml	657	566	
+Ebala	single_unit	single_unit	1	1								
+Ebalia	subtree	subtree	11	11	29.3445	29.2452	0.997	ml	ml	657	612	
+Echiichthys	single_unit	single_unit	1	1								
+Echinogammarus	subtree	subtree	49	48	24.9179	25.0858	1.007	ml	ml	636	501	
+Echinolittorina	subtree	subtree	62	62	28.2500	28.3616	1.004	ml	ml	849	570	
+Ecrobia	subtree	subtree	12	12	7.6307	7.9324	1.040	ml	ml	648	552	
+Edmundsella	subtree	subtree	2	2	9.3560	9.4450	1.010	ml	ml	657	654	
+Eisenia	subtree	subtree	167	168	72.6283	72.6283	1.000	k2p	k2p	660	465	
+Eiseniella	subtree	subtree	20	20	33.1974	32.8333	0.989	ml	ml	657	534	
+Eiseniona	subtree	subtree	4	4	20.5063	20.5063	1.000	ml	ml	669	642	
+Elasmopus	subtree	subtree	35	36	32.5841	32.7804	1.006	ml	ml	657	531	
+Ellisina	subtree	subtree	2	2	46.4569	46.4693	1.000	ml	ml	663	663	
+Elona	subtree	subtree	2	2	7.7789	12.3314	1.585	ml	ml	654	642	
+Eluma	subtree	subtree	3	3	11.4607	11.6242	1.014	ml	ml	657	656	
+Elysia	subtree	subtree	138	137	17.7908	17.8845	1.005	k2p	k2p	657	474	
+Emarginula	subtree	subtree	17	17	80.7179	80.7179	1.000	ml	ml	657	520	
+Embletonia	subtree	subtree	4	5	24.7955	24.8643	1.003	ml	ml	666	585	
+Enchylea	single_unit	single_unit	1	1								
+Enchytraeus	subtree	subtree	182	182	35.8804	35.8266	0.999	k2p	k2p	657	480	
+Enchytronia	subtree	subtree	66	65	34.5681	34.5655	1.000	ml	ml	657	567	
+Engraulis	subtree	subtree	10	10	22.9521	22.9521	1.000	ml	ml	1542	612	
+Ensis	subtree	subtree	14	14	35.7922	35.7922	1.000	ml	ml	660	642	
+Eobania	subtree	subtree	5	5	7.6523	7.8541	1.026	ml	ml	660	636	
+Ephippion	single_unit	single_unit	1	1								
+Ephydatia	subtree	subtree	2	2	29.2666	29.2666	1.000	ml	ml	678	657	
+Epigonus	subtree	subtree	18	18	27.6582	27.6582	1.000	ml	ml	657	528	
+Epinephelus	subtree	subtree	107	107	23.8928	23.8928	1.000	k2p	k2p	654	510	
+Ercolania	subtree	subtree	24	24	28.6074	28.3431	0.991	ml	ml	657	540	
+Ergasticus	single_unit	single_unit	1	1								
+Eriocheir	subtree	subtree	6	6	5.8310	5.8310	1.000	ml	ml	684	576	
+Eriphia	subtree	subtree	6	7	25.9828	25.9828	1.000	ml	ml	657	549	
+Escharoides	subtree	subtree	7	7	98.5728	98.5728	1.000	ml	ml	663	612	
+Espinosina	single_unit	single_unit	1	1								
+Eteone	subtree	subtree	53	51	43.9780	43.4470	0.988	ml	ml	660	522	
+Etmopterus	subtree	subtree	28	28	65.3948	65.3948	1.000	ml	ml	654	516	
+Eualus	subtree	subtree	14	15	39.3091	39.7733	1.012	ml	ml	657	650	
+Eubranchus	subtree	subtree	31	30	17.5590	17.5515	1.000	ml	ml	657	576	
+Euchaeta	subtree	subtree	7	6	13.9703	13.8107	0.989	ml	ml	669	495	
+Euchirella	subtree	subtree	8	8	28.6126	28.8660	1.009	ml	ml	645	459	
+Euchone	subtree	subtree	5	5	59.2448	58.6743	0.990	ml	ml	678	567	
+Euclymene	subtree	subtree	16	16	35.4017	35.1802	0.994	ml	ml	657	570	
+Euconulus	subtree	subtree	11	11	32.1723	25.3897	0.789	ml	ml	657	648	
+Eucyclops	subtree	subtree	32	31	21.7344	22.0342	1.014	ml	ml	663	495	
+Eucypris	subtree	subtree	51	48	47.7851	48.7574	1.020	ml	ml	657	498	
+Eudiaptomus	subtree	subtree	7	5	38.2100	38.3455	1.004	ml	ml	663	549	
+Euglesa	subtree	subtree	38	39	20.1362	20.4159	1.014	ml	ml	663	566	
+Eulalia	subtree	subtree	41	41	44.5004	44.3963	0.998	ml	ml	660	579	
+Eumida	subtree	subtree	33	34	29.0689	29.7180	1.022	ml	ml	660	579	
+Eunice	subtree	subtree	63	63	52.7911	52.8908	1.002	ml	ml	654	471	
+Euomphalia	subtree	subtree	6	6	39.6449	39.4878	0.996	ml	ml	654	606	
+Euraphia	subtree	subtree	5	5	13.7467	14.0440	1.022	ml	ml	675	531	
+Eurydice	subtree	subtree	4	3	38.1886	37.0788	0.971	ml	ml	660	657	
+Eurynome	subtree	subtree	3	3	24.1455	24.2443	1.004	ml	ml	663	656	
+Eurysyllis	subtree	subtree	10	10	69.3172	68.8184	0.993	ml	ml	657	573	
+Eusergestes	subtree	subtree	2	2	10.0951	10.1198	1.002	ml	ml	1509	660	
+Euspira	subtree	subtree	12	12	38.2402	38.4428	1.005	ml	ml	660	603	
+Eusyllis	subtree	subtree	20	19	56.8871	56.9088	1.000	ml	ml	660	584	
+Euterpina	subtree	subtree	2	2	34.1946	34.6723	1.014	ml	ml	681	648	
+Eutrigla	single_unit	single_unit	1	1								
+Facciolella	subtree	subtree	6	5	11.7892	11.7892	1.000	ml	ml	696	615	
+Facelina	subtree	subtree	15	16	19.1012	19.1373	1.002	ml	ml	657	579	
+Facelinopsis	single_unit	single_unit	1	1								
+Favorinus	subtree	subtree	17	17	19.3973	19.4642	1.003	ml	ml	657	527	
+Felimare	subtree	subtree	25	25	15.7292	15.6167	0.993	ml	ml	660	552	
+Felimida	subtree	subtree	15	14	17.0485	16.8952	0.991	ml	ml	657	654	
+Ferrissia	subtree	subtree	11	11	16.8341	17.0900	1.015	ml	ml	654	621	
+Ferussacia	subtree	subtree	4	3	16.8075	16.9198	1.007	ml	ml	657	606	
+Figularia	subtree	subtree	2	2	28.1798	28.2626	1.003	ml	ml	663	663	
+Fiona	subtree	subtree	3	3	12.9230	13.2674	1.027	ml	ml	657	633	
+Firoloida	subtree	subtree	3	3	5.4461	5.5133	1.012	ml	ml	657	621	
+Flabellina	subtree	subtree	7	6	10.1689	10.1179	0.995	ml	ml	657	657	
+Fridericia	subtree	subtree	281	281	35.7234	35.5591	0.995	k2p	k2p	657	429	
+Funchalia	subtree	subtree	2	2	30.4779	30.2053	0.991	ml	ml	1530	654	
+Fusinus	subtree	subtree	18	18	21.2169	21.3681	1.007	ml	ml	657	558	
+Gadella	subtree	subtree	8	8	17.5387	17.3372	0.989	ml	ml	663	597	
+Gadiculus	single_unit	single_unit	1	1								
+Gadomus	subtree	subtree	6	6	11.4031	12.0288	1.055	ml	ml	675	642	
+Gadus	subtree	subtree	9	9	4.1541	4.1541	1.000	ml	ml	657	633	
+Gaidropsarus	subtree	subtree	10	10	15.2921	15.2564	0.998	ml	ml	651	651	
+Galathea	subtree	subtree	166	166	33.8862	35.7263	1.054	k2p	k2p	651	507	
+Galathowenia	subtree	subtree	6	4	59.7785	61.8734	1.035	ml	ml	672	609	
+Galba	subtree	subtree	19	19	19.4098	19.0113	0.979	ml	ml	654	543	
+Galeorhinus	single_unit	single_unit	1	1								
+Galeus	subtree	subtree	7	7	12.3857	12.6506	1.021	ml	ml	681	615	
+Gallardoneris	subtree	subtree	2	2	47.9679	47.7076	0.995	ml	ml	867	657	
+Gambusia	subtree	subtree	26	27	11.7041	11.7041	1.000	ml	ml	651	594	
+Gammarella	subtree	subtree	3	3	30.5420	30.4259	0.996	ml	ml	657	657	
+Gammaropsis	subtree	subtree	9	6	32.6080	34.0436	1.044	ml	ml	657	642	
+Gammarus	subtree	subtree	884	882	47.7827	47.7827	1.000	k2p	k2p	642	420	
+Ganula	subtree	subtree	4	4	27.9200	27.0480	0.969	ml	ml	654	654	
+Gargamella	subtree	subtree	2	2	18.8878	18.6285	0.986	ml	ml	660	645	
+Gasterosteus	subtree	subtree	4	4	12.1558	12.1558	1.000	ml	ml	1446	657	
+Gastropteron	subtree	subtree	8	8	19.1701	19.2327	1.003	ml	ml	660	618	
+Gasulliella	single_unit	single_unit	1	1								
+Gecarcoidea	single_unit	single_unit	1	1								
+Geitodoris	subtree	subtree	4	4	17.3169	17.7175	1.023	ml	ml	660	642	
+Gennadas	subtree	subtree	14	14	37.0882	35.1908	0.949	ml	ml	657	657	
+Geodia	subtree	subtree	30	30	32.1666	32.1666	1.000	ml	ml	657	540	
+Geomalacus	subtree	subtree	40	40	31.7496	31.6480	0.997	ml	ml	666	585	
+Geryon	single_unit	single_unit	1	1								
+Gesiella	single_unit	single_unit	1	1								
+Gibbomodiola	single_unit	single_unit	1	1								
+Gibbula	subtree	subtree	24	24	18.2000	18.3898	1.010	ml	ml	657	558	
+Gibbulinella	subtree	subtree	2	2	24.8595	24.8595	1.000	ml	ml	666	604	
+Gittenbergeria	subtree	subtree	2	2	13.4898	13.4898	1.000	ml	ml	654	627	
+Glaucus	subtree	subtree	8	8	20.3541	20.2624	0.995	ml	ml	657	653	
+Globulidrilus	subtree	subtree	19	19	32.2660	32.5576	1.009	ml	ml	657	609	
+Glycera	subtree	subtree	73	73	51.9314	51.7825	0.997	ml	ml	660	525	
+Glycinde	subtree	subtree	12	12	37.1651	37.1633	1.000	ml	ml	666	624	
+Glycymeris	subtree	subtree	5	4	49.0482	39.6240	0.808	ml	ml	669	660	
+Gobio	subtree	subtree	29	29	10.2821	10.2821	1.000	ml	ml	1548	525	
+Gobius	subtree	subtree	21	21	18.8402	18.8402	1.000	ml	ml	651	530	
+Gobiusculus	single_unit	single_unit	1	1								
+Goneplax	subtree	subtree	6	6	31.6548	32.2533	1.019	ml	ml	657	564	
+Goniada	subtree	subtree	28	27	38.5321	38.4000	0.997	ml	ml	657	594	
+Goniodoris	single_unit	single_unit	1	1								
+Goniopsyllus	single_unit	single_unit	1	1								
+Grammicolepis	subtree	subtree	3	3	14.4143	14.5934	1.012	ml	ml	663	594	
+Graniberia	subtree	subtree	3	3	18.0371	17.9939	0.998	ml	ml	654	654	
+Granopupa	subtree	subtree	3	3	20.5859	20.7504	1.008	ml	ml	654	651	
+Grapsus	subtree	subtree	10	10	17.6493	17.5572	0.995	ml	ml	657	540	
+Gymnammodytes	single_unit	single_unit	1	1								
+Gymnesigobius	single_unit	single_unit	1	1								
+Gyraulus	subtree	subtree	73	73	28.6265	28.5825	0.998	ml	ml	681	498	
+Gyrophyllum	single_unit	single_unit	1	1								
+Haemopis	subtree	subtree	21	21	20.6984	20.5393	0.992	ml	ml	657	537	
+Halichondria	subtree	subtree	10	10	27.0376	27.0485	1.000	ml	ml	924	483	
+Haliclona	subtree	subtree	46	46	58.6845	59.0862	1.007	ml	ml	663	462	
+Halicoides	single_unit	single_unit	1	1								
+Haliotis	subtree	subtree	32	30	42.0700	42.0700	1.000	ml	ml	657	507	
+Haliphron	subtree	subtree	2	2	13.1454	12.8900	0.981	ml	ml	657	657	
+Halobatrachus	subtree	subtree	2	2	14.9609	14.7434	0.985	ml	ml	678	651	
+Halophiloscia	subtree	subtree	15	15	38.0364	38.0032	0.999	ml	ml	654	528	
+Haminoea	subtree	subtree	41	41	19.2354	18.5950	0.967	ml	ml	672	531	
+Haploginglymus	subtree	subtree	5	5	12.2970	12.2970	1.000	ml	ml	672	576	
+Haplostylus	single_unit	single_unit	1	1								
+Harmothoe	subtree	subtree	84	86	23.4714	23.5629	1.004	ml	ml	657	513	
+Harpinia	subtree	subtree	7	7	38.2462	39.0004	1.020	ml	ml	660	492	
+Hatumia	subtree	subtree	3	3	25.4492	25.6791	1.009	ml	ml	654	630	
+Haustorius	subtree	subtree	2	2	28.9144	29.1882	1.009	ml	ml	660	657	
+Hediste	subtree	subtree	72	70	38.9934	38.6544	0.991	ml	ml	660	438	
+Helicella	subtree	subtree	17	17	49.9131	51.1398	1.025	ml	ml	657	617	
+Helicigona	subtree	subtree	6	6	19.8442	19.5770	0.987	ml	ml	654	588	
+Helicodonta	subtree	subtree	4	4	26.0683	26.1072	1.001	ml	ml	654	621	
+Helicolenus	single_unit	single_unit	1	1								
+Helix	subtree	subtree	144	145	9.6705	12.9890	1.343	k2p	k2p	654	405	
+Helobdella	subtree	subtree	66	66	36.3869	36.7004	1.009	ml	ml	657	513	
+Hemicycla	subtree	subtree	39	39	9.6314	9.6446	1.001	ml	ml	660	516	
+Hemimysis	subtree	subtree	15	15	39.2903	37.4345	0.953	ml	ml	657	549	
+Henlea	subtree	subtree	71	71	35.0623	34.9489	0.997	ml	ml	657	543	
+Heptranchias	subtree	subtree	4	4	12.5807	12.3148	0.979	ml	ml	678	615	
+Herbstia	subtree	subtree	2	2	21.8042	21.7197	0.996	ml	ml	678	576	
+Hermaea	subtree	subtree	6	7	30.4596	31.4838	1.034	ml	ml	657	651	
+Hermania	subtree	subtree	2	2	9.7769	9.9266	1.015	ml	ml	678	675	
+Heteralepas	subtree	subtree	3	3	23.9832	23.8617	0.995	ml	ml	672	639	
+Heteroclymene	subtree	subtree	4	4	37.9104	37.4849	0.989	ml	ml	660	594	
+Heterocypris	subtree	subtree	14	14	47.8896	47.9499	1.001	ml	ml	657	504	
+Heteromastus	subtree	subtree	9	8	51.7090	51.6558	0.999	ml	ml	672	645	
+Heterorhabdus	subtree	subtree	11	11	28.1454	28.1652	1.001	ml	ml	675	554	
+Hexadella	subtree	subtree	7	7	23.2500	23.1193	0.994	ml	ml	666	573	
+Hexaplex	subtree	subtree	8	7	23.9640	23.4617	0.979	ml	ml	657	636	
+Hippocampus	subtree	subtree	41	42	11.2797	11.2797	1.000	ml	ml	654	501	
+Hippolyte	subtree	subtree	19	20	41.2454	41.0037	0.994	ml	ml	657	543	
+Hipponoe	single_unit	single_unit	1	1								
+Hirtomurex	subtree	subtree	16	16	19.8695	19.8682	1.000	ml	ml	657	625	
+Hirudo	subtree	subtree	17	17	27.0472	26.9821	0.998	ml	ml	756	557	
+Holothuria	subtree	subtree	87	86	44.1312	45.7714	1.037	ml	ml	798	353	
+Homola	subtree	subtree	5	5	25.2555	24.9339	0.987	ml	ml	660	621	
+Hoplostethus	subtree	subtree	16	16	18.2254	18.2254	1.000	ml	ml	663	588	
+Hormogaster	subtree	subtree	106	105	20.7738	20.7887	1.001	k2p	k2p	654	630	
+Hyala	single_unit	single_unit	1	1								
+Hyale	single_unit	subtree	1	5		23.3601			ml	657	657	
+Hyalocylis	subtree	subtree	3	3	11.1637	11.2056	1.004	ml	ml	657	654	
+Hydatina	subtree	subtree	4	4	9.3842	9.0112	0.960	ml	ml	669	657	
+Hydra	subtree	subtree	33	33	39.6780	39.8164	1.003	ml	ml	654	417	
+Hydrobia	subtree	subtree	5	6	11.7045	11.7045	1.000	ml	ml	648	546	
+Hygophum	subtree	subtree	19	19	16.9981	16.9981	1.000	ml	ml	666	522	
+Hygromia	subtree	subtree	19	19	39.1306	39.6463	1.013	ml	ml	660	558	
+Hymeniacidon	subtree	subtree	4	4	27.7564	27.7564	1.000	ml	ml	960	693	
+Hymenogadus	single_unit	single_unit	1	1								
+Hymenopenaeus	subtree	subtree	6	6	14.2457	14.3852	1.010	ml	ml	657	540	
+Hyperoplus	subtree	subtree	2	2	10.6404	10.7718	1.012	ml	ml	684	651	
+Hypleurochilus	subtree	subtree	5	5	4.5481	4.5481	1.000	ml	ml	687	570	
+Hypselodoris	subtree	subtree	39	38	16.0079	15.8609	0.991	ml	ml	657	549	
+Hystricella	subtree	subtree	5	5	30.1555	30.9830	1.027	ml	ml	654	654	
+Iberobathynella	subtree	subtree	22	22	34.9730	34.9411	0.999	ml	ml	507	504	
+Iberochondrostoma	subtree	subtree	4	5	5.4794	5.4794	1.000	ml	ml	1548	645	
+Iberogammarus	subtree	subtree	2	2	7.9230	7.9230	1.000	ml	ml	675	648	
+Iberus	subtree	subtree	69	69	12.4074	12.3406	0.995	ml	ml	627	600	
+Ictalurus	subtree	subtree	7	9	16.0058	16.0058	1.000	ml	ml	1548	609	
+Idas	subtree	subtree	29	29	45.8276	45.8276	1.000	ml	ml	603	579	
+Idotea	subtree	subtree	30	28	43.9296	43.9296	1.000	ml	ml	660	595	
+Illex	subtree	subtree	2	2	5.5678	5.6228	1.010	ml	ml	690	632	
+Ilyocryptus	subtree	subtree	15	15	31.9866	32.0688	1.003	ml	ml	657	545	
+Inachus	subtree	subtree	8	9	10.0657	10.3814	1.031	ml	ml	666	609	
+Iphimedia	subtree	subtree	4	4	41.4629	41.9972	1.013	ml	ml	660	636	
+Iphinoe	subtree	subtree	4	6	35.7317	49.4796	1.385	ml	ml	675	528	
+Iphitime	subtree	subtree	6	6	24.1855	24.0709	0.995	ml	ml	675	615	
+Ircinia	subtree	subtree	6	6	13.8473	13.9968	1.011	ml	ml	669	447	
+Isarachnanthus	subtree	subtree	4	4	38.6399	38.8211	1.005	ml	ml	690	657	
+Ischyromene	single_unit	single_unit	1	1								
+Islamia	subtree	subtree	8	8	13.8088	13.8088	1.000	ml	ml	657	552	
+Isurus	subtree	subtree	2	2	40.4138	40.4138	1.000	ml	ml	678	654	
+Janira	subtree	subtree	9	9	47.9323	47.6556	0.994	ml	ml	660	576	
+Janolus	subtree	subtree	19	19	23.6110	23.6690	1.002	ml	ml	657	579	
+Jassa	subtree	subtree	19	19	26.7689	26.7489	0.999	ml	ml	657	588	
+Jaxea	single_unit	single_unit	1	1								
+Joeropsis	subtree	subtree	7	7	76.0400	76.0400	1.000	ml	ml	660	519	
+Jorunna	subtree	subtree	21	21	18.9593	18.9226	0.998	ml	ml	660	653	
+Jujubinus	subtree	subtree	33	33	15.1676	15.1676	1.000	ml	ml	654	627	
+Knoutsodonta	subtree	subtree	7	9	16.2360	17.0564	1.051	ml	ml	660	543	
+Kyphosus	subtree	subtree	9	9	8.9685	8.9685	1.000	ml	ml	654	630	
+Labioleanira	single_unit	single_unit	1	1								
+Labrus	subtree	subtree	3	3	12.8836	12.8836	1.000	ml	ml	681	651	
+Lacydonia	subtree	subtree	17	17	43.3608	42.4819	0.980	ml	ml	663	513	
+Laetmonice	subtree	subtree	15	15	58.3257	57.6451	0.988	ml	ml	666	600	
+Laevicardium	subtree	subtree	2	2	28.5690	28.5690	1.000	ml	ml	669	657	
+Lagis	subtree	subtree	2	2	19.0986	19.0209	0.996	ml	ml	657	654	
+Lagocephalus	subtree	subtree	21	21	16.2901	16.0727	0.987	ml	ml	672	522	
+Lampadena	subtree	subtree	12	11	36.8036	36.8036	1.000	ml	ml	696	550	
+Lampanyctus	subtree	subtree	38	39	26.5839	26.5839	1.000	ml	ml	654	594	
+Lampetra	subtree	subtree	13	13	26.7151	26.7151	1.000	ml	ml	663	644	
+Laona	subtree	subtree	5	5	24.2316	24.6024	1.015	ml	ml	672	654	
+Laonice	subtree	subtree	45	45	53.5453	53.0668	0.991	ml	ml	657	519	
+Lasaea	subtree	subtree	8	8	53.6955	50.7488	0.945	ml	ml	663	573	
+Laticorophium	single_unit	single_unit	1	1								
+Latreillia	subtree	subtree	2	2	4.8070	4.8070	1.000	ml	ml	660	633	
+Lauria	subtree	subtree	10	10	25.3653	25.5444	1.007	ml	ml	657	609	
+Learchis	subtree	subtree	2	2	18.8772	18.4437	0.977	ml	ml	657	657	
+Lehmannia	subtree	subtree	15	15	28.1803	27.9350	0.991	ml	ml	660	642	
+Leiochone	subtree	subtree	5	6	48.5032	49.0598	1.011	ml	ml	657	612	
+Lekanesphaera	subtree	subtree	4	4	37.6848	37.8161	1.003	ml	ml	660	639	
+Leodice	subtree	subtree	12	12	50.4333	50.3149	0.998	ml	ml	666	555	
+Leonia	single_unit	single_unit	1	1								
+Lepadogaster	subtree	subtree	4	4	6.8894	6.8894	1.000	ml	ml	657	618	
+Lepas	subtree	subtree	27	27	70.6460	70.6460	1.000	ml	ml	630	435	
+Lepidion	subtree	subtree	8	8	6.4317	6.4317	1.000	ml	ml	675	627	
+Lepidochitona	subtree	subtree	17	17	42.6062	42.5292	0.998	ml	ml	657	537	
+Lepidocybium	subtree	subtree	2	2	7.6091	7.7621	1.020	ml	ml	675	657	
+Lepidonotus	subtree	subtree	28	29	24.9042	25.1595	1.010	ml	ml	657	550	
+Lepidopleurus	subtree	subtree	5	5	15.8736	16.8681	1.063	ml	ml	678	627	
+Lepidopus	subtree	subtree	2	2	15.2780	15.4490	1.011	ml	ml	666	516	
+Lepidorhombus	subtree	subtree	3	2	17.1177	5.4209	0.317	ml	ml	657	651	
+Lepidotrigla	subtree	subtree	35	34	12.5689	12.5689	1.000	ml	ml	666	597	
+Lepomis	subtree	subtree	24	24	14.2998	14.2998	1.000	ml	ml	654	651	
+Leptaxis	subtree	subtree	10	10	25.6913	25.0391	0.975	ml	ml	654	600	
+Leptochiton	subtree	subtree	40	40	32.6100	33.0113	1.012	ml	ml	657	549	
+Leptogorgia	single_unit	single_unit	1	1								
+Leptotrichus	single_unit	single_unit	1	1								
+Lernaea	subtree	subtree	4	4	33.3125	33.5206	1.006	ml	ml	660	603	
+Lesueurigobius	subtree	subtree	2	2	23.3467	23.3467	1.000	ml	ml	702	675	
+Leuciscus	subtree	subtree	7	7	15.7721	15.7721	1.000	ml	ml	1548	651	
+Leucoraja	subtree	subtree	8	8	13.2788	13.3499	1.005	ml	ml	651	627	
+Leucothoe	subtree	subtree	22	22	39.7176	39.7348	1.000	ml	ml	660	474	
+Levinsenia	subtree	subtree	11	11	40.2855	40.5880	1.008	ml	ml	657	600	
+Lichia	single_unit	single_unit	1	1								
+Limacia	subtree	subtree	9	9	13.8707	13.8199	0.996	ml	ml	657	588	
+Limacus	subtree	subtree	5	5	24.4790	24.6389	1.007	ml	ml	666	600	
+Limapontia	subtree	subtree	4	3	27.7664	26.5719	0.957	ml	ml	660	594	
+Limax	subtree	subtree	53	53	25.7000	25.4328	0.990	ml	ml	660	573	
+Limnodriloides	subtree	subtree	10	10	43.7071	43.8728	1.004	ml	ml	657	570	
+Limnodrilus	subtree	subtree	87	84	35.4613	33.2671	0.938	ml	ml	657	581	
+Limnoria	subtree	subtree	9	9	59.0638	57.4953	0.973	ml	ml	660	417	
+Liocarcinus	subtree	subtree	8	8	17.5983	17.5983	1.000	ml	ml	660	622	
+Liparis	subtree	subtree	23	24	8.3030	8.4109	1.013	ml	ml	663	512	
+Lipkea	subtree	subtree	2	2	62.8346	62.8346	1.000	ml	ml	840	642	
+Lipogenys	subtree	subtree	2	2	12.1444	12.2585	1.009	ml	ml	1590	651	
+Lipophrys	single_unit	single_unit	1	1								
+Litophyton	single_unit	single_unit	1	1								
+Littorina	subtree	subtree	15	16	70.1541	70.1541	1.000	ml	ml	660	630	
+Lobianchia	subtree	subtree	4	4	9.8574	9.8837	1.003	ml	ml	894	603	
+Loligo	subtree	subtree	5	4	22.4813	18.0420	0.803	ml	ml	669	618	
+Lophius	subtree	subtree	10	10	22.4431	22.4431	1.000	ml	ml	678	552	
+Lophochaeta	subtree	subtree	4	4	17.4274	17.5522	1.007	ml	ml	657	657	
+Lophozozymus	subtree	subtree	6	6	19.2753	19.1197	0.992	ml	ml	660	597	
+Lucasius	single_unit	single_unit	1	1								
+Lucicutia	subtree	subtree	24	21	33.0971	33.2987	1.006	ml	ml	648	504	
+Luciobarbus	subtree	subtree	25	25	4.7898	4.7898	1.000	ml	ml	651	609	
+Luisella	single_unit	single_unit	1	1								
+Lumbricillus	subtree	subtree	47	48	36.7462	36.9639	1.006	ml	ml	657	600	
+Lumbriculus	subtree	subtree	21	21	40.9421	40.9899	1.001	ml	ml	663	627	
+Lumbricus	subtree	subtree	123	122	29.6080	29.6080	1.000	k2p	k2p	657	487	
+Lumbrineris	subtree	subtree	49	49	20.4675	20.5087	1.002	ml	ml	657	518	
+Lyconus	subtree	subtree	2	2	9.6317	1.2110	0.126	ml	ml	687	651	
+Lymnaea	subtree	subtree	16	18	19.7312	20.0368	1.015	ml	ml	657	622	
+Lysidice	subtree	subtree	10	10	51.5347	51.5279	1.000	ml	ml	657	618	
+Lysippe	subtree	subtree	8	8	28.6323	28.4656	0.994	ml	ml	657	554	
+Macrochaeta	subtree	subtree	8	8	49.1628	48.8982	0.995	ml	ml	669	567	
+Macrogastra	subtree	subtree	21	20	24.3413	24.2431	0.996	ml	ml	660	557	
+Macropipus	subtree	subtree	2	2	11.7432	12.0401	1.025	ml	ml	660	657	
+Macropodia	subtree	subtree	6	5	13.9105	13.7252	0.987	ml	ml	666	657	
+Macroramphosus	subtree	subtree	4	4	6.0188	6.0188	1.000	ml	ml	690	648	
+Macrorhynchia	subtree	subtree	4	4	35.2838	34.9714	0.991	ml	ml	669	657	
+Macrothrix	subtree	subtree	11	11	33.2358	33.4288	1.006	ml	ml	657	655	
+Macrotritopus	subtree	subtree	4	4	25.4909	25.3232	0.993	ml	ml	657	656	
+Magallana	subtree	subtree	13	12	33.6675	33.2933	0.989	ml	ml	684	570	
+Magelona	subtree	subtree	32	31	63.2365	63.2899	1.001	ml	ml	657	528	
+Maja	subtree	subtree	5	6	24.9044	25.2855	1.015	ml	ml	663	651	
+Malacocephalus	subtree	subtree	5	5	18.4246	18.4246	1.000	ml	ml	675	642	
+Malacolimax	subtree	subtree	3	4	17.3813	17.7891	1.023	ml	ml	666	645	
+Maldane	subtree	subtree	10	10	49.6775	49.8679	1.004	ml	ml	657	620	
+Margaretta	subtree	subtree	2	2	56.6543	56.6543	1.000	ml	ml	678	663	
+Margaritifera	subtree	subtree	11	11	26.0161	26.0971	1.003	ml	ml	660	648	
+Marinogammarus	subtree	subtree	3	2	30.4416	28.7963	0.946	ml	ml	675	657	
+Marionia	subtree	subtree	18	18	18.6647	18.6824	1.001	ml	ml	657	600	
+Marionina	subtree	subtree	173	173	40.0970	39.6482	0.989	k2p	k2p	657	543	
+Marphysa	subtree	subtree	45	44	43.3580	42.4704	0.980	ml	ml	660	507	
+Marsenina	subtree	subtree	8	8	24.9273	25.0002	1.003	ml	ml	657	579	
+Marthasterias	subtree	subtree	2	2	13.5799	13.5668	0.999	ml	ml	843	621	
+Mastigophallus	single_unit	single_unit	1	1								
+Mauligobius	single_unit	single_unit	1	1								
+Maurolicus	subtree	subtree	6	6	11.3808	11.4249	1.004	ml	ml	675	543	
+Megabalanus	subtree	subtree	16	16	10.8700	10.8700	1.000	ml	ml	663	616	
+Megadrilus	single_unit	single_unit	1	1								
+Megasyllis	subtree	subtree	6	5	58.9445	58.8380	0.998	ml	ml	660	576	
+Megatrema	single_unit	single_unit	1	1								
+Melanochlamys	subtree	subtree	10	10	20.1029	20.0215	0.996	ml	ml	669	558	
+Melanoides	subtree	subtree	21	21	37.5073	37.7664	1.007	ml	ml	654	570	
+Melanonus	subtree	subtree	2	2	10.6983	10.6983	1.000	ml	ml	687	666	
+Melanopsis	subtree	subtree	14	14	36.3565	36.4660	1.003	ml	ml	657	534	
+Melarhaphe	single_unit	single_unit	1	1								
+Melita	subtree	subtree	24	24	30.9840	30.9607	0.999	ml	ml	657	609	
+Membranipora	subtree	subtree	15	14	53.3818	53.3741	1.000	ml	ml	663	567	
+Menetus	subtree	subtree	2	2	11.3913	11.3913	1.000	ml	ml	681	558	
+Mengoana	subtree	subtree	4	4	21.1457	21.0345	0.995	ml	ml	660	660	
+Mercuria	subtree	subtree	18	18	12.3988	12.3988	1.000	ml	ml	657	635	
+Merdigera	single_unit	single_unit	1	1								
+Merluccius	subtree	subtree	10	10	7.9271	7.7488	0.978	ml	ml	666	615	
+Mesenchytraeus	subtree	subtree	52	52	64.5118	64.5118	1.000	ml	ml	654	518	
+Mesocalanus	subtree	subtree	5	5	38.0483	38.0948	1.001	ml	ml	672	555	
+Mesochaetopterus	subtree	subtree	4	3	32.4889	32.7431	1.008	ml	ml	678	657	
+Mesocyclops	subtree	subtree	24	26	14.7727	14.8667	1.006	ml	ml	657	390	
+Mesonerilla	subtree	subtree	3	3	44.3884	44.3162	0.998	ml	ml	672	642	
+Metacrangonyx	subtree	subtree	41	39	76.4179	76.4179	1.000	ml	ml	657	603	
+Metapenaeopsis	subtree	subtree	39	39	48.3900	48.3900	1.000	ml	ml	657	561	
+Metapenaeus	subtree	subtree	25	24	38.3700	38.3700	1.000	ml	ml	786	549	
+Metridia	subtree	subtree	13	12	17.9587	18.4283	1.026	ml	ml	654	555	
+Microchirus	subtree	subtree	4	4	6.7591	7.0286	1.040	ml	ml	657	648	
+Microdeutopus	subtree	subtree	8	8	29.5775	29.9703	1.013	ml	ml	657	609	
+Microhedyle	subtree	subtree	2	2	24.6992	24.8258	1.005	ml	ml	657	654	
+Micromelo	subtree	subtree	4	4	12.7203	12.9163	1.015	ml	ml	675	543	
+Micromesistius	single_unit	single_unit	1	1								
+Micropogonias	subtree	subtree	3	3	14.4227	14.4227	1.000	ml	ml	678	618	
+Microporella	subtree	subtree	25	25	53.1070	53.1268	1.000	ml	ml	669	600	
+Micropterus	subtree	subtree	9	9	9.4352	9.4352	1.000	ml	ml	657	585	
+Microscolex	subtree	subtree	16	16	40.9892	40.9955	1.000	ml	ml	657	604	
+Microstomus	subtree	subtree	3	3	8.9338	8.9338	1.000	ml	ml	708	708	
+Miktoniscus	subtree	subtree	2	2	33.7764	33.7764	1.000	ml	ml	657	657	
+Milax	subtree	subtree	4	4	37.9665	38.0511	1.002	ml	ml	657	642	
+Mimachlamys	subtree	subtree	2	2	127.6629	31.9584	0.250	ml	ml	1098	876	
+Mitra	subtree	subtree	12	12	28.1090	27.8820	0.992	ml	ml	657	603	
+Mitsukurina	single_unit	single_unit	1	1								
+Mobula	subtree	subtree	8	8	22.2700	22.2700	1.000	ml	ml	678	650	
+Moina	subtree	subtree	48	51	39.7417	40.9639	1.031	ml	ml	657	543	
+Moitessieria	subtree	subtree	4	4	29.7526	29.7539	1.000	ml	ml	657	619	
+Mola	subtree	subtree	3	3	6.0582	6.3070	1.041	ml	ml	786	654	
+Mollia	subtree	subtree	2	2	13.8341	13.8341	1.000	ml	ml	663	663	
+Molva	subtree	subtree	3	3	23.5877	23.5877	1.000	ml	ml	657	651	
+Monacha	subtree	subtree	39	39	38.9647	39.1442	1.005	ml	ml	654	575	
+Monilearia	single_unit	single_unit	1	1								
+Monocorophium	subtree	subtree	6	6	22.9768	23.0123	1.002	ml	ml	657	594	
+Monodaeus	subtree	subtree	4	4	10.9332	10.8977	0.997	ml	ml	663	597	
+Monostaechas	single_unit	single_unit	1	1								
+Montserratina	single_unit	single_unit	1	1								
+Mourgona	subtree	subtree	8	8	21.2962	21.4748	1.008	ml	ml	657	546	
+Mugil	subtree	subtree	40	40	24.6392	24.6392	1.000	ml	ml	654	495	
+Mullus	subtree	subtree	7	7	24.2248	24.2248	1.000	ml	ml	669	522	
+Munida	subtree	subtree	113	113	37.4080	38.4189	1.027	k2p	k2p	657	462	
+Munidopsis	subtree	subtree	103	102	82.2900	82.2900	1.000	k2p	k2p	660	470	
+Muraena	subtree	subtree	6	6	32.2773	32.6512	1.012	ml	ml	1434	630	
+Mustelus	subtree	subtree	13	14	25.6782	25.6782	1.000	ml	ml	669	546	
+Mycale	subtree	subtree	7	7	33.1520	27.3561	0.825	ml	ml	678	426	
+Myliobatis	subtree	subtree	12	12	15.9727	15.2187	0.953	ml	ml	660	602	
+Myosotella	subtree	subtree	6	6	67.5038	67.6585	1.002	ml	ml	657	654	
+Myrianida	subtree	subtree	31	31	58.1261	57.3517	0.987	ml	ml	660	558	
+Mystides	subtree	subtree	6	6	17.4066	17.5565	1.009	ml	ml	660	576	
+Mytilus	subtree	subtree	23	23	72.6009	72.6009	1.000	ml	ml	660	318	
+Myxicola	subtree	subtree	13	13	44.4551	44.4303	0.999	ml	ml	669	591	
+Myxilla	subtree	subtree	4	4	41.5502	41.6344	1.002	ml	ml	1134	558	
+Myzobdella	subtree	subtree	4	4	16.7156	17.7598	1.062	ml	ml	705	657	
+Nais	subtree	subtree	41	40	27.3395	27.0425	0.989	ml	ml	657	607	
+Namanereis	subtree	subtree	2	2	46.2273	46.1037	0.997	ml	ml	696	657	
+Nannocalanus	subtree	subtree	3	3	13.2712	15.5237	1.170	ml	ml	675	639	
+Nassarius	subtree	subtree	190	188	22.6611	22.6611	1.000	k2p	k2p	657	501	
+Natatolana	subtree	subtree	2	2	68.1000	68.1000	1.000	ml	ml	660	657	
+Naucrates	subtree	subtree	2	2	7.5536	7.7266	1.023	ml	ml	729	657	
+Neanthes	subtree	subtree	22	22	51.2560	51.0959	0.997	ml	ml	663	519	
+Necallianassa	single_unit	single_unit	1	1								
+Necora	single_unit	single_unit	1	1								
+Neoergasilus	subtree	subtree	4	4	47.6893	47.9317	1.005	ml	ml	666	582	
+Neogammarus	single_unit	single_unit	1	1								
+Neomaja	single_unit	single_unit	1	1								
+Neomerinthe	subtree	subtree	11	11	15.7144	15.9174	1.013	ml	ml	663	552	
+Neoraja	single_unit	single_unit	1	1								
+Neoscopelus	subtree	subtree	9	9	18.8591	18.8591	1.000	ml	ml	687	582	
+Nephrops	single_unit	single_unit	1	1								
+Nephtys	subtree	subtree	32	29	35.3592	33.6579	0.952	ml	ml	660	521	
+Nepinnotheres	subtree	subtree	2	2	12.8111	12.8111	1.000	ml	ml	1296	582	
+Nereiphylla	subtree	subtree	21	20	17.6981	17.9449	1.014	ml	ml	657	549	
+Nereis	subtree	subtree	87	85	20.6024	19.9637	0.969	ml	ml	660	459	
+Nettastoma	subtree	subtree	8	9	22.8402	22.6702	0.993	ml	ml	684	639	
+Nezumia	subtree	subtree	16	16	13.3738	13.3326	0.997	ml	ml	666	606	
+Ninoe	subtree	subtree	7	7	46.1629	46.3100	1.003	ml	ml	669	588	
+Niphargus	subtree	subtree	1027	1028	20.2531	20.2531	1.000	k2p	k2p	657	463	
+Notacanthus	subtree	subtree	9	9	23.4076	23.4076	1.000	ml	ml	681	561	
+Notarchus	single_unit	single_unit	1	1								
+Notomastus	subtree	subtree	14	13	83.6423	82.9261	0.991	ml	ml	660	488	
+Notoplites	subtree	subtree	3	3	29.1096	29.1214	1.000	ml	ml	663	651	
+Nucella	subtree	subtree	10	10	12.3500	12.3500	1.000	ml	ml	657	480	
+Nudisyllis	subtree	subtree	2	2	58.7565	60.3844	1.028	ml	ml	663	636	
+Obscurella	subtree	subtree	4	4	15.1137	15.2261	1.007	ml	ml	684	654	
+Oceania	single_unit	single_unit	1	1								
+Ocenebra	subtree	subtree	2	2	8.5371	8.4315	0.988	ml	ml	669	612	
+Ocinebrina	subtree	subtree	26	26	16.7245	16.8159	1.005	ml	ml	657	657	
+Oconnorella	subtree	subtree	2	2	35.6637	35.7201	1.002	ml	ml	657	657	
+Octodrilus	subtree	subtree	56	53	51.1706	51.1706	1.000	ml	ml	657	510	
+Octolasion	subtree	subtree	13	13	70.7045	70.7045	1.000	ml	ml	657	645	
+Octopus	subtree	subtree	80	81	9.1550	9.1550	1.000	ml	ml	657	459	
+Oculina	subtree	subtree	2	2	3.0411	3.0411	1.000	ml	ml	657	657	
+Odessia	single_unit	single_unit	1	1								
+Odontosyllis	subtree	subtree	34	35	55.6690	56.0410	1.007	ml	ml	660	546	
+Odostomia	subtree	subtree	23	24	76.7966	76.8357	1.001	ml	ml	657	611	
+Oestophora	subtree	subtree	32	32	27.1468	27.1930	1.002	ml	ml	627	624	
+Oestophorella	single_unit	single_unit	1	1								
+Okenia	subtree	subtree	24	24	14.3811	14.2131	0.988	ml	ml	663	546	
+Omalogyra	subtree	subtree	2	2	74.5974	74.5974	1.000	ml	ml	666	561	
+Oncaea	subtree	subtree	6	7	20.0000	20.0000	1.000	ml	ml	666	540	
+Onchidella	subtree	subtree	26	26	69.1949	70.3494	1.017	ml	ml	657	600	
+Onychocella	single_unit	single_unit	1	1								
+Ophelina	subtree	subtree	23	23	66.5036	66.6923	1.003	ml	ml	657	531	
+Ophichthus	subtree	subtree	64	66	16.6908	17.1094	1.025	ml	ml	651	501	
+Ophiothrix	subtree	subtree	80	81	46.0457	46.0457	1.000	ml	ml	810	471	
+Ophisurus	single_unit	single_unit	1	1								
+Ophlitaspongia	single_unit	single_unit	1	1								
+Ophryotrocha	subtree	subtree	72	68	30.1253	30.7618	1.021	ml	ml	657	513	
+Opisthoteuthis	subtree	subtree	10	9	35.6475	32.2685	0.905	ml	ml	657	620	
+Oplophorus	subtree	subtree	5	5	25.2737	25.2737	1.000	ml	ml	669	633	
+Orchestia	subtree	subtree	10	9	7.1600	7.1600	1.000	ml	ml	657	566	
+Orculella	subtree	subtree	7	7	8.7251	8.6906	0.996	ml	ml	654	651	
+Orexana	single_unit	single_unit	1	1								
+Orientogalba	subtree	subtree	3	3	12.8564	12.6215	0.982	ml	ml	666	642	
+Ostrea	subtree	subtree	17	17	35.8233	35.8059	1.000	ml	ml	660	573	
+Otala	subtree	subtree	7	7	16.5107	16.5567	1.003	ml	ml	654	627	
+Owenia	subtree	subtree	16	16	60.0162	60.2715	1.004	ml	ml	657	402	
+Oxychilus	subtree	subtree	56	56	33.3000	33.2375	0.998	ml	ml	657	508	
+Oxyloma	subtree	subtree	45	47	52.2254	58.1581	1.114	ml	ml	666	495	
+Oxynoe	subtree	subtree	10	10	37.3880	37.8151	1.011	ml	ml	657	657	
+Oxynotus	subtree	subtree	5	5	28.5946	28.5946	1.000	ml	ml	657	639	
+Pachygrapsus	subtree	subtree	9	8	27.8618	27.8618	1.000	ml	ml	663	585	
+Pagellus	subtree	subtree	3	3	13.6325	11.4298	0.838	ml	ml	669	657	
+Pagodula	subtree	subtree	4	4	13.2286	12.9851	0.982	ml	ml	669	558	
+Pagrus	subtree	subtree	4	4	34.6904	34.6904	1.000	ml	ml	666	633	
+Pagurus	subtree	subtree	105	105	70.1400	70.1400	1.000	k2p	k2p	657	405	
+Palaemon	subtree	subtree	75	75	44.8385	44.6739	0.996	ml	ml	657	438	
+Palicus	subtree	subtree	3	3	30.6680	30.7497	1.003	ml	ml	657	657	
+Palinurus	subtree	subtree	7	6	14.1316	14.1316	1.000	ml	ml	666	624	
+Palio	subtree	subtree	3	3	7.8951	7.8544	0.995	ml	ml	657	657	
+Paludicella	single_unit	single_unit	1	1								
+Pandalus	subtree	subtree	9	10	30.0895	30.3026	1.007	ml	ml	657	588	
+Pangasianodon	subtree	subtree	4	4	15.4128	15.4128	1.000	ml	ml	1548	585	
+Panopeus	subtree	subtree	13	13	18.9004	18.4309	0.975	ml	ml	657	522	
+Panthalis	single_unit	single_unit	1	1								
+Parablennius	subtree	subtree	19	19	8.3223	8.4886	1.020	ml	ml	651	534	
+Paracalanus	subtree	subtree	23	24	25.1165	24.5054	0.976	ml	ml	657	549	
+Paracaprella	subtree	subtree	3	3	30.0165	30.8818	1.029	ml	ml	657	654	
+Paracentrotus	single_unit	single_unit	1	1								
+Parachondrostoma	subtree	subtree	2	2	3.6858	3.6858	1.000	ml	ml	1548	633	
+Paracyclops	subtree	subtree	5	4	20.7369	20.4287	0.985	ml	ml	669	582	
+Paradoneis	subtree	subtree	8	8	42.5637	42.4948	0.998	ml	ml	666	540	
+Paradoris	subtree	subtree	7	7	17.9550	17.4253	0.970	ml	ml	660	533	
+Paraeuchaeta	subtree	subtree	14	14	11.8708	12.1264	1.022	ml	ml	657	503	
+Paraflabellina	single_unit	single_unit	1	1								
+Paraiberobathynella	subtree	subtree	3	3	23.6456	23.4050	0.990	ml	ml	681	507	
+Parajassa	single_unit	single_unit	1	1								
+Paralaoma	subtree	subtree	27	27	47.9669	47.8813	0.998	ml	ml	657	552	
+Paraliparis	subtree	subtree	44	43	7.4251	6.9805	0.940	ml	ml	660	570	
+Paramysis	subtree	subtree	17	17	22.6730	22.5967	0.997	ml	ml	606	594	
+Parapagurus	subtree	subtree	5	5	26.1801	26.3559	1.007	ml	ml	672	642	
+Parapenaeus	subtree	subtree	14	13	18.5442	19.6824	1.061	ml	ml	657	621	
+Parapleustes	subtree	subtree	2	2	15.3980	14.9141	0.969	ml	ml	660	657	
+Parasmittina	subtree	subtree	46	47	46.2655	46.6669	1.009	ml	ml	657	579	
+Paratimea	subtree	subtree	3	3	14.2539	14.3709	1.008	ml	ml	672	657	
+Parthenopoides	subtree	subtree	2	2	11.5417	11.5417	1.000	ml	ml	660	660	
+Parvicardium	subtree	subtree	7	7	7.9678	7.9678	1.000	ml	ml	663	576	
+Pasiphaea	subtree	subtree	10	8	44.7379	44.5669	0.996	ml	ml	660	567	
+Patella	subtree	subtree	16	15	37.4300	37.4300	1.000	ml	ml	657	570	
+Pectenogammarus	subtree	subtree	35	28	22.8588	22.5254	0.985	ml	ml	627	501	
+Pedipes	single_unit	single_unit	1	1								
+Pegusa	subtree	subtree	8	6	10.6771	10.1853	0.954	ml	ml	657	609	
+Pelagia	subtree	subtree	8	8	66.7572	66.4733	0.996	ml	ml	759	621	
+Peltodoris	subtree	subtree	5	5	18.7943	18.9296	1.007	ml	ml	660	654	
+Penaeopsis	subtree	subtree	3	3	14.4409	14.4328	0.999	ml	ml	1470	624	
+Penaeus	subtree	subtree	53	52	91.8862	91.8862	1.000	ml	ml	672	450	
+Penares	subtree	subtree	9	9	16.1085	16.0402	0.996	ml	ml	675	641	
+Pennella	subtree	subtree	15	14	24.8700	23.6826	0.952	ml	ml	651	504	
+Pentapora	single_unit	single_unit	1	1								
+Peracle	subtree	subtree	8	8	29.2230	29.2068	0.999	ml	ml	657	654	
+Percnon	subtree	subtree	5	4	10.8684	10.8684	1.000	ml	ml	684	657	
+Perforatus	single_unit	single_unit	1	1								
+Periclimenes	subtree	subtree	58	58	43.6386	43.4023	0.995	ml	ml	657	519	
+Perinereis	subtree	subtree	71	71	51.2610	51.6415	1.007	ml	ml	657	537	
+Peringia	single_unit	single_unit	1	1								
+Peristedion	subtree	subtree	13	13	22.8475	22.8475	1.000	ml	ml	660	615	
+Pestarella	single_unit	single_unit	1	1								
+Petalifera	subtree	subtree	4	4	27.3821	26.5318	0.969	ml	ml	657	654	
+Petromyzon	single_unit	single_unit	1	1								
+Phacellophora	subtree	subtree	4	3	31.4027	30.4058	0.968	ml	ml	834	633	
+Phakellia	subtree	subtree	4	4	34.8636	34.8817	1.001	ml	ml	672	543	
+Phallocryptus	subtree	subtree	4	5	30.9244	31.8632	1.030	ml	ml	672	504	
+Phidiana	subtree	subtree	6	6	16.0980	16.0379	0.996	ml	ml	657	615	
+Philine	subtree	subtree	41	39	17.3920	17.0821	0.982	ml	ml	675	550	
+Philinoglossa	subtree	subtree	3	3	16.0122	16.0484	1.002	ml	ml	657	657	
+Philinopsis	subtree	subtree	17	18	18.5874	18.7143	1.007	ml	ml	660	576	
+Phorbas	subtree	subtree	14	14	24.9343	24.8452	0.996	ml	ml	672	582	
+Phorcus	subtree	subtree	9	9	15.0170	15.0170	1.000	ml	ml	657	603	
+Phoxinus	subtree	subtree	46	46	14.0541	13.9375	0.992	ml	ml	657	540	
+Phtisica	subtree	subtree	6	6	33.9154	33.9716	1.002	ml	ml	657	558	
+Phycis	subtree	subtree	3	3	20.0233	20.0233	1.000	ml	ml	675	654	
+Phyllaplysia	subtree	subtree	4	4	26.6263	26.3394	0.989	ml	ml	657	654	
+Phyllidia	subtree	subtree	32	32	15.8000	15.8000	1.000	ml	ml	660	593	
+Phylliroe	single_unit	single_unit	1	1								
+Phyllodoce	subtree	subtree	65	64	33.8771	33.6103	0.992	ml	ml	660	506	
+Phyllorhiza	subtree	subtree	5	6	35.5760	35.2359	0.990	ml	ml	789	609	
+Physa	subtree	subtree	13	13	78.4217	78.4217	1.000	ml	ml	654	537	
+Pilumnopeus	subtree	subtree	3	3	27.9205	24.1248	0.864	ml	ml	657	549	
+Pilumnus	subtree	subtree	48	53	39.5458	39.5458	1.000	ml	ml	657	596	
+Pinnotheres	subtree	subtree	6	6	8.8405	8.8405	1.000	ml	ml	684	630	
+Pisa	subtree	subtree	6	6	21.0896	20.9772	0.995	ml	ml	663	543	
+Piseinotecus	subtree	subtree	3	3	20.5690	20.6964	1.006	ml	ml	657	654	
+Pisidia	subtree	subtree	18	18	36.8450	36.8450	1.000	ml	ml	657	602	
+Pisinna	subtree	subtree	2	2	28.8251	28.8251	1.000	ml	ml	657	605	
+Pisione	subtree	subtree	15	15	46.9962	47.3082	1.007	ml	ml	663	609	
+Pista	subtree	subtree	45	45	39.7696	40.0299	1.007	ml	ml	657	540	
+Placida	subtree	subtree	16	16	29.4947	29.1330	0.988	ml	ml	657	546	
+Placiphorella	subtree	subtree	12	12	31.0297	30.9401	0.997	ml	ml	669	459	
+Plagusia	subtree	subtree	3	3	26.3230	26.4519	1.005	ml	ml	684	657	
+Plagyrona	single_unit	single_unit	1	1								
+Planes	subtree	subtree	2	2	4.5120	4.5120	1.000	ml	ml	684	564	
+Planorbella	subtree	subtree	9	6	27.9988	19.4952	0.696	ml	ml	678	651	
+Platichthys	subtree	subtree	3	3	6.5648	6.4280	0.979	ml	ml	708	630	
+Platorchestia	subtree	subtree	37	37	19.1000	19.1000	1.000	ml	ml	657	500	
+Platydoris	subtree	subtree	9	9	18.4541	18.7941	1.018	ml	ml	660	653	
+Platynereis	subtree	subtree	59	60	19.8870	19.8306	0.997	ml	ml	660	468	
+Plentuisa	single_unit	single_unit	1	1								
+Pleonexes	subtree	subtree	2	2	19.8302	19.8890	1.003	ml	ml	657	537	
+Pleoticus	subtree	subtree	2	2	15.0167	15.4395	1.028	ml	ml	681	636	
+Plesionika	subtree	subtree	62	58	33.8572	33.6781	0.995	ml	ml	657	426	
+Pleurobranchaea	subtree	subtree	8	8	4.6900	4.6900	1.000	ml	ml	666	612	
+Pleurobranchus	subtree	subtree	19	19	11.5100	11.5100	1.000	ml	ml	657	612	
+Pleuromamma	subtree	subtree	33	29	17.9686	17.7059	0.985	ml	ml	657	471	
+Pleuroxus	subtree	subtree	18	17	41.2331	41.5328	1.007	ml	ml	657	543	
+Plicopurpura	subtree	subtree	2	2	21.6293	21.5583	0.997	ml	ml	669	669	
+Plocamopherus	subtree	subtree	10	10	14.5077	14.6150	1.007	ml	ml	657	638	
+Plumularia	subtree	subtree	45	45	22.7100	22.7100	1.000	ml	ml	660	540	
+Pneumodermopsis	subtree	subtree	3	3	63.5466	62.6829	0.986	ml	ml	657	648	
+Podarkeopsis	subtree	subtree	4	4	47.8147	48.1878	1.008	ml	ml	672	624	
+Podocerus	subtree	subtree	15	15	37.3098	37.4732	1.004	ml	ml	657	585	
+Poecilochaetus	subtree	subtree	15	14	82.1151	80.9961	0.986	ml	ml	657	540	
+Polititapes	subtree	subtree	6	6	52.4363	52.0893	0.993	ml	ml	666	597	
+Pollicipes	subtree	subtree	3	3	29.2600	29.2600	1.000	ml	ml	702	510	
+Polybius	subtree	subtree	5	5	11.5057	11.7137	1.018	ml	ml	660	655	
+Polycera	subtree	subtree	28	28	10.9398	10.9617	1.002	ml	ml	657	624	
+Polycerella	subtree	subtree	3	3	11.4080	11.5099	1.009	ml	ml	657	597	
+Polycheles	subtree	subtree	14	14	36.5065	36.4322	0.998	ml	ml	657	573	
+Polycirrus	subtree	subtree	72	71	77.2720	77.3112	1.001	ml	ml	657	531	
+Polygordius	subtree	subtree	21	21	78.0633	78.3274	1.003	ml	ml	657	582	
+Polymastia	subtree	subtree	23	23	48.8267	45.8265	0.939	ml	ml	657	594	
+Polymetme	subtree	subtree	4	3	3.1408	3.1408	1.000	ml	ml	867	662	
+Polyprion	subtree	subtree	3	3	7.0597	7.0597	1.000	ml	ml	678	651	
+Pomacea	subtree	subtree	49	49	50.8759	50.8759	1.000	ml	ml	657	576	
+Pomadasys	subtree	subtree	42	42	38.9157	38.9157	1.000	ml	ml	651	512	
+Pomatias	subtree	subtree	3	4	21.9266	26.4918	1.208	ml	ml	687	639	
+Pomatomus	single_unit	single_unit	1	1								
+Pomatoschistus	subtree	subtree	19	19	12.1378	12.1378	1.000	ml	ml	651	639	
+Ponentina	subtree	subtree	5	5	26.5350	26.3453	0.993	ml	ml	654	654	
+Pontinus	subtree	subtree	11	11	13.0052	13.0052	1.000	ml	ml	657	534	
+Pontohedyle	subtree	subtree	13	12	27.1852	27.1759	1.000	ml	ml	657	654	
+Pontophilus	subtree	subtree	2	2	29.9927	30.4126	1.014	ml	ml	669	657	
+Pontoscolex	subtree	subtree	31	28	50.2283	49.7517	0.991	ml	ml	657	570	
+Porcellana	subtree	subtree	5	5	21.3810	21.5987	1.010	ml	ml	666	630	
+Porcellio	subtree	subtree	73	73	22.1345	22.1274	1.000	ml	ml	657	492	
+Porcellionides	subtree	subtree	22	22	21.2256	21.2448	1.001	ml	ml	657	578	
+Portugala	subtree	subtree	3	3	10.3185	10.9788	1.064	ml	ml	660	654	
+Postandrilus	subtree	subtree	3	3	30.7591	30.7591	1.000	ml	ml	660	657	
+Potamocypris	subtree	subtree	4	4	45.9076	45.3685	0.988	ml	ml	657	651	
+Potamopyrgus	subtree	subtree	3	3	19.6606	19.6606	1.000	ml	ml	657	642	
+Potomida	subtree	subtree	4	3	13.6838	14.4011	1.052	ml	ml	666	654	
+Praxillella	subtree	subtree	27	28	52.5059	52.3005	0.996	ml	ml	657	525	
+Prionace	single_unit	single_unit	1	1								
+Prionospio	subtree	subtree	58	57	56.1461	56.0171	0.998	ml	ml	660	448	
+Pristina	subtree	subtree	39	40	31.3656	31.2642	0.997	ml	ml	657	438	
+Proasellus	subtree	subtree	386	387	41.6115	41.3758	0.994	k2p	k2p	612	425	
+Procambarus	subtree	subtree	113	114	28.0711	28.0254	0.998	k2p	k2p	630	477	
+Proceraea	subtree	subtree	34	33	54.5466	55.7681	1.022	ml	ml	660	504	
+Processa	subtree	subtree	13	13	42.7348	43.9731	1.029	ml	ml	657	603	
+Proporcellio	subtree	subtree	2	2	14.1431	14.1431	1.000	ml	ml	657	657	
+Prosphaerosyllis	subtree	subtree	3	3	75.1286	75.1862	1.001	ml	ml	660	609	
+Protodorvillea	subtree	subtree	5	5	55.0612	55.0516	1.000	ml	ml	675	612	
+Protodrilus	subtree	subtree	25	24	76.1944	75.7927	0.995	ml	ml	654	541	
+Protohyale	subtree	subtree	16	16	23.3998	23.4888	1.004	ml	ml	657	543	
+Protuberodrilus	single_unit	single_unit	1	1								
+Psammechinus	single_unit	single_unit	1	1								
+Psammoryctides	subtree	subtree	7	6	30.5278	30.4262	0.997	ml	ml	657	657	
+Pseudamnicola	subtree	subtree	85	85	6.4060	6.4060	1.000	ml	ml	657	551	
+Pseudocaranx	subtree	subtree	4	4	10.0049	10.0049	1.000	ml	ml	657	645	
+Pseudochondrostoma	subtree	subtree	3	3	4.7995	4.7995	1.000	ml	ml	1548	651	
+Pseudomystides	subtree	subtree	10	10	21.6743	21.5932	0.996	ml	ml	660	555	
+Pseudoniphargus	subtree	subtree	46	43	42.6982	42.6982	1.000	ml	ml	1536	510	
+Pseudoprotella	subtree	subtree	2	2	30.7607	30.7607	1.000	ml	ml	657	648	
+Pseudorasbora	subtree	subtree	10	10	18.1170	18.1170	1.000	ml	ml	1548	603	
+Pseudosuccinea	subtree	subtree	4	4	11.0283	10.9990	0.997	ml	ml	666	609	
+Pseudosyllis	subtree	subtree	2	2	45.7146	45.7146	1.000	ml	ml	663	579	
+Psolus	subtree	subtree	23	17	49.2293	48.7246	0.990	ml	ml	825	465	
+Pterocirrus	subtree	subtree	11	12	26.3292	26.9739	1.024	ml	ml	660	594	
+Pteroeides	subtree	subtree	2	2	9.9368	9.8904	0.995	ml	ml	762	651	
+Pterotrachea	subtree	subtree	5	6	9.6292	9.8128	1.019	ml	ml	657	576	
+Pupilla	subtree	subtree	33	33	12.2600	12.2600	1.000	ml	ml	651	647	
+Pyramidula	subtree	subtree	98	98	23.9728	24.0110	1.002	k2p	k2p	621	591	
+Pyrenaearia	subtree	subtree	23	23	20.2831	19.5628	0.964	ml	ml	663	654	
+Pyromaia	subtree	subtree	2	2	23.5307	24.1977	1.028	ml	ml	678	656	
+Quadrimaera	subtree	subtree	2	2	30.9396	31.5595	1.020	ml	ml	657	657	
+Radix	subtree	subtree	90	89	16.1608	16.1185	0.997	ml	ml	654	465	
+Raja	subtree	subtree	23	23	20.7455	20.9925	1.012	ml	ml	651	576	
+Rajella	subtree	subtree	8	8	7.7973	7.7825	0.998	ml	ml	651	609	
+Raniceps	single_unit	single_unit	1	1								
+Ranzania	single_unit	single_unit	1	1								
+Raphitoma	subtree	subtree	28	28	24.4971	24.7343	1.010	ml	ml	657	581	
+Remora	subtree	subtree	6	6	19.5373	19.5373	1.000	ml	ml	660	603	
+Rhinoptera	subtree	subtree	6	6	12.0053	11.6044	0.967	ml	ml	678	582	
+Rhipidogammarus	subtree	subtree	3	3	17.6310	17.6310	1.000	ml	ml	672	627	
+Rhizostoma	subtree	subtree	4	4	45.9162	46.2356	1.007	ml	ml	834	495	
+Rhodope	subtree	subtree	10	11	67.8537	68.4362	1.009	ml	ml	657	655	
+Rhyacodrilus	subtree	subtree	31	31	27.0768	27.0611	0.999	ml	ml	657	594	
+Rhyssoplax	subtree	subtree	12	12	34.7493	34.7977	1.001	ml	ml	666	594	
+Ringicula	subtree	subtree	5	5	64.4240	63.7284	0.989	ml	ml	663	645	
+Rissoa	subtree	subtree	6	6	30.2701	30.2350	0.999	ml	ml	657	654	
+Rissoella	subtree	subtree	7	8	71.7308	72.5160	1.011	ml	ml	657	510	
+Rondeletiola	single_unit	single_unit	1	1								
+Rostanga	subtree	subtree	17	17	20.0971	20.2306	1.007	ml	ml	663	588	
+Rostroraja	subtree	subtree	2	2	14.7438	14.9095	1.011	ml	ml	687	651	
+Ruditapes	subtree	subtree	3	3	8.7950	10.4957	1.193	ml	ml	669	654	
+Rumina	subtree	subtree	5	3	41.5123	42.0076	1.012	ml	ml	660	651	
+Runcina	subtree	subtree	32	32	31.1686	31.0476	0.996	ml	ml	657	558	
+Sabellaria	subtree	subtree	8	8	49.0415	49.3784	1.007	ml	ml	660	603	
+Salaria	subtree	subtree	4	4	11.9037	12.1018	1.017	ml	ml	654	639	
+Salmo	subtree	subtree	3	3	10.1726	10.1726	1.000	ml	ml	870	558	
+Salvelinus	subtree	subtree	4	5	7.5621	7.5621	1.000	ml	ml	1254	1197	
+Sarcotragus	single_unit	single_unit	1	1								
+Sarda	subtree	subtree	4	5	10.8297	10.8297	1.000	ml	ml	669	507	
+Sardina	single_unit	single_unit	1	1								
+Sardinella	subtree	subtree	20	20	11.8012	11.8012	1.000	ml	ml	684	534	
+Sarpa	single_unit	single_unit	1	1								
+Savalia	single_unit	single_unit	1	1								
+Scalibregma	subtree	subtree	19	18	80.9447	80.3316	0.992	ml	ml	666	621	
+Scaphander	subtree	subtree	25	25	19.4918	19.6240	1.007	ml	ml	660	651	
+Scapholeberis	subtree	subtree	35	35	44.6023	44.1650	0.990	ml	ml	657	603	
+Scartella	subtree	subtree	8	8	5.8450	5.8450	1.000	ml	ml	651	549	
+Scherotheca	subtree	subtree	98	98	38.9828	38.9828	1.000	k2p	k2p	657	522	
+Schistomysis	single_unit	single_unit	1	1								
+Schizoporella	subtree	subtree	9	9	37.3636	37.3636	1.000	ml	ml	666	540	
+Scolaricia	single_unit	single_unit	1	1								
+Scolecithricella	subtree	subtree	6	6	37.5344	37.6157	1.002	ml	ml	669	633	
+Scolelepis	subtree	subtree	40	40	52.2389	52.3419	1.002	ml	ml	657	541	
+Scomber	subtree	subtree	2	2	10.1716	10.1716	1.000	ml	ml	657	603	
+Scomberesox	subtree	subtree	2	2	4.0251	3.7649	0.935	ml	ml	681	651	
+Scombrolabrax	single_unit	single_unit	1	1								
+Scophthalmus	subtree	single_unit	2	1	14.8746			ml				
+Scorpaena	subtree	subtree	46	46	17.0435	16.9997	0.997	ml	ml	654	603	
+Scrobicularia	single_unit	single_unit	1	1								
+Scyliorhinus	subtree	subtree	7	7	73.2677	73.2677	1.000	ml	ml	657	585	
+Scyllaea	subtree	subtree	3	3	16.3281	19.1346	1.172	ml	ml	666	657	
+Scyllarides	subtree	subtree	12	14	35.0856	37.7616	1.076	ml	ml	672	513	
+Scyllarus	subtree	subtree	7	7	124.8278	124.8278	1.000	ml	ml	672	651	
+Sepia	subtree	subtree	77	76	75.4212	75.4212	1.000	ml	ml	657	537	
+Sepietta	subtree	subtree	2	2	7.9534	8.0394	1.011	ml	ml	675	657	
+Sepiola	subtree	subtree	8	8	12.5703	12.6015	1.002	ml	ml	657	638	
+Serejohyale	subtree	subtree	3	4	21.6631	20.3101	0.938	ml	ml	657	549	
+Sergia	subtree	subtree	5	4	14.7215	14.2843	0.970	ml	ml	1509	657	
+Seriola	subtree	subtree	11	11	5.8769	5.8769	1.000	ml	ml	672	636	
+Serranus	subtree	subtree	29	29	36.8820	36.8820	1.000	ml	ml	651	468	
+Serratorotula	subtree	subtree	2	2	41.4023	41.4023	1.000	ml	ml	654	531	
+Setia	subtree	subtree	2	2	16.4162	16.4162	1.000	ml	ml	657	657	
+Sicyonia	subtree	subtree	26	26	38.7747	39.2099	1.011	ml	ml	657	507	
+Silurus	subtree	subtree	14	14	22.7390	22.7390	1.000	ml	ml	1548	615	
+Similiparma	single_unit	single_unit	1	1								
+Simnia	subtree	subtree	7	5	17.3311	38.1873	2.203	ml	ml	657	582	
+Simocephalus	subtree	subtree	68	68	32.0000	32.0000	1.000	ml	ml	657	477	
+Sinotaia	subtree	subtree	43	41	27.6222	27.4626	0.994	ml	ml	702	534	
+Siphonaria	subtree	subtree	182	182	38.8400	38.8400	1.000	k2p	k2p	657	462	
+Sipunculus	subtree	subtree	30	30	207.9962	207.9962	1.000	ml	ml	666	591	
+Skeneopsis	subtree	subtree	2	2	28.5211	28.4495	0.997	ml	ml	687	657	
+Solatopupa	subtree	subtree	4	4	4.8300	4.8300	1.000	ml	ml	654	654	
+Solea	subtree	subtree	5	5	9.3250	9.3433	1.002	ml	ml	654	507	
+Solen	subtree	subtree	16	14	41.5185	41.8852	1.009	ml	ml	672	594	
+Solenocera	subtree	subtree	22	21	27.3600	27.3600	1.000	ml	ml	657	588	
+Somniosus	subtree	subtree	2	2	10.7345	10.7345	1.000	ml	ml	657	657	
+Soteriscus	single_unit	single_unit	1	1								
+Sparisoma	subtree	subtree	12	11	12.1859	12.1859	1.000	ml	ml	657	645	
+Sparus	single_unit	single_unit	1	1								
+Speleogobius	subtree	subtree	2	2	9.9947	9.9947	1.000	ml	ml	684	519	
+Sphaerechinus	single_unit	single_unit	1	1								
+Sphaerium	subtree	subtree	23	22	22.6830	22.5625	0.995	ml	ml	663	592	
+Sphaerocoryne	subtree	subtree	3	3	16.1091	16.5288	1.026	ml	ml	666	603	
+Sphaeroma	subtree	subtree	7	7	42.2817	42.2984	1.000	ml	ml	660	540	
+Sphaerosyllis	subtree	subtree	4	4	62.3327	62.8908	1.009	ml	ml	663	633	
+Sphincterochila	subtree	subtree	2	2	20.0841	21.8202	1.086	ml	ml	660	627	
+Sphoeroides	subtree	subtree	13	13	15.4891	15.5722	1.005	ml	ml	675	552	
+Sphyradium	subtree	subtree	10	10	5.6063	5.5692	0.993	ml	ml	654	654	
+Sphyraena	subtree	subtree	39	38	39.4901	39.4901	1.000	ml	ml	654	552	
+Spicara	subtree	subtree	4	6	10.5318	10.5318	1.000	ml	ml	666	651	
+Spinolambrus	subtree	subtree	2	2	16.3474	15.6320	0.956	ml	ml	660	657	
+Spiochaetopterus	subtree	subtree	10	10	35.0517	35.0271	0.999	ml	ml	657	542	
+Spiophanes	subtree	subtree	24	25	47.9592	47.2767	0.986	ml	ml	657	549	
+Spisula	subtree	subtree	3	5	55.5587	58.4181	1.051	ml	ml	663	636	
+Spondyliosoma	subtree	subtree	3	3	3.1685	3.1685	1.000	ml	ml	666	639	
+Spondylus	subtree	subtree	7	5	48.8054	48.6293	0.996	ml	ml	684	657	
+Spongia	subtree	subtree	4	5	4.6586	4.8109	1.033	ml	ml	723	638	
+Spurilla	subtree	subtree	4	2	13.1270	12.6366	0.963	ml	ml	666	647	
+Squalius	subtree	subtree	29	29	11.6088	11.6088	1.000	ml	ml	657	531	
+Squalus	subtree	subtree	11	9	23.3434	23.3434	1.000	ml	ml	657	537	
+Squatina	subtree	subtree	16	16	45.2831	45.2831	1.000	ml	ml	657	621	
+Stagnicola	subtree	subtree	25	26	25.6036	25.7089	1.004	ml	ml	654	555	
+Stelletta	subtree	subtree	19	20	22.9533	22.6910	0.989	ml	ml	657	543	
+Stenasellus	subtree	subtree	59	60	39.2184	39.3016	1.002	ml	ml	702	489	
+Stenula	subtree	subtree	3	3	29.7547	29.7601	1.000	ml	ml	660	657	
+Stephanocyathus	subtree	subtree	4	4	44.0088	44.0051	1.000	ml	ml	672	472	
+Sternaspis	subtree	subtree	29	29	67.2508	67.0471	0.997	ml	ml	657	582	
+Sthenelais	subtree	subtree	10	10	49.7115	50.0045	1.006	ml	ml	666	639	
+Stiliger	subtree	subtree	7	7	28.4290	28.2079	0.992	ml	ml	657	654	
+Stomias	subtree	subtree	12	12	67.8261	67.8261	1.000	ml	ml	666	549	
+Stramonita	subtree	subtree	12	11	23.5447	23.5447	1.000	ml	ml	669	543	
+Streptosyllis	subtree	subtree	5	5	53.7232	53.2036	0.990	ml	ml	657	636	
+Striarca	subtree	subtree	3	4	48.3807	51.1083	1.056	ml	ml	672	651	
+Stromateus	subtree	subtree	2	2	15.8422	17.2195	1.087	ml	ml	675	653	
+Stylocheilus	subtree	subtree	6	6	14.0499	14.6241	1.041	ml	ml	657	654	
+Stylodrilus	subtree	subtree	24	24	47.0388	46.8807	0.997	ml	ml	657	555	
+Suboestophora	subtree	subtree	2	2	10.0894	10.0894	1.000	ml	ml	654	597	
+Syllides	subtree	subtree	8	8	55.2642	55.4940	1.004	ml	ml	657	510	
+Syllidia	subtree	subtree	4	3	49.6582	34.5215	0.695	ml	ml	672	618	
+Syllis	subtree	subtree	151	152	66.5209	67.0660	1.008	k2p	k2p	657	498	
+Symphodus	subtree	subtree	8	8	12.4658	12.4658	1.000	ml	ml	663	639	
+Symphurus	subtree	subtree	48	47	35.5865	35.5865	1.000	ml	ml	651	495	
+Synaphobranchus	subtree	subtree	10	9	3.1256	3.1256	1.000	ml	ml	675	582	
+Synasellus	subtree	subtree	12	13	78.7304	78.7304	1.000	ml	ml	642	498	
+Synchiropus	subtree	subtree	34	34	16.1475	16.2012	1.003	ml	ml	654	552	
+Syngnathus	subtree	subtree	21	21	15.6688	15.6688	1.000	ml	ml	654	633	
+Synodus	subtree	subtree	68	66	27.4507	25.5511	0.931	ml	ml	654	498	
+Systellaspis	subtree	subtree	9	12	26.7982	28.4808	1.063	ml	ml	666	586	
+Talitrus	subtree	subtree	5	4	19.3038	18.8867	0.978	ml	ml	657	606	
+Tambja	subtree	subtree	24	22	16.5862	16.1752	0.975	ml	ml	657	615	
+Tanais	subtree	subtree	13	13	35.3332	35.7119	1.011	ml	ml	657	519	
+Taractichthys	subtree	subtree	2	2	3.2831	3.2831	1.000	ml	ml	654	654	
+Taringa	subtree	subtree	4	4	18.1388	18.1391	1.000	ml	ml	660	597	
+Tayuva	single_unit	single_unit	1	1								
+Tectarius	subtree	subtree	8	8	65.6706	65.6706	1.000	ml	ml	666	617	
+Tectura	subtree	subtree	2	2	69.8934	69.5120	0.995	ml	ml	687	543	
+Tedania	subtree	subtree	11	10	22.0565	21.2642	0.964	ml	ml	672	546	
+Telmatactis	single_unit	single_unit	1	1								
+Temora	subtree	subtree	2	2	24.6149	24.6149	1.000	ml	ml	657	657	
+Tenellia	subtree	subtree	51	51	16.8452	16.5675	0.984	ml	ml	657	548	
+Testacella	subtree	subtree	12	13	62.3601	62.6551	1.005	ml	ml	657	615	
+Tethya	subtree	subtree	23	23	27.3537	27.5483	1.007	ml	ml	669	515	
+Tethysbaena	subtree	subtree	13	13	57.9179	58.0783	1.003	ml	ml	657	489	
+Thalassoma	subtree	subtree	16	15	17.2036	17.2036	1.000	ml	ml	669	609	
+Tharyx	subtree	subtree	6	6	47.0464	47.2300	1.004	ml	ml	675	615	
+Theba	subtree	subtree	81	81	10.9141	10.8853	0.997	ml	ml	606	516	
+Thecacera	subtree	subtree	10	10	10.7460	10.9520	1.019	ml	ml	657	576	
+Thenea	subtree	subtree	2	2	12.8974	12.6835	0.983	ml	ml	678	657	
+Theodoxus	subtree	subtree	36	35	48.7000	48.7000	1.000	ml	ml	600	591	
+Thermocyclops	subtree	subtree	13	13	15.2481	15.8287	1.038	ml	ml	657	477	
+Thorogobius	subtree	subtree	2	2	9.3241	9.1873	0.985	ml	ml	678	627	
+Thracia	subtree	subtree	11	9	60.8171	61.2295	1.007	ml	ml	663	627	
+Thunnus	subtree	subtree	2	2	3.4780	3.4780	1.000	ml	ml	657	650	
+Thuridilla	subtree	subtree	25	25	15.5618	15.8242	1.017	ml	ml	657	616	
+Thysanoteuthis	subtree	subtree	3	3	26.5110	26.6679	1.006	ml	ml	669	639	
+Tinca	single_unit	single_unit	1	1								
+Todarodes	subtree	subtree	4	4	62.2415	62.2415	1.000	ml	ml	669	633	
+Todaropsis	subtree	subtree	2	2	21.2801	21.1323	0.993	ml	ml	690	657	
+Torpedo	subtree	subtree	14	14	34.2869	34.5097	1.006	ml	ml	672	627	
+Trachelobdella	single_unit	single_unit	1	1								
+Trachinocephalus	subtree	subtree	11	11	21.7849	21.4659	0.985	ml	ml	663	621	
+Trachinotus	subtree	subtree	19	19	16.9209	16.9209	1.000	ml	ml	654	634	
+Trachinus	subtree	subtree	3	4	23.2313	23.2313	1.000	ml	ml	678	651	
+Trachurus	subtree	subtree	3	3	5.7033	5.7033	1.000	ml	ml	657	627	
+Trachyrincus	subtree	subtree	3	3	11.4266	11.4266	1.000	ml	ml	681	651	
+Trachysalambria	subtree	subtree	7	7	30.0948	30.8334	1.025	ml	ml	1281	614	
+Trachyscorpia	subtree	subtree	3	4	6.9008	7.6881	1.114	ml	ml	666	639	
+Trapania	subtree	subtree	42	42	13.8170	13.6799	0.990	ml	ml	660	555	
+Trichoniscoides	subtree	subtree	3	3	16.0144	15.9510	0.996	ml	ml	657	656	
+Trichoniscus	subtree	subtree	29	29	135.0600	135.0600	1.000	ml	ml	654	523	
+Tricolia	subtree	subtree	19	19	55.4616	55.3298	0.998	ml	ml	657	593	
+Trigla	single_unit	single_unit	1	1								
+Trinchesia	subtree	subtree	9	9	17.2506	17.1906	0.997	ml	ml	657	570	
+Triops	subtree	subtree	78	80	24.9750	24.9750	1.000	ml	ml	639	528	
+Tripterygion	subtree	subtree	6	6	29.5721	29.5721	1.000	ml	ml	654	537	
+Trisopterus	subtree	subtree	4	4	14.6465	14.6465	1.000	ml	ml	654	642	
+Trissexodon	subtree	subtree	2	2	12.9553	12.9553	1.000	ml	ml	654	574	
+Tritia	subtree	subtree	24	24	21.0600	21.0600	1.000	ml	ml	657	591	
+Trochoidea	subtree	subtree	7	7	44.4660	44.3634	0.998	ml	ml	657	630	
+Trochulus	subtree	subtree	154	149	38.2961	37.7346	0.985	k2p	k2p	657	446	
+Trophonopsis	subtree	subtree	2	2	10.4673	10.4677	1.000	ml	ml	669	657	
+Tropocyclops	subtree	subtree	18	18	30.9623	31.2624	1.010	ml	ml	678	486	
+Truncatellina	single_unit	single_unit	1	1								
+Trypanosyllis	subtree	subtree	46	45	61.7632	58.2417	0.943	ml	ml	657	507	
+Tubificoides	subtree	subtree	27	27	34.9552	34.7440	0.994	ml	ml	657	642	
+Tudorella	subtree	subtree	6	6	21.5442	21.7619	1.010	ml	ml	687	645	
+Turbicellepora	subtree	subtree	2	2	38.3526	38.3526	1.000	ml	ml	672	663	
+Turritopsis	subtree	subtree	9	9	43.1862	43.2926	1.002	ml	ml	675	657	
+Tylodina	subtree	subtree	4	4	42.4452	42.4523	1.000	ml	ml	669	648	
+Tylos	subtree	subtree	60	61	43.1300	43.1300	1.000	ml	ml	633	477	
+Typhlatya	subtree	subtree	20	19	85.5699	85.5699	1.000	ml	ml	1173	594	
+Umbonula	subtree	subtree	2	2	50.8609	50.6765	0.996	ml	ml	663	663	
+Unciolella	single_unit	single_unit	1	1								
+Unio	subtree	subtree	30	29	39.8795	39.8795	1.000	ml	ml	657	606	
+Upogebia	subtree	subtree	26	26	41.6936	41.7355	1.001	ml	ml	660	519	
+Uranoscopus	subtree	subtree	22	22	25.2245	25.3964	1.007	ml	ml	675	585	
+Urothoe	subtree	subtree	6	7	28.4544	28.6651	1.007	ml	ml	660	629	
+Valencia	subtree	subtree	4	4	19.9959	19.9959	1.000	ml	ml	681	651	
+Vallonia	subtree	subtree	6	6	20.3667	20.3169	0.998	ml	ml	654	606	
+Vanneaugobius	subtree	subtree	3	4	29.0000	29.0000	1.000	ml	ml	678	594	
+Vayssierea	subtree	subtree	4	5	18.8231	19.3506	1.028	ml	ml	657	654	
+Vejdovskybathynella	subtree	subtree	6	6	35.0166	35.2138	1.006	ml	ml	681	504	
+Vemakylindrus	single_unit	single_unit	1	1								
+Venerupis	subtree	subtree	5	3	56.1265	42.1080	0.750	ml	ml	666	615	
+Veretillum	single_unit	single_unit	1	1								
+Vermetus	subtree	subtree	3	3	31.6688	36.2977	1.146	ml	ml	657	657	
+Verruca	subtree	subtree	2	2	48.9633	48.9633	1.000	ml	ml	690	663	
+Watersipora	subtree	subtree	17	17	33.3511	33.2315	0.996	ml	ml	660	540	
+Weinkauffia	subtree	subtree	2	2	19.9298	20.0764	1.007	ml	ml	675	604	
+Williamia	subtree	subtree	5	5	51.2623	51.3147	1.001	ml	ml	657	657	
+Xana	single_unit	single_unit	1	1								
+Xantho	subtree	subtree	3	3	19.4257	19.2010	0.988	ml	ml	663	657	
+Xenodermichthys	subtree	subtree	3	3	17.2052	17.2043	1.000	ml	ml	1548	651	
+Xenostrobus	subtree	subtree	32	31	56.2110	55.6615	0.990	ml	ml	660	618	
+Xerocrassa	subtree	subtree	129	129	49.6073	49.7629	1.003	k2p	k2p	654	582	
+Xerogyra	subtree	subtree	14	14	40.1818	40.2775	1.002	ml	ml	654	618	
+Xeroplexa	subtree	subtree	15	20	24.3576	27.1147	1.113	ml	ml	618	612	
+Xerosecta	subtree	subtree	7	7	45.9645	45.2969	0.985	ml	ml	654	648	
+Xerotricha	subtree	subtree	2	2	9.1493	9.1493	1.000	ml	ml	660	651	
+Xiphias	single_unit	single_unit	1	1								
+Zanclea	subtree	subtree	34	34	43.5099	42.6901	0.981	ml	ml	651	491	
+Zelentia	subtree	subtree	5	4	15.9762	9.8161	0.614	ml	ml	657	642	
+Zenion	subtree	subtree	5	5	7.3842	7.3842	1.000	ml	ml	672	612	
+Zenopsis	subtree	subtree	6	5	4.9273	4.9273	1.000	ml	ml	654	594	
+Zeus	subtree	subtree	3	3	12.8275	12.8275	1.000	ml	ml	654	651	
+Zeuxo	subtree	subtree	4	3	32.1025	31.9468	0.995	ml	ml	657	600	
+Zonitoides	subtree	subtree	10	10	33.5011	33.2665	0.993	ml	ml	657	615	
+Zophoscolex	subtree	subtree	15	15	38.5809	38.6778	1.003	ml	ml	651	537	
+Zospeum	subtree	subtree	35	35	46.2493	46.2062	0.999	ml	ml	660	561	
+Zu	subtree	subtree	3	3	11.3204	11.3204	1.000	ml	ml	678	651	
