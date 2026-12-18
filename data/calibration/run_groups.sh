@@ -13,6 +13,7 @@
 # (root_age.py), and then
 #   backbone_coverage.py  (held-out TimeTree ages, 40 halves x 40 replicates, the adopted #145 settings)
 #   crown_shape.py        (where TimeTree's genus crowns fall between barcode age and stem cap)
+# SPLITS and REPLICATES (environment, default 40 each) set the size of the coverage check; smaller only to test.
 # Results land in data/calibration/results/spreads/<group>/: commit that folder.
 set -euo pipefail
 PACKAGE="$1"
@@ -67,7 +68,7 @@ YAML
     echo "$id: #145 checks"
     if [ ! -s "$res/backbone_coverage.tsv.gz" ]; then
         if ! FACTORS="1.75,1" PYTHONPATH=src python data/iberia/consistency/calibration/backbone_coverage.py \
-                "results/calibration/$id/backbone" "$res/backbone_coverage.tsv" 40 40 "$CORES" final < /dev/null; then
+                "results/calibration/$id/backbone" "$res/backbone_coverage.tsv" "${SPLITS:-40}" "${REPLICATES:-40}" "$CORES" final < /dev/null; then
             echo "$id: backbone_coverage.py failed"; failed="$failed $id"; continue
         fi
         gzip -f "$res/backbone_coverage.tsv"
