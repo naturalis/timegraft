@@ -26,6 +26,7 @@ from typing import Iterable
 import dendropy
 
 from timegraft.diversity import alpha, beta, edge_table
+from timegraft.placement import TreeIndex
 from timegraft.replicates import Draws, Settings
 
 ALPHA_METRICS = ("faith_pd", "mpd", "mpd_abundance")
@@ -34,70 +35,6 @@ METRIC_COLUMNS = {**{m: ("replicate", "sample", "value") for m in ALPHA_METRICS}
                   **{m: ("replicate", "sample_a", "sample_b", "value") for m in BETA_METRICS}}
 INTERVAL_COLUMNS = ("metric", "sample", "sample_b", "point", "median", "lower", "upper", "replicates")
 RANK_COLUMNS = ("sample_a", "sample_b", "share_a_greater", "share_b_greater", "replicates")
-
-
-class _Index:
-    """Leaves by label and node ages, kept current as tips are attached (``find_node_with_taxon_label`` scans
-    the whole tree each time)."""
-
-    def __init__(self, tree: dendropy.Tree):
-        self.tree = tree
-        self.leaf = {leaf.taxon.label: leaf for leaf in tree.leaf_node_iter()}
-
-    def age(self, node: dendropy.Node) -> float:
-        age = 0.0
-        while not node.is_leaf():
-            node = node.child_nodes()[0]
-            age += node.edge.length or 0.0
-        return age
-
-    def mrca(self, labels: list[str]) -> dendropy.Node | None:
-        nodes = [self.leaf[label] for label in labels if label in self.leaf]
-        if not nodes:
-            return None
-        if len(nodes) == 1:
-            return nodes[0]
-        path = []
-        node = nodes[0]
-        while node is not None:
-            path.append(node)
-            node = node.parent_node
-        rank = {id(n): i for i, n in enumerate(path)}
-        deepest = 0
-        for node in nodes[1:]:
-            while id(node) not in rank:
-                node = node.parent_node
-            deepest = max(deepest, rank[id(node)])
-        return path[deepest]
-
-    def attach(self, label: str, anchor: dendropy.Node, age: float) -> float:
-        """As :func:`timegraft.placement.attach`, without its label lookup in the namespace (linear per tip)."""
-        taxon = dendropy.Taxon(label=label)
-        self.tree.taxon_namespace.add_taxon(taxon)
-        tip = dendropy.Node(taxon=taxon)
-        self.leaf[label] = tip
-        node, node_age = anchor, self.age(anchor)
-        if age <= node_age:
-            node.add_child(tip)
-            tip.edge.length = node_age
-            return node_age
-        while node.parent_node is not None:
-            parent_age = node_age + (node.edge.length or 0.0)
-            if age < parent_age:
-                parent = node.parent_node
-                joint = dendropy.Node()
-                parent.remove_child(node)
-                parent.add_child(joint)
-                joint.edge.length = parent_age - age
-                joint.add_child(node)
-                node.edge.length = age - node_age
-                joint.add_child(tip)
-                tip.edge.length = age
-                return age
-            node, node_age = node.parent_node, parent_age
-        node.add_child(tip)
-        tip.edge.length = node_age
-        return node_age
 
 
 def genus_units_of(representatives: Iterable[dict]) -> dict[str, list[str]]:
@@ -122,7 +59,7 @@ def place_replicate(tree: dendropy.Tree, placements: Iterable[dict], genus_units
     whose anchor is not in the tree is skipped and counted as ``no_anchor``.
     """
     draws = Draws(settings, replicate, "placement")
-    index = _Index(tree)
+    index = TreeIndex(tree)
     counts: dict[str, int] = defaultdict(int)
     placements = list(placements)
     # as the point run did: the units, placed by similarity and then on their genus's stem, and only then the

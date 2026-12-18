@@ -1,12 +1,14 @@
 """Matching and placement of ASVs."""
 
+import random
 import shutil
 
 import dendropy
 import pytest
 
 from timegraft.dating import is_ultrametric
-from timegraft.placement import attach, classify, place_all, vsearch_hits
+from timegraft.placement import (TreeIndex, attach, attach_to_genus_stem, classify, place_all,
+                                 vsearch_hits)
 
 TREE = "((A:2,B:2):8,C:10);"
 
@@ -71,3 +73,152 @@ def test_vsearch_hits_fragment_against_full_length():
     ref = "ATGGCTAGCTAGGATCGATCGTTAGCTAGCTAGGCTAGCGATCGATGCTAGCTAGCATCGATCGTAGCTAGCTAGCTAGCATGCATCG" * 2
     hits = vsearch_hits([("frag", ref[30:150])], [("BOLD:X", ref)], min_identity=0.9)
     assert hits["frag"][0] == ("BOLD:X", 1.0)
+
+
+# The placement functions as they were before TreeIndex: every lookup scans the tree. Kept as the reference the
+# index is compared with.
+
+def _scan_age(node):
+    age = 0.0
+    while not node.is_leaf():
+        node = node.child_nodes()[0]
+        age += node.edge.length or 0.0
+    return age
+
+
+def _scan_mrca(tree, labels):
+    paths = []
+    for label in labels:
+        node, path = tree.find_node_with_taxon_label(label), []
+        while node is not None:
+            path.append(node)
+            node = node.parent_node
+        paths.append(path)
+    common = set(paths[0]).intersection(*map(set, paths[1:]))
+    return next(n for n in paths[0] if n in common)
+
+
+def _scan_attach(tree, label, anchor, age):
+    tip = dendropy.Node(taxon=tree.taxon_namespace.require_taxon(label=label))
+    node, node_age = anchor, _scan_age(anchor)
+    if age > node_age:
+        while node.parent_node is not None:
+            parent_age = node_age + (node.edge.length or 0.0)
+            if age < parent_age:
+                parent, joint = node.parent_node, dendropy.Node()
+                parent.remove_child(node)
+                parent.add_child(joint)
+                joint.edge.length = parent_age - age
+                joint.add_child(node)
+                node.edge.length = age - node_age
+                joint.add_child(tip)
+                tip.edge.length = age
+                return age
+            node, node_age = node.parent_node, parent_age
+    node.add_child(tip)
+    tip.edge.length = node_age
+    return node_age
+
+
+def _scan_genus_stem(tree, label, genus_units, fraction):
+    labels = [u for u in genus_units if tree.find_node_with_taxon_label(u) is not None]
+    if not labels:
+        return None
+    crown = _scan_mrca(tree, labels)
+    if crown.parent_node is None:
+        return None
+    crown_age = _scan_age(crown)
+    stem_age = crown_age + (crown.edge.length or 0.0)
+    return _scan_attach(tree, label, crown, crown_age + fraction * (stem_age - crown_age))
+
+
+def _random_tree(rng, n):
+    """An ultrametric newick of ``n`` tips, with polytomies, joined at random."""
+    nodes, height = [(f"u{i}", 0.0) for i in range(n)], 0.0
+    while len(nodes) > 1:
+        height += rng.random()
+        picked = [nodes.pop(rng.randrange(len(nodes))) for _ in range(min(len(nodes), rng.choice((2, 2, 2, 3))))]
+        nodes.append(("(" + ",".join(f"{s}:{height - h!r}" for s, h in picked) + ")", height))
+    return nodes[0][0] + ";"
+
+
+@pytest.mark.parametrize("seed", range(12))
+@pytest.mark.parametrize("height", ["rate", "terminal"])
+def test_index_gives_the_tree_of_the_scans(seed, height):
+    """Same ages and the same newick, byte for byte, as with a scan of the tree per lookup; both passes of
+    place_units on one index, with genera whose units were themselves placed or are not in the tree."""
+    rng = random.Random(seed)
+    newick = _random_tree(rng, 60)
+    units = [f"u{i}" for i in range(60)]
+    rows = []
+    for i in range(80):
+        status = rng.choice(("placed", "placed", "placed", "matched_ambiguous", "unplaced"))
+        near = rng.sample(units, rng.choice((1, 1, 2, 4)) if status == "placed" else 3)
+        rows.append({"asv_id": f"q{i}", "status": status, "units": [] if status == "unplaced" else near,
+                     "identity": None if status == "unplaced" else rng.choice((1.0, rng.uniform(0.8, 1.0))),
+                     "genus": ""})
+    unplaced = [r["asv_id"] for r in rows if r["status"] == "unplaced"]
+    genera = {u: rng.sample(units + [r["asv_id"] for r in rows] + ["absent"], rng.choice((1, 2, 6)))
+              for u in unplaced}
+    genera[unplaced[0]] = ["absent"]
+
+    old = dendropy.Tree.get(data=newick, schema="newick", rooting="force-rooted")
+    ages = []
+    for r in rows:
+        if r["status"] == "unplaced":
+            continue
+        anchor = _scan_mrca(old, r["units"])
+        if r["status"] == "matched_ambiguous":
+            age = 0.0
+        elif height == "rate":
+            age = (1.0 - r["identity"]) / (2.0 * 0.01)
+        else:
+            age = _scan_age(anchor) + 0.5 * (anchor.edge.length or 0.0)
+        ages.append(f"{_scan_attach(old, r['asv_id'], anchor, age):.4f}")
+    stems = [_scan_genus_stem(old, u, genera[u], 0.5) for u in unplaced]
+
+    new = dendropy.Tree.get(data=newick, schema="newick", rooting="force-rooted")
+    index = TreeIndex(new)
+    placed = place_all(new, rows, height=height, rate=0.01, index=index)
+    assert [p["attach_age"] for p in placed if p["attach_age"]] == ages
+    assert [attach_to_genus_stem(new, u, genera[u], 0.5, index=index) for u in unplaced] == stems
+    assert stems[0] is None
+    assert new.as_string(schema="newick") == old.as_string(schema="newick")
+
+
+def test_placement_does_not_scan_the_tree(monkeypatch):
+    """The cost per tip must not grow with the tree (#150): no lookup by label in the tree or its namespace."""
+    def scan(*args, **kwargs):
+        raise AssertionError("a scan of the whole tree")
+    tree = load()
+    monkeypatch.setattr(dendropy.Tree, "find_node_with_taxon_label", scan)
+    monkeypatch.setattr(dendropy.TaxonNamespace, "require_taxon", scan)
+    index = TreeIndex(tree)
+    rows = [{"asv_id": "p", "status": "placed", "units": ["A"], "identity": 0.9, "genus": "G1"},
+            {"asv_id": "t", "status": "matched_ambiguous", "units": ["A", "B"], "identity": 1.0, "genus": "G1"}]
+    place_all(tree, rows, rate=0.01, index=index)
+    assert attach_to_genus_stem(tree, "s", ["A", "B"], index=index) is not None
+    assert {"p", "t", "s"} <= {leaf.taxon.label for leaf in tree.leaf_node_iter()}
+
+
+
+@pytest.mark.parametrize("label", ["A", "a"])
+def test_a_label_already_in_the_tree_keeps_its_taxon_as_with_require_taxon(label):
+    """Placing a unit whose label is already in the tree (or differs only in case) reuses the namespace's taxon
+    and leaves lookups of the existing label on the original tip, as require_taxon did; with a warning."""
+    old, new = load(), load()
+    _scan_attach(old, label, old.find_node_with_taxon_label("C"), 5.0)
+    index = TreeIndex(new)
+    with pytest.warns(UserWarning, match="already in the tree's namespace"):
+        index.attach(label, index.leaf["C"], 5.0)
+    assert new.as_string(schema="newick") == old.as_string(schema="newick")
+    assert len(new.taxon_namespace) == len(old.taxon_namespace) == 3
+    assert index.leaf["A"] is new.find_node_with_taxon_label("A")
+    assert index.mrca(["A", "B"]) is index.leaf["A"].parent_node
+
+
+def test_a_new_label_gives_no_warning(recwarn):
+    index = TreeIndex(load())
+    index.attach("D", index.leaf["C"], 5.0)
+    assert not [w for w in recwarn if "namespace" in str(w.message)]
+    assert index.taxon["d"].label == "D"

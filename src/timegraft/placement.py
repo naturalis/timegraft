@@ -18,6 +18,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import tempfile
+import warnings
 from collections import defaultdict
 from pathlib import Path
 
@@ -117,58 +118,107 @@ def classify(
     return rows
 
 
-def _age(node: dendropy.Node) -> float:
-    age = 0.0
-    while not node.is_leaf():
-        node = node.child_nodes()[0]
-        age += node.edge.length or 0.0
-    return age
+class TreeIndex:
+    """The leaves of a tree by label, kept current as tips are attached through it.
 
+    Placement looks up units by label for every tip it attaches. dendropy's ``find_node_with_taxon_label`` scans
+    the tree for each lookup and ``require_taxon`` the namespace, so without the index the time grows with the
+    number of tips attached times the size of the tree. Shared by the point placement (``place_all``,
+    ``attach_to_genus_stem``) and its replay on the replicates (``treeset.place_replicate``). Tips added to the
+    tree in any other way are not seen. A label that is already in the tree's namespace keeps its taxon, as
+    ``require_taxon`` did (case-insensitively unless the namespace is case-sensitive), and the index keeps
+    pointing at the first tip with that label; a warning names the duplicate.
+    """
 
-def _mrca(tree: dendropy.Tree, labels: list[str]) -> dendropy.Node:
-    nodes = [tree.find_node_with_taxon_label(label) for label in labels]
-    paths = []
-    for node in nodes:
+    def __init__(self, tree: dendropy.Tree):
+        self.tree = tree
+        self.leaf: dict[str, dendropy.Node] = {}
+        for leaf in tree.leaf_node_iter():
+            self.leaf.setdefault(leaf.taxon.label, leaf)
+        namespace = tree.taxon_namespace
+        self._case_sensitive = getattr(namespace, "is_case_sensitive", False)
+        self.taxon: dict[str, dendropy.Taxon] = {}
+        for taxon in namespace:
+            self.taxon.setdefault(self._key(taxon.label), taxon)
+
+    def _key(self, label: str | None) -> str | None:
+        return label if self._case_sensitive or label is None else label.lower()
+
+    def _require_taxon(self, label: str) -> dendropy.Taxon:
+        """The namespace's taxon for ``label``, made if there is none: ``require_taxon`` without its scan."""
+        taxon = self.taxon.get(self._key(label))
+        if taxon is None:
+            taxon = dendropy.Taxon(label=label)
+            self.tree.taxon_namespace.add_taxon(taxon)
+            self.taxon[self._key(label)] = taxon
+        return taxon
+
+    @staticmethod
+    def age(node: dendropy.Node) -> float:
+        age = 0.0
+        while not node.is_leaf():
+            node = node.child_nodes()[0]
+            age += node.edge.length or 0.0
+        return age
+
+    def mrca(self, labels: list[str]) -> dendropy.Node | None:
+        """The most recent common ancestor of the labels that are in the tree (one label: its tip), or None."""
+        nodes = [self.leaf[label] for label in labels if label in self.leaf]
+        if not nodes:
+            return None
+        if len(nodes) == 1:
+            return nodes[0]
         path = []
+        node = nodes[0]
         while node is not None:
             path.append(node)
             node = node.parent_node
-        paths.append(path)
-    common = set(paths[0]).intersection(*map(set, paths[1:]))
-    return next(n for n in paths[0] if n in common)
+        rank = {id(n): i for i, n in enumerate(path)}
+        deepest = 0
+        for node in nodes[1:]:
+            while id(node) not in rank:
+                node = node.parent_node
+            deepest = max(deepest, rank[id(node)])
+        return path[deepest]
 
+    def attach(self, label: str, anchor: dendropy.Node, age: float) -> float:
+        """Add tip ``label`` joining the path from ``anchor`` to the root at ``age``.
 
-def attach(tree: dendropy.Tree, label: str, anchor: dendropy.Node, age: float) -> float:
-    """Add tip ``label`` joining the path from ``anchor`` to the root at ``age``.
-
-    If ``age`` is not above the anchor's own age, the tip joins the anchor
-    directly (a polytomy). Returns the age at which it was attached.
-    """
-    namespace = tree.taxon_namespace
-    tip = dendropy.Node(taxon=namespace.require_taxon(label=label))
-    node, node_age = anchor, _age(anchor)
-    if age <= node_age:
+        If ``age`` is not above the anchor's own age, the tip joins the anchor
+        directly (a polytomy). Returns the age at which it was attached.
+        """
+        if self._key(label) in self.taxon:
+            warnings.warn(f"placement: {label} is already in the tree's namespace; the new tip shares its taxon")
+        tip = dendropy.Node(taxon=self._require_taxon(label))
+        self.leaf.setdefault(label, tip)
+        node, node_age = anchor, self.age(anchor)
+        if age <= node_age:
+            node.add_child(tip)
+            tip.edge.length = node_age
+            return node_age
+        while node.parent_node is not None:
+            parent_age = node_age + (node.edge.length or 0.0)
+            if age < parent_age:
+                parent = node.parent_node
+                joint = dendropy.Node()
+                parent.remove_child(node)
+                parent.add_child(joint)
+                joint.edge.length = parent_age - age
+                joint.add_child(node)
+                node.edge.length = age - node_age
+                joint.add_child(tip)
+                tip.edge.length = age
+                return age
+            node, node_age = node.parent_node, parent_age
+        # older than the root: join at the root
         node.add_child(tip)
         tip.edge.length = node_age
         return node_age
-    while node.parent_node is not None:
-        parent_age = node_age + (node.edge.length or 0.0)
-        if age < parent_age:
-            parent = node.parent_node
-            joint = dendropy.Node()
-            parent.remove_child(node)
-            parent.add_child(joint)
-            joint.edge.length = parent_age - age
-            joint.add_child(node)
-            node.edge.length = age - node_age
-            joint.add_child(tip)
-            tip.edge.length = age
-            return age
-        node, node_age = node.parent_node, parent_age
-    # older than the root: join at the root
-    node.add_child(tip)
-    tip.edge.length = node_age
-    return node_age
+
+
+def attach(tree: dendropy.Tree, label: str, anchor: dendropy.Node, age: float) -> float:
+    """:meth:`TreeIndex.attach` for a single tip. To attach many, make one index and use it throughout."""
+    return TreeIndex(tree).attach(label, anchor, age)
 
 
 def place_all(
@@ -177,6 +227,7 @@ def place_all(
     height: str = "rate",
     rate: float | None = None,
     terminal_fraction: float = 0.5,
+    index: TreeIndex | None = None,
 ) -> list[dict]:
     """Attach placed and ambiguous ASVs to ``tree`` in place; return placement rows.
 
@@ -184,7 +235,10 @@ def place_all(
     with the per-lineage substitution rate (age = (1 - identity) / (2 * rate));
     ``terminal`` attaches at ``terminal_fraction`` of the nearest unit's
     terminal edge, for markers without a usable rate.
+
+    ``index``: the index of ``tree``, to share it with later calls; made here if not given.
     """
+    index = index or TreeIndex(tree)
     out = []
     for row in rows:
         record = {k: row.get(k) for k in ("asv_id", "status", "genus")}
@@ -194,19 +248,19 @@ def place_all(
         if row["status"] == "matched":
             record["tip"] = row["units"][0]
         elif row["status"] == "matched_ambiguous":
-            anchor = _mrca(tree, row["units"])
+            anchor = index.mrca(row["units"])
             record["tip"] = row["asv_id"]
-            record["attach_age"] = f"{attach(tree, row['asv_id'], anchor, 0.0):.4f}"
+            record["attach_age"] = f"{index.attach(row['asv_id'], anchor, 0.0):.4f}"
         elif row["status"] == "placed":
-            anchor = _mrca(tree, row["units"]) if len(row["units"]) > 1 else tree.find_node_with_taxon_label(row["units"][0])
+            anchor = index.mrca(row["units"])
             if height == "rate":
                 if not rate:
                     raise ValueError("placement height 'rate' needs a rate")
                 age = (1.0 - row["identity"]) / (2.0 * rate)
             else:
-                age = _age(anchor) + terminal_fraction * (anchor.edge.length or 0.0)
+                age = index.age(anchor) + terminal_fraction * (anchor.edge.length or 0.0)
             record["tip"] = row["asv_id"]
-            record["attach_age"] = f"{attach(tree, row['asv_id'], anchor, age):.4f}"
+            record["attach_age"] = f"{index.attach(row['asv_id'], anchor, age):.4f}"
         out.append(record)
     return out
 
@@ -216,6 +270,7 @@ def attach_to_genus_stem(
     label: str,
     genus_units: list[str],
     fraction: float = 0.5,
+    index: TreeIndex | None = None,
 ) -> float | None:
     """Add tip ``label`` on the stem of a genus, at ``fraction`` of the way from its crown to its stem node.
 
@@ -224,15 +279,13 @@ def attach_to_genus_stem(
     as its earliest branch, but at an age set by the genus's crown and stem
     ages and not by their own distance. ``genus_units`` are the genus's units;
     those in the tree define the crown (a single one: its tip). Returns the
-    attachment age, or None if no unit of the genus is in the tree.
+    attachment age, or None if no unit of the genus is in the tree. ``index`` as
+    in :func:`place_all`.
     """
-    labels = [u for u in genus_units if tree.find_node_with_taxon_label(u) is not None]
-    if not labels:
+    index = index or TreeIndex(tree)
+    crown = index.mrca(genus_units)
+    if crown is None or crown.parent_node is None:
         return None
-    crown = _mrca(tree, labels) if len(labels) > 1 else tree.find_node_with_taxon_label(labels[0])
-    if crown.parent_node is None:
-        return None
-    crown_age = _age(crown)
+    crown_age = index.age(crown)
     stem_age = crown_age + (crown.edge.length or 0.0)
-    return attach(tree, label, crown, crown_age + fraction * (stem_age - crown_age))
-
+    return index.attach(label, crown, crown_age + fraction * (stem_age - crown_age))
