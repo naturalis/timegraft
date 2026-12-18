@@ -1,4 +1,4 @@
 rule	per_replicate	ref_units	slice_units	ref_seconds	slice_seconds	exponent	release_units	release_seconds	slice_peak_mb	release_memory_gib
-place_units	no	23143	176150	827.576	13648	1.38096	592662	72900.2	1995	6.55492
+place_units	no	23143	176150	7.91864	105.444	1.27558	592662	495.628	1995	6.55492
 treeset_diversity	yes	23143	176150	16.3979	64.903	0.677822	592662	147.715	3625	11.9106
 screen_units	no	23143	176150	63.5498	845.948	1.27541	592662	3975.48		
