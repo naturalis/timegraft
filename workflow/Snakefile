@@ -25,6 +25,12 @@ if BCDM.get("path") and UNITE.get("path"):
     raise ValueError("give bcdm.path or unite.path, not both")
 SOURCE_RECORDS = f"{OUT}/units/records.tsv" if (BCDM.get("path") or UNITE.get("path")) else config["records"]
 MARKER_CFG = config["markers"][config["marker"]]
+# the BOLD marker code each marker block is built for (#210): a BCDM filter on another marker would feed, say,
+# COI-3P records into the COI settings
+BCDM_MARKER = {"coi": "COI-5P"}
+if BCDM.get("path") and config["marker"] in BCDM_MARKER and BCDM.get("marker", "COI-5P") != BCDM_MARKER[config["marker"]]:
+    raise ValueError(f"bcdm.marker is {BCDM.get('marker')!r}, but marker: {config['marker']} is built for "
+                     f"{BCDM_MARKER[config['marker']]!r}")
 # ITS preprocessing (#113): region extraction with ITSx and a chimera check, before the record filter
 ITS_EXTRACT = bool((MARKER_CFG.get("extraction") or {}).get("enabled"))
 ITS_CHIMERA = bool((MARKER_CFG.get("chimera") or {}).get("enabled"))

@@ -170,3 +170,37 @@ def measures(items: list[tuple[str, str]], ingroup: set[str] | frozenset[str]) -
             p = np.where(sites >= 100, diff / np.maximum(sites, 1), 0.0)
             max_p = max(max_p, float(p.max()))
     return {"gap_cells": gap_cells, "frame_breaking": breaking / len(ing) if ing else 0.0, "max_p": max_p}
+
+
+def overlap_check(items: list[tuple[str, str]], ingroup: set[str] | frozenset[str], min_overlap: int = 300,
+                  max_columns: int | None = None) -> dict:
+    """Whether the ingroup sequences of a trimmed alignment overlap (#210).
+
+    Two sequences of one marker region should share most of their sites. Mini-barcodes from opposite ends of
+    the COI barcode region share none, and K2P has no distance for them. ``no_overlap`` lists the ingroup units
+    whose median number of sites shared with the other ingroup units (both A, C, G or T) is below
+    ``min_overlap``. An alignment longer than ``max_columns`` (``too_long``) points to fragments the aligner
+    staggered instead of stacking them; ``staggered`` then lists the ingroup units with fewer than
+    ``min_overlap`` sites in the main block, the columns that at least half of all sequences cover. Also
+    returns ``columns`` and ``min_pair_overlap``, the fewest sites any two ingroup units share.
+    """
+    columns = len(items[0][1]) if items else 0
+    ing = [(n, s) for n, s in items if n in ingroup]
+    out = {"columns": columns, "min_pair_overlap": None, "no_overlap": [], "too_long": False, "staggered": []}
+    if len(ing) < 2:
+        return out
+    m = np.array([[c in NUC for c in s] for _, s in ing], dtype=np.int32)
+    shared = m @ m.T
+    n = len(ing)
+    upper = shared[np.triu_indices(n, 1)]
+    out["min_pair_overlap"] = int(upper.min())
+    off = ~np.eye(n, dtype=bool)
+    medians = [float(np.median(shared[i][off[i]])) for i in range(n)]
+    out["no_overlap"] = [name for (name, _), med in zip(ing, medians) if med < min_overlap]
+    if max_columns and columns > max_columns:
+        out["too_long"] = True
+        cover = np.array([[c != "-" for c in s] for _, s in items]).mean(axis=0)
+        core = cover >= 0.5
+        out["staggered"] = [name for (name, _), row in zip(ing, m) if int(row[core].sum()) < min_overlap
+                            and name not in out["no_overlap"]]
+    return out

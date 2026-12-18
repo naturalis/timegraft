@@ -162,7 +162,7 @@ rooting:
                              # screening (#75; data/iberia/consistency/rooting/)
 
 # Representative per unit
-max_records_per_unit: 50   # records considered when choosing the medoid
+max_records_per_unit: 50   # records considered when choosing the medoid (representative: medoid)
 genus_agreement: 0.8       # share of records that must agree on the genus
 
 # Genera in the backbone without any units are removed from the output.
@@ -214,8 +214,10 @@ place_unassigned_units: true
 markers:
   coi:
     filter:
-      min_length: 200
+      min_length: 500        # BOLD's barcode standard (#210); shorter mini-barcodes of opposite ends share no site
       max_ambiguous: 0.01
+      orient: reject         # no open frame forward but one reverse-complemented: reject as reverse_complement,
+                             # or flip: turn it round and keep it (#210)
       # Genetic code for the reading-frame check, resolved per record: a
       # genetic_code column in the records wins; otherwise, from genus up to
       # phylum, the first name in genetic_codes below or in the shipped
@@ -223,10 +225,16 @@ markers:
       genetic_code: 5        # NCBI table; 5 is the invertebrate mitochondrial code
       genetic_codes: {}      # rank: {name: code}, e.g. {class: {Ascidiacea: 13}}
       genetic_code_table:    # optional: your own name-to-code mapping instead of the shipped one
+    representative: longest  # per BIN: longest unambiguous record, length counted up to 700 bp (#210); or medoid
     align: codon             # none (input already aligned), mafft, or codon: MAFFT, then by codons (#148)
     distance:
       method: k2p
     trim: 0.5                # cut alignment ends covered by fewer than this share of sequences (0: none; #148)
+    alignment_check:         # after trimming, before any distance or tree (#210); leave out for no check
+      min_overlap: 300       # an ingroup unit sharing fewer sites (median over the others) is set aside: no_overlap
+      max_columns: 860       # a longer alignment (1.3 x 658) is made again on nucleotides; units with fewer than
+                             # min_overlap sites in the main block are then set aside: staggered
+      action: set_aside      # or flag: record only
     tree: auto               # genus trees: bionj (on the distances above), ml (IQ-TREE with ModelFinder and
                              # ultrafast bootstrap on the alignment; #149), or auto: per genus by the route below
                              # (#148). align: codon aligns by codons, following a MAFFT alignment (#148)
@@ -314,6 +322,7 @@ markers:
                              # their own genus, this fraction of the way from its crown to its stem node
 
   its:
+    representative: medoid   # per SH: k-mer medoid (#112); length varies naturally in ITS, so not longest (#210)
     extraction:              # cut the unit sequence out of each record with ITSx (#113)
       enabled: true
       region: ITS2           # ITS1, ITS2 or full (ITS1, 5.8S, ITS2): match the region the ASVs' primers cover
