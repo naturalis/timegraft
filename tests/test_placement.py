@@ -199,3 +199,26 @@ def test_placement_does_not_scan_the_tree(monkeypatch):
     place_all(tree, rows, rate=0.01, index=index)
     assert attach_to_genus_stem(tree, "s", ["A", "B"], index=index) is not None
     assert {"p", "t", "s"} <= {leaf.taxon.label for leaf in tree.leaf_node_iter()}
+
+
+
+@pytest.mark.parametrize("label", ["A", "a"])
+def test_a_label_already_in_the_tree_keeps_its_taxon_as_with_require_taxon(label):
+    """Placing a unit whose label is already in the tree (or differs only in case) reuses the namespace's taxon
+    and leaves lookups of the existing label on the original tip, as require_taxon did; with a warning."""
+    old, new = load(), load()
+    _scan_attach(old, label, old.find_node_with_taxon_label("C"), 5.0)
+    index = TreeIndex(new)
+    with pytest.warns(UserWarning, match="already in the tree's namespace"):
+        index.attach(label, index.leaf["C"], 5.0)
+    assert new.as_string(schema="newick") == old.as_string(schema="newick")
+    assert len(new.taxon_namespace) == len(old.taxon_namespace) == 3
+    assert index.leaf["A"] is new.find_node_with_taxon_label("A")
+    assert index.mrca(["A", "B"]) is index.leaf["A"].parent_node
+
+
+def test_a_new_label_gives_no_warning(recwarn):
+    index = TreeIndex(load())
+    index.attach("D", index.leaf["C"], 5.0)
+    assert not [w for w in recwarn if "namespace" in str(w.message)]
+    assert index.taxon["d"].label == "D"

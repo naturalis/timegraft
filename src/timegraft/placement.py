@@ -18,6 +18,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import tempfile
+import warnings
 from collections import defaultdict
 from pathlib import Path
 
@@ -124,12 +125,33 @@ class TreeIndex:
     the tree for each lookup and ``require_taxon`` the namespace, so without the index the time grows with the
     number of tips attached times the size of the tree. Shared by the point placement (``place_all``,
     ``attach_to_genus_stem``) and its replay on the replicates (``treeset.place_replicate``). Tips added to the
-    tree in any other way are not seen. Labels are expected to be unique.
+    tree in any other way are not seen. A label that is already in the tree's namespace keeps its taxon, as
+    ``require_taxon`` did (case-insensitively unless the namespace is case-sensitive), and the index keeps
+    pointing at the first tip with that label; a warning names the duplicate.
     """
 
     def __init__(self, tree: dendropy.Tree):
         self.tree = tree
-        self.leaf = {leaf.taxon.label: leaf for leaf in tree.leaf_node_iter()}
+        self.leaf: dict[str, dendropy.Node] = {}
+        for leaf in tree.leaf_node_iter():
+            self.leaf.setdefault(leaf.taxon.label, leaf)
+        namespace = tree.taxon_namespace
+        self._case_sensitive = getattr(namespace, "is_case_sensitive", False)
+        self.taxon: dict[str, dendropy.Taxon] = {}
+        for taxon in namespace:
+            self.taxon.setdefault(self._key(taxon.label), taxon)
+
+    def _key(self, label: str | None) -> str | None:
+        return label if self._case_sensitive or label is None else label.lower()
+
+    def _require_taxon(self, label: str) -> dendropy.Taxon:
+        """The namespace's taxon for ``label``, made if there is none: ``require_taxon`` without its scan."""
+        taxon = self.taxon.get(self._key(label))
+        if taxon is None:
+            taxon = dendropy.Taxon(label=label)
+            self.tree.taxon_namespace.add_taxon(taxon)
+            self.taxon[self._key(label)] = taxon
+        return taxon
 
     @staticmethod
     def age(node: dendropy.Node) -> float:
@@ -165,10 +187,10 @@ class TreeIndex:
         If ``age`` is not above the anchor's own age, the tip joins the anchor
         directly (a polytomy). Returns the age at which it was attached.
         """
-        taxon = dendropy.Taxon(label=label)
-        self.tree.taxon_namespace.add_taxon(taxon)
-        tip = dendropy.Node(taxon=taxon)
-        self.leaf[label] = tip
+        if self._key(label) in self.taxon:
+            warnings.warn(f"placement: {label} is already in the tree's namespace; the new tip shares its taxon")
+        tip = dendropy.Node(taxon=self._require_taxon(label))
+        self.leaf.setdefault(label, tip)
         node, node_age = anchor, self.age(anchor)
         if age <= node_age:
             node.add_child(tip)
