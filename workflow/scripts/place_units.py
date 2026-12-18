@@ -11,7 +11,7 @@ import dendropy
 
 from collections import defaultdict
 
-from timegraft.placement import attach_to_genus_stem, classify, place_all, vsearch_hits
+from timegraft.placement import TreeIndex, attach_to_genus_stem, classify, place_all, vsearch_hits
 from timegraft.seqio import read_tsv, write_tsv
 
 COLUMNS = ["unit_id", "reason", "status", "nearest_units", "genus", "identity", "attach_age"]
@@ -36,8 +36,9 @@ if snakemake.params.enabled and unassigned:
                         threads=snakemake.threads)
     # a different unit is never a match, so everything above place_identity is placed
     rows = classify(hits, [u for u, _ in queries], record_unit, unit_genus, in_tree, match_identity=2.0)
+    index = TreeIndex(tree)  # one for both passes: the tips of the first can anchor the second
     placed = place_all(tree, rows, height=cfg.get("height", "rate"), rate=snakemake.params.rate,
-                       terminal_fraction=cfg.get("terminal_fraction", 0.5))
+                       terminal_fraction=cfg.get("terminal_fraction", 0.5), index=index)
     reason = {u["unit_id"]: u["reason"] for u in unassigned}
     # units set aside by screening (#38, #55) that match nothing well enough to be placed go on the stem
     # of their own genus: they stay with it, but at an age the genus's crown and stem set
@@ -48,7 +49,8 @@ if snakemake.params.enabled and unassigned:
     for p in placed:
         unit = p["asv_id"]
         if p["status"] == "unplaced" and unit in own_genus:
-            age = attach_to_genus_stem(tree, unit, genus_units[own_genus[unit]], cfg.get("stem_fraction", 0.5))
+            age = attach_to_genus_stem(tree, unit, genus_units[own_genus[unit]], cfg.get("stem_fraction", 0.5),
+                                       index=index)
             if age is not None:
                 p.update(status="genus_stem", genus=own_genus[unit], attach_age=f"{age:.4f}")
         rows_out.append({"unit_id": unit, "reason": reason[unit], "status": p["status"],
