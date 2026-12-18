@@ -10,6 +10,7 @@ logging.basicConfig(filename=snakemake.log[0], level=logging.INFO, format="%(mes
 
 from timegraft.build import build_genus, tree_to_newick
 from timegraft.calibrate import read_crown_table
+from timegraft.dating import plausibility_for
 from timegraft.graft import PROVENANCE_COLUMNS
 from timegraft.replicates import ROOT_COLUMNS
 from timegraft.rates import Rates
@@ -48,10 +49,14 @@ if snakemake.input.lsd2:
 out, set_aside, roots = [], [], []
 for genus in sorted(groups):
     group = groups[genus]
+    # plausibility settings per taxon (#83): the genus gets those of its most specific taxon with an entry
+    plausibility, plausibility_source = plausibility_for(crown_cfg.get("plausibility"), taxonomy.get(genus))
+    genus_cfg = {**marker_cfg, "crown_age": {**crown_cfg, "plausibility": plausibility}}
     tree, provenance = build_genus(genus, group["in"], group["out"], group["stem"],
-                                   marker_cfg, known, timetree_crowns, rooting=snakemake.params.rooting,
+                                   genus_cfg, known, timetree_crowns, rooting=snakemake.params.rooting,
                                    rate=rates.resolve(taxonomy.get(genus)), crown_basis=crown_basis,
                                    unit_species=group["species"])
+    provenance["plausibility_source"] = plausibility_source
     out.append({**provenance, "newick": tree_to_newick(tree)})
     # for tree sets (#144): the chosen root (0, its tree being the subtree above) with the crown's inputs at full
     # precision, then the other plausible roots, dated

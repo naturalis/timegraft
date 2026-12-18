@@ -16,15 +16,15 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 
 ## Summary
 
-75 numeric settings, 51 of which shape the default tree.
+77 numeric settings, 53 of which shape the default tree.
 
 | Origin | All | Shape the tree | Set before Iberia | Set after Iberia |
 | --- | --- | --- | --- | --- |
 | Literature | 6 | 4 | 3 | 3 |
-| Measured | 10 | 5 | 0 | 10 |
+| Measured | 12 | 7 | 0 | 12 |
 | Convention | 48 | 39 | 21 | 27 |
 | Technical | 11 | 3 | 5 | 6 |
-| **All** | 75 | 51 | 29 | 46 |
+| **All** | 77 | 53 | 29 | 48 |
 
 ## Records and representatives
 
@@ -102,10 +102,12 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `markers.coi.crown_age.rate` | 0.0115 | literature | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | Per lineage per Myr (about 2.3% pairwise), within COI rates calibrated on splits of about 3 Ma (0.007 in Alpheus, Knowlton and Weigt 1998; 0.016 to 0.026 in Arctic invertebrates, Loeza-Quintana et al. 2019); rates fitted per class on Iberia were rejected (#18); also sets placement heights | [#83](https://github.com/naturalis/timegraft/issues/83), [#145](https://github.com/naturalis/timegraft/issues/145) |
 | `markers.coi.crown_age.cap_fraction` | 0.9 | convention | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | A crown is never older than 0.9 of its stem, so that the stem branch keeps a length | [#144](https://github.com/naturalis/timegraft/issues/144) |
-| `markers.coi.crown_age.plausibility.rate_factor` | 10 | convention | after | [#54](https://github.com/naturalis/timegraft/issues/54) | yes | An order of magnitude, after the slow mitochondrial evolution of sponges and anthozoans against insects; no published value was taken, and it was set while the Iberian run was in view, not tuned on it | [#83](https://github.com/naturalis/timegraft/issues/83) |
-| `markers.coi.crown_age.plausibility.saturation` | 0.15 | measured | after | [#54](https://github.com/naturalis/timegraft/issues/54) | yes | About where the mean root-to-tip distances of the oldest Iberian genera level off; one value for all COI | [#83](https://github.com/naturalis/timegraft/issues/83) |
-| `markers.coi.crown_age.plausibility.saturation_cap` | 0.9 | convention | after | [#136](https://github.com/naturalis/timegraft/issues/136) | yes | Keeps the saturation factor finite (2.56 beyond 0.9 of the plateau); caps from 0.8 to 0.99 change no crown age on the reference run, so the data could not choose it | [#83](https://github.com/naturalis/timegraft/issues/83) |
-| `markers.coi.crown_age.plausibility.young_factor` | 3 | convention | after | [#54](https://github.com/naturalis/timegraft/issues/54) | yes | A TimeTree crown more than three times younger than the barcode age is not used; the default rate is already a fast one | [#83](https://github.com/naturalis/timegraft/issues/83) |
+| `markers.coi.crown_age.plausibility.rate_factor` | 10 | convention | after | [#54](https://github.com/naturalis/timegraft/issues/54) | yes | An order of magnitude, after the slow mitochondrial evolution of sponges and anthozoans against insects; no published value was taken, and it was set while the Iberian run was in view, not tuned on it. Checked on the calibration groups (#83): 99% of insect nodes up to 100 Ma imply a slowdown below 8.3 against the default rate (fish, one tree: 2.7), an overestimate since K2P understates saturation; kept |  |
+| `markers.coi.crown_age.plausibility.saturation` | 0.15 | measured | after | [#54](https://github.com/naturalis/timegraft/issues/54) | yes | About where the mean root-to-tip distances of the oldest Iberian genera level off; the value for every class without its own entry. Insecta has its own (#83); no other class has calibration trees enough to measure one |  |
+| `markers.coi.crown_age.plausibility.saturation_cap` | 0.9 | convention | after | [#136](https://github.com/naturalis/timegraft/issues/136) | yes | Keeps the saturation factor finite (2.56 beyond 0.9 of the plateau); caps from 0.8 to 0.99 change no crown age on the reference run, so the data could not choose it. Stays a convention for classes whose plateau has no measured uncertainty; Insecta has a cap derived from its plateau (#83) |  |
+| `markers.coi.crown_age.plausibility.young_factor` | 3 | convention | after | [#54](https://github.com/naturalis/timegraft/issues/54) | yes | A TimeTree crown more than three times younger than the barcode age is not used; the default rate is already a fast one. Checked on the calibration groups (#83): 2% of insect nodes up to 100 Ma are more than three times faster than the default rate; kept |  |
+| `markers.coi.crown_age.plausibility.by_taxon.class.Insecta.saturation` | 0.133 | measured | after | [#83](https://github.com/naturalis/timegraft/issues/83) | yes | Half the pairwise plateau (0.267, 95% 0.257 to 0.276, bootstrap over tips) of K2P distances between BINs against node ages of the five insect calibration trees (cand02, cand10, cand43, cand46, cand49), one rate per tree; data/calibration/results/plateau.tsv |  |
+| `markers.coi.crown_age.plausibility.by_taxon.class.Insecta.saturation_cap` | 0.965 | measured | after | [#83](https://github.com/naturalis/timegraft/issues/83) | yes | The lower 95% bound of the insect plateau over the plateau, so the factor is held flat from where the plateau may already be (factor 3.47); data/calibration/results/plateau.tsv |  |
 | `markers.its.crown_age.fraction` | 0.5 | convention | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | ITS only; no reliable ITS rate, so the crown is half the stem age where TimeTree has none; on Iberian COI genera this predicted TimeTree crowns nearly as well as the barcodes | [#113](https://github.com/naturalis/timegraft/issues/113), [#155](https://github.com/naturalis/timegraft/issues/155) |
 | `markers.its.crown_age.cap_fraction` | 0.9 | convention | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | ITS only; as for COI |  |
 

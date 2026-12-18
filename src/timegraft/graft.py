@@ -19,6 +19,7 @@ PROVENANCE_COLUMNS = (
     "timetree_crown",
     "crown_basis",
     "crown_plausibility",
+    "plausibility_source",
     "timetree_ratio",
     "ratio_allowed",
     "crown_decision",

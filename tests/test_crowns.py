@@ -273,3 +273,51 @@ def test_species_names_are_reduced_to_binomials():
     names = species_names(records)
     assert names == {"U1": {"Genus alpha"}, "U2": {"Genus alpha"}}
     assert len(set().union(*names.values())) == 1
+
+
+def test_plausibility_per_taxon_takes_the_most_specific_rank():
+    """#83: by_taxon overrides the plateau and its cap for a class, and leaves the rest as they were."""
+    from timegraft.dating import plausibility_for, taxa_from_source
+
+    cfg = {"enabled": True, "saturation": 0.15, "saturation_cap": 0.9, "rate_factor": 10,
+           "by_taxon": {"class": {"Insecta": {"saturation": 0.133, "saturation_cap": 0.965}},
+                        "order": {"Hymenoptera": {"rate_factor": 8}}}}
+    beetle, source = plausibility_for(cfg, {"genus": "Carabus", "order": "Coleoptera", "class": "Insecta"})
+    assert source == "class:Insecta"
+    assert beetle == {"enabled": True, "saturation": 0.133, "saturation_cap": 0.965, "rate_factor": 10}
+    wasp, source = plausibility_for(cfg, {"order": "Hymenoptera", "class": "Insecta"})
+    assert source == "order:Hymenoptera" and wasp["rate_factor"] == 8 and wasp["saturation"] == 0.15
+    snail, source = plausibility_for(cfg, {"class": "Gastropoda"})
+    assert source == "default" and "by_taxon" not in snail and snail["saturation"] == 0.15
+    assert plausibility_for(cfg, None)[1] == "default"
+    assert plausibility_for(None, {"class": "Insecta"}) == ({}, "default")
+    assert taxa_from_source("class:Insecta") == {"class": "Insecta"} and taxa_from_source("default") == {}
+
+
+def test_plausibility_per_taxon_rejects_other_settings_and_ranks():
+    import pytest
+
+    from timegraft.dating import plausibility_for
+
+    with pytest.raises(ValueError, match="only"):
+        plausibility_for({"by_taxon": {"class": {"Insecta": {"enabled": False}}}}, {"class": "Insecta"})
+    with pytest.raises(ValueError, match="unknown ranks"):
+        plausibility_for({"by_taxon": {"kingdom": {"Animalia": {"saturation": 0.1}}}}, {})
+
+
+def test_the_insect_plateau_changes_the_allowance_only_for_insects():
+    """The configured by_taxon entry: a lower plateau and a later cap raise the allowance near saturation."""
+    from pathlib import Path
+
+    import yaml
+
+    from timegraft.dating import plausibility_for, saturation_factor
+
+    root = Path(__file__).resolve().parents[1]
+    cfg = yaml.safe_load(open(root / "config/config.yaml"))["markers"]["coi"]["crown_age"]["plausibility"]
+    insect, _ = plausibility_for(cfg, {"class": "Insecta"})
+    other, _ = plausibility_for(cfg, {"class": "Bivalvia"})
+    assert other["saturation"] == cfg["saturation"] and other["saturation_cap"] == cfg["saturation_cap"]
+    d = 0.13
+    assert saturation_factor(d, insect["saturation"], insect["saturation_cap"]) > \
+        saturation_factor(d, other["saturation"], other["saturation_cap"])
