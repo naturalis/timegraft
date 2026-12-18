@@ -41,7 +41,7 @@ def align_mafft(items: list[tuple[str, str]], threads: int = 1) -> list[tuple[st
 
 
 def prepare_sequences(items: list[tuple[str, str]], method: str, align: str, trim: float = 0,
-                      codes: Mapping[str, int] | None = None) -> list[tuple[str, str]]:
+                      codes: Mapping[str, int] | None = None, trim_max_length: int = 0) -> list[tuple[str, str]]:
     """The sequences as a distance ``method`` needs them: unchanged for alignment-free methods, otherwise
     aligned and trimmed as :func:`align_genus` does (``align`` ``none``, ``mafft`` or ``codon``)."""
     if not distances.NEEDS_ALIGNMENT.get(method, False):
@@ -50,7 +50,7 @@ def prepare_sequences(items: list[tuple[str, str]], method: str, align: str, tri
         raise ValueError(
             f"distance method {method!r} needs aligned sequences but lengths differ; set align: mafft or codon"
         )
-    return align_genus(items, {"align": align, "trim": trim}, codes)[0]
+    return align_genus(items, {"align": align, "trim": trim, "trim_max_length": trim_max_length}, codes)[0]
 
 
 def build_genus(
@@ -282,7 +282,8 @@ def align_genus(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[s
     codon-aware alignment whose frames follow it, :func:`timegraft.alignment.codon_align`, each unit read under
     its genetic code from ``codes`` where given; where that fails, the nucleotide alignment is kept, and the
     reason recorded: ``mafft (no open frame)`` or ``mafft (no phase evidence)``). ``trim``: leading and trailing
-    columns covered by fewer than this share of the sequences are cut (0: none).
+    columns covered by fewer than this share of the sequences are cut (0: none); ``trim_max_length``: that share
+    is counted over the sequences of at most this many bases (0: all; #210).
     """
     how = marker_cfg.get("align", "none")
     if how == "none":
@@ -298,7 +299,8 @@ def align_genus(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[s
         aligned, how = (codon, "codon") if codon is not None else (nt, f"mafft ({reason})")
     else:
         raise ValueError(f"unknown align option {how!r}; none, mafft or codon")
-    return alignment.trim(aligned, float(marker_cfg.get("trim", 0) or 0)), how
+    return alignment.trim(aligned, float(marker_cfg.get("trim", 0) or 0),
+                          int(marker_cfg.get("trim_max_length", 0) or 0)), how
 
 
 def checked_alignment(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[str, int] | None,

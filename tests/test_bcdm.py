@@ -76,7 +76,8 @@ def test_exclude_and_cap_per_unit(tmp_path):
 
 def test_the_cap_keeps_the_longest_unambiguous_records(tmp_path):
     """#210: with --max-per-unit, a BIN keeps its best records, not its first by process id: the longest by
-    unambiguous bases up to 700, then the fewest ambiguous bases, then the process id; both routes agree."""
+    unambiguous bases up to 700, then the fewest ambiguous bases, then the fewest bases beyond 700, then the
+    process id; both routes agree."""
     def row(pid, seq):
         return [pid, "s", "BOLD:AAA0001", *ROWS[0][3:12], seq]
     rows = [row("P1", "A" * 300), row("P2", "A" * 650 + "N"), row("P3", "A" * 650), row("P4", "A" * 1500),
@@ -84,7 +85,7 @@ def test_the_cap_keeps_the_longest_unambiguous_records(tmp_path):
     source = tmp_path / "bold.tsv"
     source.write_text("\n".join("\t".join(r) for r in [HEADER] + rows) + "\n")
     counts = convert(source, tmp_path / "a.tsv", max_per_unit=3)
-    # P4 (1,500) and P5 (700) tie at the cap of 700 and P4 sorts first by id; then P3 beats P2 on ambiguity
+    # P4 (1,500) and P5 (700) tie at the cap of 700; then P3 beats P2 on ambiguity
     assert [r["record_id"] for r in read_tsv(tmp_path / "a.tsv")] == ["P3", "P4", "P5"]  # in file order
     assert counts["kept"] == 3 and counts["unit_cap"] == 3
     duckdb = __import__("pytest").importorskip("duckdb")
@@ -94,3 +95,7 @@ def test_the_cap_keeps_the_longest_unambiguous_records(tmp_path):
     )
     convert(parquet, tmp_path / "b.tsv", max_per_unit=3)
     assert sorted(r["record_id"] for r in read_tsv(tmp_path / "b.tsv")) == ["P3", "P4", "P5"]
+    # of the two at the cap, P5 goes first: it has no bases beyond the barcode, P4 has 800
+    for src, out in ((source, "c.tsv"), (parquet, "d.tsv")):
+        convert(src, tmp_path / out, max_per_unit=1)
+        assert [r["record_id"] for r in read_tsv(tmp_path / out)] == ["P5"]

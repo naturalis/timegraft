@@ -16,15 +16,15 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 
 ## Summary
 
-87 numeric settings, 56 of which shape the default tree.
+88 numeric settings, 57 of which shape the default tree.
 
 | Origin | All | Shape the tree | Set before Iberia | Set after Iberia |
 | --- | --- | --- | --- | --- |
 | Literature | 6 | 4 | 3 | 3 |
-| Measured | 18 | 11 | 1 | 17 |
+| Measured | 19 | 12 | 1 | 18 |
 | Convention | 49 | 38 | 19 | 30 |
 | Technical | 14 | 3 | 5 | 9 |
-| **All** | 87 | 56 | 28 | 59 |
+| **All** | 88 | 57 | 28 | 60 |
 
 ## Records and representatives
 
@@ -97,6 +97,7 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 | `markers.coi.ml.threads` | 1 | technical | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: run time only | tree ml only; IQ-TREE threads per genus; genera run in parallel over shards, which suits the many small genera | [#150](https://github.com/naturalis/timegraft/issues/150) |
 | `markers.coi.ml.seed` | 1 | technical | after | [#149](https://github.com/naturalis/timegraft/issues/149) | no: non-default option only | tree ml only; combined with the genus name into IQ-TREE's seed, so a genus gets the same tree whatever shard or run it is in |  |
 | `markers.coi.trim` | 0.5 | measured | after | [#148](https://github.com/naturalis/timegraft/issues/148) | no: non-default option only | at 0.5 the alignments of all 1,039 Iberian genera come back from a median of 1,502 columns and 44% gap cells to 658 columns and 2%, as whole-gene records lose their overhangs (data/iberia/method-rule); the default with tree auto (#148) |  |
+| `markers.coi.trim_max_length` | 700 | measured | after | [#210](https://github.com/naturalis/timegraft/issues/210) | yes | the representative's length cap of #210. In the Iberian rerun of #210 longest representatives made whole-gene records (about 1,550 bp) a majority in 47 of 1,036 genera, so trim at 0.5 kept their overhangs (up to 1,590 columns); counting the cover over sequences of at most 700 bases cuts them to the barcode (data/compute/results/audit/iberia_rerun) |  |
 | `markers.coi.alignment_check.min_overlap` | 300 | measured | after | [#210](https://github.com/naturalis/timegraft/issues/210) | yes | audit of #210 (data/compute/results/audit/alignment.tsv), on the genera of 90 or more units of the #150 slice (296) and of Iberia (36): every unit of a pair without a common site had a median overlap below 400, and below 300 only 3 units fall; about half the 312 bp of a 3' mini-barcode. With min_length 500 hardly any unit should reach it |  |
 | `markers.coi.alignment_check.max_columns` | 860 | measured | after | [#210](https://github.com/naturalis/timegraft/issues/210) | yes | 1.3 x the 658 bp barcode. In the audit of #210 the trimmed alignments had a median of 657 columns; only one genus of 332 exceeded 860 (Nesticus, 1,074 columns, smallest pairwise overlap 426) |  |
 | `markers.coi.route.ml_max_sequences` | 100 | measured | after | [#148](https://github.com/naturalis/timegraft/issues/148) | no: run time only | tree auto only; about 3 minutes per genus on one thread (#149 timings); 34 of 1,039 Iberian genera are larger. Kept at 100 by #150, the cost of a BOLD release on the node of Gate 1: 0.4 days at 100 against 0.3 with no ML trees at all, out of 14 (data/compute/results/slice/as-is/estimate.md) |  |

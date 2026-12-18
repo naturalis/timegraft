@@ -32,6 +32,27 @@ def test_the_longest_record_represents_a_bin_counting_up_to_700_bases():
     assert reps[0]["record_id"] == "r2" and reps[0]["length"] == 658
 
 
+def test_of_records_at_the_cap_the_one_with_fewest_bases_beyond_it_wins():
+    recs = [_rec("a", "B1", "ACGT" * 387), _rec("b", "B1", "ACGT" * 177), _rec("c", "B1", "ACGT" * 172)]
+    # a (1,548) and b (708) both count as 700 and beat c (688); b has 8 bases beyond 700, a has 848
+    assert representatives(recs, rule="longest")[0][0]["record_id"] == "b"
+
+
+def test_whole_gene_records_are_trimmed_to_the_barcode_however_many_there_are():
+    rng = np.random.default_rng(1)
+    gene = "".join(rng.choice(BASES, 1548))
+    barcode = slice(48, 705)                                          # 657 bases
+    short = ["-" * 48 + gene[barcode] + "-" * (1548 - 705)] * 2
+    items = [(f"g{i}", gene) for i in range(3)] + [(f"s{i}", s) for i, s in enumerate(short)]
+    # three of five sequences are whole-gene: counted over all, every column is covered by at least half
+    assert len(alignment.trim(items, 0.5)[0][1]) == 1548
+    # counted over the barcodes only, the whole-gene records lose their overhangs
+    trimmed = alignment.trim(items, 0.5, max_length=700)
+    assert {len(s) for _, s in trimmed} == {657} and trimmed[0][1] == gene[barcode]
+    # with no sequence that short, the cover is counted over all of them
+    assert len(alignment.trim(items[:3], 0.5, max_length=700)[0][1]) == 1548
+
+
 def test_ties_are_broken_by_record_id_and_the_medoid_stays_the_default():
     recs = [_rec("b", "B1", "A" * 658), _rec("a", "B1", "C" * 658), _rec("c", "B1", "G" * 400)]
     assert representatives(recs, rule="longest")[0][0]["record_id"] == "a"

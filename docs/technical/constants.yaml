@@ -430,6 +430,14 @@ constants:
     since: "#148"
     effect: optional
     basis: at 0.5 the alignments of all 1,039 Iberian genera come back from a median of 1,502 columns and 44% gap cells to 658 columns and 2%, as whole-gene records lose their overhangs (data/iberia/method-rule); the default with tree auto (#148)
+  markers.coi.trim_max_length:
+    value: 700
+    stage: Genus trees
+    origin: measured
+    iberia: after
+    since: "#210"
+    effect: tree
+    basis: "the representative's length cap of #210. In the Iberian rerun of #210 longest representatives made whole-gene records (about 1,550 bp) a majority in 47 of 1,036 genera, so trim at 0.5 kept their overhangs (up to 1,590 columns); counting the cover over sequences of at most 700 bases cuts them to the barcode (data/compute/results/audit/iberia_rerun)"
   markers.coi.alignment_check.min_overlap:
     value: 300
     stage: Genus trees

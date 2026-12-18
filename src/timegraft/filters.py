@@ -36,12 +36,14 @@ def unambiguous_length(seq: str) -> int:
     return sum(seq.upper().count(b) for b in "ACGT")
 
 
-def barcode_key(record_id: str, seq: str, cap: int = BARCODE_LENGTH_CAP) -> tuple[int, int, str]:
+def barcode_key(record_id: str, seq: str, cap: int = BARCODE_LENGTH_CAP) -> tuple[int, int, int, str]:
     """Sort key that puts the best record of a BIN first (#210): the longest by unambiguous bases up to ``cap``,
-    then the fewest ambiguous bases, then the record id, so that the choice is deterministic."""
+    then the fewest ambiguous bases, then the fewest unambiguous bases beyond ``cap`` (a barcode before a
+    whole-gene record, whose extra bases lie outside the barcode region), then the record id, so that the
+    choice is deterministic."""
     bases = _degap(seq)
     n = unambiguous_length(bases)
-    return (-min(n, cap), len(bases) - n, record_id)
+    return (-min(n, cap), len(bases) - n, max(n - cap, 0), record_id)
 
 
 def has_open_frame(seq: str, genetic_code: int = 5) -> bool:

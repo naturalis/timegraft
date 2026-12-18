@@ -90,11 +90,12 @@ def _convert_parquet(source, target, marker, taxa, countries, exclude, max_per_u
     base = f"FROM read_parquet(?) WHERE " + " AND ".join(where)
     if max_per_unit:
         # the best records of each BIN (#210), as filters.barcode_key orders them: longest by unambiguous bases up
-        # to the cap, then fewest ambiguous bases, then record id
+        # to the cap, then fewest ambiguous bases, then fewest bases beyond the cap, then record id
         seq = f"regexp_replace(upper({clean(cols['sequence'])}), '[-.]', '', 'g')"
         acgt = f"length(regexp_replace({seq}, '[^ACGT]', '', 'g'))"
         base += (f" QUALIFY row_number() OVER (PARTITION BY {clean(cols['unit_id'])} "
                  f"ORDER BY least({acgt}, {BARCODE_LENGTH_CAP}) DESC, length({seq}) - {acgt}, "
+                 f"greatest({acgt} - {BARCODE_LENGTH_CAP}, 0), "
                  f"{clean(cols['record_id'])}) <= {int(max_per_unit)}")
     read = con.execute(f"SELECT count(*) FROM read_parquet(?)", [str(source)]).fetchone()[0]
     selected = con.execute(f"SELECT count(*) FROM (SELECT 1 {base})", [str(source), *params]).fetchone()[0]

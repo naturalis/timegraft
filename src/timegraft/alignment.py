@@ -33,16 +33,24 @@ GAP_RUN = re.compile(r"-+")
 NUC = {"A": 0, "C": 1, "G": 2, "T": 3}
 
 
-def trim(items: list[tuple[str, str]], min_cover: float = 0.5) -> list[tuple[str, str]]:
+def trim(items: list[tuple[str, str]], min_cover: float = 0.5, max_length: int = 0) -> list[tuple[str, str]]:
     """Cut leading and trailing columns that fewer than ``min_cover`` of the sequences cover.
 
     Columns are cut only at the ends, and in whole codons when the alignment's length is a multiple of 3, so a
-    codon alignment stays in frame. ``min_cover`` 0 leaves the alignment as it is.
+    codon alignment stays in frame. ``min_cover`` 0 leaves the alignment as it is. With ``max_length``, the
+    cover is counted over the sequences of at most that many bases only (where there are any), so that records
+    of a longer region (whole-gene COI next to barcodes) are cut to the region of the others however many of
+    them there are (#210).
     """
     if not items or min_cover <= 0:
         return items
     cols = np.array([list(s) for _, s in items])
-    cover = (cols != "-").mean(axis=0)
+    present = cols != "-"
+    if max_length:
+        short = present.sum(axis=1) <= max_length
+        if short.any():
+            present = present[short]
+    cover = present.mean(axis=0)
     ok = np.flatnonzero(cover >= min_cover)
     if ok.size == 0:
         return items
