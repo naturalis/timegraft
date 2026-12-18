@@ -16,14 +16,25 @@ set -euo pipefail
 PACKAGE="$1"
 CORES="${2:-96}"
 GROUPS_WANTED="${3:-}"
+# GNU time for wall time and peak memory, where it is installed
+TIMER=(); [ -x /usr/bin/time ] && TIMER=(/usr/bin/time -v -o)
 for tool in mafft vsearch snakemake; do command -v "$tool" > /dev/null || { echo "missing: $tool"; exit 1; }; done
-tail -n +2 data/calibration/groups.tsv | while IFS=$'\t' read -r id cls clade taxon note; do
+# the loop reads groups.tsv on descriptor 3, so that no command inside it can swallow the remaining groups
+# from standard input; a group that fails is reported and the next one is run
+failed=""
+while IFS=$'\t' read -r id cls clade taxon note <&3; do
     if [ -n "$GROUPS_WANTED" ] && [[ ",$GROUPS_WANTED," != *",$id,"* ]]; then continue; fi
     res="data/calibration/results/spreads/$id"
     mkdir -p "resources/calibration/$id" "$res"
     records="resources/calibration/$id/records.tsv"
-    [ -f "$records" ] || PYTHONPATH=src python -m timegraft.bcdm "$PACKAGE" "$records" --taxon "$taxon" --max-per-unit 50 \
-        | tee "$res/extract.txt"
+    # (re-)extract unless an earlier extraction kept a plausible number of records
+    if [ ! -f "$records" ] || [ "$(wc -l < "$records")" -lt 100 ]; then
+        PYTHONPATH=src python -m timegraft.bcdm "$PACKAGE" "$records" --taxon "$taxon" --max-per-unit 50 \
+            < /dev/null | tee "$res/extract.txt"
+    fi
+    if [ "$(wc -l < "$records")" -lt 100 ]; then
+        echo "$id: fewer than 100 records with filter $taxon; check BOLD's names in groups.tsv"; failed="$failed $id"; continue
+    fi
     cat > "resources/calibration/$id/run.yaml" <<YAML
 records: $records
 outdir: results/calibration/$id
@@ -42,11 +53,20 @@ backbone_build:
   cache: resources/calibration/$id/api_cache.json
 YAML
     { echo "date: $(date -Iseconds)"; echo "host: $(hostname)"; echo "commit: $(git rev-parse HEAD)"; } > "$res/run.txt"
-    /usr/bin/time -v snakemake --cores "$CORES" --configfile config/config.yaml config/iberia.yaml \
-        "resources/calibration/$id/run.yaml" -- "results/calibration/$id/provenance.tsv" 2> "$res/time.txt"
+    echo "$id: running the pipeline (log in $res/snakemake.txt)"
+    timer=(); [ ${#TIMER[@]} -gt 0 ] && timer=("${TIMER[@]}" "$res/time.txt")
+    if ! "${timer[@]}" snakemake --cores "$CORES" --configfile config/config.yaml config/iberia.yaml \
+            "resources/calibration/$id/run.yaml" -- "results/calibration/$id/provenance.tsv" \
+            < /dev/null > "$res/snakemake.txt" 2>&1; then
+        echo "$id: the pipeline failed; see the end of $res/snakemake.txt"; failed="$failed $id"; continue
+    fi
+    echo "$id: #145 checks"
     FACTORS="1.75,1" PYTHONPATH=src python data/iberia/consistency/calibration/backbone_coverage.py \
-        "results/calibration/$id/backbone" "$res/backbone_coverage.tsv" 40 40 "$CORES" final
+        "results/calibration/$id/backbone" "$res/backbone_coverage.tsv" 40 40 "$CORES" final < /dev/null
     gzip -f "$res/backbone_coverage.tsv"
     PYTHONPATH=src python data/iberia/consistency/calibration/crown_shape.py "results/calibration/$id/provenance.tsv" \
-        > "$res/crown_shape.txt"
-done
+        < /dev/null > "$res/crown_shape.txt"
+    echo "$id: done"
+done 3< <(tail -n +2 data/calibration/groups.tsv)
+if [ -n "$failed" ]; then echo "failed:$failed"; exit 1; fi
+echo "all groups done"

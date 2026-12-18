@@ -1,5 +1,5 @@
 id	class	clade	taxon	note
-cand02	Insecta	Cicindelidae: Manticorini	subfamily=Cicindelinae	the ingroup is the tiger beetles (Carabidae: Cicindelinae in COL XR), not only Manticorini
+cand02	Insecta	Cicindelidae: Manticorini	family=Cicindelidae	the ingroup is the tiger beetles (Carabidae: Cicindelinae in COL XR, family Cicindelidae in BOLD), not only Manticorini
 cand10	Insecta	Vespidae	family=Vespidae	
 cand17	Actinopteri	Alestidae	family=Alestidae	only fish tree of the calibration set
 cand43	Insecta	Nerioidea	family=Neriidae,Micropezidae,Cypselosomatidae	4 usable tips only
