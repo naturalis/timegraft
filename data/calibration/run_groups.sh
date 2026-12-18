@@ -19,6 +19,7 @@ GROUPS_WANTED="${3:-}"
 # GNU time for wall time and peak memory, where it is installed
 TIMER=(); [ -x /usr/bin/time ] && TIMER=(/usr/bin/time -v -o)
 for tool in mafft vsearch snakemake; do command -v "$tool" > /dev/null || { echo "missing: $tool"; exit 1; }; done
+python -c "import scipy, duckdb" || { echo "missing: scipy or duckdb (conda install -n timegraft -c conda-forge scipy duckdb)"; exit 1; }
 # the loop reads groups.tsv on descriptor 3, so that no command inside it can swallow the remaining groups
 # from standard input; a group that fails is reported and the next one is run
 failed=""
@@ -61,11 +62,17 @@ YAML
         echo "$id: the pipeline failed; see the end of $res/snakemake.txt"; failed="$failed $id"; continue
     fi
     echo "$id: #145 checks"
-    FACTORS="1.75,1" PYTHONPATH=src python data/iberia/consistency/calibration/backbone_coverage.py \
-        "results/calibration/$id/backbone" "$res/backbone_coverage.tsv" 40 40 "$CORES" final < /dev/null
-    gzip -f "$res/backbone_coverage.tsv"
-    PYTHONPATH=src python data/iberia/consistency/calibration/crown_shape.py "results/calibration/$id/provenance.tsv" \
-        < /dev/null > "$res/crown_shape.txt"
+    if [ ! -s "$res/backbone_coverage.tsv.gz" ]; then
+        if ! FACTORS="1.75,1" PYTHONPATH=src python data/iberia/consistency/calibration/backbone_coverage.py \
+                "results/calibration/$id/backbone" "$res/backbone_coverage.tsv" 40 40 "$CORES" final < /dev/null; then
+            echo "$id: backbone_coverage.py failed"; failed="$failed $id"; continue
+        fi
+        gzip -f "$res/backbone_coverage.tsv"
+    fi
+    if ! PYTHONPATH=src python data/iberia/consistency/calibration/crown_shape.py \
+            "results/calibration/$id/provenance.tsv" < /dev/null > "$res/crown_shape.txt"; then
+        rm -f "$res/crown_shape.txt"; echo "$id: crown_shape.py failed"; failed="$failed $id"; continue
+    fi
     echo "$id: done"
 done 3< <(tail -n +2 data/calibration/groups.tsv)
 if [ -n "$failed" ]; then echo "failed:$failed"; exit 1; fi
