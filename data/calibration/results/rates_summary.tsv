@@ -1,0 +1,4 @@
+class	nodes	rate_median	slowdown_q05	slowdown_median	slowdown_q95	slowdown_q99	beyond_rate_factor	beyond_young_factor	speedup_q99
+Actinopteri	18	0.01041	0.547	1.106	2.11	2.67	0.0	0.0	2.12
+Insecta	99	0.0031	0.94	3.708	7.33	8.26	0.01	0.02	4.6
+all	117	0.00363	0.601	3.171	7.19	8.14	0.009	0.017	3.86
