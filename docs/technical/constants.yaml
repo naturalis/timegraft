@@ -101,8 +101,7 @@ constants:
     iberia: after
     since: "#38"
     effect: tree
-    basis: "Set in #38; the per-class suggestions of #55 range from 0.80 to 0.89 and caught mislabels no more often, so the default stayed; 0.85 would set aside 15% of units against 4.6%"
-    next: "#83"
+    basis: "Set in #38; the per-class suggestions of #55 range from 0.80 to 0.89 and caught mislabels no more often, so the default stayed; 0.85 would set aside 15% of units against 4.6%. Checked on the insect calibration genera (#83): recall 0.956 within families at 0.80, 0.964 at the suggested 0.83, which nearly doubles the units set aside (1.2% to 2.1%); kept"
   markers.coi.screening.query_cov:
     value: 0.7
     stage: Screening of units
@@ -152,8 +151,7 @@ constants:
     iberia: after
     since: "#55"
     effect: tree
-    basis: "The usual cut-off for the modified z-score (Iglewicz and Hoaglin 1993); units beyond it leave their genus subtree since #73, which chose that action on the Iberian run, not the value; flags units in 29% of assessed genera"
-    next: "#83"
+    basis: "The usual cut-off for the modified z-score (Iglewicz and Hoaglin 1993); units beyond it leave their genus subtree since #73, which chose that action on the Iberian run, not the value; flags units in 29% of assessed genera. Checked on the insect calibration genera (#83): flags 28% of genera, 29% of flagged units also numt_like or frameshift against 3.1% of all units; 5 or 7 raise that share but miss confirmed errors; kept"
 
   # ---- backbone: topology and queries
   backbone_build.per_side:

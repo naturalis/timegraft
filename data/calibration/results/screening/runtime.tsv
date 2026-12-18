@@ -1,0 +1,9 @@
+step	seconds	threads
+search, all against all	5.8	4
+search, all against all, with alignments and a second pass for one-sided hits	14.0	4
+decisions	0.1	4
+codon comparison	1.1	4
+calibration	0.0	4
+injection grid (400 screenings of injected labels)	16.9	1
+search, run half only	7.3	4
+search, run half against run and external reference	7.3	4

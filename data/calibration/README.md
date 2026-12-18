@@ -48,7 +48,25 @@ PYTHONPATH=src python data/calibration/rates.py data/calibration/results
 - **`rate`** (0.0115) per class: only where the per-group rates of a class agree with each other and differ from 0.0115 beyond their spread (#18 rejected rates fitted to TimeTree crowns).
 - **`rate_factor`** (10) and **`young_factor`** (3): `rates_summary.tsv`, the slowdown and speed-up that nodes up to 100 Ma imply against 0.0115.
 
-**Status:** the scripts are in place; the records are not yet extracted, so there are no results.
+**Results (18 December 2026)**, on the records of `BOLD_Public.30-Oct-2026.parquet` (2,748 BINs in 140 genera), 200 bootstrap replicates (`results/plateau.tsv`, `results/rates_summary.tsv`):
+
+| Set | Pairs | Pairwise plateau (95%) | Root-to-tip plateau | Cap from lower bound |
+| --- | --- | --- | --- | --- |
+| Insecta (5 trees, one rate each) | 4,516 | 0.267 (0.257 to 0.276) | 0.133 | 0.965 |
+| Actinopteri (cand17 alone) | 362 | 0.189 (0.176 to 0.200) | 0.094 | 0.931 |
+
+Insect K2P distances between BINs reach a median of about 0.10 at 5 to 10 Ma and 0.15 at 20 to 40 Ma, then level off at 0.26 from about 150 Ma. The fish tree stops at 53 Ma in its ingroup, so its plateau is fitted where most pairs are already above 0.15 and rests on one tree: it is reported, not used.
+
+Rates (nodes up to 100 Ma, against 0.0115): Insecta, 99 nodes, median slowdown 3.7, 95% quantile 7.3, 99% quantile 8.3; 1% of nodes beyond `rate_factor` 10 and 2% more than three times faster than the default rate. By age, the median slowdown is 1.7 for nodes up to 20 Ma, 3.3 for 20 to 50 Ma and 4.3 for 50 to 100 Ma: it grows with age, as the K2P artefact of the simulation above predicts, so the older figures overstate the slowdown.
+
+**What is set.** `crown_age.plausibility.by_taxon` (new; the genus takes the settings of its most specific taxon with an entry, and `plausibility_source` in the provenance says which) gives Insecta `saturation: 0.133` and `saturation_cap: 0.965`. Every other class keeps 0.15 and 0.9, which stay as they were for want of calibration trees. `rate_factor` (10) and `young_factor` (3) hold for insects and are kept. The Iberian reference run has no insect genus (`genera/taxonomy.tsv` of `iberia-reference.tar.gz`), so none of its outputs change.
+
+### Screening: `min_identity` and `rate_outlier_z`
+
+`representatives.py` picks a representative per BIN of the extracted records as the pipeline does, and the screening benchmark of #55 (`data/iberia/consistency/screening/benchmark.py`) runs on them unchanged; `rate_outliers.py` builds the genus trees (K2P, BIONJ, rooted on the nearest genus of the family) and applies the relative-rate check at a grid of thresholds. Results in `results/screening/`. The records are those of the mapped genera only, not whole clades, so a unit has fewer other genera to be confused with than in a BOLD build; recall is if anything optimistic.
+
+- **`min_identity` stays 0.80.** On 2,635 insect units, 2% mislabelled as another genus of the family are caught at 0.956 at the defaults (0.80, margin 0.02), and 1.0 across orders; 1.2% of units are set aside without injected errors. The 1% quantile of insect congener identity suggests 0.83, which raises recall to 0.964 and nearly doubles the units set aside (2.1%): the same trade as on the Iberian data in #55, decided the same way.
+- **`rate_outlier_z` stays 3.5.** 87 insect genera with at least four kept units: 3.5 flags 31 units in 24 genera (28%, against 29% on the Iberian run); 29% of them are also `numt_like` or `frameshift`, against 3.1% of all assessed units, a ninefold enrichment as on the Iberian run (10.2% against 1.1%). At 5, 14 units are flagged, 36% confirmed, but 4 of the 9 confirmed units are no longer caught; at 7, 7 units and 57%. A higher threshold buys precision with confirmed errors, which `set_aside` exists to remove; the figures are small and do not favour a value per class.
 
 ### What a simulation shows about the method
 
@@ -65,8 +83,8 @@ These need the groups run through the pipeline (`groups.tsv`):
 
 | Threshold | Needs | Note |
 | --- | --- | --- |
-| `screening.margin`, `min_identity` | mislabels injected into each group, as in #55 | |
-| `screening.rate_outlier_z` (3.5) | the share of flagged units confirmed by other flags, per group | flags units in 29% of assessed Iberian genera |
+| `screening.margin`, `min_identity` | mislabels injected into each group, as in #55 | done on the mapped genera, above |
+| `screening.rate_outlier_z` (3.5) | the share of flagged units confirmed by other flags, per group | done on the mapped genera, above |
 | `screening.translation.*` | simulated nuclear copies, as in #55 | reported only; not class specific |
 | `concordance.*` | errors injected per group, as in #56 and #71 | |
 | tree-set spreads of #145 | `data/iberia/consistency/calibration/backbone_coverage.py` and `crown_shape.py` on each group's run | Gate 1 metric 3 |
