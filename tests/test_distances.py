@@ -66,3 +66,16 @@ def test_kmer_matrix_beyond_integer_codes():
     assert distances.kmer_matrix(seqs, k=33)[0, 2] == 0.0
     with pytest.raises(ValueError):
         distances.kmer_matrix(["A" * 40, "A" * 20], k=33)
+
+
+def test_k2p_pairs_without_a_common_site_get_the_maximum_distance():
+    # two fragments of a barcode that do not overlap, as in a large genus of BOLD (#150)
+    from timegraft import distances
+    a = "ACGTACGTAC" + "-" * 10
+    b = "-" * 10 + "ACGTACGTAC"
+    c = "ACGTACGTACACGTACGTAC"
+    assert distances.k2p(a, b) == distances.DEFAULT_MAX_DISTANCE
+    with pytest.warns(UserWarning, match="1 of 3 pairs"):
+        m = distances.k2p_matrix([a, b, c])
+    assert m[0, 1] == m[1, 0] == distances.DEFAULT_MAX_DISTANCE
+    assert m[0, 2] == distances.k2p(a, c) == 0.0 and m[1, 2] == distances.k2p(b, c)
