@@ -1,0 +1,9 @@
+{
+ "command": "python data/compute/script_memory.py data/compute/results/slice/memory.tsv snakemake --cores 96 --configfile config/config.yaml config/iberia.yaml data/compute/node.yaml data/compute/slice.yaml -- all results/slice/replicates/trees/001.tre results/slice/replicates/trees/002.tre results/slice/replicates/trees/003.tre results/slice/replicates/trees/004.tre results/slice/replicates/trees/005.tre results/slice/replicates/trees/006.tre results/slice/replicates/trees/007.tre results/slice/replicates/trees/008.tre results/slice/replicates/trees/009.tre results/slice/replicates/trees/010.tre results/slice/replicates/trees/011.tre results/slice/replicates/trees/012.tre results/slice/replicates/trees/013.tre results/slice/replicates/trees/014.tre results/slice/replicates/trees/015.tre results/slice/replicates/trees/016.tre results/slice/replicates/trees/017.tre results/slice/replicates/trees/018.tre results/slice/replicates/trees/019.tre results/slice/replicates/trees/020.tre",
+ "seconds": 17411.6,
+ "peak_tree_rss_mb": 13197,
+ "max_single_process_mb": 3625,
+ "peak_rss_mb": 13197,
+ "sample_interval_s": 0.2,
+ "returncode": 0
+}
