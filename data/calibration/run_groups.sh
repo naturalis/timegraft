@@ -8,7 +8,9 @@
 # GROUPS is a comma-separated subset of data/calibration/groups.tsv (default: all six). cand49 (23 beetle
 # families) is by far the largest: run it last, or leave it out if the others take long.
 # Per group: the COI-5P records of its whole clade (groups.tsv, column taxon), a run at the frozen defaults
-# with the Iberian rooting (config/iberia.yaml without its records, crown table or output), and then
+# with the Iberian rooting (config/iberia.yaml without its records, crown table or output) and, where TimeTree
+# has no age for the root of the group's backbone, the ingroup crown of the group's reference tree as root age
+# (root_age.py), and then
 #   backbone_coverage.py  (held-out TimeTree ages, 40 halves x 40 replicates, the adopted #145 settings)
 #   crown_shape.py        (where TimeTree's genus crowns fall between barcode age and stem cap)
 # Results land in data/calibration/results/spreads/<group>/: commit that folder.
@@ -52,6 +54,7 @@ backbone_build:
   taxonomy: ott3.7.3
   context: Metazoa
   cache: resources/calibration/$id/api_cache.json
+  root_age: $(python data/calibration/root_age.py "$id" 2> /dev/null)
 YAML
     { echo "date: $(date -Iseconds)"; echo "host: $(hostname)"; echo "commit: $(git rev-parse HEAD)"; } > "$res/run.txt"
     echo "$id: running the pipeline (log in $res/snakemake.txt)"
