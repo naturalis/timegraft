@@ -1,0 +1,5 @@
+genus	n_units	n_sequences	align_seconds	tree_seconds	route	peak_rss_mb	wall_seconds	status
+Scythris	498	508	5.5	0.4	k2p	124	6.2	done
+Glyptapanteles	989	999	9.4	2.2	k2p	188	12.2	done
+Pheidole	2046	2056	22.2	17.7	k2p	454	41.4	done
+Megaselia	3457	3467	65.8	97.1	k2p	1110	167.4	done

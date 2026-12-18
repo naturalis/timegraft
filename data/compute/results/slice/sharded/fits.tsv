@@ -1,0 +1,4 @@
+part	route	genera	a	b	seconds_total	n_min	n_max
+align	all	1043	0.0822927	1.23601	8326.73	8	3467
+tree	ml	1005	0.0570394	1.73253	25090.5	8	100
+tree	k2p	38	1.01241e-06	2.20468	136.56	102	3467

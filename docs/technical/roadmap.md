@@ -120,6 +120,7 @@ What could change the plan comes first: whether independent test trees exist, wh
 | [#150](https://github.com/naturalis/timegraft/issues/150) | E2.3 Cost per 10,000 BINs and a compute plan for the bare-metal nodes |
 | [#151](https://github.com/naturalis/timegraft/issues/151) | E2.4 Graft units for genera that are not natural groups |
 | [#113](https://github.com/naturalis/timegraft/issues/113) | E2.5 Fungal ITS: reference data, k-mer path and screening on the eDentity subset. It merged the earlier issues on extending to ITS and benchmarking a second data set ([#15](https://github.com/naturalis/timegraft/issues/15), [#82](https://github.com/naturalis/timegraft/issues/82)); generalisation is now tested on held-out taxa instead ([#132](https://github.com/naturalis/timegraft/issues/132)) |
+| [#210](https://github.com/naturalis/timegraft/issues/210) | E2.6 Barcode-compliant records, longest representatives, and alignments that overlap (before Gate 1) |
 
 ## Part 2: whole databases ([#131](https://github.com/naturalis/timegraft/issues/131))
 
