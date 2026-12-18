@@ -231,7 +231,7 @@ markers:
                              # ultrafast bootstrap on the alignment; #149), or auto: per genus by the route below
                              # (#148). align: codon aligns by codons, following a MAFFT alignment (#148)
     route:                   # tree: auto (#148)
-      ml_max_sequences: 100  # more sequences (outgroup included): K2P and BioNJ; provisional until #150
+      ml_max_sequences: 100  # more sequences (outgroup included): K2P and BioNJ; kept at 100 by #150
       max_gap_cells: 1.0     # trimmed alignment with more gap cells: k-mer distances; 1: never. For COI a gappy
                              # alignment after codon alignment means fragments, which K2P handles (#148)
       max_frame_breaking: 1.0    # more ingroup units with a gap that is not whole codons: k-mer distances; 1: never
