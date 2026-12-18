@@ -1,0 +1,7 @@
+id	class	clade	taxon	note
+cand02	Insecta	Cicindelidae: Manticorini	subfamily=Cicindelinae	the ingroup is the tiger beetles (Carabidae: Cicindelinae in COL XR), not only Manticorini
+cand10	Insecta	Vespidae	family=Vespidae	
+cand17	Actinopteri	Alestidae	family=Alestidae	only fish tree of the calibration set
+cand43	Insecta	Nerioidea	family=Neriidae,Micropezidae,Cypselosomatidae	4 usable tips only
+cand46	Insecta	Heliozelidae	family=Heliozelidae	7 usable tips only
+cand49	Insecta	Cucujiformia	family=Anthribidae,Attelabidae,Brentidae,Byturidae,Cerambycidae,Chrysomelidae,Cleridae,Coccinellidae,Cryptophagidae,Cucujidae,Curculionidae,Dryophthoridae,Endomychidae,Erotylidae,Kateretidae,Latridiidae,Lymexylidae,Meloidae,Melyridae,Nitidulidae,Scraptiidae,Silvanidae,Tenebrionidae	the 23 families sampled by the tree; together a large share of BOLD beetles, so cost it against #150 before a run
