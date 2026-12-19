@@ -77,6 +77,9 @@ def visible_fit(hidden):
         if NAMES[node] in CALIBRATED and NAMES[node] not in hidden:
             calibrations[node] = agefit.Calibration(float(row["calibration_age"]), float(row["calibration_sigma"]))
             parent[node] = anc
+        elif up is None:  # a root age set in the configuration (no TimeTree age): fixed, as the draws hold it (#83)
+            calibrations[node] = agefit.Calibration(float(row["age"]), 1.0, "configured", fixed=True)
+            parent[node] = anc
     age = dict(agefit.fit_ages(parent, DEPTH, calibrations).age)
     age.update({leaf: 0.0 for leaf in TREE.leaf_node_iter()})
     age.update(interpolate(TREE, age, method="pure_birth", richness=RICHNESS))
@@ -138,6 +141,14 @@ if __name__ == "__main__":
     scales, interpolation = GRID[sys.argv[6] if len(sys.argv) > 6 else "full"]
     rng = random.Random(52)
     jobs = []
+    if len([k for k in CALIBRATED if k != ROOT]) < 2:
+        # nothing to hold out: a backbone with fewer than two TimeTree calibrations below the root (a small
+        # calibration group of #83) has no held-out ages, so the coverage is not defined for it
+        with open(out_path, "w", newline="") as handle:
+            csv.DictWriter(handle, COLUMNS, delimiter="\t").writeheader()
+        print(f"{len(CALIBRATED)} calibrated nodes (root included): too few to hold any out; header only",
+              file=sys.stderr)
+        sys.exit(0)
     for split in range(splits):
         candidates = [k for k in CALIBRATED if k != ROOT]
         hidden = frozenset(rng.sample(candidates, len(candidates) // 2))

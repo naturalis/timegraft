@@ -101,8 +101,7 @@ constants:
     iberia: after
     since: "#38"
     effect: tree
-    basis: "Set in #38; the per-class suggestions of #55 range from 0.80 to 0.89 and caught mislabels no more often, so the default stayed; 0.85 would set aside 15% of units against 4.6%"
-    next: "#83"
+    basis: "Set in #38; the per-class suggestions of #55 range from 0.80 to 0.89 and caught mislabels no more often, so the default stayed; 0.85 would set aside 15% of units against 4.6%. Checked on the insect calibration genera (#83): recall 0.956 within families at 0.80, 0.964 at the suggested 0.83, which nearly doubles the units set aside (1.2% to 2.1%); kept"
   markers.coi.screening.query_cov:
     value: 0.7
     stage: Screening of units
@@ -152,8 +151,7 @@ constants:
     iberia: after
     since: "#55"
     effect: tree
-    basis: "The usual cut-off for the modified z-score (Iglewicz and Hoaglin 1993); units beyond it leave their genus subtree since #73, which chose that action on the Iberian run, not the value; flags units in 29% of assessed genera"
-    next: "#83"
+    basis: "The usual cut-off for the modified z-score (Iglewicz and Hoaglin 1993); units beyond it leave their genus subtree since #73, which chose that action on the Iberian run, not the value; flags units in 29% of assessed genera. Checked on the insect calibration genera (#83): flags 28% of genera, 29% of flagged units also numt_like or frameshift against 3.1% of all units; 5 or 7 raise that share but miss confirmed errors; kept"
 
   # ---- backbone: topology and queries
   backbone_build.per_side:
@@ -440,8 +438,7 @@ constants:
     iberia: after
     since: "#54"
     effect: tree
-    basis: An order of magnitude, after the slow mitochondrial evolution of sponges and anthozoans against insects; no published value was taken, and it was set while the Iberian run was in view, not tuned on it
-    next: "#83"
+    basis: "An order of magnitude, after the slow mitochondrial evolution of sponges and anthozoans against insects; no published value was taken, and it was set while the Iberian run was in view, not tuned on it. Checked on the calibration groups (#83): 99% of insect nodes up to 100 Ma imply a slowdown below 8.3 against the default rate (fish, one tree: 2.7), an overestimate since K2P understates saturation; kept"
   markers.coi.crown_age.plausibility.saturation:
     value: 0.15
     stage: Crown ages
@@ -449,8 +446,7 @@ constants:
     iberia: after
     since: "#54"
     effect: tree
-    basis: About where the mean root-to-tip distances of the oldest Iberian genera level off; one value for all COI
-    next: "#83"
+    basis: "About where the mean root-to-tip distances of the oldest Iberian genera level off; the value for every class without its own entry. Insecta has its own (#83); no other class has calibration trees enough to measure one"
   markers.coi.crown_age.plausibility.saturation_cap:
     value: 0.9
     stage: Crown ages
@@ -458,8 +454,7 @@ constants:
     iberia: after
     since: "#136"
     effect: tree
-    basis: Keeps the saturation factor finite (2.56 beyond 0.9 of the plateau); caps from 0.8 to 0.99 change no crown age on the reference run, so the data could not choose it
-    next: "#83"
+    basis: "Keeps the saturation factor finite (2.56 beyond 0.9 of the plateau); caps from 0.8 to 0.99 change no crown age on the reference run, so the data could not choose it. Stays a convention for classes whose plateau has no measured uncertainty; Insecta has a cap derived from its plateau (#83)"
   markers.coi.crown_age.plausibility.young_factor:
     value: 3
     stage: Crown ages
@@ -467,8 +462,23 @@ constants:
     iberia: after
     since: "#54"
     effect: tree
-    basis: A TimeTree crown more than three times younger than the barcode age is not used; the default rate is already a fast one
-    next: "#83"
+    basis: "A TimeTree crown more than three times younger than the barcode age is not used; the default rate is already a fast one. Checked on the calibration groups (#83): 2% of insect nodes up to 100 Ma are more than three times faster than the default rate; kept"
+  markers.coi.crown_age.plausibility.by_taxon.class.Insecta.saturation:
+    value: 0.133
+    stage: Crown ages
+    origin: measured
+    iberia: after
+    since: "#83"
+    effect: tree
+    basis: "Half the pairwise plateau (0.267, 95% 0.257 to 0.276, bootstrap over tips) of K2P distances between BINs against node ages of the five insect calibration trees (cand02, cand10, cand43, cand46, cand49), one rate per tree; data/calibration/results/plateau.tsv"
+  markers.coi.crown_age.plausibility.by_taxon.class.Insecta.saturation_cap:
+    value: 0.965
+    stage: Crown ages
+    origin: measured
+    iberia: after
+    since: "#83"
+    effect: tree
+    basis: "The lower 95% bound of the insect plateau over the plateau, so the factor is held flat from where the plateau may already be (factor 3.47); data/calibration/results/plateau.tsv"
   markers.its.crown_age.fraction:
     value: 0.5
     stage: Crown ages
@@ -624,7 +634,7 @@ constants:
     iberia: after
     since: "#144"
     effect: optional
-    basis: Spread (sd of the log age) of a genus crown drawn around its TimeTree crown, cut at the stem cap and symmetrically below so that TimeTree's age stays the median; TimeTree gives no interval for a genus crown, so the median draw spread of the 49 backbone calibrations younger than 30 Myr, as calibrated on held-out TimeTree ages (#145)
+    basis: Spread (sd of the log age) of a genus crown drawn around its TimeTree crown, cut at the stem cap and symmetrically below so that TimeTree's age stays the median; TimeTree gives no interval for a genus crown, so the median draw spread of the 49 backbone calibrations younger than 30 Myr, as calibrated on held-out TimeTree ages (#145); on the calibration groups (#83) the 23 nodes younger than 30 Myr have a median draw spread of 0.46, 90.3% of their held-out ages in the central 95%, so it is kept
   replicates.rate_range:
     value: 1.9
     stage: Validation and compute
@@ -648,7 +658,7 @@ constants:
     iberia: after
     since: "#145"
     effect: optional
-    basis: The draw of a calibration whose fitted sigma comes from TimeTree's confidence interval is this much wider; the interval treats the studies behind it as independent, and at 1 only 84% of held-out ages of such nodes fell in the central 95% of their predictive distribution (the drawn trees plus the estimate's own noise), at 1.75 93.6% (40 random halves of the reference run's calibrations hidden)
+    basis: The draw of a calibration whose fitted sigma comes from TimeTree's confidence interval is this much wider; the interval treats the studies behind it as independent, and at 1 only 84% of held-out ages of such nodes fell in the central 95% of their predictive distribution (the drawn trees plus the estimate's own noise), at 1.75 93.6% (40 random halves of the reference run's calibrations hidden); held on the calibration groups (#83), 89.8% pooled over 251 held-out nodes (Gate 1 metric 3)
   replicates.higher_taxa_sigma_factor:
     value: 1.0
     stage: Validation and compute
@@ -656,7 +666,7 @@ constants:
     iberia: after
     since: "#145"
     effect: optional
-    basis: Replaces, in the draws, the fit's factor 2 on ages taken from enclosing taxa (agefit.HIGHER_TAXA_FACTOR); with 2, 95% to 100% of held-out ages of such nodes fell in the central 95% of their predictive distribution and 59% to 86% in the central 50%, too wide; with 1, 94.5% and 56%
+    basis: Replaces, in the draws, the fit's factor 2 on ages taken from enclosing taxa (agefit.HIGHER_TAXA_FACTOR); with 2, 95% to 100% of held-out ages of such nodes fell in the central 95% of their predictive distribution and 59% to 86% in the central 50%, too wide; with 1, 94.5% and 56%; held on the calibration groups (#83) (89.8% pooled, 51.0% in the central 50%)
   replicates.interpolation_sigma:
     value: 0.39
     stage: Validation and compute

@@ -255,3 +255,30 @@ def test_draw_crown_uses_the_configured_distribution(built):
     assert statistics.median(values) == pytest.approx(crown.age, rel=0.03)
     with pytest.raises(ValueError, match="crown_distribution"):
         rp.Settings.from_config({"crown_distribution": "gamma"})
+
+
+def test_tree_sets_recompute_the_crown_with_the_genus_s_own_plausibility_settings():
+    """#83 review: the replicate path reads plausibility_source and uses the per-taxon settings, as the build did."""
+    from timegraft.dating import plausibility_for
+
+    rng = np.random.default_rng(3)
+    root = BASES[rng.integers(0, 4, 600)]
+    ingroup = [(f"B{i}", "".join(_mutate(rng, root, 12))) for i in range(5)]
+    outgroup = [(f"O{i}", "".join(_mutate(rng, root, 90))) for i in range(2)]
+    plausibility = {"enabled": True, "rate_factor": 10, "saturation": 0.15, "saturation_cap": 0.9,
+                    "young_factor": 3, "barcode_cap": True,
+                    "by_taxon": {"class": {"Insecta": {"rate_factor": 1.5}}}}
+    crown_cfg = {**MARKER["crown_age"], "estimate": "midpoint", "plausibility": plausibility}
+    stem = 400.0  # far above the barcode age, so the barcode cap (rate_factor times saturation) bounds the crown
+    resolved, source = plausibility_for(plausibility, {"class": "Insecta"})
+    assert source == "class:Insecta"
+    marker = {**MARKER, "crown_age": {**crown_cfg, "plausibility": resolved}}  # as build_shard passes it
+    tree, prov = build_genus("Bug", ingroup, outgroup, stem, marker, {})
+    point = {k: str(v) for k, v in prov.items() if not k.startswith("_")}
+    point["plausibility_source"] = source
+    context = rp.GenusContext(crown_cfg, {})
+    distance = float(prov["_crown_inputs"]["distance"])
+    same = context.crown(point, stem, 1.0, distance)
+    assert same.age == pytest.approx(float(point["crown_age"]), rel=1e-4)
+    default = context.crown({**point, "plausibility_source": "default"}, stem, 1.0, distance)
+    assert default.age > same.age * 1.5  # with rate_factor 10 the barcode cap is far looser

@@ -112,6 +112,42 @@ def saturation_capped(distance: float, plateau: float, cap: float = 0.9) -> bool
     return distance >= cap * plateau
 
 
+PLAUSIBILITY_KEYS = ("saturation", "saturation_cap", "rate_factor", "young_factor")
+
+
+def plausibility_for(plausibility: Mapping | None, taxa: Mapping[str, str] | None) -> tuple[dict, str]:
+    """The plausibility settings of one genus, with the per-taxon values of ``by_taxon`` applied (#83).
+
+    ``by_taxon`` maps a rank to {name: {setting: value}}, e.g. ``{"class": {"Insecta": {"saturation": 0.133}}}``;
+    only the settings in ``PLAUSIBILITY_KEYS`` can differ per taxon. The most specific rank of ``taxa`` that has
+    an entry wins (genus, family, order, class, phylum). Returns the settings without ``by_taxon`` and where they
+    came from: ``rank:name``, or ``default``.
+    """
+    from .rates import RANKS
+
+    base = {k: v for k, v in (plausibility or {}).items() if k != "by_taxon"}
+    by_taxon = (plausibility or {}).get("by_taxon") or {}
+    unknown = set(by_taxon) - set(RANKS)
+    if unknown:
+        raise ValueError(f"plausibility.by_taxon has unknown ranks {sorted(unknown)}; use {list(RANKS)}")
+    for rank in RANKS:
+        name = ((taxa or {}).get(rank) or "").strip()
+        values = (by_taxon.get(rank) or {}).get(name) if name else None
+        if values:
+            bad = set(values) - set(PLAUSIBILITY_KEYS)
+            if bad:
+                raise ValueError(f"plausibility.by_taxon.{rank}.{name}: only {list(PLAUSIBILITY_KEYS)} can differ "
+                                 f"per taxon, not {sorted(bad)}")
+            return {**base, **values}, f"{rank}:{name}"
+    return base, "default"
+
+
+def taxa_from_source(source: str | None) -> dict[str, str]:
+    """``class:Insecta`` -> ``{"class": "Insecta"}``; the inverse of the source :func:`plausibility_for` returns."""
+    rank, _, name = (source or "").partition(":")
+    return {rank: name} if name else {}
+
+
 def timetree_plausibility(timetree_age: float, barcode_age: float, distance: float, rate_factor: float = 10.0,
                           plateau: float = 0.15, young_factor: float = 3.0,
                           cap: float = 0.9) -> tuple[str, float, float]:
