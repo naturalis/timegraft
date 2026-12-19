@@ -79,19 +79,25 @@ Sequences were simulated along the six calibration trees (658 sites, one sequenc
 - **As a result `rates.py` reports a slowdown where there is none**: median 2.3 for Insecta (95% quantile 2.9), with 1% of nodes beyond the current `rate_factor`, although every simulated lineage evolves at exactly the default rate. On real data, part of any measured slowdown is this artefact. Before `rate_factor` is set from `rates_summary.tsv`, the slowdowns should be compared with those of a simulation like this one with the fitted plateau, or the young nodes (where the curve is still close to straight) used alone.
 - The plateau depends on the age range the trees cover: the Insecta trees reaching 234 Ma constrain it much better than the one fish tree reaching 53 Ma.
 
-## The other thresholds of #83
+## Result per threshold (19 December 2026)
 
-These need the groups run through the pipeline (`groups.tsv`):
+One row per threshold of #83 and class. "Insecta" rests on cand02, cand10, cand43, cand46 and cand49; "Actinopteri" on cand17 alone, which is reported and never used. Every other class keeps the global value, for want of a calibration tree. The evidence is in the sections below and in `results/`.
 
-| Threshold | Needs | Note |
-| --- | --- | --- |
-| `screening.margin`, `min_identity` | mislabels injected into each group, as in #55 | done on the mapped genera, above |
-| `screening.rate_outlier_z` (3.5) | the share of flagged units confirmed by other flags, per group | done on the mapped genera, above |
-| `screening.translation.*` | simulated nuclear copies, as in #55 | reported only; not class specific |
-| `concordance.*` | errors injected per group, as in #56 and #71 | |
-| tree-set spreads of #145 | `data/iberia/consistency/calibration/backbone_coverage.py` and `crown_shape.py` on each group's run | Gate 1 metric 3 |
-
-`groups.tsv` takes the clade of each tree as it was mapped: cand02's ingroup is all tiger beetles (Cicindelinae, in Carabidae in COL XR), not only Manticorini. cand49 sampled 23 Cucujiformia families, together a large share of BOLD's beetles; its run should be costed against [#150](https://github.com/naturalis/timegraft/issues/150) before it is started on the in-house node, or narrowed to the families with most mapped tips.
+| Threshold | Global value | Insecta | Actinopteri | Outcome | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `crown_age.plausibility.saturation` | 0.15 | 0.133 (pairwise 0.267, 95% 0.257 to 0.276) | 0.098 | **class specific**: Insecta 0.133 via `by_taxon` | `results/plateau.tsv` |
+| `crown_age.plausibility.saturation_cap` | 0.9 | 0.965 (from the lower 95% bound of the plateau) | 0.955 | **class specific**: Insecta 0.965; 0.9 kept elsewhere, still a convention (#136) | `results/plateau.tsv` |
+| `crown_age.rate` | 0.0115 | per-group rates 0.0015 to 0.0031 on K2P, which the simulation shows are biased low | 0.0108 | holds: the insect groups do not agree beyond the artefact, and #18 rejected fitted rates | `results/plateau.tsv`, simulation below |
+| `crown_age.plausibility.rate_factor` | 10 | slowdown q99 8.3; 1% of 99 nodes beyond 10 | | holds | `results/rates_summary.tsv` |
+| `crown_age.plausibility.young_factor` | 3 | 2% of nodes more than 3 times faster | | holds | `results/rates_summary.tsv` |
+| `screening.margin`, `min_identity` | 0.02, 0.80 | recall 0.956 within families, 1.0 across orders; 1.2% set aside | | holds (0.83 nearly doubles the units set aside) | `results/screening/injection*.tsv` |
+| `screening.rate_outlier_z` | 3.5 | 28% of genera flagged; 29% of flagged units confirmed against 3.1% overall | | holds | `results/screening/rate_outliers*.tsv` |
+| `screening.translation.min_changed_codons`, `max_nonsynonymous_share` | 8, 0.5 | simulated copies at 2% divergence caught at 0.975, at 1% at 0.06; 1.8% of real pairs flagged | | holds; reported only, not class specific | `results/screening/numt_simulation.tsv` |
+| `concordance.max_share`, `min_flags`, `min_hits` | 0.0, 2, 5 | not measured | not measured | keeps its value: outside the time-boxed scope (needs injected placement errors per group, as in #56 and #71) | |
+| `replicates.interval_sigma_factor` | 1.75 | pooled coverage 89.8% over 251 held-out nodes | cand17 96.3% | holds (Gate 1 metric 3 passes) | `results/spreads/` |
+| `replicates.higher_taxa_sigma_factor` | 1 | as above | as above | holds | `results/spreads/` |
+| `replicates.timetree_crown_sigma` | 0.4 | median draw spread 0.47 at the backbone nodes younger than 30 Myr, which are covered at 90% | 0.32 (one node) | holds | `results/spreads/`, below |
+| `replicates.crown_distribution` | exponential | cand49: beta fits best (median position 0.68, Iberia 0.57), log-uniform slightly ahead of the exponential | too few crowns | holds; the alternatives stay pre-declared Gate 2 variants | `results/spreads/*/crown_shape.txt` |
 
 ## Tree-set spreads of #145 on the calibration groups (Gate 1 metric 3)
 
@@ -125,3 +131,5 @@ cand49 (Cucujiformia, 23 beetle families; 305,215 records) ran on srv-0002 in 45
 At the adopted interpolation sigma (0.39). With 0.5: 91.5% pooled. **Metric 3 passes on the calibration groups** (85% to 98%), so the gate's fallback (recalibrate once on the groups) does not apply, and the #145 settings stay. The misses lean to one side: 7.8% of held-out TimeTree ages lie above the central 95%, against 2.3% on the Iberian backbone, so on beetle backbones the draws run somewhat young. This is reported, not acted on: the metric passes, and correcting it would be tuning on the calibration groups beyond what the gate allows.
 
 **Crown shape, cand49.** 137 genera with a TimeTree crown (11 younger than their barcode age; 126 fitted). The free beta fits best (a = 1.41, b = 0.81; median position 0.68 of the log range), by 25 AIC units over the log-uniform and 27 over the exponential. On the Iberian run the median position was 0.57 and the exponential beat the log-uniform; here the log-uniform is slightly ahead. Neither of the frozen alternatives is clearly better, and both are already pre-declared variants for Gate 2 (shape of the midpoint draws; point crown at the beta position), so the exponential default stays. The beetle figure strengthens the case for the beta-position variant: TimeTree's crowns sit further above the log midpoint in beetles than in the Iberian genera.
+
+**`timetree_crown_sigma`.** #145 set it to the median draw spread of the Iberian backbone calibrations younger than 30 Myr, since TimeTree gives no interval for a genus crown. On the calibration groups, 23 held-out backbone nodes are younger than 30 Myr (20 in cand49, one each in cand02, cand10 and cand17; 804 held-out ages over the splits). Their median draw spread (`log_sd`) is 0.46 (0.47 for the insect groups, 0.32 for cand17's one node), against 0.30 for the older nodes, and 90.3% of their held-out ages fall in the central 95% (3.7% below, 6.0% above). The young insect spreads are a little wider than 0.4, but covered as intended, and 0.4 lies between the insect and fish figures; it is kept.
