@@ -9,7 +9,8 @@ the same configuration run again after a change. Writes to OUT_DIR:
 - ``units.tsv``: units present in only one run, or whose representative changed, with the record and its length
   in unambiguous bases in each run;
 - ``genera.tsv``: per genus in either run, the status, units, crown age and route in each, the ratio of the crown
-  ages, and the units set aside from the alignment (``overlap_set_aside``) in the second;
+  ages, the units set aside from the alignment (``overlap_set_aside``) in the second, and, before and after, what
+  each crown age rests on (its source, decision, barcode and TimeTree ages, bounds, stem age, root-to-tip, outliers);
 - ``summary.md``: the figures in short, including the K2P warnings about pairs without a site in common in the
   second run's shard logs.
 """
@@ -96,6 +97,8 @@ def main(argv=None):
                  f"largest {max(gains)})" if gains else "") + ".")
 
     prov = [provenance(run) for run in (a.before, a.after)]
+    WHY = ("crown_source", "crown_decision", "barcode_age", "timetree_crown", "crown_lower", "crown_upper",
+           "crown_upper_source", "stem_age", "root_to_tip", "rate_outliers")
     grows, ratios, moved = [], [], []
     for genus in sorted(set(prov[0]) | set(prov[1])):
         b, f = prov[0].get(genus, {}), prov[1].get(genus, {})
@@ -112,7 +115,9 @@ def main(argv=None):
                       "ratio": f"{ratio:.3f}" if ratio != "" else "", "route_before": b.get("route", ""),
                       "route_after": f.get("route", ""), "aln_columns": f.get("aln_columns", ""),
                       "min_pair_overlap": f.get("min_pair_overlap", ""),
-                      "overlap_set_aside": f.get("overlap_set_aside", "")})
+                      "overlap_set_aside": f.get("overlap_set_aside", ""),
+                      # what the crown age rests on in each run, to explain the genera that moved
+                      **{f"{k}_{when}": r.get(k, "") for k in WHY for when, r in (("before", b), ("after", f))}})
     write_tsv(a.out / "genera.tsv", grows, list(grows[0]) if grows else ["genus"])
     status = [Counter(r.get("status", "") for r in p.values()) for p in prov]
     md.append(f"- **Genera:** {len(prov[0]):,} before, {len(prov[1]):,} after; subtrees {status[0]['subtree']:,} "
