@@ -34,7 +34,7 @@ Many defaults were set by judgement and checked only on the Iberian COI run. The
 | `backbone_build.synthesis`, `.taxonomy` | `opentree16.1`, `ott3.7.3` | Release versions |
 | `backbone_build.context` | `Metazoa` | Taxon to match genera in, to avoid homonyms (`Fungi` for ITS) |
 | `backbone_build.per_side` | 2 | Genera per child clade sent to TimeTree for each node |
-| `backbone_build.species_per_genus` | 3 | Species ids sent along with each genus |
+| `backbone_build.species_per_genus` | 3 | Species ids sent for each genus. They are sent without the genus id, which is sent only for a genus with no species ids, since TimeTree drops a species sent with its own genus and can then drop the genus too ([#208](https://github.com/naturalis/timegraft/issues/208)); 0 sends genus ids only |
 | `backbone_build.crown_ages_from_timetree` | `true` | Estimate genus crown ages from TimeTree species |
 | `backbone_build.root_age` | | Root age in Ma, only needed if TimeTree cannot date the root |
 | `backbone_build.interpolation` | `pure_birth` | Ages for nodes TimeTree does not date: `pure_birth`, by the number of genera in the full clade in the synthetic tree (static source only; otherwise `even`), or `even`, spaced evenly as in BLADJ ([results](../science/results/2026-11-interpolation.md)) |

@@ -171,7 +171,7 @@ constants:
     iberia: before
     since: d791130
     effect: tree
-    basis: Species ids sent with each genus, as TimeTree misses many genera; a query budget
+    basis: "Species ids sent for each genus, as TimeTree misses many genera; a query budget. Since #208 they are sent without the genus id, which TimeTree would keep in their place and can then drop"
   backbone_build.col.release:
     value: 316691
     stage: Backbone topology and TimeTree queries

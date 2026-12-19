@@ -87,12 +87,22 @@ def _side(
     the genus id and the rest species ids, since TimeTree knows many species
     but not every genus. Each attempt shifts to other genera of the clade and
     to the next ``per_genus`` species of each genus.
+
+    Species ids are sent without their genus id (#208). TimeTree's MRCA
+    endpoint reports a species sent together with its own genus as missing
+    and keeps only the genus, and it then drops some genus ids depending on
+    the other ids of the query, so a genus id sent with its species can take
+    the whole genus out of the answer. A genus id is therefore sent only for
+    a genus with no species ids (or with ``per_genus`` 0, which asks for
+    genus ids only). Where an attempt has moved past the last
+    species of a genus that it newly picks, its first species are used.
     """
     genera = sorted(l.taxon.label for l in node.leaf_iter() if _ids(ncbi.get(l.taxon.label)))
     if not genera:
         return []
     # spread the picks over the clade rather than taking neighbours
-    if len(genera) > per_side:
+    shifted = len(genera) > per_side
+    if shifted:
         step = len(genera) / per_side
         genera = sorted({genera[(int(i * step) + attempt) % len(genera)] for i in range(per_side)})
     out = []
@@ -103,10 +113,15 @@ def _side(
             species = [int(v) for v in value[1:] if v]
         else:
             head, species = _ids(value), []
-        window = species[attempt * per_genus : (attempt + 1) * per_genus]
-        if attempt and not window and len(genera) <= per_side:
+        if not species or per_genus <= 0:
+            # no species to stand for the genus: its own id, on the first attempt or for a newly picked genus
+            if not attempt or shifted:
+                out.extend(head)
             continue
-        out.extend(head + window)
+        window = species[attempt * per_genus : (attempt + 1) * per_genus]
+        if not window and shifted:
+            window = species[:per_genus]
+        out.extend(window)
     return out
 
 
