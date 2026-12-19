@@ -108,3 +108,18 @@ The backbone of one family has few nodes TimeTree dates, so very little can be h
 (Interpolation sigma 0.39; 0.5 changes only cand17, to 98.8%.) In cand02 the misses are two nodes: one TimeTree places at 18 Ma, interpolated at about 3 Ma, and one at 41 Ma, interpolated at 105 to 132 Ma below a root of 161 Ma. With three or four nodes a group's share moves by a third with each node, so a single group's figure cannot pass or fail the 85% to 98% band in any meaningful sense; pooled, the ten nodes fall within it.
 
 Crown shape: 2, 2, 4, 0 and 0 genera have a TimeTree crown (8 in all, one younger than its barcode age), too few to compare the shapes; the exponential default is not contradicted.
+
+### cand49 and the pooled judgement (19 December 2026)
+
+cand49 (Cucujiformia, 23 beetle families; 305,215 records) ran on srv-0002 in 45 minutes for the workflow, after metric 3 had been amended to be judged pooled over the groups ([#218](https://github.com/naturalis/timegraft/pull/218), merged before the run's results were pushed). Its backbone has 241 nodes that TimeTree dates.
+
+| Set | Held-out nodes | Held-out ages | In the central 95% | In the central 50% | Below / above |
+| --- | --- | --- | --- | --- | --- |
+| cand49 | 241 | 4,800 | 89.8% | 51.1% | 2.4% / 7.9% |
+| **Pooled, all groups (metric 3)** | **251** | **4,960** | **89.8%** | **51.0%** | **2.3% / 7.8%** |
+| Pooled without cand49 | 10 | 160 | 91.2% | | |
+| Iberian backbone (#145) | 387 | | 94.2% | 54.8% | 3.6% / 2.3% |
+
+At the adopted interpolation sigma (0.39). With 0.5: 91.5% pooled. **Metric 3 passes on the calibration groups** (85% to 98%), so the gate's fallback (recalibrate once on the groups) does not apply, and the #145 settings stay. The misses lean to one side: 7.8% of held-out TimeTree ages lie above the central 95%, against 2.3% on the Iberian backbone, so on beetle backbones the draws run somewhat young. This is reported, not acted on: the metric passes, and correcting it would be tuning on the calibration groups beyond what the gate allows.
+
+**Crown shape, cand49.** 137 genera with a TimeTree crown (11 younger than their barcode age; 126 fitted). The free beta fits best (a = 1.41, b = 0.81; median position 0.68 of the log range), by 25 AIC units over the log-uniform and 27 over the exponential. On the Iberian run the median position was 0.57 and the exponential beat the log-uniform; here the log-uniform is slightly ahead. Neither of the frozen alternatives is clearly better, and both are already pre-declared variants for Gate 2 (shape of the midpoint draws; point crown at the beta position), so the exponential default stays. The beetle figure strengthens the case for the beta-position variant: TimeTree's crowns sit further above the log midpoint in beetles than in the Iberian genera.
