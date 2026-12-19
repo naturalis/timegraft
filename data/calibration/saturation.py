@@ -3,7 +3,8 @@
     PYTHONPATH=src python data/calibration/saturation.py data/validation data/calibration OUT [--boot 200]
 
 For each calibration group (``genera.tsv``, from ``genera.py``) the mapped ingroup tips of its dated tree are
-given one BIN each (the BIN with most records, as in the mapping) and one sequence per BIN (the k-mer medoid of
+given one BIN each (the BIN with most records, as in the mapping); where several tips share a BIN, the first by
+label stands for it, so every BIN pair counts once. Each BIN gets one sequence (the k-mer medoid of
 its records, ``timegraft.units.medoid``, as the pipeline chooses it). The sequences of a group are aligned with
 MAFFT and every pair of tips with different BINs gives one point: its K2P distance d against the age T of the
 tips' most recent common ancestor in the reference tree (Ma).
@@ -81,6 +82,12 @@ def group_pairs(validation: Path, cid: str, records: dict[str, list[dict]]) -> l
         unit = top_unit(r["units"])
         if unit and unit in records:
             tips[r["tip"]] = unit
+    # one tip per BIN (the first by label), so that a BIN pair is one observation however many tips map to
+    # its BINs; the bootstrap then resamples BINs, not tips
+    first = {}
+    for tip in sorted(tips):
+        first.setdefault(tips[tip], tip)
+    tips = {tip: unit for unit, tip in first.items()}
     reps = {u: units.medoid(records[u])["sequence"] for u in set(tips.values())}
     if len(reps) < 3:
         return []

@@ -7,7 +7,7 @@ Evidence for [#83](https://github.com/naturalis/timegraft/issues/83) (E3.6 of ep
 The calibration set was fixed in Gate 0 on 1 December 2026 (`data/gates/gate-0/GATE.md`; `data/validation/split.tsv`, column `set`). Each of its COI trees is a dated tree of one clade, not built from COI, with BINs mapped to its tips (`data/validation/mappings/`). A calibration group is used in two ways:
 
 1. **Against its reference tree.** The node ages of the tree, set against K2P distances between the BINs mapped to its tips, measure saturation and the rate per class with no TimeTree and no Iberian data involved. This needs only the BOLD records of the mapped genera (`genera.tsv`). It is what `saturation.py` and `rates.py` do.
-2. **Through the pipeline.** The BOLD records of the whole clade (`groups.tsv`, a `--taxon` filter for `python -m timegraft.bcdm`), run like the Iberian data, give the backbones and genus trees on which the coverage checks of #145, the screening thresholds and the concordance thresholds are measured. No group has been run yet.
+2. **Through the pipeline.** The BOLD records of the whole clade (`groups.tsv`, a `--taxon` filter for `python -m timegraft.bcdm`), run like the Iberian data, give the backbones and genus trees on which the coverage checks of #145, the screening thresholds and the concordance thresholds are measured. All six groups were run on 18 and 19 December 2026 for the tree-set checks of #145 (below). The screening thresholds were measured on the records of the mapped genera instead (`representatives.py`, below); the concordance thresholds were not part of the time-boxed scope and keep their values.
 
 Every script here reads only trees whose `set` is `calibration` and whose status is not `dropped`.
 
@@ -53,7 +53,9 @@ PYTHONPATH=src python data/calibration/rates.py data/calibration/results
 | Set | Pairs | Pairwise plateau (95%) | Root-to-tip plateau | Cap from lower bound |
 | --- | --- | --- | --- | --- |
 | Insecta (5 trees, one rate each) | 4,516 | 0.267 (0.257 to 0.276) | 0.133 | 0.965 |
-| Actinopteri (cand17 alone) | 362 | 0.189 (0.176 to 0.200) | 0.094 | 0.931 |
+| Actinopteri (cand17 alone) | 171 | 0.196 (0.187 to 0.207) | 0.098 | 0.955 |
+
+Each BIN pair counts once: where several tips of a tree map to one BIN, the first tip by label stands for it (since 19 December 2026; before, cand17 had 362 pairs with duplicates, plateau 0.189; the insect figures did not change).
 
 Insect K2P distances between BINs reach a median of about 0.10 at 5 to 10 Ma and 0.15 at 20 to 40 Ma, then level off at 0.26 from about 150 Ma. The fish tree stops at 53 Ma in its ingroup, so its plateau is fitted where most pairs are already above 0.15 and rests on one tree: it is reported, not used.
 
