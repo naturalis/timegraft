@@ -41,7 +41,7 @@ def align_mafft(items: list[tuple[str, str]], threads: int = 1) -> list[tuple[st
 
 
 def prepare_sequences(items: list[tuple[str, str]], method: str, align: str, trim: float = 0,
-                      codes: Mapping[str, int] | None = None) -> list[tuple[str, str]]:
+                      codes: Mapping[str, int] | None = None, trim_max_length: int = 0) -> list[tuple[str, str]]:
     """The sequences as a distance ``method`` needs them: unchanged for alignment-free methods, otherwise
     aligned and trimmed as :func:`align_genus` does (``align`` ``none``, ``mafft`` or ``codon``)."""
     if not distances.NEEDS_ALIGNMENT.get(method, False):
@@ -50,7 +50,7 @@ def prepare_sequences(items: list[tuple[str, str]], method: str, align: str, tri
         raise ValueError(
             f"distance method {method!r} needs aligned sequences but lengths differ; set align: mafft or codon"
         )
-    return align_genus(items, {"align": align, "trim": trim}, codes)[0]
+    return align_genus(items, {"align": align, "trim": trim, "trim_max_length": trim_max_length}, codes)[0]
 
 
 def build_genus(
@@ -94,6 +94,23 @@ def build_genus(
         raise ValueError("build_genus needs at least two units")
     items, labels, unrooted, built = genus_tree(genus, ingroup + outgroup, marker_cfg,
                                                 {n for n, _ in ingroup}, unit_codes)
+    check_cfg = marker_cfg.get("alignment_check") or {}
+    failed = built.get("_set_aside") or {}
+    overlap_action = check_cfg.get("action", "set_aside") if failed else ""
+    if overlap_action not in ("", "flag", "set_aside"):
+        raise ValueError(f"alignment_check.action must be flag or set_aside, not {overlap_action!r}")
+    if overlap_action == "set_aside":
+        kept = [(n, s) for n, s in ingroup if n not in failed]
+        if len(kept) >= 2:
+            # rebuild without them, once; they are placed later like units set aside by screening (#210)
+            flagged = {**marker_cfg, "alignment_check": {**check_cfg, "action": "flag"}}
+            tree, provenance = build_genus(genus, kept, outgroup, stem_age, flagged, known_crowns, timetree_crowns,
+                                           rooting, rate, crown_basis, unit_species, unit_codes)
+            provenance.update(overlap_set_aside=";".join(f"{u}:{r}" for u, r in sorted(failed.items())),
+                              overlap_action="set_aside", tree_seconds=_seconds(built, provenance),
+                              align_seconds=_seconds(built, provenance, "align_seconds"))
+            return tree, provenance
+        overlap_action = "kept: fewer than two units would be left"
     in_names, out_names = [n for n, _ in ingroup], [n for n, _ in outgroup]
     uncertainty = rooting.get("uncertainty", True)
     before = copy_tree(unrooted) if uncertainty else None  # root_genus changes the tree it is given
@@ -229,6 +246,11 @@ def build_genus(
         "align_seconds": built.get("align_seconds", ""),
         # tree: auto (#148): the route, why, and the measures of the alignment it was decided on
         **{k: built.get(k, "") for k in ROUTE_COLUMNS},
+        # the overlap check of the alignment (#210)
+        "aln_columns": built.get("aln_columns", ""),
+        "min_pair_overlap": built.get("min_pair_overlap", ""),
+        "overlap_set_aside": ";".join(f"{u}:{r}" for u, r in sorted(failed.items())) if failed else "",
+        "overlap_action": overlap_action,
         "outgroup": ";".join(n for n, _ in outgroup),
         "status": "subtree",
         # not provenance columns: what tree sets need to recompute the crown at full precision (#144)
@@ -260,7 +282,8 @@ def align_genus(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[s
     codon-aware alignment whose frames follow it, :func:`timegraft.alignment.codon_align`, each unit read under
     its genetic code from ``codes`` where given; where that fails, the nucleotide alignment is kept, and the
     reason recorded: ``mafft (no open frame)`` or ``mafft (no phase evidence)``). ``trim``: leading and trailing
-    columns covered by fewer than this share of the sequences are cut (0: none).
+    columns covered by fewer than this share of the sequences are cut (0: none); ``trim_max_length``: that share
+    is counted over the sequences of at most this many bases (0: all; #210).
     """
     how = marker_cfg.get("align", "none")
     if how == "none":
@@ -276,7 +299,35 @@ def align_genus(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[s
         aligned, how = (codon, "codon") if codon is not None else (nt, f"mafft ({reason})")
     else:
         raise ValueError(f"unknown align option {how!r}; none, mafft or codon")
-    return alignment.trim(aligned, float(marker_cfg.get("trim", 0) or 0)), how
+    return alignment.trim(aligned, float(marker_cfg.get("trim", 0) or 0),
+                          int(marker_cfg.get("trim_max_length", 0) or 0)), how
+
+
+def checked_alignment(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[str, int] | None,
+                      ingroup: set[str]) -> tuple[list[tuple[str, str]], str, dict]:
+    """:func:`align_genus`, then the overlap check of ``alignment_check`` (#210), if the marker has one.
+
+    A codon alignment longer than ``max_columns`` is made again on nucleotides alone, and kept if that is short
+    enough. Returns the alignment, how it was made, and for the provenance ``aln_columns``,
+    ``min_pair_overlap`` and ``_set_aside``: the ingroup units that fail the check, with their reason
+    (``no_overlap`` or ``staggered``), for :func:`build_genus` to leave out of the subtree.
+    """
+    prepared, how = align_genus(items, marker_cfg, codes)
+    cfg = marker_cfg.get("alignment_check") or {}
+    if not cfg:
+        return prepared, how, {}
+    min_overlap, max_columns = int(cfg.get("min_overlap", 300)), cfg.get("max_columns")
+    check = alignment.overlap_check(prepared, ingroup, min_overlap, max_columns)
+    if check["too_long"] and how == "codon":
+        again, again_how = align_genus(items, {**marker_cfg, "align": "mafft"}, codes)
+        recheck = alignment.overlap_check(again, ingroup, min_overlap, max_columns)
+        if not recheck["too_long"]:
+            prepared, how, check = again, f"mafft (codon alignment of {check['columns']} columns)", recheck
+    set_aside = {u: "no_overlap" for u in check["no_overlap"]}
+    set_aside.update({u: "staggered" for u in check["staggered"]})
+    return prepared, how, {"aln_columns": check["columns"],
+                           "min_pair_overlap": "" if check["min_pair_overlap"] is None else check["min_pair_overlap"],
+                           "_set_aside": set_aside}
 
 
 def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingroup: set[str] | None = None,
@@ -299,18 +350,21 @@ def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingro
     options = {k: v for k, v in marker_cfg["distance"].items() if k != "method"}
     extra: dict = {}
     start = time.perf_counter()  # alignment time, recorded apart from the tree's for #150
+    ingroup = ingroup if ingroup is not None else {n for n, _ in items}
     if choice == "bionj":
         if distances.NEEDS_ALIGNMENT.get(method, False):
-            prepared, _ = align_genus(items, marker_cfg, codes)
+            prepared, _, checked = checked_alignment(items, marker_cfg, codes, ingroup)
+            extra.update(checked)
         else:
             prepared = items
         extra["align_seconds"] = f"{time.perf_counter() - start:.2f}"
         return _bionj(prepared, method, options, "bionj", extra)
-    prepared, aligned_how = align_genus(items, marker_cfg, codes)
+    prepared, aligned_how, checked = checked_alignment(items, marker_cfg, codes, ingroup)
+    extra.update(checked)
     extra["align_seconds"] = f"{time.perf_counter() - start:.2f}"
     if choice == "auto":
         rule = {**ROUTE_DEFAULTS, **(marker_cfg.get("route") or {})}
-        measured = alignment.measures(prepared, ingroup if ingroup is not None else {n for n, _ in items})
+        measured = alignment.measures(prepared, ingroup)
         decision, reason = route(len(prepared), measured, rule)
         extra = {**extra, "route": decision, "route_reason": reason, "align": aligned_how,
                  "aln_gap_cells": f"{measured['gap_cells']:.4f}",

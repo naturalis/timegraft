@@ -20,13 +20,19 @@ FAMILY = {"Alpha": "Alphidae", "Beta": "Alphidae", "Gamma": "Gammidae", "Delta":
 ORDER = "Toyformes"
 
 
-def random_orf(rng, n_codons=104):
+def random_orf(rng, n_codons=220):  # 660 bp, a barcode above the 500 bp floor of #210
     codons = []
     while len(codons) < n_codons:
         codon = "".join(rng.choice(BASES) for _ in range(3))
         if codon not in STOPS:
             codons.append(codon)
     return "".join(codons)
+
+
+def palindrome(seq):
+    """``seq`` followed by its reverse complement: the reverse strand is the same sequence, so the record has the
+    same stops on both strands and is rejected as stop_codon, not as reverse_complement (#210)."""
+    return seq + seq.translate(str.maketrans("ACGT", "TGCA"))[::-1]
 
 
 def mutate(rng, seq, rate):
@@ -64,7 +70,7 @@ def main():
     near = next(r[3] for r in rows if r[1] == "BOLD:AAA0009")
     rows.append(("BOLDAAZ0002_0", "BOLD:AAZ0002", "", mutate(extra, near, 0.15)))
     # a record with stop codons in every frame, to be rejected
-    rows.append(("BAD_stop", "BOLD:AAA0005", "Beta", ("TAATAGATAAG" * 29)[:312]))
+    rows.append(("BAD_stop", "BOLD:AAA0005", "Beta", palindrome(("TAATAGATAAG" * 31)[:330])))
     # a record that is too short
     rows.append(("BAD_short", "BOLD:AAA0005", "Beta", root[:90]))
 
@@ -75,10 +81,10 @@ def main():
         "BAD_vertebrate_stop": {"class": "Actinopterygii", "phylum": "Chordata"},
         "BAD_standard_stop": {"genetic_code": "1"},
     }
-    rows.append(("BAD_vertebrate_stop", "BOLD:AAV0001", "Piscis", ("AGACC" * 63)[:312]))
+    rows.append(("BAD_vertebrate_stop", "BOLD:AAV0001", "Piscis", palindrome(("AGACC" * 66)[:330])))
     # TGA in every frame, a stop only under the standard code (1), set by the
     # record's own genetic_code column
-    rows.append(("BAD_standard_stop", "BOLD:AAV0002", "Algula", ("TGACC" * 63)[:312]))
+    rows.append(("BAD_standard_stop", "BOLD:AAV0002", "Algula", palindrome(("TGACC" * 66)[:330])))
 
     with open(OUT / "records.tsv", "w") as handle:
         handle.write("record_id\tunit_id\tgenus\tfamily\torder\tclass\tphylum\tgenetic_code\tsequence\n")
@@ -113,7 +119,7 @@ def make_asvs():
             fields = line.rstrip("\n").split("\t")
             record_id, seq = fields[0], fields[-1]
             records[record_id] = seq
-    start, end = 60, 270  # a 210 bp window inside the 312 bp barcode
+    start, end = 60, 270  # a 210 bp window inside the 660 bp barcode
     window = lambda rid: records[rid][start:end]
     asvs = {
         "asv_01": window("BOLDAAA0001_0"),                      # exact: matched

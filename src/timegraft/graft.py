@@ -50,6 +50,10 @@ PROVENANCE_COLUMNS = (
     "aln_frame_breaking",
     "max_ingroup_p",
     "divergence_flag",
+    "aln_columns",
+    "min_pair_overlap",
+    "overlap_set_aside",
+    "overlap_action",
     "outgroup",
 )
 
