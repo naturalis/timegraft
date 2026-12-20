@@ -243,6 +243,24 @@ def interpolate(
     return out
 
 
+def _root_answers(root, ncbi, timetree, per_side: int, per_genus: int, attempts: int) -> str:
+    """What TimeTree answered for the root's queries, read from the cache, for the message of a run that stops
+    there (#210): its children and, per attempt, how many ids were asked, how many found and any error."""
+    kids = [", ".join(sorted({l.taxon.label for l in c.leaf_iter()})[:3]) for c in root.child_node_iter()]
+    parts = [f"the root joins {len(kids)} clades ({'; '.join(k + ' ...' for k in kids[:4])})"]
+    for attempt in range(attempts):
+        sides = [s for s in (_side(c, ncbi, per_side, attempt, per_genus) for c in root.child_node_iter()) if s]
+        ids = sorted({int(i) for side in sides for i in side})
+        if len(sides) < 2 or len(ids) < 2:
+            parts.append(f"attempt {attempt}: fewer than two sides with NCBI ids")
+            continue
+        entry = timetree.cache.get(timetree._key(ids)) if hasattr(timetree, "cache") else None
+        entry = entry or {}
+        parts.append(f"attempt {attempt}: {len(ids)} ids asked, {len(entry.get('found') or [])} found, "
+                     f"age {entry.get('age')}" + (f", error {entry['error']}" if entry.get("error") else ""))
+    return "; ".join(parts)
+
+
 def date_topology(
     tree: dendropy.Tree,
     ncbi: dict[str, object],
@@ -464,7 +482,8 @@ def date_topology(
     root = tree.seed_node
     if root not in age:
         if root_age is None:
-            raise ValueError("TimeTree has no age for the root; set backbone_build.root_age")
+            raise ValueError("TimeTree has no age for the root; set backbone_build.root_age. "
+                             + _root_answers(root, ncbi, timetree, per_side, per_genus, attempts))
         age[root], source[root] = root_age, "configured"
     if interpolation == "pure_birth" and not richness:
         logging.getLogger(__name__).warning(

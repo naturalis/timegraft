@@ -64,7 +64,7 @@ def test_date_topology_drops_ages_older_than_ancestor():
 
 def test_root_age_required_when_unknown():
     tree = dendropy.Tree.get(data="(A,B);", schema="newick", rooting="force-rooted")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"attempt 0: 2 ids asked, 2 found, age None"):
         date_topology(tree, {"A": 1, "B": 2}, fake_timetree({}))
     tree, _ = date_topology(tree, {"A": 1, "B": 2}, fake_timetree({}), root_age=12.0)
     assert root_age(tree) == pytest.approx(12.0)

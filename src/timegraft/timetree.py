@@ -99,6 +99,15 @@ def parse_response(result) -> dict:
     return entry
 
 
+def _failed(entry) -> bool:
+    """A cached answer that was a passing HTTP error (429, a server error, or no status) rather than TimeTree's
+    answer: asked again in a later run, not kept for good. Other errors (a 404, say) stay as they are."""
+    if not (isinstance(entry, dict) and str(entry.get("error") or "").startswith("HTTP")):
+        return False
+    code = str(entry["error"])[5:].strip()
+    return not code.isdigit() or code == "429" or code.startswith("5")
+
+
 def is_legacy(entry) -> bool:
     return isinstance(entry, dict) and entry.get("v", 1) < CACHE_VERSION
 
@@ -142,12 +151,13 @@ class TimeTree:
         return new
 
     def _needs_fetch(self, key: str) -> bool:
-        return key not in self.cache or (self.upgrade_legacy and is_legacy(self.cache.get(key)))
+        return (key not in self.cache or _failed(self.cache.get(key))
+                or (self.upgrade_legacy and is_legacy(self.cache.get(key))))
 
     def _query(self, ids: list[int]) -> dict:
         ids = sorted({int(i) for i in ids})
         key = self._key(ids)
-        if key not in self.cache:
+        if key not in self.cache or _failed(self.cache.get(key)):  # an HTTP error is asked again in a later run
             self.cache.set(key, self._fetch_one(ids))
         elif self.upgrade_legacy and is_legacy(self.cache.get(key)):
             self.cache.set(key, self._upgrade(self.cache.get(key), ids))
@@ -165,7 +175,7 @@ class TimeTree:
 
         def one(ids: list[int]) -> dict:
             old = self.cache.get(self._key(ids))
-            return self._upgrade(old, ids) if old is not None else self._fetch_one(ids)
+            return self._upgrade(old, ids) if old is not None and not _failed(old) else self._fetch_one(ids)
 
         with ThreadPoolExecutor(max_workers=workers) as pool:
             for key, result in zip(todo, pool.map(one, todo.values())):
