@@ -245,31 +245,57 @@ def interpolate(
 
 ROOT_PAIR_GENERA = 12  # genera per side and window in _root_by_pairs
 ROOT_PAIR_WINDOWS = 4
+HIGHER_PER_GENUS = 3  # enclosing taxa per genus for a root clade with no NCBI id of its own
 
 
-def _root_by_pairs(root: dendropy.Node, ncbi: dict[str, object], timetree,
+def _root_by_pairs(root: dendropy.Node, ncbi: dict[str, object], timetree, higher: dict | None = None,
                    per_genus: int = 1) -> tuple[float, list[int]] | None:
     """The root's age from its child clades taken two at a time (#210).
 
-    The root of a broad tree joins clades such as animals and apicomplexans, whose few picked genera TimeTree
-    may not know, and one id TimeTree cannot take spoils a whole query. Here each pair of child clades is asked
-    with up to ``ROOT_PAIR_GENERA`` genera per side (the genus and its first ``per_genus`` species), and with
-    other genera in up to ``ROOT_PAIR_WINDOWS`` further windows until TimeTree finds taxa on both sides. Every
-    pair's MRCA is the root or a node below it, so the root's age is the oldest of them. Returns that age and
-    the ids of its query, or None if no pair was answered.
+    The root of a broad tree joins clades such as animals, ctenophores and apicomplexans. In the #210 slice the
+    usual picks failed there for two reasons, both checked against TimeTree's answers:
+
+    - the apicomplexan clades had no genus with an NCBI id, so they took no part in the query. Here such a
+      clade stands in by the nearest ``HIGHER_PER_GENUS`` enclosing taxa of its genera (from ``higher``) that
+      hold no genus of another child clade (Haemosporida, Aconoidasida for Plasmodium);
+    - TimeTree resolves some ids without listing them in ``found_ids`` (ctenophore 34498 with Homo: no id
+      missing, MRCA Eumetazoa, found only Homo), so a query that dated the right node was refused as covering
+      one side. Here a side counts as found when TimeTree reported one of its ids as found, or answered with
+      an age and reported none of its ids as missing.
+
+    Each pair of child clades is asked with up to ``ROOT_PAIR_GENERA`` genera per side (the genus and its first
+    ``per_genus`` species), in up to ``ROOT_PAIR_WINDOWS`` windows of other genera, until both sides are found.
+    Every pair's MRCA is the root or a node below it, so the root's age is the oldest answer. Returns that age
+    and the ids of its query, or None if no pair was answered.
     """
+    children = list(root.child_node_iter())
+    labels = [[l.taxon.label for l in c.leaf_iter()] for c in children]
+    lineages = [{uid for g in side for uid, _ in (higher or {}).get(g, [])} for side in labels]
     picks = []
-    for child in root.child_node_iter():
-        genera = sorted(l.taxon.label for l in child.leaf_iter() if _ids(ncbi.get(l.taxon.label)))
+    for k, genera in enumerate(labels):
         ids = []
-        for genus in genera:
-            value = ncbi[genus]
+        for genus in sorted(genera):
+            value = ncbi.get(genus)
+            if not _ids(value):
+                continue
             if isinstance(value, (list, tuple)):
                 one = ([int(value[0])] if value and value[0] else []) + [int(v) for v in value[1:] if v][:per_genus]
             else:
                 one = [int(i) for i in _ids(value)]
             if one:
                 ids.append(one)
+        if not ids and higher:
+            others = set().union(*(lineages[m] for m in range(len(children)) if m != k))
+            seen: set[int] = set()
+            for genus in sorted(genera):
+                taken = 0
+                for uid, nid in higher.get(genus, []):
+                    if uid in others or taken == HIGHER_PER_GENUS:
+                        break
+                    if nid and int(nid) not in seen:
+                        seen.add(int(nid))
+                        ids.append([int(nid)])
+                        taken += 1
         if ids:
             picks.append(ids)
     best = None
@@ -283,17 +309,23 @@ def _root_by_pairs(root: dendropy.Node, ncbi: dict[str, object], timetree,
                     step = len(side) / n
                     chosen = sorted({(int(k * step) + w) % len(side) for k in range(n)})
                     sides.append(sorted({x for k in chosen for x in side[k]}))
-                value = timetree.split_age(sides)
-                if value is not None:
-                    if best is None or value > best[0]:
-                        best = (float(value), sorted({x for side in sides for x in side}))
+                ids = sorted({x for side in sides for x in side})
+                entry = timetree._query(ids)
+                found, age = set(entry.get("found") or []), entry.get("age")
+                # a version 1 cache entry has no missing ids: there only found ids count
+                missing = set(entry["missing"]) if "missing" in entry else set(ids)
+                both = age is not None and not entry.get("error") and all(
+                    found & set(side) or not (missing & set(side)) for side in sides)
+                if both:
+                    if best is None or float(age) > best[0]:
+                        best = (float(age), ids)
                     break
                 if all(len(side) <= ROOT_PAIR_GENERA for side in (picks[i], picks[j])):
                     break  # every genus was in the first window
     return best
 
 
-def _root_answers(root, ncbi, timetree, per_side: int, per_genus: int, attempts: int) -> str:
+def _root_answers(root, ncbi, timetree, per_side: int, per_genus: int, attempts: int, higher=None) -> str:
     """What TimeTree answered for the root's queries, read from the cache, for the message of a run that stops
     there (#210): its children and, per attempt, how many ids were asked, how many found and any error."""
     kids = [", ".join(sorted({l.taxon.label for l in c.leaf_iter()})[:3]) for c in root.child_node_iter()]
@@ -309,6 +341,12 @@ def _root_answers(root, ncbi, timetree, per_side: int, per_genus: int, attempts:
         parts.append(f"attempt {attempt}: {len(ids)} ids asked ({' | '.join('+'.join(map(str, s)) for s in sides)}), "
                      f"found {entry.get('found') or []}, age {entry.get('age')}"
                      + (f", error {entry['error']}" if entry.get("error") else ""))
+    if higher is not None:
+        for child, kid in zip(root.child_node_iter(), kids):
+            genera = [l.taxon.label for l in child.leaf_iter()]
+            if not any(_ids(ncbi.get(g)) for g in genera):
+                ids = [nid for g in genera for _, nid in higher.get(g, [])][:8]
+                parts.append(f"clade {kid} ...: no NCBI id; enclosing taxa {ids or 'none'}")
     return "; ".join(parts)
 
 
@@ -473,7 +511,7 @@ def date_topology(
                 attempt_of[node] = "higher_taxa"
         if node not in age and node is tree.seed_node and query(node):
             # the root, last resort (#210): its sides two at a time, over many more of their genera
-            found = _root_by_pairs(node, ncbi, timetree)
+            found = _root_by_pairs(node, ncbi, timetree, higher)
             if found:
                 value, ids = found
                 age[node], source[node] = value, "timetree_root_pairs"
@@ -542,7 +580,7 @@ def date_topology(
     if root not in age:
         if root_age is None:
             raise ValueError("TimeTree has no age for the root; set backbone_build.root_age. "
-                             + _root_answers(root, ncbi, timetree, per_side, per_genus, attempts))
+                             + _root_answers(root, ncbi, timetree, per_side, per_genus, attempts, higher))
         age[root], source[root] = root_age, "configured"
     if interpolation == "pure_birth" and not richness:
         logging.getLogger(__name__).warning(

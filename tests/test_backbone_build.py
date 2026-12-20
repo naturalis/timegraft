@@ -229,3 +229,31 @@ def test_a_root_timetree_cannot_date_from_a_few_picks_is_dated_from_its_clades_t
     assert root_age(tree) == pytest.approx(900.0)
     root = [r for r in report if r["n_genera"] == "18" or str(r.get("n_genera")) == "18"]
     assert root and root[0]["source"] == "timetree_root_pairs"
+
+
+def test_the_root_of_the_slice_is_dated_with_enclosing_taxa_and_ids_timetree_resolves_silently():
+    """#210 slice, as TimeTree answered it: Plasmodium and Sarcocystis have no NCBI id of their own, and
+    TimeTree resolves a ctenophore id without listing it as found (no id missing, MRCA Eumetazoa)."""
+    tree = dendropy.Tree.get(data="((M1,M2),(C1,C2),Plasmodium,Sarcocystis);", schema="newick",
+                             rooting="force-rooted")
+    ncbi = {"M1": [1795274], "M2": [2762473], "C1": [10199], "C2": [34498], "Plasmodium": None, "Sarcocystis": None}
+    higher = {"Plasmodium": [(1, 1639119), (2, 5819), (10, 5794), (12, 2759)],
+              "Sarcocystis": [(4, 5809), (5, 75739), (10, 5794), (12, 2759)],
+              "M1": [(20, 8342), (21, 33213), (22, 6072), (30, 33208), (12, 2759)],
+              "M2": [(23, 6340), (21, 33213), (22, 6072), (30, 33208), (12, 2759)],
+              "C1": [(40, 10197), (30, 33208), (12, 2759)], "C2": [(40, 10197), (30, 33208), (12, 2759)]}
+
+    def fetch(url, payload=None):
+        ids = {int(i) for i in url.split("/mrca/id/")[1].split("/")[0].split("+")}
+        if ids & {6072, 33213, 33208, 2759}:  # TimeTree answers HTTP 500 for these ranks
+            raise ApiError(500, "internal server error")
+        if ids & {5819, 5809}:  # an apicomplexan side: Eukaryota
+            return {"found_ids": sorted(ids & {1795274, 5819, 5809}), "missing_ids": sorted(ids & {10199, 1639119}),
+                    "precomputed_age": 1455.26}
+        # animals and ctenophores: TimeTree lists only the frog as found, the ctenophore 34498 as neither
+        return {"found_ids": sorted(ids & {1795274}), "missing_ids": sorted(ids & {10199}),
+                "precomputed_age": 721.0 if 34498 in ids else (352.1 if ids <= {1795274, 2762473} else None)}
+
+    tree, report = date_topology(tree, ncbi, TimeTree(fetch=fetch), higher=higher, method="precedence")
+    assert root_age(tree) == pytest.approx(1455.26)
+    assert [r["source"] for r in report if str(r["n_genera"]) == "6"] == ["timetree_root_pairs"]
