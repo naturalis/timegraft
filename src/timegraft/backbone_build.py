@@ -243,6 +243,56 @@ def interpolate(
     return out
 
 
+ROOT_PAIR_GENERA = 12  # genera per side and window in _root_by_pairs
+ROOT_PAIR_WINDOWS = 4
+
+
+def _root_by_pairs(root: dendropy.Node, ncbi: dict[str, object], timetree,
+                   per_genus: int = 1) -> tuple[float, list[int]] | None:
+    """The root's age from its child clades taken two at a time (#210).
+
+    The root of a broad tree joins clades such as animals and apicomplexans, whose few picked genera TimeTree
+    may not know, and one id TimeTree cannot take spoils a whole query. Here each pair of child clades is asked
+    with up to ``ROOT_PAIR_GENERA`` genera per side (the genus and its first ``per_genus`` species), and with
+    other genera in up to ``ROOT_PAIR_WINDOWS`` further windows until TimeTree finds taxa on both sides. Every
+    pair's MRCA is the root or a node below it, so the root's age is the oldest of them. Returns that age and
+    the ids of its query, or None if no pair was answered.
+    """
+    picks = []
+    for child in root.child_node_iter():
+        genera = sorted(l.taxon.label for l in child.leaf_iter() if _ids(ncbi.get(l.taxon.label)))
+        ids = []
+        for genus in genera:
+            value = ncbi[genus]
+            if isinstance(value, (list, tuple)):
+                one = ([int(value[0])] if value and value[0] else []) + [int(v) for v in value[1:] if v][:per_genus]
+            else:
+                one = [int(i) for i in _ids(value)]
+            if one:
+                ids.append(one)
+        if ids:
+            picks.append(ids)
+    best = None
+    for i in range(len(picks)):
+        for j in range(i + 1, len(picks)):
+            for w in range(ROOT_PAIR_WINDOWS):
+                sides = []
+                for side in (picks[i], picks[j]):
+                    # spread over the clade, each window shifted to other genera
+                    n = min(ROOT_PAIR_GENERA, len(side))
+                    step = len(side) / n
+                    chosen = sorted({(int(k * step) + w) % len(side) for k in range(n)})
+                    sides.append(sorted({x for k in chosen for x in side[k]}))
+                value = timetree.split_age(sides)
+                if value is not None:
+                    if best is None or value > best[0]:
+                        best = (float(value), sorted({x for side in sides for x in side}))
+                    break
+                if all(len(side) <= ROOT_PAIR_GENERA for side in (picks[i], picks[j])):
+                    break  # every genus was in the first window
+    return best
+
+
 def _root_answers(root, ncbi, timetree, per_side: int, per_genus: int, attempts: int) -> str:
     """What TimeTree answered for the root's queries, read from the cache, for the message of a run that stops
     there (#210): its children and, per attempt, how many ids were asked, how many found and any error."""
@@ -297,7 +347,8 @@ def date_topology(
     genus, its enclosing taxa as (OTT id, NCBI id) pairs, nearest first) is
     used: each side is represented by the enclosing taxa of its genera that
     contain no genus of the other sides, so the MRCA stays the same node.
-    Such ages are marked ``timetree_higher_taxa``.
+    Such ages are marked ``timetree_higher_taxa``. A root still without an age is asked with its child clades
+    two at a time over many more genera (:func:`_root_by_pairs`, ``timetree_root_pairs``; #210).
 
     The report has one row per internal node (see ``REPORT_COLUMNS``). Besides
     the age and its source it records the evidence behind it, none of which
@@ -419,6 +470,13 @@ def date_topology(
                 age[node], source[node] = value, "timetree_higher_taxa"
                 raw[node], used[node] = value, sorted({i for side in sides for i in side})
                 attempt_of[node] = "higher_taxa"
+        if node not in age and node is tree.seed_node and query(node):
+            # the root, last resort (#210): its sides two at a time, over many more of their genera
+            found = _root_by_pairs(node, ncbi, timetree)
+            if found:
+                value, ids = found
+                age[node], source[node] = value, "timetree_root_pairs"
+                raw[node], used[node], attempt_of[node] = value, ids, "root_pairs"
 
     # whether each answer dates the intended node (#108, step 2)
     nc = dict(node_check or {})

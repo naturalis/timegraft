@@ -214,3 +214,18 @@ def test_unknown_interpolation_method():
     tree, _, _ = _chain()
     with pytest.raises(ValueError):
         interpolate(tree, {tree.seed_node: 1.0}, method="bladj")
+
+
+def test_a_root_timetree_cannot_date_from_a_few_picks_is_dated_from_its_clades_two_at_a_time():
+    """#210 slice: a root joining animals, ctenophores and apicomplexans got no age from the usual picks."""
+    a = [f"A{i}" for i in range(15)]
+    newick = f"(({','.join(a)}),(B0,B1),C);"
+    tree = dendropy.Tree.get(data=newick, schema="newick", rooting="force-rooted")
+    ncbi = {g: 100 + i for i, g in enumerate(a)} | {"B0": 200, "B1": 201, "C": 300}
+    known = {112, 300}  # TimeTree knows one genus of the large clade, far from the first picks, and C
+    missing = set(ncbi.values()) - known
+    tt = fake_timetree({frozenset(known): 900.0, frozenset({112}): 50.0}, missing=missing)
+    tree, report = date_topology(tree, ncbi, tt, method="precedence")
+    assert root_age(tree) == pytest.approx(900.0)
+    root = [r for r in report if r["n_genera"] == "18" or str(r.get("n_genera")) == "18"]
+    assert root and root[0]["source"] == "timetree_root_pairs"
