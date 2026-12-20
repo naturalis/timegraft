@@ -160,8 +160,8 @@ def test_report_carries_evidence_without_changing_ages():
     assert ab["synth_supported_by"] == "0"  # no annotations: taxonomy only
     # (A,B,C) at 120 is older than the root at 100: dropped, and the report says against which node
     assert abc["source"] == "interpolated_after_drop" and abc["conflict_with"] == root["node"]
-    assert abc["timetree_attempt"] == "0" and abc["timetree_evidence"] == "full"
-    assert by["D;E"]["timetree_evidence"] == "" and by["D;E"]["timetree_attempt"] == ""
+    assert abc["timetree_attempt"] == "genera" and abc["timetree_evidence"] == "full"
+    assert by["D;E"]["timetree_evidence"] == "" and by["D;E"]["timetree_attempt"] == "no_age"
     assert all(r["fitted_age"] == "" and r["conflict_class"] == "" for r in report)
 
 

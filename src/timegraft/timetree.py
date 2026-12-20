@@ -10,6 +10,11 @@ estimates, the confidence interval, the studies behind them, and the NCBI
 id of the MRCA TimeTree dated. ``found`` and ``age`` mean the same in both
 versions, and the dating rules read only those two.
 
+One id asked on its own (#210) is cached under ``taxon:<id>`` as ``{"status": ..., "taxon": ...}``: whether
+TimeTree holds the taxon (``self``), replaces it by an ancestor it holds (``remapped``, with that ancestor), knows
+nothing of it (``missing``) or fails on it (``unqueryable``). MRCA entries keep TimeTree's replacements under
+``remapped`` (original id to the id TimeTree used).
+
 A version 1 entry can be upgraded in place (``upgrade_legacy``): TimeTree is
 asked again for the evidence, but the cached ``found`` and ``age`` are kept,
 so that ages do not change with the cache format. If the fresh answer
@@ -20,6 +25,7 @@ from __future__ import annotations
 
 import logging
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from typing import Callable, Iterable, Sequence
 
 from .webapi import ApiError, JsonCache, request_json
@@ -75,6 +81,11 @@ def parse_response(result) -> dict:
     value = result.get("precomputed_age")
     entry["age"] = float(value) if value not in (None, "", 0) else None
     entry["missing"] = [int(i) for i in result.get("missing_ids") or []]
+    # ids TimeTree does not hold itself and replaced by an ancestor it holds (#210): listed neither as found nor
+    # as missing
+    entry["remapped"] = {str(int(r["original_id"])): int(r["remapped_id"])
+                         for r in result.get("remapped_ids") or []
+                         if isinstance(r, dict) and _int(r.get("original_id")) and _int(r.get("remapped_id"))}
     entry["mrca_ncbi"] = _int(result.get("taxon_id"))
     entry["mrca_ttid"] = _int(result.get("mrca_ttid"))
     entry["estimates"] = _estimates(result.get("time_estimates"))
@@ -113,9 +124,13 @@ def is_legacy(entry) -> bool:
 
 
 class TimeTree:
-    def __init__(self, cache: JsonCache | None = None, fetch: Callable = request_json, upgrade_legacy: bool = False):
+    def __init__(self, cache: JsonCache | None = None, fetch: Callable = request_json, upgrade_legacy: bool = False,
+                 fetch_single: Callable | None = None):
         self.cache = cache or JsonCache(None)
         self.fetch = fetch
+        # a single id is asked with few retries: TimeTree answers HTTP 500 for its highest ranks every time, and
+        # request_json's nine retries would spend over half an hour on each such id
+        self.fetch_single = fetch_single or (partial(request_json, retries=2) if fetch is request_json else fetch)
         self.upgrade_legacy = upgrade_legacy
 
     @staticmethod
@@ -180,6 +195,48 @@ class TimeTree:
         with ThreadPoolExecutor(max_workers=workers) as pool:
             for key, result in zip(todo, pool.map(one, todo.values())):
                 self.cache.set(key, result)
+
+    def resolve(self, ncbi_id: int) -> dict:
+        """What TimeTree makes of one NCBI id asked on its own (#210), cached under ``taxon:<id>``.
+
+        An answer for a single id does not depend on the other ids of a query. ``status`` is ``self`` (TimeTree
+        holds the taxon), ``remapped`` (it does not, and answers with an ancestor it holds: ``taxon``),
+        ``missing`` (it knows nothing of it) or ``unqueryable`` (TimeTree fails on it, as on the highest ranks
+        such as Eukaryota or Metazoa: HTTP 500 every time). ``taxon`` is the TimeTree taxon to send in its
+        place. Trouble on the network is not cached, so the id is asked again in a later run.
+        """
+        key = f"taxon:{int(ncbi_id)}"
+        cached = self.cache.get(key)
+        if cached is not None:
+            return cached
+        try:
+            result = self.fetch_single(f"{BASE}/mrca/id/{int(ncbi_id)}/json")
+        except ApiError as err:
+            answer = {"status": "unqueryable", "taxon": None, "error": f"HTTP {err.status}"}
+            if err.status == 429 or err.status > 500:  # rate limit or a gateway: passing, asked again later
+                log.warning("TimeTree: could not resolve %s: HTTP %s", ncbi_id, err.status)
+                return {**answer, "status": "unresolved"}
+            self.cache.set(key, answer)
+            return answer
+        except Exception as err:  # network trouble: not cached
+            log.warning("TimeTree: could not resolve %s: %s", ncbi_id, err)
+            return {"status": "unresolved", "taxon": None, "error": str(err)}
+        entry = parse_response(result)
+        if int(ncbi_id) in entry["found"]:
+            answer = {"status": "self", "taxon": int(ncbi_id)}
+        elif str(int(ncbi_id)) in entry.get("remapped", {}):
+            answer = {"status": "remapped", "taxon": entry["remapped"][str(int(ncbi_id))]}
+        else:
+            answer = {"status": "missing", "taxon": None}
+        self.cache.set(key, answer)
+        return answer
+
+    def resolve_many(self, ids: Iterable[int], workers: int = 4) -> None:
+        """Resolve many ids concurrently into the cache (a few at a time, to be polite)."""
+        todo = sorted({int(i) for i in ids if f"taxon:{int(i)}" not in self.cache})
+        if todo:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                list(pool.map(self.resolve, todo))
 
     def split_ids(self, sides: Sequence[Sequence[int]]) -> list[int]:
         return sorted({int(i) for side in sides for i in side})

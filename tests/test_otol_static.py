@@ -5,7 +5,7 @@ from pathlib import Path
 import dendropy
 import pytest
 
-from timegraft.backbone_build import _higher_sides, date_topology
+from timegraft.backbone_build import date_topology
 from timegraft.otol_static import (SynthTree, Taxonomy, clade_richness, genus_anchors, genus_topology_newick, lineage,
                                    lookup_ids)
 from timegraft.timetree import TimeTree
@@ -49,10 +49,8 @@ def test_genus_topology(taxonomy):
 def test_higher_taxa_stand_in_only_when_they_stay_on_one_side(taxonomy):
     tree = dendropy.Tree.get(data="((Mytilus,Ostrea),Asterias);", schema="newick", rooting="force-rooted")
     higher = {g: lineage(taxonomy, g) for g in ["Mytilus", "Ostrea", "Asterias"]}
-    sides = _higher_sides(tree.seed_node, higher, limit=10)
-    # Bivalvia (6544) for one side, Asteroidea (7588) for the other; Metazoa is shared, so never used
-    assert sorted(map(set, sides), key=len) == [{7588}, {6545, 6563, 6544}]
-
+    # TimeTree holds Bivalvia (6544) and Asteroidea (7588), none of the genera or species; Metazoa is shared by
+    # both sides, so it is never used
     def fetch(url, payload=None):
         ids = [int(i) for i in url.split("/mrca/id/")[1].split("/")[0].split("+")]
         known = {6544, 7588}  # TimeTree knows the classes, not the genera
@@ -63,6 +61,7 @@ def test_higher_taxa_stand_in_only_when_they_stay_on_one_side(taxonomy):
     tree, report = date_topology(tree, ncbi, TimeTree(fetch=fetch), higher=higher, root_age=None, method="precedence")
     root = next(r for r in report if r["n_genera"] == 3)
     assert root["source"] == "timetree_higher_taxa" and float(root["age"]) == pytest.approx(600.0)
+    assert root["timetree_attempt"] == "higher_taxa" and root["query_ids"] == "6544+7588"
 
 
 def test_clade_richness_counts_genera_missing_from_the_data():

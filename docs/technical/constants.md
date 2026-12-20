@@ -16,15 +16,15 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 
 ## Summary
 
-88 numeric settings, 57 of which shape the default tree.
+89 numeric settings, 58 of which shape the default tree.
 
 | Origin | All | Shape the tree | Set before Iberia | Set after Iberia |
 | --- | --- | --- | --- | --- |
 | Literature | 6 | 4 | 3 | 3 |
 | Measured | 19 | 12 | 1 | 18 |
-| Convention | 49 | 38 | 19 | 30 |
+| Convention | 50 | 39 | 19 | 31 |
 | Technical | 14 | 3 | 5 | 9 |
-| **All** | 88 | 57 | 28 | 60 |
+| **All** | 89 | 58 | 28 | 61 |
 
 ## Records and representatives
 
@@ -55,8 +55,9 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 
 | Setting | Value | Origin | Iberia | Since | Shapes the tree | Basis | Next |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `backbone_build.per_side` | 2 | convention | before | [`4f8f888`](https://github.com/naturalis/timegraft/commit/4f8f888) | yes | Genera per child clade sent to TimeTree for each node; a query budget |  |
-| `backbone_build.species_per_genus` | 3 | convention | before | [`d791130`](https://github.com/naturalis/timegraft/commit/d791130) | yes | Species ids sent with each genus, as TimeTree misses many genera; a query budget |  |
+| `backbone_build.per_side` | 2 | convention | before | [`4f8f888`](https://github.com/naturalis/timegraft/commit/4f8f888) | yes | Taxa per child clade sent to TimeTree for each node, one per genus; a query budget. Since #210 only taxa TimeTree holds, each first asked on its own |  |
+| `backbone_build.species_per_genus` | 3 | convention | before | [`d791130`](https://github.com/naturalis/timegraft/commit/d791130) | yes | Species of a genus tried, each on its own, before the genus itself, as TimeTree misses many genera and replaces a genus it lacks by an ancestor (#208, #210); a query budget |  |
+| `backbone_build.max_genera` | 25 | convention | after | [#210](https://github.com/naturalis/timegraft/issues/210) | yes | Genera of a child clade tried before its enclosing taxa stand in; a bound on the single-id lookups of a side (each cached for good), not a tuned value |  |
 | `backbone_build.col.release` | 316691 | technical | after | [#48](https://github.com/naturalis/timegraft/issues/48) | yes | ChecklistBank key of COL26.10 XR, pinned so that runs are reproducible; an alias such as 3LXR would follow the latest release |  |
 | `backbone_build.col.workers` | 4 | technical | after | [#48](https://github.com/naturalis/timegraft/issues/48) | no: run time only | Concurrent ChecklistBank queries |  |
 | `backbone_build.crown_query.min_sampled` | 2 | convention | after | [#54](https://github.com/naturalis/timegraft/issues/54) | yes | Two species are the fewest that define a crown; with fewer sampled species the global crown of the genus is asked |  |

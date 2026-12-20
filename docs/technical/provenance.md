@@ -42,7 +42,7 @@ The first ten columns are as before. Added:
 
 | Column | Meaning |
 | --- | --- |
-| `timetree_attempt` | Which set of picks gave TimeTree's age: `0` for the first, `1` to `3` for later attempts, `higher_taxa` for enclosing taxa; empty if TimeTree gave none |
+| `timetree_attempt` | How the node was asked (#210): `genera` when every side was represented by taxa of its genera, `higher_taxa` when a side needed enclosing taxa, `tree` for a node dated from the reference tree; for a node without an age, `no_sides` (fewer than two sides with a taxon TimeTree holds) or `no_age` (TimeTree holds the taxa but has no age for their common ancestor). Before #210: `0` to `3` for the attempt |
 | `conflict_with` | For a node in conflict (`conflict_ratio`), the node it conflicted with: the dated ancestor, or for a dropped `timetree_higher_taxa` age, the descendant that outranked it. Both describe the conflict as the precedence rule sees it, whichever `ages.method` is used |
 | `timetree_evidence` | `full` (version 2 cache entry), `legacy_cache` (version 1, only `timetree_found_ids` known), `none`; empty if TimeTree gave no age |
 | `timetree_found_ids` | The queried NCBI ids TimeTree found |
@@ -57,7 +57,7 @@ The first ten columns are as before. Added:
 | `requery_*`, `conflict_class`, `conflict_detail`, `conflict_confidence` | Re-query of conflicting nodes; see [below](#re-querying-conflicting-nodes) |
 | `age_source` | Where the final age comes from: `timetree` (TimeTree's age, kept as it is), `fit` (the weighted fit moved it), `interpolated` (no usable age: placed between two dated nodes) or `root`. Unlike `source`, which records what TimeTree answered, this records what the node ended up with ([#84](https://github.com/naturalis/timegraft/issues/84)) |
 | `interpolated_from` | For an `interpolated` node, the two nodes it was placed between: the nearest dated ancestor and the oldest dated descendant, as `n12;n40`, or `n12;tips` where no descendant is dated. An interpolated age moves when either of these moves, or when the clade richness of the node or its anchors changes |
-| `query_genera` | The genera of the node whose identifiers were in the query TimeTree answered (`query_ids`), separated by `;`. A changed identifier of one of these genera changes the query. Empty where TimeTree gave no age, and for queries on enclosing taxa (`timetree_attempt` `higher_taxa`), which do not depend on genus identifiers |
+| `query_genera` | The genera of the node whose identifiers were in the query TimeTree answered (`query_ids`), separated by `;`. A changed identifier of one of these genera changes the query. Empty where TimeTree gave no age. A side represented by enclosing taxa, or by an ancestor TimeTree holds in place of an id, adds no genus (#210) |
 | `reference_match`, `reference_time`, `reference_adjusted_time`, `reference_genera` | The node matched against a dated reference tree; see [below](#backbone-ages-from-a-reference-tree). Empty with `backbone_build.reference.mode: off` |
 
 The TimeTree columns describe the query in `query_ids`, the one whose age was used (or dropped, for `dropped_inconsistent` nodes).

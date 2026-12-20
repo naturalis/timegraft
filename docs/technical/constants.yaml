@@ -163,7 +163,7 @@ constants:
     iberia: before
     since: 4f8f888
     effect: tree
-    basis: Genera per child clade sent to TimeTree for each node; a query budget
+    basis: "Taxa per child clade sent to TimeTree for each node, one per genus; a query budget. Since #210 only taxa TimeTree holds, each first asked on its own"
   backbone_build.species_per_genus:
     value: 3
     stage: Backbone topology and TimeTree queries
@@ -171,7 +171,15 @@ constants:
     iberia: before
     since: d791130
     effect: tree
-    basis: Species ids sent with each genus, as TimeTree misses many genera; a query budget
+    basis: "Species of a genus tried, each on its own, before the genus itself, as TimeTree misses many genera and replaces a genus it lacks by an ancestor (#208, #210); a query budget"
+  backbone_build.max_genera:
+    value: 25
+    stage: Backbone topology and TimeTree queries
+    origin: convention
+    iberia: after
+    since: "#210"
+    effect: tree
+    basis: "Genera of a child clade tried before its enclosing taxa stand in; a bound on the single-id lookups of a side (each cached for good), not a tuned value"
   backbone_build.col.release:
     value: 316691
     stage: Backbone topology and TimeTree queries

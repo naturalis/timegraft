@@ -13,6 +13,7 @@ pure-birth model, or evenly as in BLADJ (#16).
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import math
 from collections.abc import Callable, Sequence
@@ -78,55 +79,118 @@ def _ids(value) -> list[int]:
     return [int(value)]
 
 
-def _side(
-    node: dendropy.Node, ncbi: dict[str, object], per_side: int, attempt: int = 0, per_genus: int = 3
-) -> list[int]:
-    """NCBI ids standing in for one child clade.
-
-    ``ncbi`` maps a genus to its NCBI id, or to a list whose first element is
-    the genus id and the rest species ids, since TimeTree knows many species
-    but not every genus. Each attempt shifts to other genera of the clade and
-    to the next ``per_genus`` species of each genus.
-    """
-    genera = sorted(l.taxon.label for l in node.leaf_iter() if _ids(ncbi.get(l.taxon.label)))
+def _spread(genera: Sequence[str], first: int) -> list[str]:
+    """The genera of a clade in the order they are tried: ``first`` spread evenly over the sorted clade (the
+    picks of the scheme before #210), then the rest by a hash of the name, so the order does not depend on the
+    run and still spreads over the clade."""
+    genera = sorted(genera)
     if not genera:
         return []
-    # spread the picks over the clade rather than taking neighbours
-    if len(genera) > per_side:
-        step = len(genera) / per_side
-        genera = sorted({genera[(int(i * step) + attempt) % len(genera)] for i in range(per_side)})
-    out = []
-    for genus in genera:
-        value = ncbi[genus]
-        if isinstance(value, (list, tuple)):
-            head = [int(value[0])] if value and value[0] else []
-            species = [int(v) for v in value[1:] if v]
-        else:
-            head, species = _ids(value), []
-        window = species[attempt * per_genus : (attempt + 1) * per_genus]
-        if attempt and not window and len(genera) <= per_side:
-            continue
-        out.extend(head + window)
-    return out
+    step = len(genera) / min(first, len(genera))
+    head = sorted({genera[int(i * step)] for i in range(min(first, len(genera)))})
+    rest = sorted(set(genera) - set(head), key=lambda g: hashlib.sha1(g.encode()).hexdigest())
+    return head + rest
 
 
-def _higher_sides(node: dendropy.Node, higher: dict, limit: int) -> list[list[int]]:
-    children = list(node.child_node_iter())
-    genera = [[l.taxon.label for l in c.leaf_iter()] for c in children]
-    lineages = [{uid for g in side for uid, _ in higher.get(g, [])} for side in genera]
-    sides = []
-    for i, side in enumerate(genera):
-        others = set().union(*(lineages[j] for j in range(len(children)) if j != i))
-        ids = []
-        for genus in side:
-            for uid, ncbi in higher.get(genus, []):
-                if uid in others:
+def _candidates(value, per_genus: int) -> list[int]:
+    """NCBI ids a genus may be represented by, in order: up to ``per_genus`` of its species, then the genus.
+
+    Species come first: TimeTree holds many species of genera it does not hold itself, and replaces a genus id
+    it lacks by an ancestor, which may hold other ids of the query (#208).
+    """
+    if isinstance(value, (list, tuple)):
+        head = [int(value[0])] if value and value[0] else []
+        return [int(v) for v in value[1:] if v][:per_genus] + head
+    return [int(i) for i in _ids(value)]
+
+
+class _Picker:
+    """Chooses the TimeTree taxa that represent the child clades of a node (#210).
+
+    Every id is resolved on its own first (:meth:`TimeTree.resolve`): whether TimeTree holds the taxon, replaces
+    it by an ancestor it holds, or knows nothing of it. A side is represented by up to ``per_side`` taxa from
+    different genera, taken in :func:`_spread` order from at most ``max_genera`` genera: the first candidate of
+    each genus (:func:`_candidates`) that TimeTree holds itself, or that it replaces by an ancestor of that genus
+    which holds no genus of the other sides (from the NCBI lineages ``known``; without them, replacements are not
+    used). A side none of whose genera gives one is represented by the enclosing taxa of its genera (``higher``)
+    that hold no genus of another side, checked the same way. The query of the node then sends TimeTree only taxa
+    it holds, each within its own side, so its answer cannot rest on ids dropped or replaced by others.
+    """
+
+    def __init__(self, ncbi: dict, timetree, per_side: int, per_genus: int, max_genera: int,
+                 known: dict[str, set[str]] | None, higher: dict | None):
+        self.ncbi, self.timetree, self.per_side, self.per_genus = ncbi, timetree, per_side, per_genus
+        self.max_genera, self.known, self.higher = max_genera, known or {}, higher
+
+    def _allowed(self, taxon: int, genus: str, others: list[str]) -> bool:
+        """A replacement taxon stands for ``genus`` if NCBI puts it above the genus and above none of ``others``."""
+        path = self.known.get(genus)
+        if not path or str(taxon) not in path:
+            return False
+        return not any(str(taxon) in self.known.get(g, ()) for g in others)
+
+    def side(self, genera: list[str], others: list[str]) -> tuple[list[int], str]:
+        """The taxa for one side and how they were found: ``genera`` or ``higher_taxa``, or why there are none."""
+        order = _spread([g for g in genera if _ids(self.ncbi.get(g))], self.per_side)[: self.max_genera]
+        picks: list[int] = []
+        tried = 0
+        for start in range(0, len(order), 2 * self.per_side):
+            chunk = order[start:start + 2 * self.per_side]
+            if hasattr(self.timetree, "resolve_many"):
+                self.timetree.resolve_many(c for g in chunk for c in _candidates(self.ncbi[g], self.per_genus))
+            for genus in chunk:
+                tried += 1
+                for cand in _candidates(self.ncbi[genus], self.per_genus):
+                    r = self.timetree.resolve(cand)
+                    if r["status"] == "self" or (r["status"] == "remapped" and self._allowed(r["taxon"], genus,
+                                                                                               others)):
+                        if r["taxon"] not in picks:
+                            picks.append(int(r["taxon"]))
+                        break
+                if len(picks) >= self.per_side:
+                    return picks, "genera"
+        if picks:
+            return picks, "genera"
+        higher = self._higher(genera, others)
+        if higher:
+            return higher, "higher_taxa"
+        return [], f"none of {tried} genera" + (" or their enclosing taxa" if self.higher else "")
+
+    def _higher(self, genera: list[str], others: list[str]) -> list[int]:
+        if not self.higher:
+            return []
+        outside = {uid for g in others for uid, _ in self.higher.get(g, [])}
+        picks: list[int] = []
+        for genus in _spread(genera, self.per_side):
+            for uid, nid in self.higher.get(genus, []):
+                if uid in outside:
                     break  # from here up the taxon also holds genera of another side
-                if ncbi and ncbi not in ids:
-                    ids.append(ncbi)
-        if ids:
-            sides.append(ids[:limit])
-    return sides
+                if not nid:
+                    continue
+                r = self.timetree.resolve(int(nid))
+                if r["status"] == "self" or (r["status"] == "remapped" and self._allowed(r["taxon"], genus, others)):
+                    if r["taxon"] not in picks:
+                        picks.append(int(r["taxon"]))
+                    break  # the nearest enclosing taxon TimeTree holds, for this genus
+            if len(picks) >= self.per_side:
+                break
+        return picks
+
+    def node(self, node: dendropy.Node) -> tuple[list[list[int]], str, list[str]]:
+        """The sides of ``node``, ``higher_taxa`` if any side needed enclosing taxa (else ``genera``), and per
+        side a note of how it was represented."""
+        clades = [[l.taxon.label for l in c.leaf_iter()] for c in node.child_node_iter()]
+        sides, notes, how = [], [], "genera"
+        for i, genera in enumerate(clades):
+            others = [g for j, c in enumerate(clades) if j != i for g in c]
+            picks, note = self.side(genera, others)
+            notes.append(f"{genera[0]}...: {note}" if not picks
+                         else f"{genera[0]}...: {'+'.join(map(str, picks))} by {note}")
+            if picks:
+                sides.append(picks)
+                if note == "higher_taxa":
+                    how = "higher_taxa"
+        return sides, how, notes
 
 
 INTERPOLATION_METHODS = ("pure_birth", "even")
@@ -243,32 +307,14 @@ def interpolate(
     return out
 
 
-def _root_answers(root, ncbi, timetree, per_side: int, per_genus: int, attempts: int) -> str:
-    """What TimeTree answered for the root's queries, read from the cache, for the message of a run that stops
-    there (#210): its children and, per attempt, how many ids were asked, how many found and any error."""
-    kids = [", ".join(sorted({l.taxon.label for l in c.leaf_iter()})[:3]) for c in root.child_node_iter()]
-    parts = [f"the root joins {len(kids)} clades ({'; '.join(k + ' ...' for k in kids[:4])})"]
-    for attempt in range(attempts):
-        sides = [s for s in (_side(c, ncbi, per_side, attempt, per_genus) for c in root.child_node_iter()) if s]
-        ids = sorted({int(i) for side in sides for i in side})
-        if len(sides) < 2 or len(ids) < 2:
-            parts.append(f"attempt {attempt}: fewer than two sides with NCBI ids")
-            continue
-        entry = timetree.cache.get(timetree._key(ids)) if hasattr(timetree, "cache") else None
-        entry = entry or {}
-        parts.append(f"attempt {attempt}: {len(ids)} ids asked, {len(entry.get('found') or [])} found, "
-                     f"age {entry.get('age')}" + (f", error {entry['error']}" if entry.get("error") else ""))
-    return "; ".join(parts)
-
-
 def date_topology(
     tree: dendropy.Tree,
     ncbi: dict[str, object],
     timetree: TimeTree,
     per_side: int = 2,
     root_age: float | None = None,
-    attempts: int = 4,
     per_genus: int = 3,
+    max_genera: int = 25,
     higher: dict[str, list[tuple[int, int | None]]] | None = None,
     interpolation: str = "pure_birth",
     richness: dict[dendropy.Node, int] | None = None,
@@ -292,12 +338,12 @@ def date_topology(
     spaced evenly, since a pure-birth model of the sampled genera alone makes
     shallow nodes far too young (#16).
 
-    When TimeTree knows none of the picked taxa on one side of a node, up to
-    ``attempts`` different picks are tried. As a last resort, ``higher`` (per
-    genus, its enclosing taxa as (OTT id, NCBI id) pairs, nearest first) is
-    used: each side is represented by the enclosing taxa of its genera that
-    contain no genus of the other sides, so the MRCA stays the same node.
-    Such ages are marked ``timetree_higher_taxa``.
+    Each node is asked once, with taxa TimeTree is known to hold (:class:`_Picker`, #210): up to ``per_side``
+    per child clade, one per genus, from at most ``max_genera`` genera, trying up to ``per_genus`` species of a
+    genus before the genus itself. A side none of whose genera TimeTree holds is represented by enclosing taxa
+    from ``higher`` (per genus, (OTT id, NCBI id) pairs, nearest first) that hold no genus of another side, so
+    the MRCA stays the same node; such ages are marked ``timetree_higher_taxa``. Why a node got no age is in the
+    report's ``timetree_attempt`` (``no_sides`` or ``no_age``) and, for the root, in the error.
 
     The report has one row per internal node (see ``REPORT_COLUMNS``). Besides
     the age and its source it records the evidence behind it, none of which
@@ -383,13 +429,18 @@ def date_topology(
                 matched[node] = reference.date([{l.taxon.label for l in c.leaf_iter()} for c in node.child_node_iter()])
     from_tree = {n for n, m in matched.items() if m["outcome"] == "matched"}
     query = (lambda n: False) if rf_mode == "only" else (lambda n: n not in from_tree)
-    # first picks for every node, fetched concurrently; later attempts are fetched as needed
-    if hasattr(timetree, "prefetch"):
-        timetree.prefetch(
-            [i for s in (_side(c, ncbi, per_side, 0, per_genus) for c in node.child_node_iter()) for i in s]
-            for node in tree.postorder_node_iter()
-            if not node.is_leaf() and query(node)
-        )
+    # every NCBI lineage the replacements and the node check need, fetched a few at a time (cached by the caller)
+    genus_ids = {g: (_ids(v) or [None])[0] for g, v in ncbi.items()}
+    known: dict[str, set[str]] = {}
+    if lineage is not None:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(lineage, sorted({str(i) for i in genus_ids.values() if i})))
+        known = ttcheck.genus_lineages(genus_ids, lineage)
+    picker = _Picker(ncbi, timetree, per_side, per_genus, max_genera, known, higher)
+    # the first candidate of every genus, resolved concurrently; the rest as they are needed
+    if hasattr(timetree, "resolve_many") and rf_mode != "only":
+        timetree.resolve_many(c[0] for v in ncbi.values() if (c := _candidates(v, per_genus)))
+    why: dict[dendropy.Node, str] = {}
     for node in tree.postorder_node_iter():
         if node.is_leaf():
             age[node], source[node] = 0.0, "tip"
@@ -401,24 +452,19 @@ def date_topology(
         if not query(node):  # reference_mode only: left to interpolation, with the reason
             source[node] = f"reference_{matched[node]['outcome']}"
             continue
-        for attempt in range(attempts):
-            sides = [_side(child, ncbi, per_side, attempt, per_genus) for child in node.child_node_iter()]
-            sides = [s for s in sides if s]
-            if len(sides) < 2:
-                break
-            value = timetree.split_age(sides)
-            if value is not None:
-                age[node], source[node] = value, "timetree"
-                raw[node], used[node] = value, sorted({i for side in sides for i in side})
-                attempt_of[node] = str(attempt)
-                break
-        if node not in age and higher and query(node):
-            sides = _higher_sides(node, higher, per_side * per_genus)
-            value = timetree.split_age(sides)
-            if value is not None:
-                age[node], source[node] = value, "timetree_higher_taxa"
-                raw[node], used[node] = value, sorted({i for side in sides for i in side})
-                attempt_of[node] = "higher_taxa"
+        sides, how, notes = picker.node(node)
+        if len(sides) < 2:
+            why[node] = "fewer than two sides with a taxon TimeTree holds: " + "; ".join(notes)
+            attempt_of[node] = "no_sides"
+            continue
+        value = timetree.split_age(sides)
+        if value is None:
+            why[node] = "TimeTree has no age for the common ancestor of " + "; ".join(notes)
+            attempt_of[node] = "no_age"
+            continue
+        age[node], source[node] = value, "timetree" if how == "genera" else "timetree_higher_taxa"
+        raw[node], used[node] = value, sorted({i for side in sides for i in side})
+        attempt_of[node] = how
 
     # whether each answer dates the intended node (#108, step 2)
     nc = dict(node_check or {})
@@ -483,7 +529,7 @@ def date_topology(
     if root not in age:
         if root_age is None:
             raise ValueError("TimeTree has no age for the root; set backbone_build.root_age. "
-                             + _root_answers(root, ncbi, timetree, per_side, per_genus, attempts))
+                             + why.get(root, "the root was not asked"))
         age[root], source[root] = root_age, "configured"
     if interpolation == "pure_birth" and not richness:
         logging.getLogger(__name__).warning(
@@ -541,12 +587,12 @@ def date_topology(
         else:
             node.edge.length = age[node.parent_node] - age[node]
 
-    # the genera whose own identifiers (genus or species NCBI ids) were sent for a node (#84); empty for a
-    # query with enclosing taxa, which depends on no genus's identifiers (query_ids has the taxa)
+    # the genera whose own identifiers (genus or species NCBI ids) were sent for a node (#84); a side
+    # represented by enclosing taxa, or by an ancestor TimeTree put in place of an id, adds none (#210)
     own_ids = {g: set(_ids(v)) for g, v in ncbi.items()}
 
     def query_genera(node):
-        if node not in used or attempt_of.get(node) == "higher_taxa":
+        if node not in used:
             return ""
         ids = set(used[node])
         return ";".join(sorted(g for g in {leaf.taxon.label for leaf in node.leaf_iter()}
