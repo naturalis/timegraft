@@ -306,8 +306,9 @@ def _root_answers(root, ncbi, timetree, per_side: int, per_genus: int, attempts:
             continue
         entry = timetree.cache.get(timetree._key(ids)) if hasattr(timetree, "cache") else None
         entry = entry or {}
-        parts.append(f"attempt {attempt}: {len(ids)} ids asked, {len(entry.get('found') or [])} found, "
-                     f"age {entry.get('age')}" + (f", error {entry['error']}" if entry.get("error") else ""))
+        parts.append(f"attempt {attempt}: {len(ids)} ids asked ({' | '.join('+'.join(map(str, s)) for s in sides)}), "
+                     f"found {entry.get('found') or []}, age {entry.get('age')}"
+                     + (f", error {entry['error']}" if entry.get("error") else ""))
     return "; ".join(parts)
 
 
