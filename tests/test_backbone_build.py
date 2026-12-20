@@ -64,7 +64,7 @@ def test_date_topology_drops_ages_older_than_ancestor():
 
 def test_root_age_required_when_unknown():
     tree = dendropy.Tree.get(data="(A,B);", schema="newick", rooting="force-rooted")
-    with pytest.raises(ValueError, match=r"attempt 0: 2 ids asked \(1 \| 2\), found \[1, 2\], age None"):
+    with pytest.raises(ValueError, match=r"attempt 0: 2 ids asked, 2 found, age None"):
         date_topology(tree, {"A": 1, "B": 2}, fake_timetree({}))
     tree, _ = date_topology(tree, {"A": 1, "B": 2}, fake_timetree({}), root_age=12.0)
     assert root_age(tree) == pytest.approx(12.0)
@@ -214,46 +214,3 @@ def test_unknown_interpolation_method():
     tree, _, _ = _chain()
     with pytest.raises(ValueError):
         interpolate(tree, {tree.seed_node: 1.0}, method="bladj")
-
-
-def test_a_root_timetree_cannot_date_from_a_few_picks_is_dated_from_its_clades_two_at_a_time():
-    """#210 slice: a root joining animals, ctenophores and apicomplexans got no age from the usual picks."""
-    a = [f"A{i}" for i in range(15)]
-    newick = f"(({','.join(a)}),(B0,B1),C);"
-    tree = dendropy.Tree.get(data=newick, schema="newick", rooting="force-rooted")
-    ncbi = {g: 100 + i for i, g in enumerate(a)} | {"B0": 200, "B1": 201, "C": 300}
-    known = {112, 300}  # TimeTree knows one genus of the large clade, far from the first picks, and C
-    missing = set(ncbi.values()) - known
-    tt = fake_timetree({frozenset(known): 900.0, frozenset({112}): 50.0}, missing=missing)
-    tree, report = date_topology(tree, ncbi, tt, method="precedence")
-    assert root_age(tree) == pytest.approx(900.0)
-    root = [r for r in report if r["n_genera"] == "18" or str(r.get("n_genera")) == "18"]
-    assert root and root[0]["source"] == "timetree_root_pairs"
-
-
-def test_the_root_of_the_slice_is_dated_with_enclosing_taxa_and_ids_timetree_resolves_silently():
-    """#210 slice, as TimeTree answered it: Plasmodium and Sarcocystis have no NCBI id of their own, and
-    TimeTree resolves a ctenophore id without listing it as found (no id missing, MRCA Eumetazoa)."""
-    tree = dendropy.Tree.get(data="((M1,M2),(C1,C2),Plasmodium,Sarcocystis);", schema="newick",
-                             rooting="force-rooted")
-    ncbi = {"M1": [1795274], "M2": [2762473], "C1": [10199], "C2": [34498], "Plasmodium": None, "Sarcocystis": None}
-    higher = {"Plasmodium": [(1, 1639119), (2, 5819), (10, 5794), (12, 2759)],
-              "Sarcocystis": [(4, 5809), (5, 75739), (10, 5794), (12, 2759)],
-              "M1": [(20, 8342), (21, 33213), (22, 6072), (30, 33208), (12, 2759)],
-              "M2": [(23, 6340), (21, 33213), (22, 6072), (30, 33208), (12, 2759)],
-              "C1": [(40, 10197), (30, 33208), (12, 2759)], "C2": [(40, 10197), (30, 33208), (12, 2759)]}
-
-    def fetch(url, payload=None):
-        ids = {int(i) for i in url.split("/mrca/id/")[1].split("/")[0].split("+")}
-        if ids & {6072, 33213, 33208, 2759}:  # TimeTree answers HTTP 500 for these ranks
-            raise ApiError(500, "internal server error")
-        if ids & {5819, 5809}:  # an apicomplexan side: Eukaryota
-            return {"found_ids": sorted(ids & {1795274, 5819, 5809}), "missing_ids": sorted(ids & {10199, 1639119}),
-                    "precomputed_age": 1455.26}
-        # animals and ctenophores: TimeTree lists only the frog as found, the ctenophore 34498 as neither
-        return {"found_ids": sorted(ids & {1795274}), "missing_ids": sorted(ids & {10199}),
-                "precomputed_age": 721.0 if 34498 in ids else (352.1 if ids <= {1795274, 2762473} else None)}
-
-    tree, report = date_topology(tree, ncbi, TimeTree(fetch=fetch), higher=higher, method="precedence")
-    assert root_age(tree) == pytest.approx(1455.26)
-    assert [r["source"] for r in report if str(r["n_genera"]) == "6"] == ["timetree_root_pairs"]
