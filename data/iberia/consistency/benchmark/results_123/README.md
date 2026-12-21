@@ -1,5 +1,7 @@
 # Answers that date another node, without making ages depend on the sample (#123)
 
+> **Superseded in part (21 December 2026).** These builds predate the TimeTree queries of #210 (PR #217), which change the answers every mode works from. They are repeated in [results_204](../results_204/README.md); until then nothing here should be relied on for a choice of default.
+
 The node check of #108 records whether each TimeTree answer dates the intended backbone node (`timetree_node_check`). Rejecting the answers it calls `wider` or `narrower` made backbone ages depend on which genera a run samples, and failed 6f of the release gate, so `report` became the default and nothing is rejected. [#123](https://github.com/naturalis/timegraft/issues/123) asks for a use of the check whose effect does not switch on and off with the sample, and lists four options. This folder compares them on the Iberian backbone.
 
 ## What was added
