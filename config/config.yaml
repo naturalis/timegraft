@@ -260,8 +260,10 @@ markers:
       lengths: k2p           # k2p: least squares to K2P distances (#148), the scale the crown age settings were
                              # set on. An IQ-TREE model (K80, HKY+G4, ...): IQ-TREE fits the branch lengths of the
                              # ML topology and its bootstrap trees under it, topologies fixed (#210); ml: IQ-TREE's
-                             # own lengths under the search model. Lengths other than k2p need the crown age
-                             # settings recalibrated: even K80 lengths grow with the units of a genus
+                             # own lengths under the search model; best: every genus tree under a ModelFinder
+                             # model, BioNJ trees refitted by IQ-TREE on their topology (#220). Lengths other than
+                             # k2p need the crown age settings recalibrated: even K80 lengths grow with the units
+                             # of a genus
     screening:               # set aside units that do not fit their genus before subtrees are built
       enabled: true
       margin: 0.02           # ... at least this much more similar to another genus than to any congener

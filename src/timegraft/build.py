@@ -340,7 +340,9 @@ def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingro
     is no tree to search for, BioNJ. ``auto`` (#148): per genus, by the rule of :func:`route`. With
     ``ml.lengths: k2p`` (the default) the branch lengths of an ML tree and of its bootstrap trees are fitted
     again to the K2P distances of the alignment (:mod:`timegraft.edgefit`), so that crown ages are on the scale
-    the crown age settings were set on. Returns the prepared sequences, their names, the tree and what was
+    the crown age settings were set on. With ``ml.lengths: best`` (#220) BioNJ trees of ``ml`` and ``auto``
+    get their lengths from IQ-TREE under the ModelFinder model as well, so that every genus tree is on the scale
+    of the ML trees (:func:`_best_lengths`). Returns the prepared sequences, their names, the tree and what was
     built: ``method``, ``model``, ``seconds``, the ``bootstrap`` trees and, for ``auto``, the route and the
     measures it was decided on.
     """
@@ -375,11 +377,12 @@ def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingro
         if decision == "kmer":
             return _bionj(items, "kmer", {"k": int(rule["kmer_k"])}, "kmer", extra)
         if decision == "k2p":
-            return _bionj(prepared, "k2p", {}, "bionj", extra)
-    if len(prepared) < mltree.MIN_SEQUENCES:
-        return _bionj(prepared, method if choice == "ml" else "k2p", options if choice == "ml" else {},
-                      f"bionj: fewer than {mltree.MIN_SEQUENCES} sequences", extra)
+            return _best_lengths(genus, _bionj(prepared, "k2p", {}, "bionj", extra), mltree.settings(marker_cfg))
     cfg = mltree.settings(marker_cfg)
+    if len(prepared) < mltree.MIN_SEQUENCES:
+        return _best_lengths(genus, _bionj(prepared, method if choice == "ml" else "k2p",
+                                           options if choice == "ml" else {},
+                                           f"bionj: fewer than {mltree.MIN_SEQUENCES} sequences", extra), cfg)
     result = mltree.ml_tree(genus, prepared, cfg)
     labels = [name for name, _ in prepared]
     method_name, model = "ml", result.model
@@ -423,6 +426,22 @@ def _bionj(prepared, method, options, how, extra):
     unrooted = bionj(labels, dist)
     return prepared, labels, unrooted, {"method": how, "model": method, "seconds": time.perf_counter() - start,
                                         "bootstrap": [], **extra}
+
+
+def _best_lengths(genus: str, built: tuple, cfg: dict) -> tuple:
+    """With ``ml.lengths: best`` (#220), a BioNJ genus tree of an aligned genus with its branch lengths fitted by
+    IQ-TREE under the ModelFinder model on its own topology, so that it is on the scale of the ML genus trees.
+    Kept as it is otherwise, and with fewer than 3 sequences, which IQ-TREE cannot fit (then said in the method)."""
+    prepared, labels, tree, info = built
+    if cfg["lengths"] != "best":
+        return built
+    if len(prepared) < 3:
+        why = f"{info['method']}; lengths {info['model']}: fewer than 3 sequences"
+        return prepared, labels, tree, {**info, "method": why}
+    fitted, model, seconds = mltree.fixed_lengths(genus, prepared, tree, cfg)
+    return prepared, labels, fitted, {**info, "method": f"{info['method']}; best-fit lengths",
+                                      "model": f"{info['model']} topology; lengths {model}",
+                                      "seconds": info["seconds"] + seconds}
 
 
 def _seconds(built: dict, provenance: dict, key: str = "tree_seconds") -> str:

@@ -207,3 +207,37 @@ def test_ml_lengths_are_kept_refitted_by_iqtree_or_refitted_to_k2p():
     assert all(same(a, b) for a, b in zip(ml_built["bootstrap"], k80_built["bootstrap"]))
     with pytest.raises(ValueError, match="lengths"):
         mltree.settings({"ml": {"lengths": "K80 +G"}})
+
+
+@needs_iqtree
+def test_best_puts_bionj_genus_trees_on_the_scale_of_ml_trees():
+    """ml.lengths: best (#220): ML trees keep IQ-TREE's lengths under the ModelFinder model, and BioNJ trees (too
+    many sequences for ML, or too few) get theirs from IQ-TREE under the ModelFinder model on their own
+    topology. With fewer than 3 sequences IQ-TREE cannot fit, and the method says so."""
+    from dendropy.calculate import treecompare
+    ingroup, outgroup = _genus()
+    items = ingroup + outgroup
+    best = {**MARKER, "tree": "auto", "ml": {**MARKER["ml"], "model": "MFP", "lengths": "best"},
+            "route": {"ml_max_sequences": 100, "max_gap_cells": 1.0, "max_frame_breaking": 1.0}}
+    _, _, ml_tree, ml_built = genus_tree("Genus", items, best)
+    assert ml_built["route"] == "ml" and ml_built["method"] == "ml"
+    big = {**best, "route": {**best["route"], "ml_max_sequences": 4}}
+    _, _, nj_tree, nj_built = genus_tree("Genus", items, big)
+    _, _, k2p_tree, k2p_built = genus_tree("Genus", items, {**big, "ml": {**big["ml"], "lengths": "k2p"}})
+    assert nj_built["route"] == "k2p" and k2p_built["method"] == "bionj"
+    assert nj_built["method"] == "bionj; best-fit lengths" and nj_built["model"].startswith("k2p topology; lengths ")
+    # the BioNJ topology is kept, and its lengths are IQ-TREE's, as long as those of the ML tree
+    tn = dendropy.TaxonNamespace()
+    a, b = (dendropy.Tree.get(data=t.as_string(schema="newick"), schema="newick", taxon_namespace=tn)
+            for t in (nj_tree, k2p_tree))
+    assert treecompare.symmetric_difference(a, b) == 0
+    length = {k: t.length() for k, t in (("ml", ml_tree), ("nj", nj_tree), ("k2p", k2p_tree))}
+    assert abs(length["nj"] - length["ml"]) < 0.01 * length["ml"] and length["nj"] != length["k2p"]
+    # three sequences: fitted; two: kept, and said
+    _, _, _, three = genus_tree("Genus", items[:3], best)
+    assert three["method"] == "bionj: fewer than 4 sequences; best-fit lengths"
+    _, _, _, two = genus_tree("Genus", items[:2], best)
+    assert two["method"] == "bionj: fewer than 4 sequences; lengths k2p: fewer than 3 sequences"
+    # other lengths leave BioNJ trees as they were
+    _, _, _, plain = genus_tree("Genus", items[:3], {**best, "ml": {**best["ml"], "lengths": "ml"}})
+    assert plain["method"] == "bionj: fewer than 4 sequences"
