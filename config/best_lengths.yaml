@@ -1,0 +1,19 @@
+# Sensitivity variant (#220, decided 21 Dec 2026): genus trees with branch lengths under the best-fit model
+# instead of least squares on K2P distances (the default). The crown rate and saturation plateau are
+# recalibrated for that scale, as in docs/science/results/2026-12-best-fit-calibration.md:
+#   - rate: 0.0115 x the median best/K2P root-to-tip ratio (1.35) over genera with K2P root-to-tip up to 0.05;
+#     derived from paired lengths only, not from TimeTree;
+#   - plateau: 0.15 x the ratio of the saturation plateaus fitted under best and K2P (0.35 / 0.11).
+# Everything else, placement.rate included, is unchanged. Not the default: against held-out TimeTree crowns
+# it is no closer than K2P, its barcode minimum holds less often (81% vs 93%), and its lengths grow with
+# sampling density within genera (10-20%). Use it on top of the run's configuration:
+#   snakemake --cores N --configfile config/config.yaml config/iberia.yaml config/best_lengths.yaml
+# Insecta's plateau (0.133, #83) was not recalibrated: no insect genera in the Iberian pair.
+markers:
+  coi:
+    ml:
+      lengths: best
+    crown_age:
+      rate: 0.0156
+      plausibility:
+        saturation: 0.50
