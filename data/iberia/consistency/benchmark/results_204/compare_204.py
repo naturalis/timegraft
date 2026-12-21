@@ -12,8 +12,9 @@ present). The first mode is the control (``report``). Writes to OUT_DIR:
   - the bounds: total, in use, calibrating, merged into an ancestor, and over all builds whether every fit
     settled and the largest factor by which a bound in use is broken;
   - 5a, 5b (noise) and 5c, 5d (half the genera) against the mode's own clean build, as in results_123;
-  - age scale: root age, median node age, and the median absolute log ratio of final age to TimeTree's answer
-    on a common subset: nodes whose answer is ``match`` on both checks with only own taxa in every mode;
+  - age scale: root age, median node age, and on a common subset (nodes whose answer is ``match`` on both checks
+    with only own taxa in every mode) the absolute log ratio of their age in the subsampled builds to TimeTree's
+    answer in the clean build (in the clean build a consistent calibration reproduces itself);
   - the shared clades of each subsample and the clean build, matched by their node of the synthesis
     (``synth_node``), whose flag differs, split into those asked the same question (same ids, same taxon
     TimeTree named: the same evidence classified differently) and those asked another;
@@ -110,6 +111,7 @@ def evaluate(folder, corr, common):
               "lower_bound", "lower_bound:used", "lower_bound:used_merged", "attached_to"):
         out[f"use: {u}"] = uses.get(u, 0)
     out.update({f"outcome: {k}": v for k, v in sorted(Counter(outcome(r) for r in clean if r["timetree_age"]).items())})
+    out["correspondence: used as wider"] = sum(1 for r in clean if ";used" in (r.get("timetree_correspondence_check") or ""))
     out.update({f"correspondence: {k}": v for k, v in sorted(Counter(
         (r.get("timetree_correspondence_check") or "").split(";")[0] for r in clean if r["timetree_age"]).items())})
     out["2a calibrations off by more than 1.5"] = f"{m['final']['severe']} of {m['final']['n']}"
@@ -135,10 +137,16 @@ def evaluate(folder, corr, common):
     out["root age"] = r3(max(ages)) if ages else ""
     out["median node age"] = r3(statistics.median(ages)) if ages else ""
     cs = by_synth(folder / "clean")
-    resid = [abs(math.log(float(cs[k]["age"]) / float(cs[k]["timetree_age"]))) for k in common
-             if k in cs and float(cs[k]["age"]) > 0 and float(cs[k]["timetree_age"]) > 0]
-    out["common subset: nodes"] = len(resid)
-    out["common subset: median |log(age / TimeTree)|"] = r3(statistics.median(resid)) if resid else ""
+    # on the common subset: how far the subsampled builds put these nodes from the answer of the clean build
+    # (in the clean build itself a consistent calibration is reproduced, so that would say nothing)
+    resid = []
+    for s in SEEDS:
+        sub = by_synth(folder / f"s{s}")
+        resid += [abs(math.log(float(sub[k]["age"]) / float(cs[k]["timetree_age"]))) for k in common
+                  if k in cs and k in sub and float(sub[k]["age"]) > 0 and float(cs[k]["timetree_age"]) > 0]
+    out["common subset: nodes in the subsamples"] = len(resid)
+    out["common subset: median |log(subsample age / clean TimeTree)|"] = r3(statistics.median(resid)) if resid else ""
+    out["common subset: 90% quantile of the same"] = r3(quantile(resid, 0.9)) if resid else ""
     # shared clades: the same synthesis node in the subsample and the clean build
     same_ev = other_ev = steady = 0
     switch_rows, moved = [], {"switch": [], "rest": []}

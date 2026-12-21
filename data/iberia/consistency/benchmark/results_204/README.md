@@ -68,7 +68,7 @@ Fixed before the run, so that the result cannot steer it:
   tolerance 0.05 and 0.2 for `clade_bound` and `clade_bound_corr`, on the subsamples only.
 - **Metrics** (`compare_204.py`): the use of each answer and coverage; 2a, 2b (not comparable between modes that
   fit different calibrations); the bounds (settled in every build, largest factor broken); 5a to 5d; root and
-  median node age; the median absolute log ratio of final age to TimeTree's answer on a common subset (nodes
+  median node age; the absolute log ratio of their age in the subsampled builds to the clean build's TimeTree answer on a common subset (nodes
   matching on both checks with own taxa in every mode); shared clades matched by their synthesis node whose
   flag differs, split into the same question classified differently and another question; 5c and 5d per seed
   with the difference from the control (`seeds.tsv`).
