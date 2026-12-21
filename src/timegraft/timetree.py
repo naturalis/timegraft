@@ -297,21 +297,36 @@ class TimeTree:
     def split_ids(self, sides: Sequence[Sequence[int]]) -> list[int]:
         return sorted({int(i) for side in sides for i in side})
 
+    def split(self, sides: Sequence[Sequence[int]]) -> dict:
+        """The answer for the node that joins ``sides``, checked against what TimeTree actually used (#210 review).
+
+        ``age`` is TimeTree's age only where its answer found distinct taxa of at least two sides
+        (``witness_sides``); a taxon on two sides witnesses neither. ``unfound`` lists the ids sent that the
+        answer did not find (dropped, or replaced by another), so that a node dated on fewer taxa than were
+        sent is visible.
+        """
+        sides = [sorted({int(i) for i in side}) for side in sides]
+        count: dict[int, int] = {}
+        for side in sides:
+            for i in side:
+                count[i] = count.get(i, 0) + 1
+        sides = [[i for i in side if count[i] == 1] for side in sides]
+        ids = sorted({i for side in sides for i in side})
+        if len(ids) < 2:
+            return {"age": None, "witness_sides": 0, "unfound": []}
+        result = self._query(ids)
+        found = set(result["found"])
+        witnesses = sum(1 for side in sides if found & set(side))
+        return {"age": result["age"] if witnesses >= 2 else None, "witness_sides": witnesses,
+                "unfound": sorted(set(ids) - found)}
+
     def split_age(self, sides: Sequence[Sequence[int]]) -> float | None:
         """Age in Ma of the node that joins the given sides (e.g. two child clades).
 
         Only accepted when TimeTree found taxa from at least two sides;
         otherwise the MRCA it reports would be a shallower node.
         """
-        sides = [sorted({int(i) for i in side}) for side in sides]
-        ids = sorted({i for side in sides for i in side})
-        if len(ids) < 2:
-            return None
-        result = self._query(ids)
-        found = set(result["found"])
-        if sum(1 for side in sides if found & set(side)) < 2:
-            return None
-        return result["age"]
+        return self.split(sides)["age"]
 
     def evidence(self, ids: Iterable[int]) -> dict[str, str]:
         """What TimeTree said about a query already made, as strings for a table (see EVIDENCE_COLUMNS).

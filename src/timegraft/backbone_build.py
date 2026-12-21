@@ -38,7 +38,7 @@ REPORT_COLUMNS = (
     "node", "parent", "n_genera", "clade_genera", "age", "source", "timetree_age", "conflict_ratio", "query_ids",
     "example_genera",
     # evidence and provenance for the consistency layer (#46, #47); none of these changes an age
-    "timetree_attempt", "conflict_with",
+    "timetree_attempt", "timetree_picks", "timetree_correspondence", "timetree_unfound", "conflict_with",
     *(f"timetree_{c}" for c in EVIDENCE_COLUMNS),
     "synth_node", *(f"synth_{k}" for k in ("supported_by", "conflicts_with", "resolves", "partial_path_of",
                                            "terminal")),
@@ -110,29 +110,69 @@ class _Picker:
     Every id is resolved on its own first (:meth:`TimeTree.resolve`): whether TimeTree holds the taxon, replaces
     it by an ancestor it holds, or knows nothing of it. A side is represented by up to ``per_side`` taxa from
     different genera, taken in :func:`_spread` order from at most ``max_genera`` genera: the first candidate of
-    each genus (:func:`_candidates`) that TimeTree holds itself, or that it replaces by an ancestor of that genus
-    which holds no genus of the other sides (from the NCBI lineages ``known``; without them, replacements are not
-    used). A side none of whose genera gives one is represented by the enclosing taxa of its genera (``higher``)
-    that hold no genus of another side, checked the same way. The query of the node then sends TimeTree only taxa
-    it holds, each within its own side, so its answer cannot rest on ids dropped or replaced by others.
+    each genus (:func:`_candidates`) that TimeTree holds itself, or that it replaces by an enclosing taxon of that
+    genus. A side none of whose genera gives one is represented by the enclosing taxa of its genera
+    (``higher``). A species or genus id TimeTree holds is the genus's own; an enclosing taxon stands for the side
+    only if no genus of the tree outside the side lies in it (:meth:`membership`).
+
+    Membership is judged on what is known of every genus of the tree: its NCBI lineage (``known``) and its OTT
+    lineage with the NCBI ids OTT gives (``higher``). An enclosing taxon that holds a genus outside the side is
+    ``unsafe`` and not used; one that holds none of the genera with a lineage is ``safe`` when every genus
+    outside the side has a lineage, and ``indeterminate`` otherwise, and is then used and reported as such
+    (``timetree_correspondence``; how to weight it is #204's). Without any lineage, enclosing taxa are not used.
+    Each pick is recorded with its genus, the id asked, the taxon TimeTree holds, how it was resolved and its
+    membership (``timetree_picks``).
     """
 
     def __init__(self, ncbi: dict, timetree, per_side: int, per_genus: int, max_genera: int,
                  known: dict[str, set[str]] | None, higher: dict | None):
         self.ncbi, self.timetree, self.per_side, self.per_genus = ncbi, timetree, per_side, per_genus
         self.max_genera, self.known, self.higher = max_genera, known or {}, higher
+        # which genera of the tree each NCBI taxon and each OTT taxon holds, from every lineage known
+        self.ncbi_members: dict[str, set[str]] = {}
+        self.ott_members: dict[str, set[str]] = {}
+        with_lineage = set()
+        for genus in ncbi:
+            path = set(self.known.get(genus) or ())
+            ott = (higher or {}).get(genus) or []
+            path |= {str(nid) for _, nid in ott if nid}
+            for taxon in path:
+                self.ncbi_members.setdefault(taxon, set()).add(genus)
+            for uid, _ in ott:
+                self.ott_members.setdefault(str(uid), set()).add(genus)
+            if path or ott:
+                with_lineage.add(genus)
+        self.without_lineage = set(ncbi) - with_lineage
+        self.any_lineage = bool(with_lineage)
 
-    def _allowed(self, taxon: int, genus: str, others: list[str]) -> bool:
-        """A replacement taxon stands for ``genus`` if NCBI puts it above the genus and above none of ``others``."""
-        path = self.known.get(genus)
-        if not path or str(taxon) not in path:
-            return False
-        return not any(str(taxon) in self.known.get(g, ()) for g in others)
+    def membership(self, taxon: int, genus: str, side: set[str]) -> str:
+        """Whether NCBI ``taxon``, enclosing ``genus``, stands for the side of genera ``side``: ``safe``,
+        ``indeterminate`` (no genus outside the side known to lie in it, but some have no lineage), ``unsafe``
+        (a genus outside the side lies in it) or ``unknown`` (no lineage puts it above ``genus``)."""
+        holds = self.ncbi_members.get(str(taxon), set())
+        if genus not in holds:
+            return "unknown"
+        if holds - side:
+            return "unsafe"
+        return "indeterminate" if self.without_lineage - side else "safe"
 
-    def side(self, genera: list[str], others: list[str]) -> tuple[list[int], str]:
-        """The taxa for one side and how they were found: ``genera`` or ``higher_taxa``, or why there are none."""
+    def _pick(self, cand: int, genus: str, side: set[str], via: str) -> dict | None:
+        r = self.timetree.resolve(cand)
+        if r["status"] == "self" and via == "genus":
+            return {"genus": genus, "asked": cand, "taxon": int(cand), "resolved": "self", "membership": "own"}
+        if r["status"] in ("self", "remapped") and r.get("taxon"):
+            member = self.membership(int(r["taxon"]), genus, side)
+            if member in ("safe", "indeterminate"):
+                return {"genus": genus, "asked": cand, "taxon": int(r["taxon"]), "resolved": r["status"],
+                        "membership": member, "via": via}
+        return None
+
+    def side(self, genera: list[str], others: list[str] | None = None) -> tuple[list[dict], str]:
+        """The picks for one side and how they were found: ``genera``, ``genera_remapped`` (a genus stood for
+        by an enclosing taxon), ``higher_taxa``, or why there are none."""
+        side = set(genera)
         order = _spread([g for g in genera if _ids(self.ncbi.get(g))], self.per_side)[: self.max_genera]
-        picks: list[int] = []
+        picks: list[dict] = []
         tried = 0
         for start in range(0, len(order), 2 * self.per_side):
             chunk = order[start:start + 2 * self.per_side]
@@ -141,56 +181,81 @@ class _Picker:
             for genus in chunk:
                 tried += 1
                 for cand in _candidates(self.ncbi[genus], self.per_genus):
-                    r = self.timetree.resolve(cand)
-                    if r["status"] == "self" or (r["status"] == "remapped" and self._allowed(r["taxon"], genus,
-                                                                                               others)):
-                        if r["taxon"] not in picks:
-                            picks.append(int(r["taxon"]))
+                    pick = self._pick(cand, genus, side, "genus")
+                    if pick:
+                        if pick["taxon"] not in {p["taxon"] for p in picks}:
+                            picks.append(pick)
                         break
                 if len(picks) >= self.per_side:
-                    return picks, "genera"
+                    break
+            if len(picks) >= self.per_side:
+                break
         if picks:
-            return picks, "genera"
-        higher = self._higher(genera, others)
+            return picks, "genera_remapped" if any(p["resolved"] == "remapped" for p in picks) else "genera"
+        higher = self._higher(genera)
         if higher:
             return higher, "higher_taxa"
         return [], f"none of {tried} genera" + (" or their enclosing taxa" if self.higher else "")
 
-    def _higher(self, genera: list[str], others: list[str]) -> list[int]:
+    def _higher(self, genera: list[str]) -> list[dict]:
         if not self.higher:
             return []
-        outside = {uid for g in others for uid, _ in self.higher.get(g, [])}
-        picks: list[int] = []
+        side = set(genera)
+        picks: list[dict] = []
         for genus in _spread(genera, self.per_side):
             for uid, nid in self.higher.get(genus, []):
-                if uid in outside:
-                    break  # from here up the taxon also holds genera of another side
+                if self.ott_members.get(str(uid), set()) - side:
+                    break  # from here up the taxon also holds genera outside the side
                 if not nid:
                     continue
-                r = self.timetree.resolve(int(nid))
-                if r["status"] == "self" or (r["status"] == "remapped" and self._allowed(r["taxon"], genus, others)):
-                    if r["taxon"] not in picks:
-                        picks.append(int(r["taxon"]))
+                pick = self._pick(int(nid), genus, side, "higher")
+                if pick:
+                    if pick["taxon"] not in {p["taxon"] for p in picks}:
+                        picks.append(pick)
                     break  # the nearest enclosing taxon TimeTree holds, for this genus
             if len(picks) >= self.per_side:
                 break
         return picks
 
-    def node(self, node: dendropy.Node) -> tuple[list[list[int]], str, list[str]]:
-        """The sides of ``node``, ``higher_taxa`` if any side needed enclosing taxa (else ``genera``), and per
-        side a note of how it was represented."""
+    def node(self, node: dendropy.Node) -> tuple[list[list[int]], str, list[str], list[list[dict]]]:
+        """The sides of ``node`` (TimeTree taxa), how they were found (``higher_taxa`` if any side needed
+        enclosing taxa, else ``genera_remapped`` if any genus was stood for by an enclosing taxon, else
+        ``genera``), per side a note, and per side the picks. A taxon picked for two sides witnesses neither and
+        is left out of both."""
         clades = [[l.taxon.label for l in c.leaf_iter()] for c in node.child_node_iter()]
-        sides, notes, how = [], [], "genera"
-        for i, genera in enumerate(clades):
-            others = [g for j, c in enumerate(clades) if j != i for g in c]
-            picks, note = self.side(genera, others)
+        found = [self.side(genera) for genera in clades]
+        count: dict[int, int] = {}
+        for picks, _ in found:
+            for t in {p["taxon"] for p in picks}:
+                count[t] = count.get(t, 0) + 1
+        sides, notes, all_picks, hows = [], [], [], []
+        for genera, (picks, note) in zip(clades, found):
+            shared = [p for p in picks if count[p["taxon"]] > 1]
+            picks = [p for p in picks if count[p["taxon"]] == 1]
+            if shared:
+                note += f" ({'+'.join(str(p['taxon']) for p in shared)} also on another side: left out)"
             notes.append(f"{genera[0]}...: {note}" if not picks
-                         else f"{genera[0]}...: {'+'.join(map(str, picks))} by {note}")
+                         else f"{genera[0]}...: {'+'.join(str(p['taxon']) for p in picks)} by {note}")
             if picks:
-                sides.append(picks)
-                if note == "higher_taxa":
-                    how = "higher_taxa"
-        return sides, how, notes
+                sides.append([p["taxon"] for p in picks])
+                all_picks.append(picks)
+                hows.append(note.split(" ")[0])
+        how = ("higher_taxa" if "higher_taxa" in hows else "genera_remapped" if "genera_remapped" in hows
+               else "genera")
+        return sides, how, notes, all_picks
+
+
+def _picks_text(all_picks: list[list[dict]]) -> str:
+    """The picks of a node for the node table: per side, ``genus>asked=taxon(resolved,membership)``."""
+    return " | ".join(";".join(f"{p['genus']}>{p['asked']}={p['taxon']}({p['resolved']},{p['membership']})"
+                               for p in picks) for picks in all_picks)
+
+
+def _correspondence(all_picks: list[list[dict]]) -> str:
+    """``own`` where every side is stood for by its genera's own taxa, else the weakest membership of an
+    enclosing taxon used: ``safe`` or ``indeterminate``."""
+    kinds = {p["membership"] for picks in all_picks for p in picks}
+    return "indeterminate" if "indeterminate" in kinds else "safe" if "safe" in kinds else "own" if kinds else ""
 
 
 INTERPOLATION_METHODS = ("pure_birth", "even")
@@ -441,6 +506,8 @@ def date_topology(
     if hasattr(timetree, "resolve_many") and rf_mode != "only":
         timetree.resolve_many(c[0] for v in ncbi.values() if (c := _candidates(v, per_genus)))
     why: dict[dendropy.Node, str] = {}
+    picks_of: dict[dendropy.Node, list[list[dict]]] = {}
+    unfound_of: dict[dendropy.Node, list[int]] = {}
     for node in tree.postorder_node_iter():
         if node.is_leaf():
             age[node], source[node] = 0.0, "tip"
@@ -452,17 +519,22 @@ def date_topology(
         if not query(node):  # reference_mode only: left to interpolation, with the reason
             source[node] = f"reference_{matched[node]['outcome']}"
             continue
-        sides, how, notes = picker.node(node)
+        sides, how, notes, node_picks = picker.node(node)
+        picks_of[node] = node_picks
         if len(sides) < 2:
             why[node] = "fewer than two sides with a taxon TimeTree holds: " + "; ".join(notes)
             attempt_of[node] = "no_sides"
             continue
-        value = timetree.split_age(sides)
+        answer = timetree.split(sides) if hasattr(timetree, "split") else {"age": timetree.split_age(sides)}
+        value = answer["age"]
+        if answer.get("unfound"):
+            unfound_of[node] = answer["unfound"]
         if value is None:
-            why[node] = "TimeTree has no age for the common ancestor of " + "; ".join(notes)
+            why[node] = ("TimeTree has no age for the common ancestor of " + "; ".join(notes)
+                         + (f" (found on {answer['witness_sides']} sides)" if "witness_sides" in answer else ""))
             attempt_of[node] = "no_age"
             continue
-        age[node], source[node] = value, "timetree" if how == "genera" else "timetree_higher_taxa"
+        age[node], source[node] = value, "timetree" if how != "higher_taxa" else "timetree_higher_taxa"
         raw[node], used[node] = value, sorted({i for side in sides for i in side})
         attempt_of[node] = how
 
@@ -628,6 +700,10 @@ def date_topology(
                 "query_ids": "+".join(map(str, used.get(node, []))),
                 "example_genera": ";".join(genera[:3]),
                 "timetree_attempt": attempt_of.get(node, ""),
+                # which taxa stood for each side, and how sure it is that they date this node (#210 review)
+                "timetree_picks": _picks_text(picks_of.get(node, [])),
+                "timetree_correspondence": _correspondence(picks_of.get(node, [])),
+                "timetree_unfound": "+".join(map(str, unfound_of.get(node, []))),
                 "conflict_with": names[conflict_with[node]] if node in conflict_with else "",
             }
         )

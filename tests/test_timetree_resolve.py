@@ -140,6 +140,10 @@ def test_the_root_of_the_slice_is_dated_eukaryota_from_taxa_timetree_holds():
     # genus Homo (replaced by an ancestor) is not sent, and no failing rank is ever asked
     assert root["query_ids"] == "5809+5819+9606+1795276" and root["timetree_attempt"] == "higher_taxa"
     assert not any({int(i) for i in key.split("+")} & FAILING for key in asked)
+    # every pick is recorded with what was asked, what TimeTree holds and whether it stands for its side alone
+    assert root["timetree_picks"].split(" | ")[1:] == ["Plasmodium>5819=5819(self,safe)",
+                                                       "Sarcocystis>5809=5809(self,safe)"]
+    assert root["timetree_correspondence"] == "safe" and root["timetree_unfound"] == ""
     # each node is asked once: the root's query is the only one with ids of more than one clade
     assert sum(1 for key in asked if "+" in key) == 2  # the root and (Homo, Liurana)
     # the ctenophores: every id is replaced by an ancestor, and without NCBI lineages none can be checked
@@ -147,17 +151,62 @@ def test_the_root_of_the_slice_is_dated_eukaryota_from_taxa_timetree_holds():
     assert animals["timetree_attempt"] == "no_sides" and animals["source"] == "interpolated"
 
 
-def test_a_replacement_stands_in_only_inside_its_own_side():
-    tt = TimeTree(JsonCache(None), fetch=replay())
+def _known():
     # NCBI lineages: 140457 lies above Pleurobrachia only; 6148, which TimeTree gives for 10199, is not in it
-    known = {"Pleurobrachia": {"1", "6072", "10197", "140457", "10199"}, "Beroe": {"1", "6072", "10197", "10216"},
-             "Homo": {"1", "6072", "33213", "9605"}, "Liurana": {"1", "6072", "33213", "1795274"}}
-    picker = _Picker(NCBI, tt, per_side=2, per_genus=3, max_genera=25, known=known, higher=None)
-    picks, how = picker.side(["Pleurobrachia", "Beroe"], ["Homo", "Liurana"])
-    assert (picks, how) == ([140457], "genera")
-    # a replacement that also holds a genus of the other side would move the query above the node
+    return {"Pleurobrachia": {"1", "6072", "10197", "140457", "10199"}, "Beroe": {"1", "6072", "10197", "10216"},
+            "Homo": {"1", "6072", "33213", "9605"}, "Liurana": {"1", "6072", "33213", "1795274"},
+            "Plasmodium": {"1", "2759", "5794", "5819"}, "Sarcocystis": {"1", "2759", "5794", "5809"}}
+
+
+def test_a_replacement_stands_in_only_where_no_genus_outside_its_side_lies_in_it():
+    tt = TimeTree(JsonCache(None), fetch=replay())
+    picker = _Picker(NCBI, tt, per_side=2, per_genus=3, max_genera=25, known=_known(), higher=None)
+    picks, how = picker.side(["Pleurobrachia", "Beroe"])
+    assert [p["taxon"] for p in picks] == [140457] and how == "genera_remapped"
+    assert picks[0] == {"genus": "Pleurobrachia", "asked": 34498, "taxon": 140457, "resolved": "remapped",
+                        "membership": "safe", "via": "genus"}  # every genus of the tree has a lineage
+    # a replacement that also holds a sibling genus would move the query above the node
+    known = _known()
     known["Homo"].add("140457")
-    assert picker.side(["Pleurobrachia", "Beroe"], ["Homo", "Liurana"])[0] == []
+    picker = _Picker(NCBI, tt, per_side=2, per_genus=3, max_genera=25, known=known, higher=None)
+    assert picker.side(["Pleurobrachia", "Beroe"])[0] == []
+    # ... and so would one that holds a genus outside the node altogether
+    known = _known()
+    known["Sarcocystis"].add("140457")
+    picker = _Picker(NCBI, tt, per_side=2, per_genus=3, max_genera=25, known=known, higher=None)
+    assert picker.side(["Pleurobrachia", "Beroe"])[0] == []
+    assert picker.membership(140457, "Pleurobrachia", {"Pleurobrachia", "Beroe"}) == "unsafe"
+
+
+def test_a_replacement_is_indeterminate_where_some_genus_has_no_lineage():
+    tt = TimeTree(JsonCache(None), fetch=replay())
+    known = _known()
+    del known["Sarcocystis"]
+    picker = _Picker(NCBI, tt, per_side=2, per_genus=3, max_genera=25, known=known, higher=None)
+    picks, how = picker.side(["Pleurobrachia", "Beroe"])
+    assert [p["taxon"] for p in picks] == [140457] and picks[0]["membership"] == "indeterminate"
+    assert picker.membership(140457, "Beroe", {"Pleurobrachia", "Beroe"}) == "unknown"  # not above Beroe
+
+
+def test_a_taxon_on_two_sides_witnesses_neither_and_the_answer_is_checked():
+    sent = []
+
+    def fetch(url, payload=None):
+        key = url.split("/mrca/id/")[1].split("/")[0]
+        sent.append(key)
+        if "+" not in key:
+            return {"found_ids": [int(key)], "missing_ids": []}
+        # TimeTree replaces 3 by 1, which it lists neither as found nor as missing
+        return {"found_ids": [1, 2], "missing_ids": [], "remapped_ids": [{"original_id": 3, "remapped_id": 1}],
+                "precomputed_age": 50.0}
+
+    tt = TimeTree(JsonCache(None), fetch=fetch)
+    # 7 on both sides is left out of both
+    answer = tt.split([[1, 7], [2, 7], [3]])
+    assert sent[-1] == "1+2+3" and answer == {"age": 50.0, "witness_sides": 2, "unfound": [3]}
+    # only one side has a taxon found in the answer: no age
+    assert tt.split([[1, 2], [3]]) == {"age": None, "witness_sides": 1, "unfound": [3]}
+    assert tt.split([[5], [5]]) == {"age": None, "witness_sides": 0, "unfound": []}
 
 
 def test_the_order_of_genera_keeps_the_first_picks_and_does_not_depend_on_the_run():
