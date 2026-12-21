@@ -43,6 +43,75 @@ def test_one_id_on_its_own_is_held_replaced_or_unqueryable():
     assert tt.cache.get("taxon:9606") == {"status": "self", "taxon": 9606}  # cached for good
 
 
+def _sequence(*answers):
+    """A fetch that gives ``answers`` in turn: an exception is raised, anything else returned."""
+    asked = []
+
+    def fetch(url, payload=None):
+        asked.append(url.split("/mrca/id/")[1].split("/")[0])
+        answer = answers[min(len(asked), len(answers)) - 1]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    return fetch, asked
+
+
+HOMO = ANSWERS["9606"]["body"]
+
+
+def test_a_server_error_on_an_ordinary_taxon_is_not_taken_as_knowledge():
+    fetch, asked = _sequence(ApiError(500, "internal server error"), HOMO)
+    cache = JsonCache(None)
+    tt = TimeTree(cache, fetch=fetch)
+    assert tt.resolve(9606)["status"] == "unresolved" and "taxon:9606" not in cache
+    assert tt.resolve(9606)["status"] == "unresolved" and asked == ["9606"]  # not asked again in this run
+    assert TimeTree(cache, fetch=fetch).resolve(9606) == {"status": "self", "taxon": 9606}  # the next run asks
+    assert asked == ["9606", "9606"]
+
+
+def test_an_answer_that_does_not_name_the_id_is_not_taken_as_missing():
+    for bad in (None, "oops", {"error": "Internal error", "found_ids": [], "missing_ids": []}):
+        fetch, _ = _sequence(bad, HOMO)
+        cache = JsonCache(None)
+        assert TimeTree(cache, fetch=fetch).resolve(9606)["status"] == "unresolved" and "taxon:9606" not in cache
+        assert TimeTree(cache, fetch=fetch).resolve(9606)["status"] == "self"
+
+
+def test_an_id_timetree_does_not_recognise_is_missing_with_its_evidence():
+    # TimeTree's answer of 21 December 2026 for an id it does not know
+    fetch, _ = _sequence({"found_ids": [], "missing_ids": [], "mrca_ttid": -1, "taxon_id": -1,
+                          "unrecognized_ids": [999999999], "error": "MRCA node not found"})
+    tt = TimeTree(JsonCache(None), fetch=fetch)
+    assert tt.resolve(999999999) == {"status": "missing", "taxon": None, "evidence": "unrecognized_ids"}
+    assert tt.cache.get("taxon:999999999")["evidence"] == "unrecognized_ids"
+
+
+def test_the_highest_ranks_are_not_asked_and_other_client_errors_are_kept():
+    fetch, asked = _sequence(ApiError(400, "bad request"))
+    tt = TimeTree(JsonCache(None), fetch=fetch)
+    for rank in FAILING:
+        assert tt.resolve(rank)["status"] == "unqueryable" and tt.resolve(rank)["error"].startswith("known")
+    assert asked == []  # no retry storm on Metazoa and the like
+    assert tt.resolve(12345) == {"status": "unqueryable", "taxon": None, "error": "HTTP 400"}
+    assert tt.cache.get("taxon:12345")["error"] == "HTTP 400"
+
+
+def test_suspect_negatives_of_an_older_cache_are_asked_again_also_by_resolve_many():
+    cache = JsonCache(None)
+    cache.set("taxon:9606", {"status": "unqueryable", "taxon": None, "error": "HTTP 500"})  # a passing 500
+    cache.set("taxon:5809", {"status": "missing", "taxon": None})  # missing without TimeTree's evidence
+    cache.set("taxon:33208", {"status": "unqueryable", "taxon": None, "error": "HTTP 500"})  # Metazoa: kept
+    cache.set("taxon:12345", {"status": "unqueryable", "taxon": None, "error": "HTTP 404"})  # kept
+    asked = []
+    tt = TimeTree(cache, fetch=replay(asked))
+    tt.resolve_many([9606, 5809, 33208, 12345])
+    assert sorted(asked) == ["5809", "9606"]
+    assert cache.get("taxon:9606") == {"status": "self", "taxon": 9606}
+    assert cache.get("taxon:5809") == {"status": "self", "taxon": 5809}
+    assert cache.get("taxon:33208")["status"] == "unqueryable" and cache.get("taxon:12345")["error"] == "HTTP 404"
+
+
 def test_a_rate_limit_is_not_cached():
     def fetch(url, payload=None):
         raise ApiError(429, "slow down")

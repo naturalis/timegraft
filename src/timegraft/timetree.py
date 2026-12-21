@@ -12,8 +12,9 @@ versions, and the dating rules read only those two.
 
 One id asked on its own (#210) is cached under ``taxon:<id>`` as ``{"status": ..., "taxon": ...}``: whether
 TimeTree holds the taxon (``self``), replaces it by an ancestor it holds (``remapped``, with that ancestor), knows
-nothing of it (``missing``) or fails on it (``unqueryable``). MRCA entries keep TimeTree's replacements under
-``remapped`` (original id to the id TimeTree used).
+nothing of it (``missing``, with TimeTree's evidence) or fails on it (``unqueryable``: a client error, or a rank in
+``KNOWN_UNQUERYABLE``); server errors and answers that do not name the id are not cached. MRCA entries keep
+TimeTree's replacements under ``remapped`` (original id to the id TimeTree used).
 
 A version 1 entry can be upgraded in place (``upgrade_legacy``): TimeTree is
 asked again for the evidence, but the cached ``found`` and ``age`` are kept,
@@ -110,6 +111,16 @@ def parse_response(result) -> dict:
     return entry
 
 
+# NCBI ids for which TimeTree answers HTTP 500 every time (checked 20 and 21 December 2026): its highest ranks.
+# They are not asked; any other HTTP 500 is taken as passing (#210 review).
+KNOWN_UNQUERYABLE = {
+    2759: "known: HTTP 500 for Eukaryota",
+    33208: "known: HTTP 500 for Metazoa",
+    6072: "known: HTTP 500 for Eumetazoa",
+    33213: "known: HTTP 500 for Bilateria",
+}
+
+
 def _failed(entry) -> bool:
     """A cached answer that was a passing HTTP error (429, a server error, or no status) rather than TimeTree's
     answer: asked again in a later run, not kept for good. Other errors (a 404, say) stay as they are."""
@@ -132,6 +143,7 @@ class TimeTree:
         # request_json's nine retries would spend over half an hour on each such id
         self.fetch_single = fetch_single or (partial(request_json, retries=2) if fetch is request_json else fetch)
         self.upgrade_legacy = upgrade_legacy
+        self._unresolved: dict[int, dict] = {}  # ids that failed in this run, not cached (#210 review)
 
     @staticmethod
     def _key(ids: list[int]) -> str:
@@ -196,44 +208,88 @@ class TimeTree:
             for key, result in zip(todo, pool.map(one, todo.values())):
                 self.cache.set(key, result)
 
+    def _resolve_cached(self, ncbi_id: int) -> dict | None:
+        """A ``taxon:<id>`` entry that may be used as it is, or None where TimeTree has to be asked (again).
+
+        Kept: ``self`` and ``remapped``, ``missing`` backed by TimeTree's own list of ids it does not know
+        (``evidence``), and ``unqueryable`` from a client error or for an id of :data:`KNOWN_UNQUERYABLE`. An
+        entry of an earlier cache that made a server error or an answer that did not name the id into a fact
+        (``unqueryable`` from HTTP 5xx, ``missing`` without evidence) is asked again (#210 review)."""
+        cached = self.cache.get(f"taxon:{int(ncbi_id)}")
+        if cached is None:
+            return None
+        status = cached.get("status")
+        if status in ("self", "remapped"):
+            return cached
+        if status == "missing" and cached.get("evidence"):
+            return cached
+        if status == "unqueryable" and (int(ncbi_id) in KNOWN_UNQUERYABLE
+                                        or not str(cached.get("error", "")).startswith("HTTP 5")):
+            return cached
+        return None
+
     def resolve(self, ncbi_id: int) -> dict:
         """What TimeTree makes of one NCBI id asked on its own (#210), cached under ``taxon:<id>``.
 
         An answer for a single id does not depend on the other ids of a query. ``status`` is ``self`` (TimeTree
         holds the taxon), ``remapped`` (it does not, and answers with an ancestor it holds: ``taxon``),
-        ``missing`` (it knows nothing of it) or ``unqueryable`` (TimeTree fails on it, as on the highest ranks
-        such as Eukaryota or Metazoa: HTTP 500 every time). ``taxon`` is the TimeTree taxon to send in its
-        place. Trouble on the network is not cached, so the id is asked again in a later run.
+        ``missing`` (TimeTree lists the id as unrecognised or missing: ``evidence``), ``unqueryable`` (a client
+        error, or an id of :data:`KNOWN_UNQUERYABLE`, for which TimeTree fails every time and which is not
+        asked) or ``unresolved``. ``taxon`` is the TimeTree taxon to send in its place.
+
+        Only what TimeTree answered about the id is kept as knowledge of it (#210 review). A server error, a rate
+        limit, trouble on the network, or an answer that does not name the id is ``unresolved``: not cached,
+        asked once in a run (``fetch_single`` retries it twice), and again in the next run, so that a passing
+        failure never changes which taxa date the backbone.
         """
-        key = f"taxon:{int(ncbi_id)}"
-        cached = self.cache.get(key)
+        ncbi_id = int(ncbi_id)
+        key = f"taxon:{ncbi_id}"
+        cached = self._resolve_cached(ncbi_id)
         if cached is not None:
             return cached
-        try:
-            result = self.fetch_single(f"{BASE}/mrca/id/{int(ncbi_id)}/json")
-        except ApiError as err:
-            answer = {"status": "unqueryable", "taxon": None, "error": f"HTTP {err.status}"}
-            if err.status == 429 or err.status > 500:  # rate limit or a gateway: passing, asked again later
-                log.warning("TimeTree: could not resolve %s: HTTP %s", ncbi_id, err.status)
-                return {**answer, "status": "unresolved"}
+        if ncbi_id in KNOWN_UNQUERYABLE:
+            answer = {"status": "unqueryable", "taxon": None, "error": KNOWN_UNQUERYABLE[ncbi_id]}
             self.cache.set(key, answer)
             return answer
-        except Exception as err:  # network trouble: not cached
-            log.warning("TimeTree: could not resolve %s: %s", ncbi_id, err)
-            return {"status": "unresolved", "taxon": None, "error": str(err)}
+        if ncbi_id in self._unresolved:  # failed earlier in this run: not asked again until the next one
+            return self._unresolved[ncbi_id]
+        try:
+            result = self.fetch_single(f"{BASE}/mrca/id/{ncbi_id}/json")
+        except ApiError as err:
+            if err.status == 429 or err.status >= 500:  # passing, or not known to be the taxon's
+                return self._unresolve(ncbi_id, f"HTTP {err.status}")
+            answer = {"status": "unqueryable", "taxon": None, "error": f"HTTP {err.status}"}
+            self.cache.set(key, answer)
+            return answer
+        except Exception as err:  # network trouble
+            return self._unresolve(ncbi_id, str(err))
+        if not isinstance(result, dict):
+            return self._unresolve(ncbi_id, "no answer")
         entry = parse_response(result)
-        if int(ncbi_id) in entry["found"]:
-            answer = {"status": "self", "taxon": int(ncbi_id)}
-        elif str(int(ncbi_id)) in entry.get("remapped", {}):
-            answer = {"status": "remapped", "taxon": entry["remapped"][str(int(ncbi_id))]}
-        else:
-            answer = {"status": "missing", "taxon": None}
+        unrecognised = {_int(i) for i in result.get("unrecognized_ids") or []}
+        if ncbi_id in entry["found"]:
+            answer = {"status": "self", "taxon": ncbi_id}
+        elif str(ncbi_id) in entry.get("remapped", {}):
+            answer = {"status": "remapped", "taxon": entry["remapped"][str(ncbi_id)]}
+        elif ncbi_id in unrecognised or ncbi_id in entry.get("missing", []):
+            answer = {"status": "missing", "taxon": None,
+                      "evidence": "unrecognized_ids" if ncbi_id in unrecognised else "missing_ids"}
+        else:  # an answer that does not say what became of the id
+            return self._unresolve(ncbi_id, f"answer does not name the id: {entry.get('error') or 'no error'}")
         self.cache.set(key, answer)
         return answer
 
+    def _unresolve(self, ncbi_id: int, why: str) -> dict:
+        log.warning("TimeTree: could not resolve %s: %s", ncbi_id, why)
+        answer = {"status": "unresolved", "taxon": None, "error": why}
+        self._unresolved[ncbi_id] = answer
+        return answer
+
     def resolve_many(self, ids: Iterable[int], workers: int = 4) -> None:
-        """Resolve many ids concurrently into the cache (a few at a time, to be polite)."""
-        todo = sorted({int(i) for i in ids if f"taxon:{int(i)}" not in self.cache})
+        """Resolve many ids concurrently into the cache (a few at a time, to be polite), by the rules of
+        :meth:`resolve`: ids with a usable entry are not asked again, the others are."""
+        todo = sorted({int(i) for i in ids
+                       if self._resolve_cached(int(i)) is None and int(i) not in self._unresolved})
         if todo:
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 list(pool.map(self.resolve, todo))
