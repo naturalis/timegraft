@@ -260,6 +260,7 @@ markers:
       model_sample: 100      # lengths best: on a BioNJ genus larger than this, ModelFinder chooses the model on this
                              # many of its sequences, evenly spread, and only that model is fitted on the whole
                              # tree; ModelFinder on a fixed 1,000-tip tree takes hours (#222 review)
+      experimental: false    # true: allow lengths best with tree sets (replicates.n > 0), untested (#220)
       lengths: k2p           # k2p: least squares to K2P distances (#148), the scale the crown age settings were
                              # set on. An IQ-TREE model (K80, HKY+G4, ...): IQ-TREE fits the branch lengths of the
                              # ML topology and its bootstrap trees under it, topologies fixed (#210); ml: IQ-TREE's

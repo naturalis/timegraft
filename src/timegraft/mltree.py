@@ -49,6 +49,7 @@ DEFAULTS = {
                               # (#210); ml: IQ-TREE's own lengths; best: every tree under the search's model
     "model_sample": 100,      # best, ModelFinder on a larger BioNJ genus: the model is chosen on this many of
                               # its sequences, evenly spread, then fitted on the whole tree (#222 review)
+    "experimental": False,    # true: allow untested combinations of lengths: best, such as tree sets (#220)
 }
 
 

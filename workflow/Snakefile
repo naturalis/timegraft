@@ -29,6 +29,14 @@ MARKER_CFG = config["markers"][config["marker"]]
 from timegraft.placement import placement_rate  # noqa: E402
 
 PLACEMENT_RATE = placement_rate(MARKER_CFG)
+# best-fit lengths are an experimental sensitivity variant (#220): calibrated for point trees only, on Iberian data.
+# Tree sets draw genus rates, alternative roots and bootstrap trees whose lengths under best were never checked,
+# so they need an explicit opt-in (docs/science/results/2026-12-best-fit-calibration.md)
+_ML = MARKER_CFG.get("ml") or {}
+if _ML.get("lengths") == "best" and REPLICATES.n > 0 and not _ML.get("experimental"):
+    raise ValueError("ml.lengths: best is an experimental variant calibrated for point trees only (#220); tree "
+                     "sets (replicates.n > 0) under it are untested. Set markers.<marker>.ml.experimental: true to "
+                     "run them anyway, or use replicates.n: 0")
 # the BOLD marker code each marker block is built for (#210): a BCDM filter on another marker would feed, say,
 # COI-3P records into the COI settings
 BCDM_MARKER = {"coi": "COI-5P"}

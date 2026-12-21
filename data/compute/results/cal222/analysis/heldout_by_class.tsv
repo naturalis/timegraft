@@ -14,3 +14,6 @@ Malacostraca	best, rate 0.0156	33	1.04	64%	88%	88%	1
 Teleostei	best, rate 0.0162	128	1.1	80%	94%	84%	3
 Gastropoda	best, rate 0.0162	39	1.41	64%	82%	62%	2
 Malacostraca	best, rate 0.0162	33	1.02	67%	91%	91%	1
+Teleostei	best, rate 0.0156, plateau 0.5	128	1.13	80%	94%	82%	3
+Gastropoda	best, rate 0.0156, plateau 0.5	39	1.44	64%	82%	62%	2
+Malacostraca	best, rate 0.0156, plateau 0.5	33	1.04	64%	88%	88%	1

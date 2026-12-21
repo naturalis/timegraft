@@ -193,3 +193,20 @@ def test_placement_heights_do_not_follow_the_crown_rate(tmp_path):
     assert placed["0.0115"] == placed["0.02"]
     ages = [float(a) for _, a in placed["0.02"][0] if a]
     assert ages and all(a > 0 for a in ages)
+
+
+@pytest.mark.skipif(shutil.which("snakemake") is None, reason="snakemake not installed")
+def test_best_lengths_with_tree_sets_need_an_opt_in(tmp_path):
+    """#220: lengths best is calibrated for point trees only; tree sets under it are refused unless opted in."""
+    def dry(extra_text):
+        extra = tmp_path / "extra.yaml"
+        extra.write_text(extra_text)
+        return subprocess.run(
+            ["snakemake", "--cores", "1", "--dry-run", "--quiet", "rules", "--snakefile",
+             str(REPO / "workflow" / "Snakefile"), "--directory", str(REPO), "--configfile",
+             str(REPO / "config" / "config.yaml"), str(extra), "--config", f"outdir={tmp_path / 'out'}"],
+            capture_output=True, text=True)
+    refused = dry("markers:\n  coi:\n    ml:\n      lengths: best\nreplicates:\n  n: 2\n")
+    assert refused.returncode != 0 and "experimental variant" in refused.stdout + refused.stderr
+    assert dry("markers:\n  coi:\n    ml:\n      lengths: best\n      experimental: true\nreplicates:\n  n: 2\n").returncode == 0
+    assert dry("markers:\n  coi:\n    ml:\n      lengths: best\nreplicates:\n  n: 0\n").returncode == 0

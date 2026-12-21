@@ -37,6 +37,7 @@ RATE = 0.0115
 YOUNG = 0.05          # K2P root-to-tip up to which distance still tracks time (2026-11-dating, test 4)
 CLASSES = ("Teleostei", "Gastropoda", "Malacostraca")  # the classes with 30 or more sampled crowns
 SEED = 20261221
+PLATEAU_BEST = 0.5    # 0.15 x the ratio of the plateaus fitted under best and K2P (plateau.tsv)
 
 
 def load(results: Path):
@@ -133,14 +134,34 @@ def heldout(k, b, tax, known, cfg, rates):
     ref = reference(k, tax)
     tt, stem = k.loc[ref, "timetree_crown"], k.loc[ref, "stem_age"]
     rows, by_class = [], []
-    for name, p, rate in [("k2p, rate 0.0115", k, RATE), ("best, rate 0.0115", b, RATE)] + \
-            [(f"best, rate {r:.4f}", b, r) for r in rates]:
-        r = redate(p.loc[ref], known, cfg, rate=rate, bound="none")
+    runs = [("k2p, rate 0.0115", k, RATE, None), ("best, rate 0.0115", b, RATE, None)] + \
+        [(f"best, rate {r:.4f}", b, r, None) for r in rates] + \
+        [(f"best, rate {max(rates, key=lambda x: -abs(x - RATE * 1.354)):.4f}, plateau {PLATEAU_BEST}", b,
+          max(rates, key=lambda x: -abs(x - RATE * 1.354)), {"saturation": PLATEAU_BEST})]
+    for name, p, rate, plaus in runs:
+        r = redate(p.loc[ref], known, cfg, rate=rate, plaus=plaus, bound="none")
         rows.append(accuracy(name, r, tt, stem))
         for cls in CLASSES:
             g = [x for x in ref if tax["class"].get(x) == cls]
             by_class.append({"class": cls, **accuracy(name, r.loc[g], tt[g], stem[g])})
     return pd.DataFrame(rows), pd.DataFrame(by_class)
+
+
+def unbounded(k, b, tax, rate):
+    """The barcode age alone (root-to-tip over the rate, no bounds) against the same TimeTree crowns."""
+    ref = reference(k, tax)
+    t = k.loc[ref, "timetree_crown"]
+    bins = pd.cut(t, [0, 5, 10, 20, 40, 80, 1000], labels=["<5", "5-10", "10-20", "20-40", "40-80", ">80"])
+    rows = []
+    for name, p, r in (("k2p, rate 0.0115", k, RATE), ("best, rate 0.0115", b, RATE), (f"best, rate {rate}", b, rate)):
+        q = (p.loc[ref, "root_to_tip"] / r) / t
+        for label, sel in [("all", slice(None))] + [(str(x), bins == x) for x in bins.cat.categories]:
+            v = q[sel]
+            rows.append({"arm": name, "timetree_crown_ma": label, "genera": len(v),
+                         "median_age_over_timetree": round(float(v.median()), 3),
+                         "within_2x": f"{(np.abs(np.log(v)) <= math.log(2)).mean():.1%}",
+                         "median_abs_log_error": round(float(np.abs(np.log(v)).median()), 3)})
+    return pd.DataFrame(rows)
 
 
 def by_age(k, b, tax):
@@ -260,6 +281,7 @@ def main(argv=None):
     acc, acc_cls = heldout(k, b, tax, known, cfg, sorted({rate, round(RATE * ci[0], 4), round(RATE * ci[1], 4)}))
     acc.to_csv(out / "heldout.tsv", sep="\t", index=False)
     acc_cls.to_csv(out / "heldout_by_class.tsv", sep="\t", index=False)
+    unbounded(k, b, tax, rate).to_csv(out / "heldout_unbounded.tsv", sep="\t", index=False)
     ages, rho = by_age(k, b, tax)
     ages.to_csv(out / "implied_rate_by_age.tsv", sep="\t")
     print("spearman log distance vs log TimeTree crown", {a: round(v, 3) for a, v in rho.items()})

@@ -2,14 +2,14 @@
 
 [#220](https://github.com/naturalis/timegraft/issues/220) asked whether genus trees should carry branch lengths under the best-fit model (`ml.lengths: best`: IQ-TREE ModelFinder) instead of least squares on K2P distances (`k2p`, the default), and if so, what the crown-age settings must become on that scale. The Iberian reference data were run twice on srv-0002, once for each setting, and everything else was the same. Results are in [`data/compute/results/cal222`](../../../data/compute/results/cal222/). The analysis is [`data/compute/cal222_analysis.py`](../../../data/compute/cal222_analysis.py) (its tables are in `analysis/`). The within-genus experiment is [`data/compute/density222.py`](../../../data/compute/density222.py) (in `density/`).
 
-**In short:** best-fit lengths are not K2P lengths on another scale.
+**In short:** Gate 1 keeps `k2p` as the default and keeps `best` as an experimental sensitivity variant (`config/best_lengths.yaml`; provisional Iberian rate 0.0156, plateau 0.50). This is a pragmatic release decision for a pipeline whose dating heuristic was built on K2P. It is **not** a finding that K2P lengths are more accurate. What the pair shows:
 
-- **Divergence:** they stretch with divergence (about the square root of the K2P distance), so no single rate maps one onto the other.
-- **Recalibrated rate:** this is 0.0156, derived from the paired lengths without TimeTree. With it, crown ages agree with the held-out TimeTree crowns no better than under K2P: 70% within a factor of 2, against 72%.
-- **Minimum role:** the barcode age stops being a minimum. It is below TimeTree for 81% of genera, against 93%.
-- **Node density:** within genera, the path between the same four units grows by 10 to 20% as more units of the genus are added, also with the model held fixed. Under K2P it stays within 1%.
+- **Divergence:** best-fit lengths are not K2P lengths on another scale. They stretch with divergence (about the square root of the K2P distance), so no single rate maps one onto the other. That is what better correction for multiple hits and rate variation among sites would do.
+- **Barcode ages alone:** best-fit ages are less compressed at old ages. Median absolute log error against held-out TimeTree crowns is 0.82 against 1.13 under K2P, but best-fit is worse for the two youngest age bins.
+- **Bounded crown ages:** within the existing dating heuristic, which was tuned on K2P, crown ages agree with TimeTree about equally (70% within a factor of 2, against 72%). The barcode age is above TimeTree more often (19% of genera against 7%), which matters where it is used as a lower bound.
+- **Node density:** within genera, the path between the same four units grows by 10 to 20% as more units are added under best, also with the model held fixed. Under K2P it stays within 1%. This shows that best-fit lengths are sensitive to sampling, not which way they are biased: denser sampling can recover substitutions hidden on long branches.
 
-**Proposal:** keep `k2p` as the default. Report `best` as a declared sensitivity variant (rate 0.0156, plateau 0.5). This analysis is the answer to "why not the best-fit model".
+Settling whether best-fit lengths are the better scale needs known-truth simulations and a dating model calibrated for that scale. That is deferred to [#223](https://github.com/naturalis/timegraft/issues/223) and does not block the K2P-default stack. The values 0.0156 and 0.50 are provisional, from Iberian data and point trees only. They are not validated settings, and `best` is not production-ready.
 
 ## The pair
 
@@ -67,6 +67,7 @@ The reference set is the genera with a TimeTree crown for the sampled species be
 | best, 0.0149 (lower CI) | 1.10 | 69% | 87% | 80% | 8 |
 | **best, 0.0156** | **1.07** | **70%** | **87%** | **81%** | **7** |
 | best, 0.0162 (upper CI) | 1.05 | 70% | 87% | 83% | 7 |
+| best, 0.0156, plateau 0.50 | 1.07 | 70% | 87% | 81% | 7 |
 
 By class (`heldout_by_class.tsv`), at 0.0156 against K2P:
 
@@ -76,7 +77,27 @@ By class (`heldout_by_class.tsv`), at 0.0156 against K2P:
 | Gastropoda | 39 | 1.13 | 1.44 | 69% | 64% | 90% | 62% |
 | Malacostraca | 33 | 0.79 | 1.04 | 67% | 64% | 94% | 88% |
 
-Best-fit lengths do not track TimeTree better. The rank correlation of log distance with log TimeTree crown is 0.42 against 0.44 under K2P. The fit of a saturation curve to TimeTree has twice the residual (median absolute log residual 0.45 against 0.21). The barcode age loses its role as a minimum where the stretch is largest, in gastropods most. For the minimum to hold as often as under K2P (93%), the rate would have to be 0.026, the top of the published range. Each additional class would need its own figure; Insecta are not in the Iberian data (their 0.133 plateau is from #83's groups).
+With plateau 0.50 instead of 0.15 in the best arm the held-out figures are the same (last row of `heldout.tsv`): with TimeTree not a bound, the plateau acts only through the barcode cap, which binds in few genera.
+
+These figures evaluate the bounded dating heuristic (barcode minimum, stem bound, midpoint), which was designed and tuned on K2P, against TimeTree. They are not a test of branch-length accuracy, and TimeTree crowns are not ground truth.
+
+On the distances themselves, the rank correlation of log distance with log TimeTree crown is 0.42 against 0.44 under K2P. The fit of a saturation curve to TimeTree has twice the residual (median absolute log residual 0.45 against 0.21). The barcode age loses its role as a minimum where the stretch is largest, in gastropods most. For the minimum to hold as often as under K2P (93%), the rate would have to be 0.026, the top of the published range. Each additional class would need its own figure; Insecta are not in the Iberian data (their 0.133 plateau is from #83's groups).
+
+## Barcode ages without bounds
+
+The barcode age alone (root-to-tip over the rate, no stem or TimeTree bound) against the same 269 crowns (`analysis/heldout_unbounded.tsv`):
+
+| TimeTree crown (Ma) | Genera | K2P 0.0115: median age / TimeTree | Error | best 0.0156: median age / TimeTree | Error |
+| --- | --- | --- | --- | --- | --- |
+| all | 269 | 0.33 (23% within 2×) | 1.13 | 0.47 (42% within 2×) | 0.82 |
+| below 5 | 25 | 1.27 | 0.64 | 1.31 | 0.98 |
+| 5-10 | 26 | 0.76 | 0.33 | 0.78 | 0.61 |
+| 10-20 | 87 | 0.42 | 0.86 | 0.56 | 0.59 |
+| 20-40 | 77 | 0.27 | 1.30 | 0.45 | 0.82 |
+| 40-80 | 33 | 0.16 | 1.86 | 0.33 | 1.11 |
+| above 80 | 21 | 0.06 | 2.87 | 0.09 | 2.46 |
+
+Error is the median absolute log error. Best-fit ages are less compressed from 10 Ma on and worse in the two youngest bins. Both are far too young for old genera, which is why the pipeline uses the barcode age as a bound and not as an estimate. These results support looking further at the best-fit scale with a dating model of its own ([#223](https://github.com/naturalis/timegraft/issues/223)).
 
 ## Plateau, plausibility and outliers
 
@@ -113,25 +134,27 @@ Core path length relative to the four-unit tree, median over genera (25th-75th p
 | 32 | 32 | 1.00 (0.98-1.01) | 1.20 (0.98-1.34) | 1.14 (1.05-1.36) |
 | 64 | 18 | 0.99 (0.98-1.01) | 1.10 (0.85-1.37) | 1.12 (0.70-1.26) |
 
-The slope of log core length on log units is positive in 78% of genera under best, 65% with the model fixed and 28% under K2P. The median slopes are 0.065, 0.045 and -0.004. With more units, ModelFinder picks richer models (+G4 at 4 units, mostly +R4 or +R5 at 64), which accounts for part of the effect but not for most of it. The genus-to-genus spread is wide under best (a quarter of genera lose length at 64 units). So the dated length of a fixed set of splits depends on how densely the genus is sampled, and not in a consistent direction. Least squares on K2P distances does not have this property: a path is fitted to the pairwise distances of its own tips, whatever else is in the tree.
+The slope of log core length on log units is positive in 78% of genera under best, 65% with the model fixed and 28% under K2P. The median slopes are 0.065, 0.045 and -0.004. With more units, ModelFinder picks richer models (+G4 at 4 units, mostly +R4 or +R5 at 64), which accounts for part of the effect but not for most of it. The genus-to-genus spread is wide under best (a quarter of genera lose length at 64 units). So best-fit path lengths depend on how densely the genus is sampled. This shows sensitivity, not the direction of bias. Under likelihood, sparse sampling tends to underestimate substitutions on long paths, and more taxa recover them (the node-density effect; Venditti et al. 2006, https://doi.org/10.1080/10635150600865567; Hugall and Lee 2007, https://doi.org/10.1111/j.1558-5646.2007.00188.x). A growth with density may therefore be a move towards the true length, not away from it. K2P least squares is stable here partly because of how it is built: a path is fitted to the pairwise distances of its own tips, whatever else is in the tree, so it shares their saturation. Which is closer to the truth needs simulations with known lengths ([#223](https://github.com/naturalis/timegraft/issues/223)).
 
 ## Cost
 
 Tree time summed over genera is 4.99 h for K2P and 5.73 h for best (`analysis/timing.tsv`). The ML genera cost the same in both, because the search is the cost. The difference is the refit of the 34 BioNJ genera: 0.80 h in total, 242 s at most, for *Gammarus* (883 units). On 96 cores the downstream part of the best arm took 12 minutes of wall time. Cost is not a reason either way.
 
-## Not done, because the variant is not proposed as the default
+## Not done: deferred to #223
 
-The adoption gates that only matter for a new default were not run:
+The following were not run, and `best` must not be used in production before they are ([#223](https://github.com/naturalis/timegraft/issues/223)):
 
-- PD and the genus_rate draws on the best-fit scale;
+- tree sets under `best`: genus_rate draws, alternative roots and the lengths of bootstrap trees. The workflow refuses `ml.lengths: best` with `replicates.n` above 0 unless `ml.experimental: true` is set;
 - a nonzero-replicate smoke test;
-- the length semantics of alternative roots and bootstrap trees under `best`.
+- PD on the best-fit scale;
+- other classes, Insecta included (#83's 0.133 plateau is on the K2P scale; no insect genera are in the Iberian pair);
+- simulations with known true lengths and nested sampling;
+- a dating and uncertainty model calibrated for the best-fit scale on independent, taxonomically stratified references;
+- relative node ages and PD with identical fixed crown ages.
 
-They are needed if `best` is to be used beyond a sensitivity analysis.
+## Settings of the experimental variant
 
-## Proposed settings
-
-| Setting | Default (`k2p`) | Variant `best` |
+| Setting | Default (`k2p`) | Variant `best` (provisional, Iberian, point trees only) |
 | --- | --- | --- |
 | `ml.lengths` | k2p | best |
 | `crown_age.rate` | 0.0115 | 0.0156 (paired lengths; not from TimeTree) |
@@ -140,3 +163,4 @@ They are needed if `best` is to be used beyond a sensitivity analysis.
 | `replicates.rate_range` | 1.9 | unchanged (relative) |
 | `placement.rate` | 0.0115 | 0.0115 (raw identity, held fixed) |
 | Insecta plateau (#83) | 0.133 | not calibrated: needs #83's groups run under best |
+| Tree sets | yes | refused unless `ml.experimental: true` |
