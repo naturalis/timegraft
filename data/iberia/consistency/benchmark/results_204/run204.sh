@@ -151,13 +151,14 @@ build() {  # build DIR UNITS CACHE ONLINE MODE: one backbone build; a build not 
       $(settings "$mode") > "$d/stdout.log" 2>&1 || { echo "FAILED $d (see $d/stdout.log)" >&2; return 1; }
   finish "$d"
 }
-export -f build finish done_ok settings units_of sha; export W REPO OTOL BACKBONE
+# everything the functions below use, since xargs runs them in new shells (which also get -euo pipefail)
+export -f build finish done_ok settings units_of sha; export W R H REPO OTOL BACKBONE START_CACHES
 
 # 2. acquire, freeze, replay
 acquire() {  # acquire SAMPLE ROUND
   local s=$1 c=$W/acquire/$1/cache.json
   mkdir -p "$W/acquire/$s"
-  [ -s "$c" ] || python "$H/merge_caches.py" "$c" $START_CACHES > /dev/null
+  [ -s "$c" ] || python "$H/merge_caches.py" "$c" $START_CACHES > /dev/null || { echo "no start cache for $s" >&2; return 1; }
   rm -rf "$W/acquire/$s/build"
   build "$W/acquire/$s/build" "$(units_of "$s")" "$c" online report
 }
@@ -172,7 +173,7 @@ if [ ! -s "$W/frozen/DONE" ]; then
   todo=$SAMPLES
   for round in $(seq 1 "$ACQUIRE_ROUNDS"); do
     echo "step 2, round $round: acquiring $todo"
-    printf '%s\n' $todo | xargs -n 1 -P "$JOBS" bash -c 'acquire "$1"' _ || die "an acquisition build failed"
+    printf '%s\n' $todo | xargs -n 1 -P "$JOBS" bash -euo pipefail -c 'acquire "$1"' _ || die "an acquisition build failed"
     rm -f "$W/frozen/cache.json"
     python "$H/merge_caches.py" "$W/frozen/cache.json" "$W"/acquire/*/cache.json > "$W/logs/merge.log" \
       || die "the acquired caches disagree (see $W/logs/merge.log)"
@@ -219,7 +220,7 @@ echo "step 3: scoring $(echo $MODES $TOLERANCE | wc -w) modes on $(echo $SAMPLES
 {
   for mode in $MODES $TOLERANCE; do for s in $SAMPLES; do echo "$mode $s"; done; done
   for mode in $MODES; do for s in $NOISE; do echo "$mode n$s"; done; done
-} | xargs -n 2 -P "$JOBS" bash -c 'score "$1" "$2"' _ || die "a scored build failed; run again with the same WORK to resume"
+} | xargs -n 2 -P "$JOBS" bash -euo pipefail -c 'score "$1" "$2"' _ || die "a scored build failed; run again with the same WORK to resume"
 python "$R/check_arms.py" "$W/exp" $SAMPLES $(for s in $NOISE; do printf 'n%s ' "$s"; done) | tee "$W/logs/check_arms.log" \
   || die "the arms do not share their evidence (see $W/logs/check_arms.log)"
 

@@ -32,7 +32,7 @@ for name, cols in (("representatives.tsv", ["genus", "unit"]), ("filtered.tsv", 
         for i in range(64):
             w.writerow([f"G{i}", f"u{i}", f"G{(i + 1) % 64}"][:len(cols)])
 PY
-echo '{}' > "$T/empty.json"
+echo '{"toy:start": "from the start cache"}' > "$T/empty.json"
 export UNITS_FROM=$T/units START_CACHES=$T/empty.json BACKBONE=$R/toy_backbone.py SEEDS="1 2" NOISE="1 2"
 fail() { echo "toy: $*" >&2; exit 1; }
 expect_fail() {  # expect_fail MESSAGE COMMAND...
@@ -78,6 +78,9 @@ n=$(find "$W/exp" -name DONE | wc -l)
 [ "$n" -eq $((14 * 3 + 10 * 2)) ] || fail "$n scored builds, expected $((14 * 3 + 10 * 2))"
 grep -q "check_arms: 62 builds checked, 0 differ" "$W/logs/check_arms.log" || fail "check_arms: $(cat "$W/logs/check_arms.log")"
 (cd "$W/frozen" && sha256sum -c --quiet DONE) || fail "frozen cache changed"
+# the acquisition started from the start caches (in new shells too)
+python -c "import json,sys; assert json.load(open(sys.argv[1]))['toy:start']" "$W/frozen/cache.json" \
+  || fail "the frozen cache lacks the start cache"
 [ ! -w "$W/frozen/cache.json" ] || [ "$(id -u)" = 0 ] || fail "frozen cache writable"
 grep -q "clade_bound_corr" "$OUT/modes.tsv" && grep -q "^verdict" "$OUT/modes.tsv" || fail "modes.tsv incomplete"
 grep -q "clade_bound_corr_t0.2" "$OUT/tolerance/modes.tsv" || fail "tolerance table incomplete"
