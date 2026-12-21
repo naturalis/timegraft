@@ -220,6 +220,24 @@ def timing(k, b):
     return pd.DataFrame(rows)
 
 
+def density(res: Path):
+    """Core path length at m units over that at 4, median over replicates then genera (density222.py)."""
+    f = res / "density/density.tsv"
+    if not f.exists():
+        return None
+    d = pd.read_csv(f, sep="\t")
+    ok = d[(d.core_pairs == 6) & (d.core > 0) & d.m.isin([4, 8, 16, 32, 64])]
+    g = ok.groupby(["genus", "setting", "m"]).core.median().unstack()
+    rel = g.div(g[4], axis=0)
+    rows = []
+    for setting, r in rel.groupby(level="setting"):
+        for m in (8, 16, 32, 64):
+            v = r[m].dropna()
+            rows.append({"setting": setting, "units": m, "genera": len(v), "median": round(float(v.median()), 3),
+                         "q25": round(float(v.quantile(.25)), 3), "q75": round(float(v.quantile(.75)), 3)})
+    return pd.DataFrame(rows)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--results", default=str(ROOT / "data/compute/results/cal222"))
@@ -253,6 +271,9 @@ def main(argv=None):
     verdicts(k, b, known, cfg, rate, plats).to_csv(out / "settings.tsv", sep="\t", index=False)
     outliers(k, b).to_csv(out / "rate_outliers.tsv", sep="\t", index=False)
     timing(k, b).to_csv(out / "timing.tsv", sep="\t", index=False)
+    dens = density(res)
+    if dens is not None:
+        dens.to_csv(out / "density.tsv", sep="\t", index=False)
     for f_ in sorted(out.glob("*.tsv")):
         print(f"\n## {f_.name}\n{pd.read_csv(f_, sep=chr(9)).to_string(index=False)}")
 
