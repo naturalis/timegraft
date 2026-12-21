@@ -38,8 +38,9 @@ DEFAULTS = {
     "bootstrap_trees": 100,   # how many of them are kept, rooted and dated, for tree sets
     "threads": 1,             # per genus; genera run in parallel across shards
     "seed": 1,                # combined with the genus name, so a genus gets the same tree in every run
-    "lengths": "K80",         # a model: IQ-TREE fits the lengths of the fixed topologies under it (#210); ml:
-                              # IQ-TREE's own lengths; k2p: least squares to K2P distances (#148)
+    "lengths": "k2p",         # k2p: least squares to K2P distances (#148), the scale the crown age settings
+                              # were set on; a model: IQ-TREE fits the lengths of the fixed topologies under it
+                              # (#210); ml: IQ-TREE's own lengths
 }
 
 
