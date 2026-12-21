@@ -86,8 +86,9 @@ for genus in sorted(groups):
         set_aside.extend({"unit_id": unit, "reason": "screen_root_misplaced", "genera": f"{genus}:",
                           "n_records": "", "record_id": "", "sequence": seq}
                          for unit, seq in group["in"] if unit in names)
-    if provenance.get("overlap_action") == "set_aside":
-        # units that share too few sites with the rest of the genus alignment (#210): placed like the others
+    if provenance.get("overlap_set_aside"):
+        # units that share too few sites with the rest of the genus alignment (#210), also of a genus left with
+        # a single unit by the screen: placed like the others
         reasons = dict(item.rsplit(":", 1) for item in provenance["overlap_set_aside"].split(";"))  # BOLD:AAA0001:no_overlap
         set_aside.extend({"unit_id": unit, "reason": f"screen_{reasons[unit]}", "genera": f"{genus}:",
                           "n_records": "", "record_id": "", "sequence": seq}

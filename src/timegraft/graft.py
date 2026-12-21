@@ -52,8 +52,13 @@ PROVENANCE_COLUMNS = (
     "divergence_flag",
     "aln_columns",
     "min_pair_overlap",
+    "aln_columns_initial",
+    "min_pair_overlap_initial",
+    "overlap_rounds",
     "overlap_set_aside",
+    "overlap_flagged",
     "overlap_action",
+    "outgroup_set_aside",
     "outgroup",
 )
 

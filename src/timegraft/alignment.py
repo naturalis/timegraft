@@ -180,6 +180,37 @@ def measures(items: list[tuple[str, str]], ingroup: set[str] | frozenset[str]) -
     return {"gap_cells": gap_cells, "frame_breaking": breaking / len(ing) if ing else 0.0, "max_p": max_p}
 
 
+def without_common_sites(items: list[tuple[str, str]], ingroup: set[str] | frozenset[str]) -> dict[str, str]:
+    """The units to leave out so that no two sequences of ``items`` share zero sites (#210 review).
+
+    K2P has no distance for a pair without a site that both have as A, C, G or T, and the likelihood of such a
+    pair says nothing about how far apart they are. :func:`overlap_check` screens on the median overlap of
+    each ingroup unit, which leaves such pairs possible. The policy, applied until no such pair is left: an
+    outgroup unit sharing no site with some other sequence leaves first (``outgroup_no_common_site``); then,
+    of an ingroup pair, the unit with fewer sites, ties broken by name (``no_common_site``). Returns unit and
+    reason; empty when every pair shares a site.
+    """
+    names = [n for n, _ in items]
+    m = np.array([[c in NUC for c in s] for _, s in items], dtype=np.int32).reshape(len(items), -1)
+    shared = m @ m.T
+    sites = m.sum(axis=1)
+    alive = np.ones(len(items), dtype=bool)
+    out: dict[str, str] = {}
+    is_in = np.array([n in ingroup for n in names])
+    while True:
+        bad = (shared == 0) & alive[:, None] & alive[None, :]
+        np.fill_diagonal(bad, False)
+        counts = bad.sum(axis=1)
+        if not counts.any():
+            return out
+        # outgroup first, then most zero pairs, then fewest sites, then name
+        order = sorted((i for i in np.flatnonzero(counts)),
+                       key=lambda i: (bool(is_in[i]), -int(counts[i]), int(sites[i]), names[i]))
+        i = order[0]
+        alive[i] = False
+        out[names[i]] = "no_common_site" if is_in[i] else "outgroup_no_common_site"
+
+
 def overlap_check(items: list[tuple[str, str]], ingroup: set[str] | frozenset[str], min_overlap: int = 300,
                   max_columns: int | None = None) -> dict:
     """Whether the ingroup sequences of a trimmed alignment overlap (#210).
