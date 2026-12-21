@@ -12,6 +12,7 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 import dendropy
+import numpy as np
 
 from . import alignment, distances, edgefit, mltree
 from .bionj import bionj
@@ -384,9 +385,12 @@ def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingro
     method_name, model = "ml", result.model
     if cfg["lengths"] == "k2p":
         dist = distances.matrix([seq for _, seq in prepared], method="k2p")
-        edgefit.fit_lengths(result.tree, labels, dist)
-        for boot in result.bootstrap:
-            edgefit.fit_lengths(boot, labels, dist)
+        try:
+            edgefit.fit_lengths(result.tree, labels, dist)
+            for boot in result.bootstrap:
+                edgefit.fit_lengths(boot, labels, dist)
+        except (np.linalg.LinAlgError, ValueError) as err:
+            raise RuntimeError(f"{genus}: K2P branch lengths of the ML tree could not be fitted: {err}") from err
         method_name, model = "ml topology, k2p lengths", f"{result.model}; lengths k2p"
     return prepared, labels, result.tree, {"method": method_name, "model": model, "seconds": result.seconds,
                                            "bootstrap": result.bootstrap, **extra}

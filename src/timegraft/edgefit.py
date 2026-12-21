@@ -21,6 +21,19 @@ def nnls(A: np.ndarray, b: np.ndarray, max_iter: int | None = None, tol: float =
     return _fnnls(A.T @ A, A.T @ b, max_iter, tol)
 
 
+def _lstsq_sym(M: np.ndarray, rhs: np.ndarray) -> np.ndarray:
+    """The minimum-norm least-squares solution of ``M x = rhs`` for a symmetric positive semi-definite ``M``
+    (here ``A.T @ A``), from its eigendecomposition: the same solution ``np.linalg.lstsq`` gives, without the SVD
+    driver (LAPACK gelsd) that can fail to converge on a singular, finite matrix ("SVD did not converge in Linear
+    Least Squares": a genus of the #210 slice). Eigenvalues below ``n * eps`` of the largest are taken as zero,
+    as ``lstsq`` treats small singular values."""
+    if M.size == 0:
+        return np.zeros(0)
+    w, V = np.linalg.eigh(M)
+    keep = w > max(w.max(), 0.0) * M.shape[0] * np.finfo(float).eps
+    return V[:, keep] @ ((V[:, keep].T @ rhs) / w[keep])
+
+
 def _fnnls(AtA: np.ndarray, Atb: np.ndarray, max_iter: int | None = None, tol: float = 1e-10) -> np.ndarray:
     n = len(Atb)
     x = np.zeros(n)
@@ -34,7 +47,7 @@ def _fnnls(AtA: np.ndarray, Atb: np.ndarray, max_iter: int | None = None, tol: f
         while True:
             z = np.zeros(n)
             idx = np.flatnonzero(passive)
-            z[idx] = np.linalg.lstsq(AtA[np.ix_(idx, idx)], Atb[idx], rcond=None)[0]
+            z[idx] = _lstsq_sym(AtA[np.ix_(idx, idx)], Atb[idx])
             if z[idx].min() > tol:
                 break
             neg = passive & (z <= tol)
@@ -67,9 +80,12 @@ def fit_lengths(tree: dendropy.Tree, labels: list[str], dist: np.ndarray) -> den
         side = below[edge.head_node]
         A[:, k] = side[iu] != side[ju]
     b = dist[iu, ju]
-    lengths = np.linalg.lstsq(A, b, rcond=None)[0]
+    if not np.isfinite(b).all():
+        raise ValueError("fit_lengths: the distances are not all finite")
+    AtA, Atb = A.T @ A, A.T @ b
+    lengths = _lstsq_sym(AtA, Atb)  # the least-squares lengths of A x = b, as lstsq on A would give
     if lengths.min() < -1e-12:  # only then the constrained problem differs from the unconstrained one
-        lengths = nnls(A, b)
+        lengths = _fnnls(AtA, Atb)
     for edge, length in zip(edges, lengths):
         edge.length = float(length)
     return tree
