@@ -76,3 +76,9 @@ def test_the_recorded_answers_of_208_still_show_the_drops():
     assert RECORDED_208["75033+94948"]["missing_ids"] == [94948]
     assert RECORDED_208["13675+75033"]["found_ids"] == []
     assert RECORDED_208["13675+94948"]["precomputed_age"] == 49.5
+
+
+def test_species_per_genus_zero_sends_the_genus_id_alone():
+    # the counterpart of #219's per_genus 0 case: no species are taken, so the genus stands for itself
+    assert _candidates([75033, 94948], 0) == [75033]
+    assert _candidates([13675, 13676, 13677], 1) == [13676, 13675]
