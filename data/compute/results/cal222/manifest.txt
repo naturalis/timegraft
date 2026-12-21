@@ -1,0 +1,22 @@
+started	2026-12-21T15:08:49+00:00
+commit	92a72085454f4968e1f299d40ea23e446a7338b7
+branch	
+cores	96
+snakemake	9.27.2
+python	Python 3.15.3
+iqtree	IQ-TREE version 3.1.4 for Linux x86 64-bit built Sep 29 2026
+mafft	v7.526 (2024/Apr/26)
+vsearch	vsearch v2.32.0_linux_x86_64, 1133.6GB RAM, 96 cores
+conda_env	28dd92e2296640724f3ec2d70dad81fdd1814c3a833ee36030c68553409e7756
+config	config/config.yaml	d83e96970584cf634020b7896ae644a46f31013e7faf03cb90f86dd180041c5a
+config	config/iberia.yaml	687840ebf87e36afd4afe12e96c44deb7a4ae2b79a859e243c7d083f79dc4ef4
+config	data/compute/node.yaml	94f3f9ff4e9286d9692170c8402071b6ec7f805f0e4a181560bf1656a66357c0
+config	data/compute/rerun222k2p.yaml	66812b3660763b95b4967674437ce93b6253b0557cd8a25b80fc8eddde08fcbc
+config	data/compute/rerun222best.yaml	2b5a7eca5e37e481137fdadd4dbe5f1518dd9f80585a5e1333a3fad5b49ab471
+cache	resources/api_cache_222.json	838d1de39d0ce32f8ff457165b3fe2743464c286520d3d511c891ef623363ad3
+upstream	79ebc69b237415855b674159badac0bec7272ece60d72659c8174c9266c1cea8	114 files
+plan_k2p	all build_shard diversity graft place_units
+plan_best	all build_shard diversity graft place_units
+finished_k2p	2026-12-21T15:24:40+00:00
+finished_best	2026-12-21T15:36:21+00:00
+upstream_unchanged	yes
