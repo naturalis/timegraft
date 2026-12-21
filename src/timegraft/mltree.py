@@ -46,7 +46,9 @@ DEFAULTS = {
     "seed": 1,                # combined with the genus name, so a genus gets the same tree in every run
     "lengths": "k2p",         # k2p: least squares to K2P distances (#148), the scale the crown age settings
                               # were set on; a model: IQ-TREE fits the lengths of the fixed topologies under it
-                              # (#210); ml: IQ-TREE's own lengths
+                              # (#210); ml: IQ-TREE's own lengths; best: every tree under the search's model
+    "model_sample": 100,      # best, ModelFinder on a larger BioNJ genus: the model is chosen on this many of
+                              # its sequences, evenly spread, then fitted on the whole tree (#222 review)
 }
 
 
@@ -63,7 +65,7 @@ class MLResult:
 def settings(marker_cfg: dict) -> dict:
     """The ``ml`` block of a marker, with defaults filled in and checked."""
     cfg = {**DEFAULTS, **(marker_cfg.get("ml") or {})}
-    for key in ("bootstrap", "bootstrap_trees", "threads", "seed"):
+    for key in ("bootstrap", "bootstrap_trees", "threads", "seed", "model_sample"):
         if isinstance(cfg[key], bool) or not isinstance(cfg[key], int) or cfg[key] < 0:
             raise ValueError(f"ml.{key} must be a whole number of at least 0, not {cfg[key]!r}")
     if cfg["bootstrap"] and cfg["bootstrap"] < 1000:
@@ -210,7 +212,10 @@ def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree,
     with ``ml.mset`` where that is a ModelFinder setting (MFP, by default). So ``lengths: best`` means the same
     on every route: lengths under the model ``ml.model`` names or ModelFinder chooses (#220 review). The genus's
     seed is passed as in the search. The fit is checked: the same tips and splits as ``tree``, and every length
-    finite and not negative; otherwise ``RuntimeError``. Returns the fitted tree, the model used and the seconds
+    finite and not negative; otherwise ``RuntimeError``. With ModelFinder and more than ``ml.model_sample``
+    sequences, the model is chosen on that many of them (evenly spread) and only it is fitted on the whole tree:
+    ModelFinder on a fixed tree of 1,000 tips takes about 7 hours on one thread, this about 5 minutes (#222
+    review). Returns the fitted tree, the model used and the seconds
     taken. IQ-TREE needs at least three sequences."""
     if len(items) < 3:
         raise ValueError(f"{genus}: IQ-TREE fits branch lengths of at least 3 sequences, not {len(items)}")
@@ -228,6 +233,13 @@ def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree,
         write_fasta(aln, [(codes[name], seq) for name, seq in items])
         start_tree.write_text(copy.as_string(schema="newick", suppress_rooting=True,
                                              suppress_internal_node_labels=True))
+        sample = int(cfg.get("model_sample") or 0)
+        chosen_on = ""
+        if is_selection(model) and sample >= 4 and len(items) > sample:
+            # ModelFinder on a fixed tree of thousands of tips takes hours: choose the model on an even spread
+            # of the sequences, then fit only that model on the whole tree
+            model, chosen_on = _choose_model(program, items, codes, model, cfg, genus, sample, Path(tmp)), \
+                f" (chosen on {sample} of {len(items)})"
         command = [program, "-s", str(aln), "-m", model, "-te", str(start_tree), "-n", "0",
                    "--prefix", str(prefix), "-T", str(cfg["threads"]), "--seed", str(genus_seed(genus, cfg["seed"])),
                    "--keep-ident", "--quiet", "-redo"]
@@ -241,7 +253,7 @@ def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree,
             tail = log.read_text()[-2000:] if log.exists() else result.stderr[-2000:]
             raise RuntimeError(f"{genus}: IQ-TREE could not fit {model} branch lengths ({result.returncode}):\n{tail}")
         fitted = _read(Path(f"{prefix}.treefile").read_text(), names)
-        used = _model(Path(f"{prefix}.iqtree"), model)
+        used = _model(Path(f"{prefix}.iqtree"), model) + chosen_on
     tips = sorted(l.taxon.label for l in tree.leaf_node_iter())
     if sorted(l.taxon.label for l in fitted.leaf_node_iter()) != tips:
         raise RuntimeError(f"{genus}: IQ-TREE's fitted tree does not have the tips it was given")
@@ -251,6 +263,27 @@ def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree,
     if not all(isinstance(x, (int, float)) and math.isfinite(x) and x >= 0 for x in lengths):
         raise RuntimeError(f"{genus}: IQ-TREE's fitted lengths are not all finite and not negative")
     return fitted, used, seconds
+
+
+def _choose_model(program: str, items: list[tuple[str, str]], codes: dict[str, str], model: str, cfg: dict,
+                  genus: str, sample: int, tmp: Path) -> str:
+    """The model ModelFinder (``-m MF`` with ``ml.mset``) chooses on ``sample`` of ``items``, evenly spread over
+    them in the order given, with the genus's seed."""
+    step = len(items) / sample
+    chosen = [items[int(i * step)] for i in range(sample)]
+    aln, prefix = tmp / "sample.fasta", tmp / "sample"
+    write_fasta(aln, [(codes[name], seq) for name, seq in chosen])
+    command = [program, "-s", str(aln), "-m", "MF", "--prefix", str(prefix), "-T", str(cfg["threads"]),
+               "--seed", str(genus_seed(genus, cfg["seed"])), "--keep-ident", "--quiet", "-redo"]
+    if cfg.get("mset"):
+        command += ["-mset", str(cfg["mset"])]
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"{genus}: ModelFinder failed on {sample} sequences ({result.returncode})")
+    found = _model(Path(f"{prefix}.iqtree"), "")
+    if not found:
+        raise RuntimeError(f"{genus}: ModelFinder named no model on {sample} sequences")
+    return found
 
 
 def _read(newick: str, names: dict[str, str]) -> dendropy.Tree:

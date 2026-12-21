@@ -354,3 +354,18 @@ def test_bionj_with_aligned_distances_gets_best_lengths():
     plain = {**MARKER, "tree": "bionj", "ml": {**MARKER["ml"], "model": "MFP", "lengths": "best"}}
     _, _, _, built = genus_tree("Genus", ingroup + outgroup, plain)
     assert built["method"] == "bionj; best-fit lengths" and built["length_scale"].startswith("best ")
+
+
+@needs_iqtree
+def test_on_a_large_bionj_genus_the_model_is_chosen_on_a_sample_then_fitted_on_the_whole_tree():
+    ingroup, outgroup = _genus()
+    items = ingroup + outgroup
+    start = _bionj_of(items)
+    cfg = mltree.settings({"ml": {"model": "MFP", "mset": "JC,K2P", "model_sample": 4}})
+    fitted, model, _ = mltree.fixed_lengths("Genus", items, start, cfg)
+    assert model.endswith(f"(chosen on 4 of {len(items)})") and model.split("+")[0].split(" ")[0] in ("JC", "K2P")
+    assert _splits(fitted) == _splits(start)
+    whole = mltree.settings({"ml": {"model": "MFP", "mset": "JC,K2P", "model_sample": 0}})
+    assert "chosen on" not in mltree.fixed_lengths("Genus", items, start, whole)[1]
+    fixed = mltree.settings({"ml": {"model": "HKY+G4", "model_sample": 4}})  # a named model is not chosen
+    assert "chosen on" not in mltree.fixed_lengths("Genus", items, start, fixed)[1]

@@ -635,6 +635,15 @@ constants:
     since: 41d2e22
     effect: tree
     basis: Hits kept per query in the VSEARCH search
+  markers.coi.ml.model_sample:
+    value: 100
+    stage: Genus trees
+    origin: technical
+    iberia: before
+    since: "#222"
+    effect: compute
+    basis: "With ml.lengths best, ModelFinder on the fixed BioNJ tree of a large genus would take about 7 hours at 1,000 tips on one thread (simulated COI-like alignment, 21 December 2026); choosing the model on 100 sequences took 36 s and fitting it on the 1,000-tip tree 4 minutes. 100 is route.ml_max_sequences, the largest genus whose model comes from a full ML search"
+    next: "#220"
   markers.coi.placement.rate:
     value: 0.0115
     stage: Placement
