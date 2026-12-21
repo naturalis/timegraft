@@ -3,10 +3,18 @@
 One genus alignment (its units and outgroup units) goes to IQ-TREE with ModelFinder and ultrafast
 bootstrap (UFBoot). The ML tree takes the place of the BioNJ tree: it is rooted and dated as the BioNJ tree
 is. The bootstrap trees, with branch lengths, are kept for tree sets (``genus_topologies``).
+
+Branch lengths (``lengths``): ``ml`` keeps IQ-TREE's lengths under the model it searched with (by default the
+best-fit model of ModelFinder). A model name such as ``K80`` (the default since #210) has IQ-TREE fit the lengths
+of the ML topology and of the kept bootstrap trees again under that model, with the topologies fixed (``-te``
+with ``-n 0``, and ``-z`` for the bootstrap trees): K80 keeps the lengths on the K2P scale the crown age settings
+were set on. ``k2p``, the default of #148, refits them by least squares to K2P distances in timegraft itself
+(:mod:`timegraft.edgefit`); it is kept to compare against.
 """
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import tempfile
@@ -30,7 +38,8 @@ DEFAULTS = {
     "bootstrap_trees": 100,   # how many of them are kept, rooted and dated, for tree sets
     "threads": 1,             # per genus; genera run in parallel across shards
     "seed": 1,                # combined with the genus name, so a genus gets the same tree in every run
-    "lengths": "k2p",         # k2p: lengths refitted to K2P distances on the ML topology (#148); ml: IQ-TREE's
+    "lengths": "K80",         # a model: IQ-TREE fits the lengths of the fixed topologies under it (#210); ml:
+                              # IQ-TREE's own lengths; k2p: least squares to K2P distances (#148)
 }
 
 
@@ -40,6 +49,8 @@ class MLResult:
     model: str                           # the model ModelFinder chose (or the one given)
     seconds: float                       # wall time of IQ-TREE
     bootstrap: list[dendropy.Tree] = field(default_factory=list)  # with branch lengths, labels as given
+    lengths_model: str = ""              # the model the lengths were fitted under again, if they were (#210)
+    lengths_seconds: float = 0.0         # wall time of that fit
 
 
 def settings(marker_cfg: dict) -> dict:
@@ -53,8 +64,8 @@ def settings(marker_cfg: dict) -> dict:
     if cfg["bootstrap_trees"] > cfg["bootstrap"]:
         raise ValueError(f"ml.bootstrap_trees ({cfg['bootstrap_trees']}) cannot exceed ml.bootstrap "
                          f"({cfg['bootstrap']})")
-    if cfg["lengths"] not in ("k2p", "ml"):
-        raise ValueError(f"ml.lengths must be k2p or ml, not {cfg['lengths']!r}")
+    if not isinstance(cfg["lengths"], str) or not re.fullmatch(r"[A-Za-z0-9+{}.,/_-]+", cfg["lengths"]):
+        raise ValueError(f"ml.lengths must be k2p, ml or an IQ-TREE model such as K80, not {cfg['lengths']!r}")
     if cfg["threads"] < 1:
         raise ValueError("ml.threads must be at least 1")
     return cfg
@@ -109,11 +120,47 @@ def ml_tree(genus: str, items: list[tuple[str, str]], cfg: dict) -> MLResult:
             raise RuntimeError(f"{genus}: IQ-TREE failed ({result.returncode}):\n{tail}")
         tree = _read(Path(f"{prefix}.treefile").read_text(), names)
         model = _model(Path(f"{prefix}.iqtree"), cfg["model"])
-        bootstrap = []
+        kept = []
         if cfg["bootstrap"] and cfg["bootstrap_trees"]:
             lines = [line for line in Path(f"{prefix}.ufboot").read_text().splitlines() if line.strip()]
-            bootstrap = [_read(line, names) for line in lines[: cfg["bootstrap_trees"]]]
-    return MLResult(tree=tree, model=model, seconds=seconds, bootstrap=bootstrap)
+            kept = lines[: cfg["bootstrap_trees"]]
+        refit, fit_seconds = "", 0.0
+        if cfg["lengths"] not in ("k2p", "ml"):
+            treefile, kept, fit_seconds = _refit(program, aln, Path(f"{prefix}.treefile"), kept, cfg, genus, tmp)
+            tree, refit = _read(treefile, names), cfg["lengths"]
+        bootstrap = [_read(line, names) for line in kept]
+    return MLResult(tree=tree, model=model, seconds=seconds, bootstrap=bootstrap, lengths_model=refit,
+                    lengths_seconds=fit_seconds)
+
+
+def _refit(program: str, aln: Path, treefile: Path, bootstrap: list[str], cfg: dict, genus: str,
+           tmp: str) -> tuple[str, list[str], float]:
+    """The ML tree and the bootstrap trees with their branch lengths fitted again under ``cfg["lengths"]``, the
+    topologies fixed: ``-te`` with no tree search (``-n 0``), and ``-z`` for the bootstrap trees, which IQ-TREE
+    writes back in the same order with their lengths optimised (``.trees``)."""
+    prefix = Path(tmp) / "fit"
+    command = [program, "-s", str(aln), "-m", str(cfg["lengths"]), "-te", str(treefile), "-n", "0",
+               "--prefix", str(prefix), "-T", str(cfg["threads"]), "--keep-ident", "--quiet", "-redo"]
+    if bootstrap:
+        boot = Path(tmp) / "bootstrap.tre"
+        boot.write_text("\n".join(bootstrap) + "\n")
+        command += ["-z", str(boot)]
+    start = time.perf_counter()
+    result = subprocess.run(command, capture_output=True, text=True)
+    seconds = time.perf_counter() - start
+    if result.returncode != 0:
+        log = Path(f"{prefix}.log")
+        tail = log.read_text()[-2000:] if log.exists() else result.stderr[-2000:]
+        raise RuntimeError(f"{genus}: IQ-TREE could not fit {cfg['lengths']} branch lengths ({result.returncode}):"
+                           f"\n{tail}")
+    fitted = []
+    if bootstrap:
+        # each line: "[ tree k lh=... ]" and the tree
+        fitted = [re.sub(r"^\[[^\]]*\]\s*", "", line) for line in Path(f"{prefix}.trees").read_text().splitlines()
+                  if line.strip()]
+        if len(fitted) != len(bootstrap):
+            raise RuntimeError(f"{genus}: IQ-TREE fitted {len(fitted)} of {len(bootstrap)} bootstrap trees")
+    return Path(f"{prefix}.treefile").read_text(), fitted, seconds
 
 
 def _read(newick: str, names: dict[str, str]) -> dendropy.Tree:

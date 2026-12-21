@@ -383,6 +383,9 @@ def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingro
     result = mltree.ml_tree(genus, prepared, cfg)
     labels = [name for name, _ in prepared]
     method_name, model = "ml", result.model
+    if result.lengths_model:  # IQ-TREE fitted the lengths of the fixed topologies under this model (#210)
+        method_name = f"ml topology, {result.lengths_model} lengths"
+        model = f"{result.model}; lengths {result.lengths_model}"
     if cfg["lengths"] == "k2p":
         dist = distances.matrix([seq for _, seq in prepared], method="k2p")
         try:

@@ -257,8 +257,10 @@ markers:
       threads: 1             # per genus; genera run in parallel over shards
       seed: 1                # with the genus name, IQ-TREE's seed: a genus gets the same tree in every run
       executable:            # default: the first of iqtree3, iqtree2, iqtree on PATH
-      lengths: k2p           # k2p: branch lengths of the ML topology refitted to K2P distances, the scale the
-                             # crown age settings were set on (#148); ml: IQ-TREE's own lengths
+      lengths: K80           # an IQ-TREE model: IQ-TREE fits the branch lengths of the ML topology and its
+                             # bootstrap trees under it, topologies fixed (#210); K80 keeps the K2P scale the
+                             # crown age settings were set on. ml: IQ-TREE's own lengths under the search model;
+                             # k2p: least squares to K2P distances in timegraft (#148), kept to compare against
     screening:               # set aside units that do not fit their genus before subtrees are built
       enabled: true
       margin: 0.02           # ... at least this much more similar to another genus than to any congener
