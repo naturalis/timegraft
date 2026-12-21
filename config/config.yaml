@@ -92,7 +92,8 @@ backbone_build:
       mode: report           # what to do with an answer that dates a wider or narrower node (#123):
                              # report: keep it, only record the outcome; reject: leave it out and interpolate
                              # the node (less robust to sampling, #108); bound: use it as an upper (wider) or
-                             # lower (narrower) bound, only where the ages without it break it; downweight: keep
+                             # lower (narrower) bound, only where the ages without it break it (an overlap or
+                             # mismatch has no direction and is downweighted instead); downweight: keep
                              # it with its sigma times sigma_factor; attach, attach_bound: move a named answer
                              # to the node holding exactly the run's genera of its taxon, and reject (or bound)
                              # the rest; off: no check
@@ -101,10 +102,11 @@ backbone_build:
                              # with TimeTree's taxon in OTT, which does not depend on the sample
       tolerance: 0.1         # basis clade: share of the clade's genera outside TimeTree's taxon (narrower), or
                              # of the taxon's outside the clade (wider), above which an answer dates another node
-      sigma_factor: 3.0      # mode downweight: multiply the sigma of such an answer by this
-      correspondence: report # an answer asked with an enclosing taxon that may reach beyond its side (#204,
-                             # timetree_picks of #210), judged on the same basis: report: only record it
-                             # (timetree_correspondence_check); check: use it as the mode uses a wider answer
+      sigma_factor: 3.0      # mode downweight (and bound, for overlap and mismatch): multiply its sigma by this
+      correspondence: report # an answer asked with an enclosing taxon TimeTree found that reaches outside the
+                             # node (#204, timetree_picks of #210), judged on the same basis: report: only record
+                             # it (timetree_correspondence_check); check: use it as the mode uses a wider answer,
+                             # where the node check is unchecked
       probes: 3              # genera to add, one at a time, to test an unnamed answer
   reference:                 # date backbone nodes by matching a dated reference tree, such as TimeTree's (#118)
     mode: off                # off; match: a node the reference holds with the same genera takes its time, the rest

@@ -18,7 +18,7 @@ def lineage(taxon):
     return LINEAGE.get(str(taxon))
 
 
-def _fetch(ab_age=40.0):
+def _fetch(ab_age=40.0, ab_taxon=32):
     def fetch(url, payload=None):
         ids = [int(i) for i in url.split("/mrca/id/")[1].split("/")[0].split("+")]
         if ids == [101]:  # asked on its own: TimeTree holds 31 in its place
@@ -34,81 +34,104 @@ def _fetch(ab_age=40.0):
         elif 103 in s:
             age, taxon, ttid = 50.0, 30, 3
         else:
-            age, taxon, ttid = ab_age, 32, 5
+            age, taxon, ttid = ab_age, ab_taxon, 5
         return {"found_ids": sorted(ids), "precomputed_age": age, "taxon_id": taxon, "mrca_ttid": ttid,
                 "time_estimates": "{" + str(age) + "}"}
 
     return fetch
 
 
-def _date(mode, correspondence="report", clade_check=None, with_e=False, ab_age=40.0, **settings):
+def _date(mode, correspondence="report", clade_check=None, with_e=False, ab_age=40.0, ab_taxon=32, **settings):
     newick = "(((A,B),C),(D,E));" if with_e else "(((A,B),C),D);"
     tree = dendropy.Tree.get(data=newick, schema="newick", rooting="force-rooted")
     ids = {"A": 101, "B": 102, "C": 103, "D": 104, **({"E": 105} if with_e else {})}
     nc = {"mode": mode, "probes": 3, "correspondence": correspondence, **settings}
-    _, report = date_topology(tree, ids, TimeTree(fetch=_fetch(ab_age)), per_side=2, node_check=nc,
+    _, report = date_topology(tree, ids, TimeTree(fetch=_fetch(ab_age, ab_taxon)), per_side=2, node_check=nc,
                               lineage=lineage, clade_check=clade_check, interpolation="even")
     return {r["example_genera"]: r for r in report}
 
 
-def _wide(node, ncbi_id):
-    """Whole clades: the enclosing taxon 31 holds 5 genera of the synthesis, 3 of them outside A's clade."""
-    genera = {l.taxon.label for l in node.leaf_iter()}
-    if genera == {"A"} and str(ncbi_id) == "31":
-        return {"clade": 2, "taxon": 5, "both": 2, "missing": 0.0, "outside": 0.6}
-    return {"clade": 10, "taxon": 10, "both": 10, "missing": 0.0, "outside": 0.0}
+def _clades(parent_share, side_share=0.0):
+    """Whole clades: the share of the enclosing taxon 31's genera outside the node of A and B, and outside A's
+    own clade; every other comparison matches."""
+    def check(node, ncbi_id):
+        genera = {l.taxon.label for l in node.leaf_iter()}
+        if str(ncbi_id) == "31" and genera == {"A", "B"}:
+            return {"clade": 4, "taxon": 5, "both": 4, "missing": 0.0, "outside": parent_share}
+        if str(ncbi_id) == "31" and genera == {"A"}:
+            return {"clade": 2, "taxon": 5, "both": 2, "missing": 0.0, "outside": side_share}
+        return {"clade": 10, "taxon": 10, "both": 10, "missing": 0.0, "outside": 0.0}
+    return check
 
 
 def test_safe_enclosing_taxon_is_within_on_the_run():
     ab = _date("bound")["A;B"]
     assert "31(remapped,safe)" in ab["timetree_picks"] and ab["timetree_correspondence"] == "safe"
-    assert ab["timetree_node_check"] == "match"
-    assert ab["timetree_correspondence_check"] == "within;31=?"
+    assert ab["timetree_node_check"] == "match" and ab["timetree_check_evidence"] == "taxon"
+    assert ab["timetree_correspondence_check"] == "within;31(remapped):within=?"
     assert ab["timetree_check_use"] == "" and float(ab["age"]) == pytest.approx(40.0)
     # a node asked with its genera's own taxa only
     assert _date("bound", with_e=True)["D;E"]["timetree_correspondence_check"] == "own"
 
 
-def test_whole_clades_find_an_enclosing_taxon_that_reaches_beyond_its_side():
-    by = _date("bound", basis="clade", clade_check=_wide)
-    ab = by["A;B"]
-    assert ab["timetree_correspondence_check"] == "wider;31=0.600"
-    # report: recorded, the answer stays a calibration
+def test_taxon_leaking_into_another_child_of_the_same_node_keeps_the_answer():
+    # 31 holds genera of B's side, but none outside the node of A and B: the answer still dates that node
+    ab = _date("bound", "check", basis="clade", clade_check=_clades(0.0, 0.6), ab_taxon=0)["A;B"]
+    assert ab["timetree_correspondence_check"] == "side_leak;31(remapped):side_leak=0.000"
     assert ab["timetree_check_use"] == "" and float(ab["age"]) == pytest.approx(40.0)
-    # check: an upper bound. 40 holds against the interpolated age (25), so it changes nothing
-    checked = _date("bound", "check", basis="clade", clade_check=_wide)["A;B"]
-    assert checked["timetree_check_use"] == "upper_bound"
-    assert float(checked["age"]) == pytest.approx(25.0)
-    # an answer of 10 Ma is broken by the interpolated age, and becomes a calibration at the bound
-    broken = _date("bound", "check", basis="clade", clade_check=_wide, ab_age=10.0)["A;B"]
-    assert broken["timetree_check_use"] == "upper_bound:used"
-    assert float(broken["age"]) == pytest.approx(10.0, rel=0.05)
-    # within the tolerance, the taxon stands for its side
-    loose = _date("bound", "check", basis="clade", clade_check=_wide, tolerance=0.7)["A;B"]
-    assert loose["timetree_correspondence_check"] == "within;31=0.600" and loose["timetree_check_use"] == ""
 
 
-def test_correspondence_follows_the_mode():
-    reject = _date("reject", "check", basis="clade", clade_check=_wide)["A;B"]
-    assert reject["timetree_check_use"] == "rejected"
-    down = _date("downweight", "check", basis="clade", clade_check=_wide)["A;B"]
-    assert down["timetree_check_use"] == "downweighted" and float(down["age"]) == pytest.approx(40.0)
-    # report never changes an age, with either setting
-    assert _date("report", "check", basis="clade", clade_check=_wide)["A;B"]["timetree_check_use"] == ""
+def test_taxon_reaching_outside_the_node_makes_an_unchecked_answer_an_upper_bound():
+    # an unnamed answer: on whole clades only what its ancestor lacks can be told, so the node check is
+    # unchecked, and the enclosing taxon reaching outside the node is the only evidence of where it lies
+    by = lambda mode, corr="check", **k: _date(mode, corr, basis="clade", clade_check=_clades(0.6), ab_taxon=0,
+                                               **k)["A;B"]
+    ab = by("bound", "report")
+    assert ab["timetree_clade_check"].startswith("unchecked")
+    assert ab["timetree_correspondence_check"] == "outside_parent;31(remapped):outside_parent=0.600"
+    assert ab["timetree_check_use"] == "" and float(ab["age"]) == pytest.approx(40.0)
+    checked = by("bound")
+    assert checked["timetree_correspondence_check"].startswith("outside_parent;used")
+    assert checked["timetree_check_use"] == "upper_bound" and float(checked["age"]) == pytest.approx(25.0)
+    broken = by("bound", ab_age=10.0)
+    assert broken["timetree_check_use"] == "upper_bound:used" and float(broken["age"]) == pytest.approx(10.0, rel=0.05)
+    assert by("reject")["timetree_check_use"] == "rejected"
+    assert by("downweight")["timetree_check_use"] == "downweighted"
+    assert by("report")["timetree_check_use"] == ""
+    # within the tolerance, the taxon keeps the answer at the node
+    assert by("bound", tolerance=0.7)["timetree_correspondence_check"].startswith("within")
 
 
-def test_indeterminate_taxon_is_wider_on_the_run():
-    # E has no lineage, so 31 may hold it: indeterminate
-    ab = _date("reject", "check", with_e=True)["A;B"]
+def test_correspondence_does_not_override_a_node_check_that_matches():
+    # TimeTree names 32, whose whole clade is the node's: direct evidence that it dated the node
+    ab = _date("bound", "check", basis="clade", clade_check=_clades(0.6))["A;B"]
+    assert ab["timetree_clade_check"].startswith("match")
+    assert ab["timetree_correspondence_check"].startswith("outside_parent;contradicts_match")
+    assert ab["timetree_check_use"] == "" and float(ab["age"]) == pytest.approx(40.0)
+
+
+def test_indeterminate_taxon_is_unknown_not_wider():
+    # E has no lineage, so 31 may hold it: that is no evidence either way
+    ab = _date("bound", "check", with_e=True)["A;B"]
     assert ab["timetree_correspondence"] == "indeterminate"
-    assert ab["timetree_correspondence_check"] == "wider;31=?"
-    assert ab["timetree_check_use"] == "rejected"
-    assert _date("reject", with_e=True)["A;B"]["timetree_check_use"] == ""
+    assert ab["timetree_correspondence_check"] == "unknown;31(remapped):unknown=?"
+    assert ab["timetree_check_use"] == ""
 
 
-def test_an_answer_found_wider_by_correspondence_is_not_attached():
-    ab = _date("attach", "check", with_e=True)["A;B"]
-    assert ab["timetree_check_use"] == "rejected" and ab["calibration_from"] == ""
+def test_enclosing_pick_dropped_from_the_answer_is_no_evidence():
+    tree = dendropy.Tree.get(data="((A,B),C);", schema="newick", rooting="force-rooted")
+    node = tree.seed_node.child_nodes()[0]
+    picks = [[{"genus": "A", "asked": 101, "taxon": 31, "resolved": "remapped", "membership": "safe",
+               "via": "genus"}], [{"genus": "B", "asked": 102, "taxon": 102, "resolved": "self",
+                                   "membership": "own"}]]
+    from timegraft.backbone_build import _correspondence_check
+    dropped = _correspondence_check(node, picks, [102], "clade", _clades(0.6), 0.1)
+    assert dropped == {"outcome": "dropped", "taxa": [(31, "remapped", "dropped", None)]}
+    kept = _correspondence_check(node, picks, [31, 102], "clade", _clades(0.6), 0.1)
+    assert kept["outcome"] == "outside_parent"
+    # a higher taxon keeps its provenance
+    picks[0][0]["via"] = "higher"
+    assert _correspondence_check(node, picks, [31, 102], "run", None, 0.1)["taxa"] == [(31, "higher", "within", None)]
 
 
 def test_off_records_nothing_and_unknown_setting_is_refused():

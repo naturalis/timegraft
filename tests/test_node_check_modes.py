@@ -245,3 +245,83 @@ def test_bounds_in_use_are_those_the_fit_would_break():
             assert side >= 0
         else:
             assert side <= 0 and ab["calibration_sigma"] == ""
+
+
+def test_conflicting_bounds_are_reported_in_the_diagnostics():
+    # NCBI 1 > 10 > 30 > 32 > A, C; 30 > B; 10 > D, E. TimeTree does not hold B. ((A,C) asked for the node of
+    # A, B and C) is named 32, which lacks B and holds nothing outside: narrower, a lower bound of 50. The node of
+    # A to D is named 10, which also holds E: wider, an upper bound of 20 on an ancestor of the first. Both cannot
+    # hold; the fit settles on a compromise and the diagnostics say how far each bound in use is broken
+    lin = {"101": ["1", "10", "30", "32", "101"], "102": ["1", "10", "30", "102"],
+           "103": ["1", "10", "30", "32", "103"], "104": ["1", "10", "104"], "105": ["1", "10", "105"],
+           "32": ["1", "10", "30", "32"], "30": ["1", "10", "30"], "10": ["1", "10"], "1": ["1"]}
+
+    def fetch(url, payload=None):
+        ids = {int(i) for i in url.split("/mrca/id/")[1].split("/")[0].split("+")}
+        if ids == {102}:
+            return {"found_ids": [], "unrecognized_ids": [102], "precomputed_age": None}
+        if len(ids) == 1:
+            return {"found_ids": sorted(ids), "precomputed_age": None, "taxon_id": min(ids)}
+        if 105 in ids:
+            age, taxon = 200.0, 10
+        elif 104 in ids:
+            age, taxon = 20.0, 10
+        else:
+            age, taxon = 50.0, 32
+        return {"found_ids": sorted(ids), "precomputed_age": age, "taxon_id": taxon, "mrca_ttid": taxon,
+                "time_estimates": "{" + str(age) + "}"}
+
+    tree = dendropy.Tree.get(data="((((A,B),C),D),E);", schema="newick", rooting="force-rooted")
+    info: dict = {}
+    _, report = date_topology(tree, {"A": 101, "B": 102, "C": 103, "D": 104, "E": 105}, TimeTree(fetch=fetch),
+                              per_side=1, node_check={"mode": "bound"}, lineage=lambda t: lin.get(str(t)),
+                              interpolation="even", diagnostics=info)
+    abc = next(r for r in report if int(r["n_genera"]) == 3)
+    abcd = next(r for r in report if int(r["n_genera"]) == 4)
+    assert abc["timetree_node_check"] == "narrower" and abcd["timetree_node_check"] == "wider"
+    assert abc["timetree_check_use"].startswith("lower_bound") and abcd["timetree_check_use"].startswith("upper_bound")
+    bounds = info["bounds"]
+    assert bounds["total"] == 2 and bounds["upper"] == 1 and bounds["lower"] == 1
+    # both in use, both broken by the compromise, and reported: 20 and 50 cannot both hold
+    assert bounds["in_use"] == 2 and bounds["calibrating"] == 2 and bounds["settled"]
+    assert bounds["broken_in_use"] == 2 and bounds["max_factor_in_use"] > 1.2
+    assert float(abc["age"]) < float(abcd["age"])
+    assert info["outcomes"]["narrower"] == 1 and info["outcomes"]["wider"] == 1
+
+
+def test_diagnostics_without_bounds():
+    info: dict = {}
+    tree = dendropy.Tree.get(data="(((A,B),C),D);", schema="newick", rooting="force-rooted")
+    date_topology(tree, dict(IDS), TimeTree(fetch=_fetch()), per_side=2, node_check={"mode": "report"},
+                  lineage=lineage, interpolation="even", diagnostics=info)
+    assert info["bounds"]["total"] == 0 and info["bounds"]["settled"]
+    assert info["outcomes"].get("wider") == 1 and info["uses"] == {}
+
+
+def test_bound_at_its_ancestor_s_age_is_merged_not_a_calibration():
+    # as above, but E lies outside 10, so the node of A to D matches at 50 Ma; the lower bound of 50 on the node
+    # of A, B and C is broken by the interpolated age and taken up, at the age of its ancestor: it is then no
+    # calibration of its own (the same age as its ancestor), which the use and the diagnostics say
+    lin = {"101": ["1", "10", "30", "32", "101"], "102": ["1", "10", "30", "102"],
+           "103": ["1", "10", "30", "32", "103"], "104": ["1", "10", "104"], "105": ["1", "105"],
+           "32": ["1", "10", "30", "32"], "30": ["1", "10", "30"], "10": ["1", "10"], "1": ["1"]}
+
+    def fetch(url, payload=None):
+        ids = {int(i) for i in url.split("/mrca/id/")[1].split("/")[0].split("+")}
+        if ids == {102}:
+            return {"found_ids": [], "unrecognized_ids": [102], "precomputed_age": None}
+        if len(ids) == 1:
+            return {"found_ids": sorted(ids), "precomputed_age": None, "taxon_id": min(ids)}
+        age, taxon = (200.0, 1) if 105 in ids else (50.0, 10) if 104 in ids else (50.0, 32)
+        return {"found_ids": sorted(ids), "precomputed_age": age, "taxon_id": taxon, "mrca_ttid": taxon,
+                "time_estimates": "{" + str(age) + "}"}
+
+    tree = dendropy.Tree.get(data="((((A,B),C),D),E);", schema="newick", rooting="force-rooted")
+    info: dict = {}
+    _, report = date_topology(tree, {"A": 101, "B": 102, "C": 103, "D": 104, "E": 105}, TimeTree(fetch=fetch),
+                              per_side=1, node_check={"mode": "bound"}, lineage=lambda t: lin.get(str(t)),
+                              interpolation="even", diagnostics=info)
+    abc = next(r for r in report if int(r["n_genera"]) == 3)
+    assert abc["timetree_node_check"] == "narrower"
+    assert abc["timetree_check_use"] == "lower_bound:used_merged" and abc["calibration_sigma"] == ""
+    assert info["bounds"]["merged"] == 1 and info["bounds"]["calibrating"] == 0

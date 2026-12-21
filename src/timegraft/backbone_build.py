@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import math
+from collections import Counter
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 
@@ -75,6 +76,9 @@ REPORT_COLUMNS = (
     # own (no enclosing taxon), within, wider or unchecked, per enclosing taxon with the share of its genera
     # outside its side; with ages.node_check.correspondence check, a wider answer is used as the mode uses one
     "timetree_correspondence_check",
+    # what the node check's outcome rests on (#204 review): taxon (the taxon TimeTree names), ancestor (the
+    # NCBI ancestor of an unnamed answer), probes (and probes that were limited in number), ancestor+probes
+    "timetree_check_evidence",
     # the node matched against a dated reference tree (#118, see timegraft.ttmatch): matched, unresolved,
     # conflict or untestable; the reference's summary and smoothed times of the matched node; and how many
     # covered genera of the run the reference's common ancestor of the node's genera holds
@@ -431,6 +435,7 @@ def date_topology(
     clade_check: Callable[[dendropy.Node, object], dict | None] | None = None,
     reference=None,
     reference_mode: str = "off",
+    diagnostics: dict | None = None,
 ) -> tuple[dendropy.Tree, list[dict]]:
     """Set branch lengths in Ma on a genus-level topology, in place.
 
@@ -520,6 +525,10 @@ def date_topology(
     is only recorded (``timetree_correspondence_check``); with ``check`` such
     an answer is used as the mode uses a ``wider`` one (an upper bound with
     ``bound``), unless the node check already found it to date another node.
+
+    ``diagnostics``, a dict, is filled with what the node check decided (``outcomes``, ``uses``,
+    ``correspondence``) and how the bounds settled (``bounds``: how many, in use, calibrating or merged into
+    an ancestor, rounds, ``settled``, and how many are broken by the final ages and by how much).
 
     ``reference`` (#118, step 3 of #108; a :class:`timegraft.ttmatch.Reference`) dates nodes by matching a
     dated reference tree, such as TimeTree's, by content. With ``reference_mode`` ``match`` a node the
@@ -637,36 +646,58 @@ def date_topology(
             genera = {leaf.taxon.label for leaf in node.leaf_iter()}
             found, reported, ttid = entry.get("found") or [], entry.get("mrca_ncbi") or 0, entry.get("mrca_ttid")
             result = ttcheck.check(found, genera, known, lineage, reported)
-            tried: list[tuple[str, bool]] = []
+            result["evidence"] = "taxon" if reported else "ancestor"
+            tried: list[tuple[str, bool | None]] = []
             n_probes = int(nc.get("probes", 3))
+
+            def coverage():
+                """Probe with the genera of the node no recognised id stands for: (outcome, how many were left)."""
+                stood_for = ttcheck.represented(found, genera, genus_ids, lineage)
+                candidates = [g for g in ttcheck.interleave(node) if g not in stood_for]
+                outcome, more = ttcheck.probe(used[node], ttid, candidates, probe_ids, timetree._query, n_probes,
+                                              stop_when_inside=False, witnesses=found)
+                tried.extend(more)
+                return outcome, len(candidates)
+
             if not reported and result["outcome"] == "wider":
                 # is any genus outside the node, but within the NCBI ancestor, inside TimeTree's node?
                 within = {g for g, path in known.items() if result["ancestor"] in path}
                 outcome, tried = ttcheck.probe(used[node], ttid, ttcheck.nearest_outside(node, within), probe_ids,
-                                               timetree._query, n_probes, stop_when_inside=True)
-                result["outcome"] = {"wider": "wider", "passed": "probed_outside"}.get(outcome, "unchecked")
-            if not reported and result["outcome"] in ("match", "probed_outside"):
-                # does TimeTree's node hold the genera of the node that no recognised id stands for?
-                stood_for = ttcheck.represented(found, genera, genus_ids, lineage)
-                candidates = [g for g in ttcheck.interleave(node) if g not in stood_for]
-                outcome, more = ttcheck.probe(used[node], ttid, candidates, probe_ids, timetree._query, n_probes,
-                                              stop_when_inside=False)
-                tried += more
-                if outcome == "narrower":
-                    result["outcome"] = "narrower"
+                                               timetree._query, n_probes, stop_when_inside=True, witnesses=found)
+                if outcome == "wider":
+                    # it holds a genus outside the node; it is wider only if it also holds the node (#204 review)
+                    cover, left = coverage()
+                    result["evidence"] = "probes"
+                    if not left:
+                        result["outcome"], result["evidence"] = "wider", "ancestor+probes"
+                    else:
+                        result["outcome"] = {"passed": "wider", "narrower": "overlap"}.get(cover, "mismatch")
+                elif outcome == "passed":
+                    result["outcome"], result["evidence"] = "probed_outside", "probes"
+                    if coverage()[0] == "narrower":  # only a few genera outside were tried: no direction
+                        result["outcome"] = "mismatch"
+                else:
+                    result["outcome"] = "unchecked"
+            elif not reported and result["outcome"] == "match":
+                # the ancestor holds no genus outside the node, so neither does the answer: a genus of the node
+                # outside TimeTree's node makes it a clade within the node
+                if coverage()[0] == "narrower":
+                    result["outcome"], result["evidence"] = "narrower", "ancestor+probes"
             result["probes"] = tried
             checked[node] = result
             if basis == "clade":
+                # on whole clades, with the tolerance: approximately nested, not shown to be (#204 review)
                 ancestor = str(reported) if reported else result["ancestor"]
                 shares = clade_check(node, ancestor) if ancestor else None
                 if shares is None:
                     outcome = "unchecked"
-                elif shares["missing"] > tolerance:
-                    outcome = "narrower"
-                elif reported and shares["outside"] > tolerance:
-                    outcome = "wider"
                 else:
-                    outcome = "match" if reported else "unchecked"
+                    missing, outside = shares["missing"] > tolerance, shares["outside"] > tolerance
+                    if reported:
+                        outcome = ("overlap" if missing and outside else "narrower" if missing
+                                   else "wider" if outside else "match")
+                    else:  # the answer lies within the ancestor: only what it lacks is known
+                        outcome = ("mismatch" if missing and outside else "narrower" if missing else "unchecked")
                 by_clade[node] = {"outcome": outcome, "ancestor": ancestor, "shares": shares}
 
     # whether the enclosing taxa of each answer stand for their sides (#204): see _correspondence_check
@@ -677,18 +708,26 @@ def date_topology(
     corr_of: dict[dendropy.Node, dict] = {}
     if nc_mode != "off":
         for node in checked:
-            corr_of[node] = _correspondence_check(node, picks_of.get(node, []), basis, clade_check, tolerance)
+            found = _cache_entry(timetree, used[node]).get("found") or []
+            corr_of[node] = _correspondence_check(node, picks_of.get(node, []), found, basis, clade_check,
+                                                  tolerance)
 
     # what to do with answers that date another node (#123): see _other_node_use
     named = {n: _cache_entry(timetree, used[n]).get("mrca_ncbi") or 0 for n in checked}
     decided = dict(by_clade if basis == "clade" else checked)
-    if corr_mode == "check":
-        # an answer asked with an enclosing taxon that reaches beyond its side dates the node or an ancestor of
-        # it: it is used as a wider answer is, unless the check already found it to date another node
-        for node, corr in corr_of.items():
-            if corr["outcome"] == "wider" and decided.get(node, {}).get("outcome") not in ttcheck.REJECT:
-                decided[node] = {**decided.get(node, {}), "outcome": "wider"}
-                named[node] = 0  # not attached: the taxon TimeTree names is no evidence of where it belongs
+    for node, corr in corr_of.items():
+        if corr["outcome"] != "outside_parent":
+            continue
+        own = decided.get(node, {}).get("outcome")
+        if own in ("match", "probed_outside"):
+            # the node check has direct evidence that TimeTree dated the node: it is not overridden, the
+            # contradiction is recorded (#204 review)
+            corr["contradicts"] = own
+        elif own == "unchecked" and corr_mode == "check":
+            # an answer whose found enclosing taxon reaches outside the node dates an ancestor of it
+            decided[node] = {**decided.get(node, {}), "outcome": "wider"}
+            corr["used"] = True
+            named[node] = 0  # not attached: the taxon TimeTree names is no evidence of where it belongs
     check_use, attached_from, bounds_of, check_factor = _other_node_use(
         tree, decided, nc_mode, named, known if nc_mode != "off" else {}, raw,
         float(nc.get("sigma_factor", 3.0)))
@@ -783,6 +822,10 @@ def date_topology(
         # broken, by less than without it, where other calibrations outweigh it: that is reported, not forced
         active: set = set()
         settled = not bounds
+        bound_info = diagnostics.setdefault("bounds", {}) if diagnostics is not None else {}
+        bound_info.update(total=len(bounds), upper=sum(1 for k, _ in bounds.values() if k == "upper_bound"),
+                          lower=sum(1 for k, _ in bounds.values() if k == "lower_bound"), settled=settled,
+                          rounds=0)
         for rounds in range(1, BOUND_ROUNDS + 1 if bounds else 0):
             fitted, *_ = _fit(tree, calibrations, cal_parent, unresolved, source, fit)
             full = {**fitted, **interpolate(tree, fitted, method=interpolation, richness=richness, anchors={})}
@@ -805,7 +848,9 @@ def date_topology(
             logging.getLogger(__name__).warning("node check bounds: not settled after %d rounds; %d in use",
                                                 BOUND_ROUNDS, len(active))
         for node in active:
-            check_use[node] += ":used"
+            # a bound in use that is no calibration of its own (the same age as its ancestor) is merged into it
+            calibrating = node in calibrations and not calibrations[node].fixed
+            check_use[node] += ":used" if calibrating else ":used_merged"
         age, source, fitted_rows, result = _fit(tree, calibrations, cal_parent, unresolved, source, fit)
         if rq_mode != "off":
             requery_rows = _requery(tree, calibrations, result.z, result.outlier, conflict, conflict_with,
@@ -820,9 +865,18 @@ def date_topology(
                 source.get(node), _interpolated(source.get(node)))
         if bounds:  # on the final ages: a bound in use may be no calibration of its own (same age as its ancestor)
             still = [abs(math.log(age[n] / bounds[n][1])) for n in active if _bound_side(age[n], *bounds[n]) > 0]
+            broken_free = [abs(math.log(age[n] / bounds[n][1])) for n in bounds
+                           if n not in active and _bound_side(age[n], *bounds[n]) > 0]
             logging.getLogger(__name__).info(
                 "node check bounds: %d of %d in use after %d rounds; %d of those broken by the fit, by a factor of "
                 "at most %.3f", len(active), len(bounds), rounds, len(still), math.exp(max(still, default=0.0)))
+            bound_info.update(
+                rounds=rounds, settled=settled, in_use=len(active),
+                calibrating=sum(1 for c in check_use.values() if c.endswith(":used")),
+                merged=sum(1 for c in check_use.values() if c.endswith(":used_merged")),
+                broken_in_use=len(still), max_factor_in_use=round(math.exp(max(still, default=0.0)), 4),
+                broken_not_in_use=len(broken_free),
+                max_factor_not_in_use=round(math.exp(max(broken_free, default=0.0)), 4))
 
     for node in tree.preorder_node_iter():
         if node is root:
@@ -899,15 +953,19 @@ def date_topology(
         row["timetree_ncbi_ancestor"] = result["ancestor"] if result else ""
         row["timetree_genera_outside"] = str(len(result["outside"])) if result else ""
         row["timetree_genera_missing"] = str(len(result["missing"])) if result else ""
-        row["timetree_probes"] = ";".join(f"{g}:{'in' if inside else 'out'}"
+        row["timetree_probes"] = ";".join(f"{g}:{'lost' if inside is None else 'in' if inside else 'out'}"
                                           for g, inside in result["probes"]) if result else ""
         clade = by_clade.get(node)
         row["timetree_clade_check"] = "" if clade is None else clade["outcome"] + (
             "" if clade["shares"] is None else
             f";missing={clade['shares']['missing']:.3f};outside={clade['shares']['outside']:.3f}")
         corr = corr_of.get(node)
-        row["timetree_correspondence_check"] = "" if corr is None else corr["outcome"] + "".join(
-            f";{t}={'?' if share is None else f'{share:.3f}'}" for t, share in corr["taxa"])
+        row["timetree_correspondence_check"] = "" if corr is None else corr["outcome"] + (
+            f";contradicts_{corr['contradicts']}" if corr.get("contradicts") else "") + (
+            ";used" if corr.get("used") else "") + "".join(
+            f";{t}({via}):{status}={'?' if share is None else f'{share:.3f}'}"
+            for t, via, status, share in corr["taxa"])
+        row["timetree_check_evidence"] = result.get("evidence", "") if result else ""
         attached_to = {o: t for t, o in attached_from.items()}
         row["timetree_check_use"] = (f"attached_to:{names[attached_to[node]]}" if node in attached_to
                                      else check_use.get(node, ""))
@@ -925,59 +983,73 @@ def date_topology(
         row["reference_time"] = f"{m['time']:.4f}" if m and m["time"] is not None else ""
         row["reference_adjusted_time"] = f"{m['adjusted_time']:.4f}" if m and m.get("adjusted_time") else ""
         row["reference_genera"] = str(m["reference_genera"]) if m else ""
+    if diagnostics is not None:
+        # what the node check decided and did, for the build's metadata (#204 review): the outcomes it decided by,
+        # how the answers were used, the correspondence outcomes, and (above) whether the bounds settled
+        diagnostics["outcomes"] = dict(Counter(d.get("outcome", "") for d in decided.values()))
+        diagnostics["uses"] = dict(Counter(r["timetree_check_use"] for r in report if r["timetree_check_use"]))
+        diagnostics["correspondence"] = dict(Counter(c["outcome"] for c in corr_of.values()))
+        diagnostics.setdefault("bounds", {"total": 0, "settled": True, "rounds": 0})
     return tree, report
 
 
 CORRESPONDENCE_MODES = ("report", "check")
 
 
-def _correspondence_check(node, all_picks, basis, clade_check, tolerance) -> dict:
-    """Whether the enclosing taxa an answer was asked with stand for their sides (#204).
+def _correspondence_check(node, all_picks, found, basis, clade_check, tolerance) -> dict:
+    """Whether the enclosing taxa an answer was asked with keep it to the node (#204).
 
     The picker of #210 (:class:`_Picker`) stands for a side by the genera's own taxa where TimeTree holds them,
     and otherwise by an enclosing taxon: one TimeTree gave in a genus's place (``remapped``) or a higher taxon
-    (``higher_taxa``). An enclosing taxon holds every genus of its side it encloses, and may hold more, so the
-    common ancestor TimeTree dates is the node or an ancestor of it: such an answer is an upper bound on the
-    node's age unless the taxon is known to lie within its side.
+    (``higher``). What matters for the age is whether such a taxon reaches outside the *node*: then TimeTree's
+    common ancestor of the picks holds a genus outside the node and picks from two of its children, which (where
+    TimeTree's tree agrees with the backbone about the node) makes it an ancestor of the node. A taxon that only
+    leaks into another child of the same node keeps the answer at the node (#204 review).
 
-    The picker judges that on the genera of the run (``timetree_correspondence``): ``safe`` where no genus of
-    the run outside the side lies in the taxon, ``indeterminate`` where some genus has no lineage. That depends
-    on the sample, as the node check of #108 does: a taxon that holds a genus of another side is ``unsafe`` in
-    one run and ``safe`` in a run without that genus. With ``basis: run`` an ``indeterminate`` taxon is
-    ``wider`` and a ``safe`` one ``within``. With ``basis: clade`` each enclosing taxon is compared with the
-    whole clade of its side, as :class:`timegraft.otol_static.CladeCheck` compares TimeTree's taxon with the
-    node: ``wider`` where more than ``tolerance`` of the taxon's genera lie outside the synthesis clade of the
-    side, ``unchecked`` where it cannot be compared. A species or genus of its own genus (``own``) is not
-    checked.
+    Only enclosing taxa TimeTree found in the answer count; a pick it dropped or replaced is ``dropped``. Per
+    enclosing taxon:
 
-    Returns ``outcome`` (``own`` without enclosing taxa, else ``wider`` if any taxon is, else ``unchecked`` if
-    any is, else ``within``) and ``taxa``: per enclosing taxon, the share of its genera outside the side (None
-    where not compared).
+    - ``basis: clade``: ``outside_parent`` where more than ``tolerance`` of the taxon's genera in the synthesis
+      lie outside the node's clade; else ``side_leak`` where more than ``tolerance`` lie outside its side's
+      clade; else ``within``; ``unknown`` where it cannot be compared. Approximate, by the tolerance;
+    - ``basis: run``: the picker uses only taxa that hold no genus of the run outside their side, so ``safe``
+      is ``within`` (on the genera of the run), and ``indeterminate`` (some genus has no lineage) ``unknown``.
+      The run never shows a taxon reaching outside the node.
+
+    Returns ``outcome``: ``own`` (no enclosing taxon), else the first of ``outside_parent``, ``unknown``,
+    ``side_leak``, ``within``, ``dropped`` that a taxon has; and ``taxa``: per enclosing taxon (taxon, remapped
+    or higher, its status, the share of its genera outside the node, or None).
     """
     child_of = {}
     for child in node.child_node_iter():
         for leaf in child.leaf_iter():
             child_of[leaf.taxon.label] = child
-    outcomes, taxa = [], []
+    found = {int(i) for i in found or ()}
+    statuses, taxa = [], []
     for picks in all_picks:
         for p in picks:
             if p.get("membership", "own") == "own":
                 continue
+            via = "higher" if p.get("via") == "higher" else "remapped"
             share = None
-            if basis == "clade":
+            if int(p["taxon"]) not in found:
+                status = "dropped"
+            elif basis == "clade":
+                whole = clade_check(node, p["taxon"]) if clade_check is not None else None
                 side = child_of.get(p["genus"])
-                shares = clade_check(side, p["taxon"]) if clade_check is not None and side is not None else None
-                if shares is None:
-                    outcome = "unchecked"
+                part = clade_check(side, p["taxon"]) if clade_check is not None and side is not None else None
+                if whole is None:
+                    status = "unknown"
                 else:
-                    share = shares["outside"]
-                    outcome = "wider" if share > tolerance else "within"
+                    share = whole["outside"]
+                    status = ("outside_parent" if share > tolerance
+                              else "side_leak" if part is not None and part["outside"] > tolerance else "within")
             else:
-                outcome = "wider" if p["membership"] == "indeterminate" else "within"
-            outcomes.append(outcome)
-            taxa.append((p["taxon"], share))
-    outcome = ("own" if not outcomes else "wider" if "wider" in outcomes
-               else "unchecked" if "unchecked" in outcomes else "within")
+                status = "unknown" if p["membership"] == "indeterminate" else "within"
+            statuses.append(status)
+            taxa.append((p["taxon"], via, status, share))
+    order = ("outside_parent", "unknown", "side_leak", "within", "dropped")
+    outcome = "own" if not statuses else next(o for o in order if o in statuses)
     return {"outcome": outcome, "taxa": taxa}
 
 
@@ -987,14 +1059,16 @@ def _other_node_use(tree, checked, mode, reported, known, raw, factor=3.0):
     ``checked`` holds the outcome of :mod:`timegraft.ttcheck` per node, ``reported`` the NCBI taxon TimeTree
     reports per answer (0 for an unnamed one), ``known`` the NCBI lineage of each genus of the run and ``raw``
     TimeTree's answer per node. The root keeps its answer whatever the check says. The modes, for an answer
-    that is ``wider`` or ``narrower``:
+    that dates another node (``wider``, ``narrower``, ``overlap`` or ``mismatch``):
 
     - ``report`` (and ``off``): kept as a calibration;
     - ``reject``: not used, the node is interpolated (#108);
     - ``downweight``: kept, with its sigma multiplied by ``factor``;
     - ``bound``: a one-sided constraint. A wider answer dates an ancestor of the node, so it is an upper bound
       on its age; a narrower one dates a clade within it, so it is a lower bound. The bound is used only where
-      the ages without it break it (see :func:`date_topology`);
+      the ages without it break it (see :func:`date_topology`). An ``overlap`` or ``mismatch`` dates another
+      node in no known direction, so it is no bound: it is kept with its sigma multiplied by ``factor``, as
+      with ``downweight`` (#204 review);
     - ``attach``: a named answer is moved to the node of the backbone that holds exactly the genera of the run
       within the taxon TimeTree reports, when that node has no answer of its own that is kept; the rest is
       rejected. ``attach_bound``: the same, but the rest are bounds.
@@ -1040,8 +1114,12 @@ def _other_node_use(tree, checked, mode, reported, known, raw, factor=3.0):
         if mode == "downweight":
             use[node], factors[node] = "downweighted", factor
         elif mode in ("bound", "attach_bound"):
-            kind = "upper_bound" if checked[node]["outcome"] == "wider" else "lower_bound"
-            use[node], bounds[node] = kind, kind
+            outcome = checked[node]["outcome"]
+            if outcome in ttcheck.DIRECTIONAL:
+                kind = "upper_bound" if outcome == "wider" else "lower_bound"
+                use[node], bounds[node] = kind, kind
+            else:  # overlap or mismatch: another node, in no known direction, so no bound (#204 review)
+                use[node], factors[node] = "downweighted", factor
         else:
             use[node] = "rejected"
     return use, attached_from, bounds, factors
