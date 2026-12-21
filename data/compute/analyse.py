@@ -23,6 +23,14 @@ rule run as many jobs its summed time over the cores or its longest job. Against
 node) it reports whether the release fits, and if not, the fallbacks in the gate's order: a lower size limit for
 ML trees, then 50 replicates instead of 100.
 
+Two options replace assumptions with measurements of the scaling slice (``run_slice.sh``):
+
+- ``--scaling scaling.tsv`` (from ``slice_scaling.py``): the rules listed there are scaled by
+  ``(units / run units) ** exponent`` instead of linearly;
+- ``--sharded RULE ...``: the rules of the tree set listed are costed as one job per replicate, as they would run
+  once sharded (#152), as many at a time as the cores and the node's memory allow (``--node-memory-gib``, 90% of
+  it usable), with the memory per job from ``scaling.tsv``.
+
 Writes ``rules.tsv``, ``genera.tsv``, ``fits.tsv``, ``storage.tsv`` and ``estimate.md`` to OUT.
 """
 import argparse
@@ -116,6 +124,9 @@ def main():
     ap.add_argument("--budget-days", type=float, default=14.0)
     ap.add_argument("--run-json", type=Path)
     ap.add_argument("--large", type=Path, help="timings of the largest genera of BOLD, from large_genera.py")
+    ap.add_argument("--scaling", type=Path, help="exponents per rule, from slice_scaling.py")
+    ap.add_argument("--sharded", nargs="*", default=[], help="tree-set rules to cost as one job per replicate")
+    ap.add_argument("--node-memory-gib", type=float, default=1154.0)
     ap.add_argument("--workdir", type=Path, default=ROOT)
     ap.add_argument("--n-outgroup", type=int, default=10)
     ap.add_argument("--ml-max-sequences", type=int)
@@ -131,6 +142,11 @@ def main():
     marker = (cfg.get("markers") or {}).get(cfg.get("marker", "coi"), {})
     ml_max = a.ml_max_sequences or int((marker.get("route") or {}).get("ml_max_sequences", 100))
     replicates = a.replicates if a.replicates is not None else int((cfg.get("replicates") or {}).get("n", 0))
+    scaling = {r["rule"]: r for r in read_tsv(a.scaling)} if a.scaling else {}
+    exponents = {rule: float(r["exponent"]) for rule, r in scaling.items()}
+    for rule in a.sharded:
+        if rule not in REPLICATE_RULES or rule in PER_REPLICATE_RULES:
+            raise SystemExit(f"--sharded: {rule} is not a rule of the tree set run as one job")
 
     # time per rule
     per_rule = defaultdict(lambda: {"jobs": 0, "job_seconds": 0.0, "longest_job": 0.0})
@@ -223,20 +239,36 @@ def main():
         genus_jobs = sum(per_genus) + shard_rest_per_unit * total_units
         steps = {"genus subtrees": max(genus_jobs / a.cores, max(per_genus, default=0))}
         hours = {"genus": genus_jobs, "other": 0.0, "replicates": 0.0}
+        sharding = {}
         for rule, r in per_rule.items():
             if rule in GENUS_RULES or rule == "all":
                 continue
-            k = f * (n_rep / replicates if rule in REPLICATE_RULES and replicates else 1)
+            # by the measured exponent where the slice gives one, otherwise linearly
+            g = f ** exponents[rule] if rule in exponents else f
+            k = g * (n_rep / replicates if rule in REPLICATE_RULES and replicates else 1)
             if rule in PER_REPLICATE_RULES and replicates:  # one job per replicate: more jobs, not longer ones
-                total, longest = r["job_seconds"] * f * n_rep / replicates, r["longest_job"] * f
+                total, longest = r["job_seconds"] * g * n_rep / replicates, r["longest_job"] * g
             else:
                 total, longest = r["job_seconds"] * k, r["longest_job"] * k
             hours["replicates" if rule in REPLICATE_RULES else "other"] += total
-            steps[rule] = longest if r["jobs"] == 1 else max(total / a.cores, longest)
+            if rule in a.sharded and replicates and n_rep:
+                # one job per replicate, as many at a time as the cores and the memory allow, in waves
+                per_job = total / n_rep
+                slots = a.cores
+                mem = (scaling.get(rule) or {}).get("release_memory_gib")
+                if mem:
+                    # per job at the release's size, scaled to this release's units
+                    per_job_gib = float(mem) * total_units / float(scaling[rule]["release_units"])
+                    slots = max(1, min(a.cores, int(0.9 * a.node_memory_gib // per_job_gib)))
+                sharding[rule] = (slots, per_job / 3600)
+                steps[rule] = math.ceil(n_rep / slots) * per_job
+            else:
+                steps[rule] = longest if r["jobs"] == 1 else max(total / a.cores, longest)
         return {"units": total_units, "genera": len(sizes), "genus_h": hours["genus"] / 3600,
                 "other_h": hours["other"] / 3600, "replicates_h": hours["replicates"] / 3600,
                 "job_h": sum(hours.values()) / 3600, "longest_genus_h": max(per_genus, default=0) / 3600,
-                "days": sum(steps.values()) / 86400, "steps": steps, "storage_gb": bytes_per_unit * total_units / 1e9}
+                "days": sum(steps.values()) / 86400, "steps": steps, "storage_gb": bytes_per_unit * total_units / 1e9,
+                "sharding": sharding}
 
     run_sizes = [int(r["n_units"] or 0) for r in prov]
     scale = 10000 / units if units else 0
@@ -251,9 +283,24 @@ def main():
     if "missing" in est:
         lines.append(f"Not predicted: {est['missing']}.")
     else:
-        for k, label in (("genus_h", "genus subtrees"), ("other_h", "other rules"), ("replicates_h", "tree set"),
-                         ("job_h", "all")):
-            lines.append(f"- job hours, {label}: {est[k] * scale:.1f}")
+        # the genus step by route, as measured in the run (alignment and tree), and the rest of the genus step
+        by_route = defaultdict(lambda: {"genera": 0, "units": 0, "align": 0.0, "tree": 0.0})
+        for g in run_genera:
+            r = by_route[g["route"] or "?"]
+            r["genera"] += 1
+            r["units"] += g["n_units"]
+            r["align"] += g["align_seconds"]
+            r["tree"] += g["tree_seconds"]
+        h = lambda seconds: seconds * scale / 3600
+        lines.append(f"- job hours, point tree (no replicates): {(est['genus_h'] + est['other_h']) * scale:.1f}")
+        lines.append(f"  - genus subtrees: {est['genus_h'] * scale:.1f}, of which by route:")
+        for route, r in sorted(by_route.items()):
+            lines.append(f"    - {route} ({r['genera']:,} genera, {r['units']:,} units in the run): alignment "
+                         f"{h(r['align']):.2f}, tree {h(r['tree']):.2f}")
+        lines.append(f"    - rest of the genus step (outgroups, rooting, dating, rebuilds): {h(max(shard_rest, 0)):.2f}")
+        lines.append(f"  - other rules (screening, placement, backbone, graft): {est['other_h'] * scale:.1f}")
+        lines.append(f"- job hours, tree set ({replicates} replicates): {est['replicates_h'] * scale:.1f}")
+        lines.append(f"- job hours, point tree and tree set: {est['job_h'] * scale:.1f}")
         lines.append(f"- storage (GB): {est['storage_gb'] * scale:.2f}")
     large = [r for r in read_tsv(a.large)] if a.large and a.large.exists() else []
     if large:
@@ -289,17 +336,46 @@ def main():
             lines.append("Longest steps at the frozen settings: "
                          + "; ".join(f"{k} {v / 3600:.1f} h" for k, v in slowest) + ".")
             lines.append(f"Storage: about {frozen['storage_gb']:,.0f} GB, scaled from the run's bytes per unit.")
+            for rule, (slots, per_job_h) in sorted(frozen["sharding"].items()):
+                lines.append(f"Sharded by replicate: {rule}, {replicates} jobs of {per_job_h:.1f} h each, "
+                             f"{slots} at a time (cores and memory).")
+        # what the verdict rests on: single-job rules that take a tenth of the time or more and are scaled
+        # linearly, without a measured exponent, and rules costed as sharded that are not sharded yet
+        basis = frozen or (verdict[2] if verdict else None)
+        linear = sorted(rule for rule, r in per_rule.items()
+                        if r["jobs"] == 1 and rule not in exponents and rule not in GENUS_RULES and rule != "all"
+                        and basis and basis["days"] and basis["steps"].get(rule, 0) / 86400 >= 0.1 * basis["days"])
+        condition = ""
+        if linear:
+            condition += " under linear scaling only"
+        if a.sharded:
+            condition += f", on condition that {', '.join(a.sharded)} is sharded by replicate (#152)"
         if frozen and verdict and verdict[:2] == (ml_max, replicates):
-            lines.append(f"**Gate 1, metric 5: passes** at the frozen settings ({verdict[2]['days']:.1f} days).")
+            lines.append(f"**Gate 1, metric 5: passes{condition}** at the frozen settings ({verdict[2]['days']:.1f} days).")
         elif verdict:
             lines.append(f"**Gate 1, metric 5: passes only with the fallback** ML size limit {verdict[0]}, "
-                         f"{verdict[1]} replicates ({verdict[2]['days']:.1f} days), the first in the gate's order that fits.")
+                         f"{verdict[1]} replicates ({verdict[2]['days']:.1f} days), the first in the gate's order that "
+                         f"fits{';' + condition if condition else ''}.")
+        if verdict and linear:
+            many = len(linear) > 1
+            lines.append(f"Not yet measured: how {', '.join(linear)} {'grow' if many else 'grows'} with the number of "
+                         f"units. {'Each runs' if many else 'It runs'} as one job and takes a tenth or more of the "
+                         "predicted time, scaled here linearly; the scaling slice (run_slice.sh) measures "
+                         f"{'their exponents' if many else 'its exponent'}.")
+        elif verdict:
+            pass  # the verdict line above says it all; nothing rests on linear scaling
         elif any("not judged" in row for row in table):
             lines.append("**Gate 1, metric 5: not judged**: a measurement the prediction needs is missing (above).")
         else:
             lines.append("**Gate 1, metric 5: does not fit** with any fallback of the gate.")
-    lines += ["", "Genus subtrees are predicted genus by genus from the fits. Every other rule is scaled linearly with the "
-              "number of units, which is optimistic for the searches (screening, placement) whose cost grows faster. A "
+    if exponents:
+        scaled = "; ".join(f"{rule} {b:.2f}" for rule, b in sorted(exponents.items()))
+        how = (f"Scaled by the exponents measured on the slice ({a.scaling.name}: {scaled}); every other rule is "
+               "scaled linearly with the number of units.")
+    else:
+        how = ("Every other rule is scaled linearly with the number of units, which is optimistic for the searches "
+               "(screening, placement) whose cost grows faster.")
+    lines += ["", f"Genus subtrees are predicted genus by genus from the fits. {how} A "
               "rule run as one job is a step of its own, its wall time scaled; a rule run as many jobs spreads over the "
               "cores, or takes its longest job. The steps are added as if none overlapped. Job hours are summed wall "
               "times of jobs, not CPU hours: a job with several threads counts once."]

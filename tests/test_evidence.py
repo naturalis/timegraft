@@ -160,8 +160,8 @@ def test_report_carries_evidence_without_changing_ages():
     assert ab["synth_supported_by"] == "0"  # no annotations: taxonomy only
     # (A,B,C) at 120 is older than the root at 100: dropped, and the report says against which node
     assert abc["source"] == "interpolated_after_drop" and abc["conflict_with"] == root["node"]
-    assert abc["timetree_attempt"] == "0" and abc["timetree_evidence"] == "full"
-    assert by["D;E"]["timetree_evidence"] == "" and by["D;E"]["timetree_attempt"] == ""
+    assert abc["timetree_attempt"] == "genera" and abc["timetree_evidence"] == "full"
+    assert by["D;E"]["timetree_evidence"] == "" and by["D;E"]["timetree_attempt"] == "no_age"
     assert all(r["fitted_age"] == "" and r["conflict_class"] == "" for r in report)
 
 
@@ -312,3 +312,31 @@ def test_timetree_summary():
               {"query_ids": "", "timetree_evidence": ""}]
     assert timetree_summary(report) == {"queries_by_evidence": {"full": 1, "legacy_cache": 1},
                                         "api_versions": {"20260820": 1}}
+
+
+def test_a_passing_http_error_is_asked_again_in_a_later_run_and_a_404_is_not():
+    """#210 slice rerun: a 503 cached at the root's query made a rerun fail again without asking TimeTree."""
+    from timegraft.webapi import ApiError
+
+    cache = JsonCache(None)
+    calls = []
+
+    def failing(status):
+        def fetch(url, payload=None):
+            calls.append(url)
+            raise ApiError(status, "no")
+        return fetch
+
+    assert TimeTree(cache, fetch=failing(503)).split_age([[1], [2]]) is None
+    assert cache.get("mrca:1+2")["error"] == "HTTP 503"
+    assert TimeTree(cache, fetch=_fake({frozenset({1, 2}): 50.0})).split_age([[1], [2]]) == 50.0
+    assert "error" not in cache.get("mrca:1+2")
+    TimeTree(cache, fetch=failing(503)).prefetch([[3, 4]])
+    good = _fake({frozenset({3, 4}): 20.0})
+    seen = []
+    TimeTree(cache, fetch=lambda url, payload=None: seen.append(url) or good(url)).prefetch([[3, 4]])
+    assert seen and cache.get("mrca:3+4")["age"] == 20.0
+    # a 404 is TimeTree's answer, kept
+    assert TimeTree(cache, fetch=failing(404)).split_age([[5], [6]]) is None
+    n = len(calls)
+    assert TimeTree(cache, fetch=failing(404)).split_age([[5], [6]]) is None and len(calls) == n

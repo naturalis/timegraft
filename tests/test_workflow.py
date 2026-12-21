@@ -169,3 +169,44 @@ def test_toy_its_workflow_from_a_unite_release(tmp_path):
         check=True,
     )
     assert (outdir / "units" / "rejected_preprocessing.tsv").exists()
+
+
+@pytest.mark.skipif(shutil.which("snakemake") is None or shutil.which("vsearch") is None,
+                    reason="snakemake or vsearch not installed")
+def test_placement_heights_do_not_follow_the_crown_rate(tmp_path):
+    """#222 review: with placement.rate set, changing crown_age.rate (as recalibration for model-based lengths
+    would) leaves the ages placed units are attached at unchanged, in the point tree and its tree set."""
+    placed = {}
+    for rate in ("0.0115", "0.02"):
+        extra = tmp_path / f"r{rate}.yaml"
+        extra.write_text(f"markers:\n  coi:\n    crown_age:\n      rate: {rate}\n    placement:\n      rate: 0.0115\n"
+                         "replicates:\n  n: 2\n")
+        outdir = tmp_path / rate
+        subprocess.run(
+            ["snakemake", "--cores", "2", "--quiet", "rules", "--snakefile", str(REPO / "workflow" / "Snakefile"),
+             "--directory", str(REPO), "--configfile", str(REPO / "config" / "config.yaml"), str(extra),
+             "--config", f"outdir={outdir}"],
+            check=True,
+        )
+        placed[rate] = ([(r["unit_id"], r["attach_age"]) for r in read_tsv(outdir / "units_placed.tsv")],
+                        read_tsv(outdir / "replicates" / "draws" / "placement.tsv"))
+    assert placed["0.0115"] == placed["0.02"]
+    ages = [float(a) for _, a in placed["0.02"][0] if a]
+    assert ages and all(a > 0 for a in ages)
+
+
+@pytest.mark.skipif(shutil.which("snakemake") is None, reason="snakemake not installed")
+def test_best_lengths_with_tree_sets_need_an_opt_in(tmp_path):
+    """#220: lengths best is calibrated for point trees only; tree sets under it are refused unless opted in."""
+    def dry(extra_text):
+        extra = tmp_path / "extra.yaml"
+        extra.write_text(extra_text)
+        return subprocess.run(
+            ["snakemake", "--cores", "1", "--dry-run", "--quiet", "rules", "--snakefile",
+             str(REPO / "workflow" / "Snakefile"), "--directory", str(REPO), "--configfile",
+             str(REPO / "config" / "config.yaml"), str(extra), "--config", f"outdir={tmp_path / 'out'}"],
+            capture_output=True, text=True)
+    refused = dry("markers:\n  coi:\n    ml:\n      lengths: best\nreplicates:\n  n: 2\n")
+    assert refused.returncode != 0 and "experimental variant" in refused.stdout + refused.stderr
+    assert dry("markers:\n  coi:\n    ml:\n      lengths: best\n      experimental: true\nreplicates:\n  n: 2\n").returncode == 0
+    assert dry("markers:\n  coi:\n    ml:\n      lengths: best\nreplicates:\n  n: 0\n").returncode == 0

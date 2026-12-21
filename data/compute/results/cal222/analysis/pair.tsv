@@ -1,0 +1,10 @@
+check	genera_differing
+n_units equal in both arms	0
+status equal in both arms	0
+stem_age equal in both arms	0
+timetree_crown equal in both arms	0
+crown_basis equal in both arms	0
+rooting equal in both arms	0
+outgroup equal in both arms	0
+aln_columns equal in both arms	0
+best arm: genera not on a best-fit scale (failed fit, k2p, kmer)	0

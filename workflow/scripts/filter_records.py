@@ -11,7 +11,7 @@ from collections import Counter
 sys.path.insert(0, snakemake.params.src)
 logging.basicConfig(filename=snakemake.log[0], level=logging.INFO, format="%(message)s")
 
-from timegraft.filters import USES_GENETIC_CODE, get_check
+from timegraft.filters import USES_GENETIC_CODE, get_check, reverse_complement
 from timegraft.geneticcode import GeneticCodes
 from timegraft.seqio import read_records, write_tsv
 
@@ -20,6 +20,9 @@ options = dict(snakemake.params.options)
 overrides = options.pop("genetic_codes", None) or {}
 table = options.pop("genetic_code_table", None) or None
 default_code = options.pop("genetic_code", 5)
+orient = options.pop("orient", "reject")  # a reverse-complemented record: reject, or flip and keep (#210)
+if orient not in ("reject", "flip"):
+    raise ValueError(f"filter.orient must be reject or flip, not {orient!r}")
 
 records = read_records(snakemake.input.records)
 check = get_check(marker)
@@ -34,6 +37,9 @@ for record in records:
         record["genetic_code"], record["genetic_code_source"] = str(code), source
         extra["genetic_code"] = code
     reason = check(record["sequence"], **options, **extra)
+    if reason == "reverse_complement" and orient == "flip":
+        record["sequence"] = reverse_complement(record["sequence"].replace("-", "").replace(".", ""))
+        reason = check(record["sequence"], **options, **extra)
     if reason is None:
         kept.append(record)
     else:

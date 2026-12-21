@@ -1,0 +1,9 @@
+date: 2026-12-18T07:08:44+00:00
+host: srv-0002
+cores: 96
+96
+               total        used        free      shared  buff/cache   available
+Mem:            1133           8        1118           0          11        1124
+commit: f4094e5e525371d794e1d794af936efb74259f17
+target units: 200000
+replicates: 20

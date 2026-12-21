@@ -274,6 +274,7 @@ try:
     tree, report = date_topology(tree, ncbi, timetree, per_side=int(settings.get("per_side", 2)),
                                  root_age=settings.get("root_age"),
                                  per_genus=int(settings.get("species_per_genus", 3)), higher=higher,
+                                 max_genera=int(settings.get("max_genera", 25)),
                                  interpolation=settings.get("interpolation", "pure_birth"), richness=richness,
                                  synth_nodes=synth_nodes, support=support,
                                  method=(settings.get("ages") or {}).get("method", "fit"),

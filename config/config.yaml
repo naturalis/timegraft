@@ -43,8 +43,10 @@ backbone_build:
   taxonomy: ott3.7.3         # static: OTT release
   otol_dir: resources/otol
   context: Metazoa           # taxon to search genera in, to avoid homonyms (e.g. Metazoa, Fungi)
-  per_side: 2                # genera per child clade sent to TimeTree for each node
-  species_per_genus: 3       # species ids sent along with each genus, as TimeTree misses many genera
+  per_side: 2                # taxa per child clade sent to TimeTree for each node, one per genus (#210)
+  species_per_genus: 3       # species of a genus tried before the genus itself, as TimeTree misses many genera
+  max_genera: 25             # genera of a child clade tried before its enclosing taxa; every id is first asked
+                             # on its own, and only taxa TimeTree holds are sent with the node's query (#210)
   crown_ages_from_timetree: true  # static only: genus crown ages from TimeTree species
   root_age:                  # Ma; only needed if TimeTree has no age for the root
   interpolation: pure_birth  # nodes TimeTree does not date: pure_birth (by the number of genera in the
@@ -173,7 +175,7 @@ rooting:
                              # screening (#75; data/iberia/consistency/rooting/)
 
 # Representative per unit
-max_records_per_unit: 50   # records considered when choosing the medoid
+max_records_per_unit: 50   # records considered when choosing the medoid (representative: medoid)
 genus_agreement: 0.8       # share of records that must agree on the genus
 
 # Genera in the backbone without any units are removed from the output.
@@ -225,8 +227,10 @@ place_unassigned_units: true
 markers:
   coi:
     filter:
-      min_length: 200
+      min_length: 500        # BOLD's barcode standard (#210); shorter mini-barcodes of opposite ends share no site
       max_ambiguous: 0.01
+      orient: reject         # no open frame forward but one reverse-complemented: reject as reverse_complement,
+                             # or flip: turn it round and keep it (#210)
       # Genetic code for the reading-frame check, resolved per record: a
       # genetic_code column in the records wins; otherwise, from genus up to
       # phylum, the first name in genetic_codes below or in the shipped
@@ -234,15 +238,23 @@ markers:
       genetic_code: 5        # NCBI table; 5 is the invertebrate mitochondrial code
       genetic_codes: {}      # rank: {name: code}, e.g. {class: {Ascidiacea: 13}}
       genetic_code_table:    # optional: your own name-to-code mapping instead of the shipped one
+    representative: longest  # per BIN: longest unambiguous record, length counted up to 700 bp (#210); or medoid
     align: codon             # none (input already aligned), mafft, or codon: MAFFT, then by codons (#148)
     distance:
       method: k2p
     trim: 0.5                # cut alignment ends covered by fewer than this share of sequences (0: none; #148)
+    trim_max_length: 700     # count that share over sequences of at most 700 bases, so whole-gene records are
+                             # cut to the barcode however many there are (0: all sequences; #210)
+    alignment_check:         # after trimming, before any distance or tree (#210); leave out for no check
+      min_overlap: 300       # an ingroup unit sharing fewer sites (median over the others) is set aside: no_overlap
+      max_columns: 860       # a longer alignment (1.3 x 658) is made again on nucleotides; units with fewer than
+                             # min_overlap sites in the main block are then set aside: staggered
+      action: set_aside      # or flag: record only
     tree: auto               # genus trees: bionj (on the distances above), ml (IQ-TREE with ModelFinder and
                              # ultrafast bootstrap on the alignment; #149), or auto: per genus by the route below
                              # (#148). align: codon aligns by codons, following a MAFFT alignment (#148)
     route:                   # tree: auto (#148)
-      ml_max_sequences: 100  # more sequences (outgroup included): K2P and BioNJ; provisional until #150
+      ml_max_sequences: 100  # more sequences (outgroup included): K2P and BioNJ; kept at 100 by #150
       max_gap_cells: 1.0     # trimmed alignment with more gap cells: k-mer distances; 1: never. For COI a gappy
                              # alignment after codon alignment means fragments, which K2P handles (#148)
       max_frame_breaking: 1.0    # more ingroup units with a gap that is not whole codons: k-mer distances; 1: never
@@ -256,8 +268,17 @@ markers:
       threads: 1             # per genus; genera run in parallel over shards
       seed: 1                # with the genus name, IQ-TREE's seed: a genus gets the same tree in every run
       executable:            # default: the first of iqtree3, iqtree2, iqtree on PATH
-      lengths: k2p           # k2p: branch lengths of the ML topology refitted to K2P distances, the scale the
-                             # crown age settings were set on (#148); ml: IQ-TREE's own lengths
+      model_sample: 100      # lengths best: on a BioNJ genus larger than this, ModelFinder chooses the model on this
+                             # many of its sequences, evenly spread, and only that model is fitted on the whole
+                             # tree; ModelFinder on a fixed 1,000-tip tree takes hours (#222 review)
+      experimental: false    # true: allow lengths best with tree sets (replicates.n > 0), untested (#220)
+      lengths: k2p           # k2p: least squares to K2P distances (#148), the scale the crown age settings were
+                             # set on. An IQ-TREE model (K80, HKY+G4, ...): IQ-TREE fits the branch lengths of the
+                             # ML topology and its bootstrap trees under it, topologies fixed (#210); ml: IQ-TREE's
+                             # own lengths under the search model; best: every genus tree under a ModelFinder
+                             # model, BioNJ trees refitted by IQ-TREE on their topology (#220). Lengths other than
+                             # k2p need the crown age settings recalibrated: even K80 lengths grow with the units
+                             # of a genus
     screening:               # set aside units that do not fit their genus before subtrees are built
       enabled: true
       margin: 0.02           # ... at least this much more similar to another genus than to any congener
@@ -320,11 +341,14 @@ markers:
       place_identity: 0.80   # at or above: attached near its nearest unit; below: unplaced
       query_cov: 0.9         # share of the ASV that must align
       maxaccepts: 20
-      height: rate           # attach at age (1 - identity) / (2 * rate), using crown_age.rate
+      height: rate           # attach at age (1 - identity) / (2 * rate)
+      rate: 0.0115           # per lineage per Myr on p-distance, for placement heights only; kept apart from
+                             # crown_age.rate, whose scale follows ml.lengths (#222 review); empty: crown_age.rate
       stem_fraction: 0.5     # units set aside by screening that match nothing: joined to the stem of
                              # their own genus, this fraction of the way from its crown to its stem node
 
   its:
+    representative: medoid   # per SH: k-mer medoid (#112); length varies naturally in ITS, so not longest (#210)
     extraction:              # cut the unit sequence out of each record with ITSx (#113)
       enabled: true
       region: ITS2           # ITS1, ITS2 or full (ITS1, 5.8S, ITS2): match the region the ASVs' primers cover

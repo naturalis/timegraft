@@ -6,6 +6,7 @@ import http.client
 import json
 import time
 import urllib.error
+from email.utils import parsedate_to_datetime
 import urllib.request
 from pathlib import Path
 
@@ -19,7 +20,39 @@ class ApiError(RuntimeError):
         self.body = body
 
 
-def request_json(url: str, payload: dict | None = None, retries: int = 5, timeout: int = 120):
+def _retry_after_seconds(value: str | None, now: float | None = None) -> float | None:
+    """Retry-After as seconds from now: either decimal seconds or an HTTP-date (RFC 9110); None if absent
+    or unreadable. A date in the past gives 0."""
+    if not value:
+        return None
+    value = value.strip()
+    if value.isdigit():
+        return float(value)
+    try:
+        when = parsedate_to_datetime(value)
+    except (TypeError, ValueError, IndexError):
+        return None
+    if when is None or when.tzinfo is None:
+        return None
+    return max(0.0, when.timestamp() - (time.time() if now is None else now))
+
+
+def _wait(attempt: int, retry_after: str | None = None, now: float | None = None) -> float:
+    """Seconds to wait before attempt ``attempt + 1``: the server's Retry-After where it gives one (seconds or
+    an HTTP-date, capped), otherwise 5 s doubling to at most 5 minutes, so an outage of a service of up to
+    about 15 minutes is waited out rather than failing a run that has been going for hours (#150)."""
+    seconds = _retry_after_seconds(retry_after, now)
+    if seconds is not None:
+        return min(seconds, MAX_WAIT)
+    return min(5.0 * 2 ** attempt, MAX_WAIT)
+
+
+MAX_WAIT = 300.0
+
+
+def request_json(url: str, payload: dict | None = None, retries: int = 9, timeout: int = 120, sleep=time.sleep):
+    """GET (or POST ``payload``) and parse JSON. Server errors (5xx), rate limits (429) and dropped connections
+    are retried with backoff (``_wait``); other client errors raise ``ApiError`` at once."""
     data = json.dumps(payload).encode() if payload is not None else None
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     if data is not None:
@@ -31,14 +64,14 @@ def request_json(url: str, payload: dict | None = None, retries: int = 5, timeou
                 return json.loads(resp.read().decode())
         except urllib.error.HTTPError as err:
             body = err.read().decode(errors="replace")
-            if err.code >= 500 and attempt < retries - 1:
-                time.sleep(2 ** attempt)
+            if (err.code >= 500 or err.code == 429) and attempt < retries - 1:
+                sleep(_wait(attempt, err.headers.get("Retry-After") if err.headers else None))
                 continue
             raise ApiError(err.code, body) from None
         except (urllib.error.URLError, http.client.HTTPException, OSError):
             # connection resets and dropped tunnels surface as several exception types
             if attempt < retries - 1:
-                time.sleep(2 ** attempt)
+                sleep(_wait(attempt))
                 continue
             raise
 

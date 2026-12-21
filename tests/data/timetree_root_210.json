@@ -1,0 +1,660 @@
+{
+ "10197": {
+  "body": {
+   "error": "No TimeTree study info available for this MRCA",
+   "found_ids": [],
+   "missing_ids": [],
+   "mrca_ttid": 214537,
+   "remapped_ids": [
+    {
+     "original_id": 10197,
+     "remapped_id": 6148
+    }
+   ],
+   "taxon_id": 6148,
+   "version": 20261202
+  },
+  "status": 200
+ },
+ "10199": {
+  "body": {
+   "error": "No TimeTree study info available for this MRCA",
+   "found_ids": [],
+   "missing_ids": [],
+   "mrca_ttid": 214537,
+   "remapped_ids": [
+    {
+     "original_id": 10199,
+     "remapped_id": 6148
+    }
+   ],
+   "taxon_id": 6148,
+   "version": 20261202
+  },
+  "status": 200
+ },
+ "10216": {
+  "body": {
+   "error": "No TimeTree study info available for this MRCA",
+   "found_ids": [],
+   "missing_ids": [],
+   "mrca_ttid": 393783,
+   "remapped_ids": [
+    {
+     "original_id": 10216,
+     "remapped_id": 68031
+    }
+   ],
+   "taxon_id": 68031,
+   "version": 20261202
+  },
+  "status": 200
+ },
+ "1639119": {
+  "body": {
+   "error": "No TimeTree study info available for this MRCA",
+   "found_ids": [],
+   "missing_ids": [],
+   "mrca_ttid": 24135,
+   "remapped_ids": [
+    {
+     "original_id": 1639119,
+     "remapped_id": 5859
+    }
+   ],
+   "taxon_id": 5859,
+   "version": 20261202
+  },
+  "status": 200
+ },
+ "1795274": {
+  "body": {
+   "adjusted_age": 0,
+   "found_ids": [
+    1795274
+   ],
+   "missing_ids": [],
+   "mrca_ttid": 251506,
+   "precomputed_age": 14.15456,
+   "precomputed_ci_high": 0,
+   "precomputed_ci_low": 0,
+   "species_data": {
+    "1795274": {
+     "common_name": null,
+     "scientific_name": "Liurana"
+    }
+   },
+   "study_data": [
+    {
+     "age_estimate": 14.15456,
+     "first_author": "Portik",
+     "pub_year": 2023,
+     "title": "Frog phylogeny: A time-calibrated, species-level tree based on hundreds of loci and 5,242 species",
+     "tree_count": 1
+    }
+   ],
+   "taxon_id": 1795274,
+   "time_estimates": "{14.15456}",
+   "version": 20261202
+  },
+  "status": 200
+ },
+ "1795276": {
+  "body": {
+   "error": "No TimeTree study info available for this MRCA",
+   "found_ids": [
+    1795276
+   ],
+   "missing_ids": [],
+   "mrca_ttid": 251509,
+   "taxon_id": 1795276,
+   "version": 20261202
+  },
+  "status": 200
+ },
+ "34498": {
+  "body": {
+   "error": "No TimeTree study info available for this MRCA",
+   "found_ids": [],
+   "missing_ids": [],
+   "mrca_ttid": 401994,
+   "remapped_ids": [
+    {
+     "original_id": 34498,
+     "remapped_id": 140457
+    }
+   ],
+   "taxon_id": 140457,
+   "version": 20261202
+  },
+  "status": 200
+ },
+ "5809": {
+  "body": {
+   "adjusted_age": 0,
+   "found_ids": [
+    5809
+   ],
+   "missing_ids": [],
+   "mrca_ttid": 24344,
+   "precomputed_age": 56,
+   "precomputed_ci_high": 0,
+   "precomputed_ci_low": 0,
+   "species_data": {
+    "5809": {
+     "common_name": null,
+     "scientific_name": "Sarcocystidae"
+    }
+   },
+   "study_data": [
+    {
+     "age_estimate": 56,
+     "first_author": "Slapeta",
+     "pub_year": 2003,
+     "title": "Evolutionary relationships among cyst-forming coccidia Sarcocystis spp. (Alveolata: Apicomplexa: Coccidea) in endemic African tree vipers and perspective for evolution of heteroxenous life cycle.",
+     "tree_count": 1
+    }
+   ],
+   "taxon_id": 5809,
+   "time_estimates": "{56}",
+   "version": 20261202
+  },
+  "status": 200
+ },
+ "5809+5819+9606+1795276": {
+  "body": {
+   "adjusted_age": 1519.4259210523032,
+   "found_ids": [
+    5809,
+    5819,
+    9606,
+    1795276
+   ],
+   "missing_ids": [],
+   "mrca_ttid": 23103,
+   "precomputed_age": 1455.2614625000035,
+   "precomputed_ci_high": 1682.6448446798822,
+   "precomputed_ci_low": 1227.8780803201248,
+   "species_data": {
+    "1795276": {
+     "common_name": "Alpine papilla-tongued frog",
+     "scientific_name": "Liurana alpina"
+    },
+    "5809": {
+     "common_name": null,
+     "scientific_name": "Sarcocystidae"
+    },
+    "5819": {
+     "common_name": "haemosporidians",
+     "scientific_name": "Haemosporida"
+    },
+    "9606": {
+     "common_name": "human",
+     "scientific_name": "Homo sapiens"
+    }
+   },
+   "study_data": [
+    {
+     "age_estimate": 1594,
+     "first_author": "Hedges",
+     "pub_year": 2009,
+     "title": "The TimeTree of Life",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 1781.0917,
+     "first_author": "Parfrey",
+     "pub_year": 2011,
+     "title": "Estimating the timing of early eukaryotic diversification with multigene molecular clocks.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 1004.836,
+     "first_author": "Gueidan",
+     "pub_year": 2011,
+     "title": "Rock-inhabiting fungi originated during periods of dry climate in the late Devonian and middle Triassic",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 1085,
+     "first_author": "Douzery",
+     "pub_year": 2004,
+     "title": "The timing of eukaryotic evolution: does a relaxed molecular clock reconcile proteins and fossils?",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 1671,
+     "first_author": "Blair",
+     "pub_year": 2005,
+     "title": "Evolutionary sequence analysis of complete eukaryote genomes.",
+     "tree_count": 4
+    },
+    {
+     "age_estimate": 1100,
+     "first_author": "Nikoh",
+     "pub_year": 1997,
+     "title": "An estimate of divergence time of Parazoa and Eumetazoa and that of Cephalochordata and Vertebrata by aldolase and triose phosphate isomerase clocks.",
+     "tree_count": 3
+    },
+    {
+     "age_estimate": 1530,
+     "first_author": "Blair",
+     "pub_year": 2005,
+     "title": "Molecular clocks do not support the Cambrian explosion.",
+     "tree_count": 2
+    },
+    {
+     "age_estimate": 1334,
+     "first_author": "Hausdorf",
+     "pub_year": 2000,
+     "title": "Early evolution of the bilateria.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 1547,
+     "first_author": "Wang",
+     "pub_year": 1999,
+     "title": "Divergence time estimates for the early history of animal phyla and the origin of plants, animals and fungi",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 2230,
+     "first_author": "Hedges",
+     "pub_year": 2001,
+     "title": "A genomic timescale for the origin of eukaryotes.",
+     "tree_count": 3
+    }
+   ],
+   "taxon_id": 2759,
+   "time_estimates": "{1594,1781.0917,1004.836,1085,1671,1100,1530,1334,1547,2230}",
+   "version": 20261202
+  },
+  "status": 200
+ },
+ "5819": {
+  "body": {
+   "error": "No TimeTree study info available for this MRCA",
+   "found_ids": [
+    5819
+   ],
+   "missing_ids": [],
+   "mrca_ttid": 24039,
+   "taxon_id": 5819,
+   "version": 20261202
+  },
+  "status": 200
+ },
+ "9605": {
+  "body": {
+   "error": "No TimeTree study info available for this MRCA",
+   "found_ids": [],
+   "missing_ids": [],
+   "mrca_ttid": 271709,
+   "remapped_ids": [
+    {
+     "original_id": 9605,
+     "remapped_id": 9593
+    }
+   ],
+   "taxon_id": 9593,
+   "version": 20261202
+  },
+  "status": 200
+ },
+ "9606": {
+  "body": {
+   "adjusted_age": 0,
+   "found_ids": [
+    9606
+   ],
+   "missing_ids": [],
+   "mrca_ttid": 271721,
+   "precomputed_age": 1.38948,
+   "precomputed_ci_high": 0,
+   "precomputed_ci_low": 0,
+   "species_data": {
+    "9606": {
+     "common_name": "human",
+     "scientific_name": "Homo sapiens"
+    }
+   },
+   "study_data": [
+    {
+     "age_estimate": 1.38948,
+     "first_author": "Pozzi",
+     "pub_year": 2014,
+     "title": "Primate phylogenetic relationships and divergence dates inferred from complete mitochondrial genomes.",
+     "tree_count": 1
+    }
+   ],
+   "taxon_id": 9606,
+   "time_estimates": "{1.38948}",
+   "version": 20261202
+  },
+  "status": 200
+ },
+ "9606+1795276": {
+  "body": {
+   "adjusted_age": 0,
+   "found_ids": [
+    9606,
+    1795276
+   ],
+   "missing_ids": [],
+   "mrca_ttid": 247856,
+   "precomputed_age": 352.08191893590595,
+   "precomputed_ci_high": 354.7223643214695,
+   "precomputed_ci_low": 349.4414735503424,
+   "species_data": {
+    "1795276": {
+     "common_name": "Alpine papilla-tongued frog",
+     "scientific_name": "Liurana alpina"
+    },
+    "9606": {
+     "common_name": "human",
+     "scientific_name": "Homo sapiens"
+    }
+   },
+   "study_data": [
+    {
+     "age_estimate": 355.7,
+     "first_author": "Pereira",
+     "pub_year": 2006,
+     "title": "A mitogenomic timescale for birds detects variable phylogenetic rates of molecular evolution and refutes the standard molecular clock.",
+     "tree_count": 19
+    },
+    {
+     "age_estimate": 354,
+     "first_author": "Zhang",
+     "pub_year": 2005,
+     "title": "Mitogenomic perspectives on the origin and phylogeny of living amphibians.",
+     "tree_count": 6
+    },
+    {
+     "age_estimate": 360,
+     "first_author": "Kumar",
+     "pub_year": 1998,
+     "title": "A molecular timescale for vertebrate evolution.",
+     "tree_count": 26
+    },
+    {
+     "age_estimate": 382.9,
+     "first_author": "Mannen",
+     "pub_year": 1999,
+     "title": "Molecular evidence for a clade of turtles.",
+     "tree_count": 4
+    },
+    {
+     "age_estimate": -1,
+     "first_author": "Hedges",
+     "pub_year": 2004,
+     "title": "A molecular timescale of eukaryote evolution and the rise of complex multicellular life.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 360,
+     "first_author": "Zhang",
+     "pub_year": 2005,
+     "title": "The complete mitochondrial genome of a tree frog, Polypedates megacephalus (Amphibia: Anura: Rhacophoridae), and a novel gene organization in living amphibians.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 367.95,
+     "first_author": "San Mauro",
+     "pub_year": 2010,
+     "title": "A multilocus timescale for the origin of extant amphibians.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 349.846,
+     "first_author": "Hime",
+     "pub_year": 2020,
+     "title": "Phylogenomics Reveals Ancient Gene Tree Discordance in the Amphibian Tree of Life",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 339.02214,
+     "first_author": "Stewart",
+     "pub_year": 2024,
+     "title": "A time-calibrated salamander phylogeny including 765 species and 503 genes",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": -1,
+     "first_author": "Zhang",
+     "pub_year": 2009,
+     "title": "A mitogenomic perspective on the phylogeny and biogeography of living caecilians (Amphibia: Gymnophiona).",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 361.2,
+     "first_author": "Hedges",
+     "pub_year": 2009,
+     "title": "The TimeTree of Life",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 353,
+     "first_author": "Hugall",
+     "pub_year": 2007,
+     "title": "Calibration choice, rate smoothing, and the pattern of tetrapod diversification according to the long nuclear gene RAG-1.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 348,
+     "first_author": "Zhang",
+     "pub_year": 2009,
+     "title": "Higher-level salamander relationships and divergence dates inferred from complete mitochondrial genomes.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 344.262,
+     "first_author": "Shen",
+     "pub_year": 2011,
+     "title": "Multiple genome alignments facilitate development of NPCL markers: a case study of tetrapod phylogeny focusing on the position of turtles.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 342.74,
+     "first_author": "Shen",
+     "pub_year": 2012,
+     "title": "The development of three long universal nuclear protein-coding locus markers and their application to osteichthyan phylogenetics with nested PCR.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 355,
+     "first_author": "Igawa",
+     "pub_year": 2008,
+     "title": "Complete mitochondrial genomes of three neobatrachian anurans: a case study of divergence time estimation using different data and calibration settings.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 348.2604,
+     "first_author": "Feng",
+     "pub_year": 2017,
+     "title": "Phylogenomics reveals rapid, simultaneous diversification of three major clades of Gondwanan frogs at the Cretaceous-Paleogene boundary.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 351.98,
+     "first_author": "Zhu",
+     "pub_year": 2024,
+     "title": "Convergent Degenerated Regulatory Elements Associated with Limb Loss in Limbless Amphibians and Reptiles",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 364.1041,
+     "first_author": "Pyron",
+     "pub_year": 2010,
+     "title": "A likelihood method for assessing molecular divergence time estimates and the placement of fossil calibrations.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 350.6686,
+     "first_author": "Alfaro",
+     "pub_year": 2009,
+     "title": "Nine exceptional radiations plus high turnover explain species diversity in jawed vertebrates.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 351.8,
+     "first_author": "Cai",
+     "pub_year": 2025,
+     "title": "Distinct latitudinal patterns of molecular rates across vertebrates",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 354.779,
+     "first_author": "Okajima",
+     "pub_year": 2009,
+     "title": "Mitogenomic perspectives into iguanid phylogeny and biogeography: Gondwanan vicariance for the origin of Madagascan oplurines.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 358.107,
+     "first_author": "Okajima",
+     "pub_year": 2010,
+     "title": "Mitochondrial genomes of acrodont lizards: timing of gene rearrangements and phylogenetic and biogeographic implications.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": -1,
+     "first_author": "Amer",
+     "pub_year": 2008,
+     "title": "Timing of a mtDNA gene rearrangement and intercontinental dispersal of varanid lizards.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 352.70449,
+     "first_author": "Kumazawa",
+     "pub_year": 2007,
+     "title": "Mitochondrial genomes from major lizard families suggest their phylogenetic relationships and ancient radiations.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 366.9273,
+     "first_author": "Crottini",
+     "pub_year": 2012,
+     "title": "Vertebrate time-tree elucidates the biogeographic pattern of a major biotic change around the K-T boundary in Madagascar.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 348.4,
+     "first_author": "Laurin",
+     "pub_year": 2022,
+     "title": "What do ossification sequences tell us about the origin of extant amphibians?",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 350,
+     "first_author": "Vieites",
+     "pub_year": 2007,
+     "title": "Rapid diversification and dispersal during periods of global warming by plethodontid salamanders.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 348.7427,
+     "first_author": "Delsuc",
+     "pub_year": 2018,
+     "title": "A phylogenomic framework and timescale for comparative studies of tunicates.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 395,
+     "first_author": "Aris-Brosou",
+     "pub_year": 2013,
+     "title": "Effects of models of rate evolution on estimation of divergence dates with special reference to the metazoan 18S ribosomal RNA phylogeny.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 352.03,
+     "first_author": "Zheng",
+     "pub_year": 2024,
+     "title": "Multi-omics analysis reveals the evolution, function, and regulatory mechanisms of SPF pheromones in Anurans",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 347.6879,
+     "first_author": "Roelants",
+     "pub_year": 2010,
+     "title": "Identical skin toxins by convergent molecular adaptation in frogs.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 369.293,
+     "first_author": "Meredith",
+     "pub_year": 2011,
+     "title": "Impacts of the Cretaceous Terrestrial Revolution and KPg extinction on mammal diversification.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": -1,
+     "first_author": "Hallstr\u00f6m",
+     "pub_year": 2009,
+     "title": "Gnathostome phylogenomics utilizing lungfish EST sequences.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 349,
+     "first_author": "Inoue",
+     "pub_year": 2010,
+     "title": "Evolutionary origin and phylogeny of the modern holocephalans (Chondrichthyes: Chimaeriformes): a mitogenomic perspective.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 333.3030704,
+     "first_author": "Chen",
+     "pub_year": 2012,
+     "title": "Basal jawed vertebrate phylogenomics using transcriptomic data from Solexa sequencing.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 335.3,
+     "first_author": "Betancur-R",
+     "pub_year": 2013,
+     "title": "The tree of life and a new classification of bony fishes.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 344.85,
+     "first_author": "dos Reis",
+     "pub_year": 2015,
+     "title": "Uncertainty in the Timing of Origin of Animals and the Limits of Precision in Molecular Timescales.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 346.6878,
+     "first_author": "Wang",
+     "pub_year": 2013,
+     "title": "The draft genomes of soft-shell turtle and green sea turtle yield insights into the development and evolution of the turtle-specific body plan.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 335.4,
+     "first_author": "Betancur-R",
+     "pub_year": 2015,
+     "title": "Fossil-based comparative analyses reveal ancient marine ancestry erased by extinction in ray-finned fishes.",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 353.49055,
+     "first_author": "Wang",
+     "pub_year": 2023,
+     "title": "Insights into the adaptive evolution of chromosome and essential traits through chromosome-level genome assembly of Gekko japonicus",
+     "tree_count": 1
+    },
+    {
+     "age_estimate": 348.99702,
+     "first_author": "Plessy",
+     "pub_year": 2024,
+     "title": "Extreme genome scrambling in marine planktonic Oikopleura dioica cryptic species",
+     "tree_count": 1
+    }
+   ],
+   "taxon_id": 32523,
+   "time_estimates": "{355.7,354,360,382.9,360,367.95,349.846,339.02214,361.2,353,348,344.262,342.74,355,348.2604,351.98,364.1041,350.6686,351.8,354.779,358.107,352.70449,366.9273,348.4,350,348.7427,395,352.03,347.6879,369.293,349,333.3030704,335.3,344.85,346.6878,335.4,353.49055,348.99702}",
+   "version": 20261202
+  },
+  "status": 200
+ }
+}

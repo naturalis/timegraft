@@ -91,7 +91,7 @@ def test_match_mode_dates_matched_nodes_from_the_tree_and_queries_the_rest():
     assert rows["A;B"]["reference_match"] == "matched" and rows["A;B"]["timetree_attempt"] == "tree"
     assert rows["A;B"]["source"].startswith("timetree_tree") and float(rows["A;B"]["calibration_age"]) == 30
     assert rows["A;B;C"]["reference_match"] == "unresolved"  # C sits in a polytomy with F: queried instead
-    assert rows["A;B;C"]["timetree_attempt"] == "0" and float(rows["A;B;C"]["timetree_age"]) == 60
+    assert rows["A;B;C"]["timetree_attempt"] == "genera" and float(rows["A;B;C"]["timetree_age"]) == 60
     assert rows["D;E"]["reference_match"] == "untestable"  # the reference lacks E
     # the matched nodes were not queried: (A,B) and the root
     assert frozenset({1, 2}) not in asked and rows["root"]["timetree_attempt"] == "tree"

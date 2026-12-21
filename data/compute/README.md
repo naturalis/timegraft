@@ -20,6 +20,24 @@ Without a package only steps 1 and 3 run, and the analysis gives the cost per 10
 
 Commit `data/compute/results/` afterwards; `results/compute/` stays on the node.
 
+## The scaling slice
+
+The node run scales every rule but the genus step linearly from the Iberian reference data (23,143 units) to a release (about 600,000). For the two rules that take most of the predicted time, each run as one job, that is unlikely to hold: `place_units` searches the unplaced units against every reference sequence in the tree and attaches them to a tree that grows too, and `treeset_diversity` loops over the replicates in one job, assembling the whole tree and replaying every placement for each. The slice measures them at a size close to a release (#150, comment of 17 December 2026):
+
+```bash
+bash data/compute/run_slice.sh 96 /path/to/BOLD_Public.<date>.parquet [200000]
+```
+
+It runs on the node, after `run_node.sh`, from the same checkout (it needs `results/compute` and the job records in `.snakemake/metadata`), and:
+
+1. draws whole genera of BOLD at random until their BINs reach the target (`slice_genera.py`, seeded; default 200,000), cuts their records from the package as the Iberian ones were (at most ten per BIN, `timegraft.bcdm`), and draws the samples of Gate 1's PD designs from them (`samples.py`);
+2. runs the point tree, placement and a tree set of 20 replicates with its diversity at the node run's settings (`slice.yaml` on top of `node.yaml`), timed as a whole (`monitor.py`) and per job, with the peak memory per kind of job (`script_memory.py`, which names a Snakemake script job after its script);
+3. takes the exponent of `place_units`, `screen_units` and `treeset_diversity` (per replicate) through the node run and the slice (`slice_scaling.py`), and predicts the release again with them, as the workflow stands (`as-is/`) and with `treeset_diversity` sharded by replicate (`sharded/`), as many replicates at a time as the cores and 90% of the node's memory allow (`analyse.py --scaling --sharded`).
+
+Twenty replicates keep the slice to hours rather than days if the diversity step grows fast; the tree set's rules are compared per replicate. The backbone of the slice queries TimeTree and ChecklistBank for the genera the reference run did not have, a few at a time and cached in `resources/api_cache.json`, where the release build will find them; the backbone rules are therefore left out of the scaling. Memory per job is measured on the slice only and scaled to a release linearly with the number of units, which is an assumption (one size gives no exponent).
+
+In `data/compute/results/slice/`: `genera.txt`, `machine.txt`, `run.json`, `memory.tsv` (peak MB per kind of job), `rules.tsv` (the slice's jobs), `scaling.tsv` (per rule: times at both sizes, the exponent, the predicted time and memory per job at the size of the release), and `as-is/` and `sharded/` with an `estimate.md` each. The verdict for metric 5 is recorded from `as-is/estimate.md`, the workflow as it stands: the release fits without sharding (0.4 days on 18 December 2026, with `place_units` re-timed after #211; `data/gates/gate-1/REPORT.md`). `sharded/` shows what sharding `treeset_diversity` by replicate would save (0.4 days to 0.2), which leaves it optional in #152.
+
 ## What comes out
 
 In `data/compute/results/`:

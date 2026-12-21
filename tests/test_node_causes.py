@@ -74,15 +74,15 @@ def test_fit_that_moves_a_calibration():
     assert row["query_genera"] == "A;B"  # it was queried, but its age was dropped
 
 
-def test_query_with_enclosing_taxa_lists_no_genera():
+def test_query_with_enclosing_taxa_lists_only_the_genera_sent_by_their_own_ids():
     tree = dendropy.Tree.get(data="(((A,B),C),D);", schema="newick", rooting="force-rooted")
     ncbi = {"A": 1, "B": 2, "C": 3, "D": 4}
     ages = {frozenset({1, 2, 4}): 100.0, frozenset({1, 3, 4}): 100.0, frozenset({1, 2}): 30.0,
-            frozenset({11, 13}): 20.0}
+            frozenset({1, 2, 13}): 20.0}
     higher = {"A": [(101, 11)], "B": [(101, 11)], "C": [(103, 13)], "D": [(104, 14)]}
     _, report = date_topology(tree, ncbi, fake_timetree(ages, missing={3}), higher=higher, method="precedence")
-    row = by_genera(report)["A;B;C"]
-    assert row["timetree_attempt"] == "higher_taxa" and row["query_ids"] and row["query_genera"] == ""
+    row = by_genera(report)["A;B;C"]  # C by its enclosing taxon 13, A and B by themselves
+    assert row["timetree_attempt"] == "higher_taxa" and row["query_ids"] == "1+2+13" and row["query_genera"] == "A;B"
 
 
 def _write_backbone(folder, ncbi, ages, adjusted=None, timetree_time=None, columns=REPORT_COLUMNS):

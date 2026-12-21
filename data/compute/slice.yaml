@@ -1,0 +1,11 @@
+# The scaling slice of #150 (run_slice.sh): about 200,000 units of BOLD in whole genera, at the settings of the
+# node run, to measure how placement and the tree set's diversity grow with the number of units. On top of the
+# configuration of the node run:
+#   snakemake --cores 96 --configfile config/config.yaml config/iberia.yaml data/compute/node.yaml \
+#       data/compute/slice.yaml
+records: resources/slice/records.tsv
+outdir: results/slice
+samples: resources/slice/samples.tsv   # the PD designs of Gate 1, drawn from the slice (samples.py)
+replicates:
+  n: 20                      # fewer than a release: the tree set's rules are compared per replicate, and 20
+                             # keep the slice to hours rather than days if their cost grows fast
