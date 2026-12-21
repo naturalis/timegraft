@@ -325,14 +325,13 @@ def _screen_columns(built: dict) -> dict:
 
 def _carry_screen(provenance: dict, outer: dict) -> None:
     """After a rebuild without some units, the screen of the first build and of the rebuild together: units
-    left out by either, the first alignment's initial figures, and the rounds of both."""
+    left out by either and the first alignment's initial figures; ``overlap_rounds`` and the final figures are
+    those of the rebuild, whose alignment the tree is inferred from."""
     for key in ("overlap_set_aside", "overlap_flagged", "outgroup_set_aside"):
         provenance[key] = _pairs({**_unpairs(outer[key]), **_unpairs(provenance.get(key, ""))})
     for key in ("aln_columns_initial", "min_pair_overlap_initial"):
         if outer[key] != "":
             provenance[key] = outer[key]
-    if outer["overlap_rounds"] != "":
-        provenance["overlap_rounds"] = int(outer["overlap_rounds"]) + int(provenance.get("overlap_rounds") or 0)
     provenance["overlap_action"] = ("set_aside" if provenance["overlap_set_aside"]
                                     else "flag" if provenance["overlap_flagged"] else "")
 
