@@ -1,0 +1,7 @@
+# Step 4 of #210: the Iberian data of the node run of #150 (results/compute) built again with the record checks of
+# #210, point tree only, for data/compute/compare_runs.py. On top of the node run's configuration:
+#   snakemake --cores 48 --configfile config/config.yaml config/iberia.yaml data/compute/node.yaml \
+#       data/compute/rerun210.yaml
+outdir: results/compute210
+replicates:
+  n: 0                       # the point tree is what changes; the node run's tree set is not compared

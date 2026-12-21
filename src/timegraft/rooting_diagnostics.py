@@ -187,7 +187,8 @@ def analyse(task: dict) -> dict:
     ingroup = frozenset(n for n, _ in ingroup_items)
     outgroup = frozenset(n for n, _ in outgroup_items)
 
-    items = prepare_sequences(ingroup_items + outgroup_items, method, cfg.get("align", "none"), cfg.get("trim", 0))
+    items = prepare_sequences(ingroup_items + outgroup_items, method, cfg.get("align", "none"), cfg.get("trim", 0),
+                              trim_max_length=cfg.get("trim_max_length", 0))
     labels = [n for n, _ in items]
     dist = distances.matrix([s for _, s in items], method=method, **options)
     row = {"genus": genus, "n_in": len(ingroup), "n_out": len(outgroup)}
@@ -289,7 +290,8 @@ def _variant(name, ingroup_items, out_items, cfg, rate) -> dict:
         return {f"{name}_split_ok": "", f"{name}_rogue_in": ""}
     method = cfg["distance"]["method"]
     options = {k: v for k, v in cfg["distance"].items() if k != "method"}
-    items = prepare_sequences(ingroup_items + out_items, method, cfg.get("align", "none"), cfg.get("trim", 0))
+    items = prepare_sequences(ingroup_items + out_items, method, cfg.get("align", "none"), cfg.get("trim", 0),
+                              trim_max_length=cfg.get("trim_max_length", 0))
     labels = [n for n, _ in items]
     tree = bionj(labels, distances.matrix([s for _, s in items], method=method, **options))
     rc = rogue_counts(tree, frozenset(n for n, _ in ingroup_items), frozenset(n for n, _ in out_items))
@@ -323,7 +325,8 @@ def random_pairs(task: dict) -> dict | None:
     cfg = task["marker_cfg"]
     method = cfg["distance"]["method"]
     options = {k: v for k, v in cfg["distance"].items() if k != "method"}
-    items = prepare_sequences(ingroup_items + pool, method, cfg.get("align", "none"), cfg.get("trim", 0))
+    items = prepare_sequences(ingroup_items + pool, method, cfg.get("align", "none"), cfg.get("trim", 0),
+                              trim_max_length=cfg.get("trim_max_length", 0))
     labels = [n for n, _ in items]
     D = distances.matrix([s for _, s in items], method=method, **options)
     n_in = len(ingroup_items)

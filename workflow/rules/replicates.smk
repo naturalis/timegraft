@@ -110,7 +110,7 @@ rule treeset_diversity:
         src=SRC,
         settings=config.get("replicates"),
         placement=MARKER_CFG["placement"],
-        rate=MARKER_CFG["crown_age"].get("rate"),
+        rate=PLACEMENT_RATE,
         place_units=config.get("place_unassigned_units", True),
         prune_empty=config["prune_empty"],
         cap_fraction=MARKER_CFG["crown_age"].get("cap_fraction", 0.9),

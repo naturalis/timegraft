@@ -64,7 +64,7 @@ def test_date_topology_drops_ages_older_than_ancestor():
 
 def test_root_age_required_when_unknown():
     tree = dendropy.Tree.get(data="(A,B);", schema="newick", rooting="force-rooted")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"no age for the common ancestor of A\.\.\.: 1 by genera; B\.\.\.: 2 by genera"):
         date_topology(tree, {"A": 1, "B": 2}, fake_timetree({}))
     tree, _ = date_topology(tree, {"A": 1, "B": 2}, fake_timetree({}), root_age=12.0)
     assert root_age(tree) == pytest.approx(12.0)
@@ -127,11 +127,11 @@ def test_equal_ages_mean_unresolved_not_inconsistent():
 
 
 def test_direct_age_outranks_higher_taxa_ancestor():
-    # (A,B) is dated directly at 30; its parent ((A,B),C) only via enclosing taxa, at 20
+    # (A,B) is dated directly at 30; its parent ((A,B),C) only with an enclosing taxon of C (13), at 20
     tree = dendropy.Tree.get(data="(((A,B),C),D);", schema="newick", rooting="force-rooted")
     ncbi = {"A": 1, "B": 2, "C": 3, "D": 4}
     ages = {frozenset({1, 2, 4}): 100.0, frozenset({1, 3, 4}): 100.0, frozenset({1, 2}): 30.0,
-            frozenset({11, 13}): 20.0}
+            frozenset({1, 2, 13}): 20.0}
     higher = {"A": [(101, 11)], "B": [(101, 11)], "C": [(103, 13)], "D": [(104, 14)]}
     tree, report = date_topology(tree, ncbi, fake_timetree(ages, missing={3}), higher=higher, method="precedence")
     by = {r["example_genera"]: r for r in report}

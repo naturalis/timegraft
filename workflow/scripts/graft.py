@@ -15,12 +15,16 @@ from timegraft.seqio import read_tsv, write_tsv
 backbone = read_backbone(snakemake.input.backbone)
 stems = stem_ages(backbone)
 
-subtrees, provenance = {}, {}
+subtrees, provenance, single_units = {}, {}, {}
 for path in snakemake.input.subtrees:
     for row in read_tsv(path):
-        subtrees[row["genus"]] = (row["newick"], float(row["crown_age"]))
-        provenance[row["genus"]] = {k: row[k] for k in PROVENANCE_COLUMNS}
+        provenance[row["genus"]] = {k: row.get(k, "") for k in PROVENANCE_COLUMNS}
+        if row.get("status") == "single_unit":  # the alignment screen left one unit (#210): grafted as a single
+            single_units[row["genus"]] = row["newick"].strip().rstrip(";").strip("'")
+        else:
+            subtrees[row["genus"]] = (row["newick"], float(row["crown_age"]))
 singles = {r["genus"]: r["unit_id"] for r in read_tsv(snakemake.input.singles)}
+singles.update(single_units)
 
 tree, status = graft(backbone, subtrees, singles, prune_empty=snakemake.params.prune_empty)
 if not is_ultrametric(tree, tolerance=1e-4):

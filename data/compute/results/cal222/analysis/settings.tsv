@@ -1,0 +1,8 @@
+setting	median_crown_ratio_to_k2p	p10	p90	moved_over_10pct	plausible	implausible	implausible_young	verdict_differs_from_k2p	timetree_used	barcode_or_rate_capped
+k2p, rate 0.0115, plateau 0.15	1.0	1.0	1.0	0	294	21	6	0	258	13
+best, rate 0.0115, plateau 0.15	1.412	1.0	2.004	747	300	5	16	26	259	71
+best, rate 0.0156, plateau 0.15	1.212	1.0	1.717	642	305	8	8	15	264	52
+best, rate 0.0115, plateau 0.5	1.41	1.0	1.998	747	296	9	16	22	255	72
+best, rate 0.0156, plateau 0.5	1.211	1.0	1.703	647	296	17	8	12	257	53
+best, rate 0.0115, plateau 0.64	1.41	1.0	1.998	747	296	9	16	22	255	72
+best, rate 0.0156, plateau 0.64	1.211	1.0	1.696	647	294	19	8	10	255	54

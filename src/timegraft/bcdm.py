@@ -13,8 +13,11 @@ from __future__ import annotations
 
 import argparse
 import csv
+import heapq
 import sys
 from pathlib import Path
+
+from .filters import BARCODE_LENGTH_CAP, MAX_AMBIGUOUS, MIN_LENGTH, barcode_key
 
 RANKS = ("phylum", "class", "order", "family", "subfamily", "genus", "species")
 OUT_COLUMNS = ("record_id", "unit_id", "genus", "family", "order", "class", "phylum", "species", "country", "sequence")
@@ -86,8 +89,17 @@ def _convert_parquet(source, target, marker, taxa, countries, exclude, max_per_u
     where.append(f"{clean(cols['sequence'])} <> ''")
     base = f"FROM read_parquet(?) WHERE " + " AND ".join(where)
     if max_per_unit:
+        # the best records of each BIN (#210), as filters.barcode_key orders them: those that pass the length and
+        # ambiguity checks first, then longest by unambiguous bases up to the cap, then fewest ambiguous bases,
+        # then fewest bases beyond the cap, then record id
+        seq = f"regexp_replace(upper({clean(cols['sequence'])}), '[-.]', '', 'g')"
+        acgt = f"length(regexp_replace({seq}, '[^ACGT]', '', 'g'))"
+        compliant = (f"CASE WHEN {acgt} >= {int(MIN_LENGTH)} AND length({seq}) - {acgt} <= "
+                     f"{float(MAX_AMBIGUOUS)} * length({seq}) THEN 0 ELSE 1 END")
         base += (f" QUALIFY row_number() OVER (PARTITION BY {clean(cols['unit_id'])} "
-                 f"ORDER BY {clean(cols['record_id'])}) <= {int(max_per_unit)}")
+                 f"ORDER BY {compliant}, least({acgt}, {BARCODE_LENGTH_CAP}) DESC, length({seq}) - {acgt}, "
+                 f"greatest({acgt} - {BARCODE_LENGTH_CAP}, 0), "
+                 f"{clean(cols['record_id'])}) <= {int(max_per_unit)}")
     read = con.execute(f"SELECT count(*) FROM read_parquet(?)", [str(source)]).fetchone()[0]
     selected = con.execute(f"SELECT count(*) FROM (SELECT 1 {base})", [str(source), *params]).fetchone()[0]
 
@@ -127,8 +139,11 @@ def convert(
 
     ``taxa`` keeps records whose rank values are all in the given sets;
     ``exclude`` drops records with a rank value in its sets; ``max_per_unit``
-    keeps at most that many records per unit (the first by record id), which
-    is plenty for choosing a representative and keeps the table small.
+    keeps at most that many records per unit, the best by
+    :func:`timegraft.filters.barcode_key` (records that pass the filter's length and ambiguity checks first,
+    then longest by unambiguous bases up to the cap, then fewest ambiguous bases, then record id; #210), which is
+    plenty for choosing a representative and keeps the table small. With a cap,
+    the TSV route holds the kept records of every unit in memory until the end.
     For Parquet input, all removed records are counted as ``filtered_out``.
     """
     taxa = taxa or {}
@@ -137,7 +152,9 @@ def convert(
         return _convert_parquet(source, target, marker, taxa, countries, exclude, max_per_unit)
     counts = {"read": 0, "kept": 0, "other_marker": 0, "no_unit": 0, "no_sequence": 0, "taxon": 0, "country": 0,
               "unit_cap": 0}
-    per_unit: dict[str, int] = {}
+    # with a cap: per unit, a heap of the best records so far, the worst on top (#210)
+    per_unit: dict[str, list] = {}
+    order = 0
     csv.field_size_limit(sys.maxsize)
     Path(target).parent.mkdir(parents=True, exist_ok=True)
     with open(source, newline="", encoding="utf-8", errors="replace") as src, open(target, "w", newline="") as dst:
@@ -168,15 +185,45 @@ def convert(
             if countries and country not in countries:
                 counts["country"] += 1
                 continue
-            if max_per_unit and per_unit.get(unit, 0) >= max_per_unit:
-                counts["unit_cap"] += 1
+            out = {"record_id": _clean(row.get(cols["record_id"])), "unit_id": unit, "country": country,
+                   "sequence": seq, **{k: values[k] for k in ("genus", "family", "order", "class", "phylum", "species")}}
+            if not max_per_unit:
+                writer.writerow(out)
+                counts["kept"] += 1
                 continue
-            per_unit[unit] = per_unit.get(unit, 0) + 1
-            writer.writerow({"record_id": _clean(row.get(cols["record_id"])), "unit_id": unit,
-                             "country": country, "sequence": seq,
-                             **{k: values[k] for k in ("genus", "family", "order", "class", "phylum", "species")}})
-            counts["kept"] += 1
+            # heapq is a min-heap: store the negated key so the worst record kept is on top
+            neg = tuple(-x if isinstance(x, int) else _Desc(x) for x in barcode_key(out["record_id"], seq))
+            heap = per_unit.setdefault(unit, [])
+            item = (neg, order, out)
+            order += 1
+            if len(heap) < max_per_unit:
+                heapq.heappush(heap, item)
+            else:
+                counts["unit_cap"] += 1
+                if item[0] > heap[0][0]:
+                    heapq.heapreplace(heap, item)
+        if max_per_unit:
+            kept = sorted((item for heap in per_unit.values() for item in heap), key=lambda item: item[1])
+            for _, _, out in kept:
+                writer.writerow(out)
+            counts["kept"] = len(kept)
     return counts
+
+
+class _Desc(str):
+    """A string that sorts in reverse, for the record id in a negated key."""
+
+    def __lt__(self, other):
+        return str.__gt__(self, other)
+
+    def __gt__(self, other):
+        return str.__lt__(self, other)
+
+    def __le__(self, other):
+        return str.__ge__(self, other)
+
+    def __ge__(self, other):
+        return str.__le__(self, other)
 
 
 def _parse_taxa(items: list[str]) -> dict[str, set[str]]:
@@ -203,7 +250,7 @@ def main(argv: list[str] | None = None) -> None:
                         help="drop: rank=Name1,Name2 or rank=@file; repeatable")
     parser.add_argument("--country", default="", help="comma-separated country/ocean values to keep")
     parser.add_argument("--max-per-unit", type=int, default=None,
-                        help="keep at most this many records per BIN (the first by process id)")
+                        help="keep at most this many records per BIN: the longest unambiguous ones (#210)")
     args = parser.parse_args(argv)
     countries = {c.strip() for c in args.country.split(",") if c.strip()} or None
     counts = convert(args.source, args.target, args.marker, _parse_taxa(args.taxon), countries,

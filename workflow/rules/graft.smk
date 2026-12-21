@@ -34,7 +34,7 @@ rule place_units:
         src=SRC,
         enabled=config.get("place_unassigned_units", True),
         settings=config["markers"][config["marker"]]["placement"],
-        rate=config["markers"][config["marker"]]["crown_age"].get("rate"),
+        rate=PLACEMENT_RATE,
     threads: 4
     log:
         f"{OUT}/logs/place_units.log",

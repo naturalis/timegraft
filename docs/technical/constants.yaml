@@ -44,13 +44,13 @@ constants:
     effect: tree
     basis: Share of a unit's records that must agree on its genus; below it the unit has no usable genus and is placed instead
   markers.coi.filter.min_length:
-    value: 200
+    value: 500
     stage: Records and representatives
     origin: convention
-    iberia: before
-    since: ebd481d
+    iberia: after
+    since: "#210"
     effect: tree
-    basis: About a third of the 658 bp barcode region; shorter records carry too few sites for a distance
+    basis: "BOLD's barcode standard. Was 200 (a third of the 658 bp region) until #210: mini-barcodes of about 312 bp from opposite ends of the region shared no site, which failed K2P in four genera of the #150 slice. The audit (data/compute/results/audit/) found 3.3% of records and 0.6% of BINs below 500, in the slice and in Iberia alike, and every unit of a non-overlapping pair below 450 aligned sites; at 550 the loss of BINs is 2 to 4%"
   markers.coi.filter.max_ambiguous:
     value: 0.01
     stage: Records and representatives
@@ -163,7 +163,7 @@ constants:
     iberia: before
     since: 4f8f888
     effect: tree
-    basis: Genera per child clade sent to TimeTree for each node; a query budget
+    basis: "Taxa per child clade sent to TimeTree for each node, one per genus; a query budget. Since #210 only taxa TimeTree holds, each first asked on its own"
   backbone_build.species_per_genus:
     value: 3
     stage: Backbone topology and TimeTree queries
@@ -171,7 +171,15 @@ constants:
     iberia: before
     since: d791130
     effect: tree
-    basis: Species ids sent with each genus, as TimeTree misses many genera; a query budget
+    basis: "Species of a genus tried, each on its own, before the genus itself, as TimeTree misses many genera and replaces a genus it lacks by an ancestor (#208, #210); a query budget"
+  backbone_build.max_genera:
+    value: 25
+    stage: Backbone topology and TimeTree queries
+    origin: convention
+    iberia: after
+    since: "#210"
+    effect: tree
+    basis: "Genera of a child clade tried before its enclosing taxa stand in; a bound on the single-id lookups of a side (each cached for good), not a tuned value"
   backbone_build.col.release:
     value: 316691
     stage: Backbone topology and TimeTree queries
@@ -430,6 +438,30 @@ constants:
     since: "#148"
     effect: optional
     basis: at 0.5 the alignments of all 1,039 Iberian genera come back from a median of 1,502 columns and 44% gap cells to 658 columns and 2%, as whole-gene records lose their overhangs (data/iberia/method-rule); the default with tree auto (#148)
+  markers.coi.trim_max_length:
+    value: 700
+    stage: Genus trees
+    origin: measured
+    iberia: after
+    since: "#210"
+    effect: tree
+    basis: "the representative's length cap of #210. In the Iberian rerun of #210 longest representatives made whole-gene records (about 1,550 bp) a majority in 47 of 1,036 genera, so trim at 0.5 kept their overhangs (up to 1,590 columns); counting the cover over sequences of at most 700 bases cuts them to the barcode (data/compute/results/audit/iberia_rerun)"
+  markers.coi.alignment_check.min_overlap:
+    value: 300
+    stage: Genus trees
+    origin: measured
+    iberia: after
+    since: "#210"
+    effect: tree
+    basis: "audit of #210 (data/compute/results/audit/alignment.tsv), on the genera of 90 or more units of the #150 slice (296) and of Iberia (36): every unit of a pair without a common site had a median overlap below 400, and below 300 only 3 units fall; about half the 312 bp of a 3' mini-barcode. With min_length 500 hardly any unit should reach it"
+  markers.coi.alignment_check.max_columns:
+    value: 860
+    stage: Genus trees
+    origin: measured
+    iberia: after
+    since: "#210"
+    effect: tree
+    basis: "1.3 x the 658 bp barcode. In the audit of #210 the trimmed alignments had a median of 657 columns; only one genus of 332 exceeded 860 (Nesticus, 1,074 columns, smallest pairwise overlap 426)"
   markers.coi.route.ml_max_sequences:
     value: 100
     stage: Genus trees
@@ -503,7 +535,7 @@ constants:
     iberia: before
     since: ebd481d
     effect: tree
-    basis: Per lineage per Myr (about 2.3% pairwise), within COI rates calibrated on splits of about 3 Ma (0.007 in Alpheus, Knowlton and Weigt 1998; 0.016 to 0.026 in Arctic invertebrates, Loeza-Quintana et al. 2019); rates fitted per class on Iberia were rejected (#18); also sets placement heights
+    basis: "Per lineage per Myr (about 2.3% pairwise), within COI rates calibrated on splits of about 3 Ma (0.007 in Alpheus, Knowlton and Weigt 1998; 0.016 to 0.026 in Arctic invertebrates, Loeza-Quintana et al. 2019); rates fitted per class on Iberia were rejected (#18); set on K2P least-squares lengths, so to be recalibrated with any other ml.lengths (#220); placement heights have their own rate since #222"
     next: "#83, #145"
   markers.coi.crown_age.cap_fraction:
     value: 0.9
@@ -603,6 +635,24 @@ constants:
     since: 41d2e22
     effect: tree
     basis: Hits kept per query in the VSEARCH search
+  markers.coi.ml.model_sample:
+    value: 100
+    stage: Genus trees
+    origin: technical
+    iberia: before
+    since: "#222"
+    effect: compute
+    basis: "With ml.lengths best, ModelFinder on the fixed BioNJ tree of a large genus would take about 7 hours at 1,000 tips on one thread (simulated COI-like alignment, 21 December 2026); choosing the model on 100 sequences took 36 s and fitting it on the 1,000-tip tree 4 minutes. 100 is route.ml_max_sequences, the largest genus whose model comes from a full ML search"
+    next: "#220"
+  markers.coi.placement.rate:
+    value: 0.0115
+    stage: Placement
+    origin: literature
+    iberia: before
+    since: "#222"
+    effect: tree
+    basis: "The crown rate's value, which set placement heights until #222 (age = (1 - identity) / (2 rate), on raw identity); kept apart so that recalibrating crown_age.rate for model-based branch lengths (#220) does not move placement heights"
+    next: "#220"
   markers.coi.placement.stem_fraction:
     value: 0.5
     stage: Placement

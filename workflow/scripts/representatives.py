@@ -15,7 +15,9 @@ reps, unassigned = representatives(
     records,
     max_records=snakemake.params.max_records,
     genus_agreement=snakemake.params.genus_agreement,
+    rule=snakemake.params.rule,
 )
 write_tsv(snakemake.output.reps, reps, REPRESENTATIVE_COLUMNS)
 write_tsv(snakemake.output.unassigned, unassigned, UNASSIGNED_COLUMNS)
-logging.info("%d units assigned to a genus, %d unassigned", len(reps), len(unassigned))
+logging.info("%d units assigned to a genus, %d unassigned; representatives by %s", len(reps), len(unassigned),
+             snakemake.params.rule)

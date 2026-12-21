@@ -1,0 +1,26 @@
+40 genera, 1809 trees on 96 cores
+100 of 1809 trees
+200 of 1809 trees
+300 of 1809 trees
+400 of 1809 trees
+500 of 1809 trees
+600 of 1809 trees
+700 of 1809 trees
+800 of 1809 trees
+900 of 1809 trees
+1000 of 1809 trees
+1100 of 1809 trees
+1200 of 1809 trees
+1300 of 1809 trees
+1400 of 1809 trees
+1500 of 1809 trees
+1600 of 1809 trees
+1700 of 1809 trees
+1800 of 1809 trees
+1809 of 1809 trees
+            slope_log_core_on_log_m  core_largest_over_core_4
+setting                                                      
+best                        0.06510                    1.1875
+best_fixed                  0.04495                    1.1940
+k2p                        -0.00445                    0.9900
+errors: 0 of 1809

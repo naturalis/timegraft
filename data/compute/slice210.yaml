@@ -1,0 +1,14 @@
+# The last criterion of #210: the scaling slice of #150 built again with the record checks of #210, point tree
+# only, to confirm that no genus has a pair of units without a site in common. Its records are cut from the BOLD
+# package again, for the same genera, because the cap per BIN of #210 keeps other records than the first ten
+# by record id:
+#   PYTHONPATH=src python -m timegraft.bcdm ~/data/BOLD_Public.30-Oct-2026.parquet resources/slice210/records.tsv \
+#       --taxon "genus=@data/compute/results/slice/genera.txt" --max-per-unit 10
+#   snakemake --cores 96 --configfile config/config.yaml config/iberia.yaml data/compute/node.yaml \
+#       data/compute/slice.yaml data/compute/slice210.yaml
+#   PYTHONPATH=src python data/compute/compare_runs.py results/slice results/slice210 \
+#       data/compute/results/audit/slice_rerun
+records: resources/slice210/records.tsv
+outdir: results/slice210
+replicates:
+  n: 0                       # the point tree is what the checks of #210 change; no tree set

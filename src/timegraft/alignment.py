@@ -33,16 +33,24 @@ GAP_RUN = re.compile(r"-+")
 NUC = {"A": 0, "C": 1, "G": 2, "T": 3}
 
 
-def trim(items: list[tuple[str, str]], min_cover: float = 0.5) -> list[tuple[str, str]]:
+def trim(items: list[tuple[str, str]], min_cover: float = 0.5, max_length: int = 0) -> list[tuple[str, str]]:
     """Cut leading and trailing columns that fewer than ``min_cover`` of the sequences cover.
 
     Columns are cut only at the ends, and in whole codons when the alignment's length is a multiple of 3, so a
-    codon alignment stays in frame. ``min_cover`` 0 leaves the alignment as it is.
+    codon alignment stays in frame. ``min_cover`` 0 leaves the alignment as it is. With ``max_length``, the
+    cover is counted over the sequences of at most that many bases only (where there are any), so that records
+    of a longer region (whole-gene COI next to barcodes) are cut to the region of the others however many of
+    them there are (#210).
     """
     if not items or min_cover <= 0:
         return items
     cols = np.array([list(s) for _, s in items])
-    cover = (cols != "-").mean(axis=0)
+    present = cols != "-"
+    if max_length:
+        short = present.sum(axis=1) <= max_length
+        if short.any():
+            present = present[short]
+    cover = present.mean(axis=0)
     ok = np.flatnonzero(cover >= min_cover)
     if ok.size == 0:
         return items
@@ -170,3 +178,68 @@ def measures(items: list[tuple[str, str]], ingroup: set[str] | frozenset[str]) -
             p = np.where(sites >= 100, diff / np.maximum(sites, 1), 0.0)
             max_p = max(max_p, float(p.max()))
     return {"gap_cells": gap_cells, "frame_breaking": breaking / len(ing) if ing else 0.0, "max_p": max_p}
+
+
+def without_common_sites(items: list[tuple[str, str]], ingroup: set[str] | frozenset[str]) -> dict[str, str]:
+    """The units to leave out so that no two sequences of ``items`` share zero sites (#210 review).
+
+    K2P has no distance for a pair without a site that both have as A, C, G or T, and the likelihood of such a
+    pair says nothing about how far apart they are. :func:`overlap_check` screens on the median overlap of
+    each ingroup unit, which leaves such pairs possible. The policy, applied until no such pair is left: an
+    outgroup unit sharing no site with some other sequence leaves first (``outgroup_no_common_site``); then,
+    of an ingroup pair, the unit with fewer sites, ties broken by name (``no_common_site``). Returns unit and
+    reason; empty when every pair shares a site.
+    """
+    names = [n for n, _ in items]
+    m = np.array([[c in NUC for c in s] for _, s in items], dtype=np.int32).reshape(len(items), -1)
+    shared = m @ m.T
+    sites = m.sum(axis=1)
+    alive = np.ones(len(items), dtype=bool)
+    out: dict[str, str] = {}
+    is_in = np.array([n in ingroup for n in names])
+    while True:
+        bad = (shared == 0) & alive[:, None] & alive[None, :]
+        np.fill_diagonal(bad, False)
+        counts = bad.sum(axis=1)
+        if not counts.any():
+            return out
+        # outgroup first, then most zero pairs, then fewest sites, then name
+        order = sorted((i for i in np.flatnonzero(counts)),
+                       key=lambda i: (bool(is_in[i]), -int(counts[i]), int(sites[i]), names[i]))
+        i = order[0]
+        alive[i] = False
+        out[names[i]] = "no_common_site" if is_in[i] else "outgroup_no_common_site"
+
+
+def overlap_check(items: list[tuple[str, str]], ingroup: set[str] | frozenset[str], min_overlap: int = 300,
+                  max_columns: int | None = None) -> dict:
+    """Whether the ingroup sequences of a trimmed alignment overlap (#210).
+
+    Two sequences of one marker region should share most of their sites. Mini-barcodes from opposite ends of
+    the COI barcode region share none, and K2P has no distance for them. ``no_overlap`` lists the ingroup units
+    whose median number of sites shared with the other ingroup units (both A, C, G or T) is below
+    ``min_overlap``. An alignment longer than ``max_columns`` (``too_long``) points to fragments the aligner
+    staggered instead of stacking them; ``staggered`` then lists the ingroup units with fewer than
+    ``min_overlap`` sites in the main block, the columns that at least half of all sequences cover. Also
+    returns ``columns`` and ``min_pair_overlap``, the fewest sites any two ingroup units share.
+    """
+    columns = len(items[0][1]) if items else 0
+    ing = [(n, s) for n, s in items if n in ingroup]
+    out = {"columns": columns, "min_pair_overlap": None, "no_overlap": [], "too_long": False, "staggered": []}
+    if len(ing) < 2:
+        return out
+    m = np.array([[c in NUC for c in s] for _, s in ing], dtype=np.int32)
+    shared = m @ m.T
+    n = len(ing)
+    upper = shared[np.triu_indices(n, 1)]
+    out["min_pair_overlap"] = int(upper.min())
+    off = ~np.eye(n, dtype=bool)
+    medians = [float(np.median(shared[i][off[i]])) for i in range(n)]
+    out["no_overlap"] = [name for (name, _), med in zip(ing, medians) if med < min_overlap]
+    if max_columns and columns > max_columns:
+        out["too_long"] = True
+        cover = np.array([[c != "-" for c in s] for _, s in items]).mean(axis=0)
+        core = cover >= 0.5
+        out["staggered"] = [name for (name, _), row in zip(ing, m) if int(row[core].sum()) < min_overlap
+                            and name not in out["no_overlap"]]
+    return out

@@ -7,7 +7,8 @@ if not UNITE.get("path"):
         input:
             BCDM.get("path") or [],
         output:
-            f"{OUT}/units/records.tsv",
+            records=f"{OUT}/units/records.tsv",
+            source=f"{OUT}/units/source.tsv",
         params:
             src=SRC,
             marker=BCDM.get("marker", "COI-5P"),
@@ -99,6 +100,7 @@ rule representatives:
         src=SRC,
         max_records=config["max_records_per_unit"],
         genus_agreement=config["genus_agreement"],
+        rule=MARKER_CFG.get("representative", "medoid"),
     log:
         f"{OUT}/logs/representatives.log",
     conda:

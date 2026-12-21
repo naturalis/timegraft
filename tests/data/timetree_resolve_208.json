@@ -1,0 +1,97 @@
+{
+ "_comment": "What TimeTree's MRCA endpoint answered on 21 December 2026 for the ids of #208 asked on their own, and for the query the new path assembles for Scomber and Pomatomus (13676+94948, and with Centrolophus by its species 13676+316130 and 13676+94948+316130); recorded for tests/test_timetree_queries.py. Bodies trimmed to the fields the code reads.",
+ "answers": {
+  "13675": {
+   "found_ids": [
+    13675
+   ],
+   "missing_ids": [],
+   "precomputed_age": 10.171611896541847,
+   "taxon_id": 13675
+  },
+  "13676": {
+   "found_ids": [
+    13676
+   ],
+   "missing_ids": [],
+   "taxon_id": 13676,
+   "error": "No TimeTree study info available for this MRCA"
+  },
+  "13676+94948": {
+   "found_ids": [
+    13676,
+    94948
+   ],
+   "missing_ids": [],
+   "precomputed_age": 49.498237267145925,
+   "taxon_id": 0
+  },
+  "13677": {
+   "found_ids": [
+    13677
+   ],
+   "missing_ids": [],
+   "taxon_id": 13677,
+   "error": "No TimeTree study info available for this MRCA"
+  },
+  "316129": {
+   "found_ids": [],
+   "missing_ids": [],
+   "remapped_ids": [
+    {
+     "original_id": 316129,
+     "remapped_id": 163124
+    }
+   ],
+   "taxon_id": 163124,
+   "error": "No TimeTree study info available for this MRCA"
+  },
+  "316130": {
+   "found_ids": [
+    316130
+   ],
+   "missing_ids": [],
+   "taxon_id": 316130,
+   "error": "No TimeTree study info available for this MRCA"
+  },
+  "75033": {
+   "found_ids": [],
+   "missing_ids": [],
+   "remapped_ids": [
+    {
+     "original_id": 75033,
+     "remapped_id": 13543
+    }
+   ],
+   "taxon_id": 13543,
+   "error": "No TimeTree study info available for this MRCA"
+  },
+  "94948": {
+   "found_ids": [
+    94948
+   ],
+   "missing_ids": [],
+   "taxon_id": 94948,
+   "error": "No TimeTree study info available for this MRCA"
+  },
+  "13676+316130": {
+   "found_ids": [
+    13676,
+    316130
+   ],
+   "missing_ids": [],
+   "precomputed_age": 49.498237267145925,
+   "taxon_id": 0
+  },
+  "13676+94948+316130": {
+   "found_ids": [
+    13676,
+    94948,
+    316130
+   ],
+   "missing_ids": [],
+   "precomputed_age": 49.498237267145925,
+   "taxon_id": 0
+  }
+ }
+}
