@@ -3,9 +3,9 @@
 # (none of the stopped compute220 runs is reused), point trees only, IQ-TREE seeds per genus (ml.seed), and
 # the same retained units: rate outliers are flagged, not set aside, because which units are outliers depends on
 # the branch lengths, and a length comparison must not mix in a change of units (the #222 review). Placement
-# heights stay on placement.rate 0.0115 in both. On top of the node run's configuration:
-#   snakemake --cores 96 --configfile config/config.yaml config/iberia.yaml data/compute/node.yaml \
-#       data/compute/rerun222best.yaml
+# heights stay on placement.rate 0.0115 in both. Do not run this file by hand: data/compute/run222.sh runs
+# both arms on one materialised upstream (records to genus shards), checks that neither arm reruns it, and
+# writes a manifest of commit, tool versions and hashes.
 outdir: results/compute222b
 replicates:
   n: 0

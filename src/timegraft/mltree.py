@@ -213,10 +213,11 @@ def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree,
     on every route: lengths under the model ``ml.model`` names or ModelFinder chooses (#220 review). The genus's
     seed is passed as in the search. The fit is checked: the same tips and splits as ``tree``, and every length
     finite and not negative; otherwise ``RuntimeError``. With ModelFinder and more than ``ml.model_sample``
-    sequences, the model is chosen on that many of them (evenly spread) and only it is fitted on the whole tree:
+    sequences, the model is chosen on that many of them (evenly spaced in input order: an approximation of
+    model choice on the whole alignment) and only it is fitted on the whole tree:
     ModelFinder on a fixed tree of 1,000 tips takes about 7 hours on one thread, this about 5 minutes (#222
     review). Returns the fitted tree, the model used and the seconds
-    taken. IQ-TREE needs at least three sequences."""
+    taken, model choice included; a ``RuntimeError`` carries the seconds spent in ``seconds``. IQ-TREE needs at least three sequences."""
     if len(items) < 3:
         raise ValueError(f"{genus}: IQ-TREE fits branch lengths of at least 3 sequences, not {len(items)}")
     if len({len(seq) for _, seq in items}) > 1:
@@ -228,6 +229,17 @@ def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree,
     copy = dendropy.Tree(tree)
     for leaf in copy.leaf_node_iter():
         leaf.taxon = dendropy.Taxon(codes[leaf.taxon.label])
+    began = time.perf_counter()  # all of it: choosing a model on a sample, fitting, and a fit that fails
+    try:
+        return _fixed_lengths(genus, items, tree, cfg, model, program, codes, names, copy)
+    except RuntimeError as err:
+        err.seconds = time.perf_counter() - began  # so that tree_seconds keeps the time a failed fit took
+        raise
+
+
+def _fixed_lengths(genus, items, tree, cfg, model, program, codes, names, copy):
+    """:func:`fixed_lengths` once its inputs are checked."""
+    began = time.perf_counter()
     with tempfile.TemporaryDirectory() as tmp:
         aln, start_tree, prefix = Path(tmp) / "aln.fasta", Path(tmp) / "start.tre", Path(tmp) / "fit"
         write_fasta(aln, [(codes[name], seq) for name, seq in items])
@@ -245,15 +257,14 @@ def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree,
                    "--keep-ident", "--quiet", "-redo"]
         if is_selection(model) and cfg.get("mset"):
             command += ["-mset", str(cfg["mset"])]
-        start = time.perf_counter()
         result = subprocess.run(command, capture_output=True, text=True)
-        seconds = time.perf_counter() - start
         if result.returncode != 0:
             log = Path(f"{prefix}.log")
             tail = log.read_text()[-2000:] if log.exists() else result.stderr[-2000:]
             raise RuntimeError(f"{genus}: IQ-TREE could not fit {model} branch lengths ({result.returncode}):\n{tail}")
         fitted = _read(Path(f"{prefix}.treefile").read_text(), names)
         used = _model(Path(f"{prefix}.iqtree"), model) + chosen_on
+    seconds = time.perf_counter() - began  # with the model choice on a sample
     tips = sorted(l.taxon.label for l in tree.leaf_node_iter())
     if sorted(l.taxon.label for l in fitted.leaf_node_iter()) != tips:
         raise RuntimeError(f"{genus}: IQ-TREE's fitted tree does not have the tips it was given")
@@ -267,8 +278,9 @@ def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree,
 
 def _choose_model(program: str, items: list[tuple[str, str]], codes: dict[str, str], model: str, cfg: dict,
                   genus: str, sample: int, tmp: Path) -> str:
-    """The model ModelFinder (``-m MF`` with ``ml.mset``) chooses on ``sample`` of ``items``, evenly spread over
-    them in the order given, with the genus's seed."""
+    """The model ModelFinder (``-m MF`` with ``ml.mset``) chooses on ``sample`` of ``items``, evenly spaced in the
+    order given (every len/sample-th), with the genus's seed. That is a spread over the input, not a sample
+    shown to represent the genus's phylogeny: an approximation of model choice on the whole alignment."""
     step = len(items) / sample
     chosen = [items[int(i * step)] for i in range(sample)]
     aln, prefix = tmp / "sample.fasta", tmp / "sample"

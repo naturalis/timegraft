@@ -328,11 +328,14 @@ def test_a_failed_fit_keeps_k2p_lengths_and_says_so(monkeypatch):
             "route": {"ml_max_sequences": 4, "max_gap_cells": 1.0, "max_frame_breaking": 1.0}}
 
     def fail(*args, **kwargs):
-        raise RuntimeError("Genus: IQ-TREE's fitted tree does not have the topology it was given")
+        err = RuntimeError("Genus: IQ-TREE's fitted tree does not have the topology it was given")
+        err.seconds = 120.0  # the time the failed fit took is kept in tree_seconds
+        raise err
 
     monkeypatch.setattr(mltree, "fixed_lengths", fail)
     _, _, _, built = genus_tree("Genus", ingroup + outgroup, best)
     assert built["method"] == "bionj; lengths k2p: fit failed" and built["length_scale"] == "k2p: fit failed"
+    assert built["seconds"] >= 120.0
 
 
 def test_best_with_alignment_free_bionj_is_refused_and_the_kmer_route_is_labelled():
@@ -364,6 +367,11 @@ def test_on_a_large_bionj_genus_the_model_is_chosen_on_a_sample_then_fitted_on_t
     cfg = mltree.settings({"ml": {"model": "MFP", "mset": "JC,K2P", "model_sample": 4}})
     fitted, model, _ = mltree.fixed_lengths("Genus", items, start, cfg)
     assert model.endswith(f"(chosen on 4 of {len(items)})") and model.split("+")[0].split(" ")[0] in ("JC", "K2P")
+    # the time includes the model choice on the sample: the seconds the caller gets cover both IQ-TREE runs
+    import time as _time
+    began = _time.perf_counter()
+    _, _, seconds = mltree.fixed_lengths("Genus", items, start, cfg)
+    assert 0.9 * (_time.perf_counter() - began) <= seconds
     assert _splits(fitted) == _splits(start)
     whole = mltree.settings({"ml": {"model": "MFP", "mset": "JC,K2P", "model_sample": 0}})
     assert "chosen on" not in mltree.fixed_lengths("Genus", items, start, whole)[1]

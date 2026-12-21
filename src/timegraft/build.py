@@ -572,7 +572,8 @@ def _best_lengths(genus: str, built: tuple, cfg: dict) -> tuple:
         log.warning("%s", err)
         why = f"{info['model']}: fit failed"
         return prepared, labels, tree, {**info, "method": f"{info['method']}; lengths {why}", "length_scale": why,
-                                        "fit_error": str(err).splitlines()[0]}
+                                        "fit_error": str(err).splitlines()[0],
+                                        "seconds": info["seconds"] + float(getattr(err, "seconds", 0.0))}
     return prepared, labels, fitted, {**info, "method": f"{info['method']}; best-fit lengths",
                                       "model": f"{info['model']} topology; lengths {model}",
                                       "length_scale": f"best {model}",
