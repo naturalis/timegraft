@@ -1,0 +1,11 @@
+# #220 step 2: as rerun220k2p.yaml, with every genus tree under a ModelFinder model (ml.lengths: best), for the
+# recalibration of the crown age settings. Compared with results/compute220k by data/compute/compare_runs.py.
+#   snakemake --cores 96 --configfile config/config.yaml config/iberia.yaml data/compute/node.yaml \
+#       data/compute/rerun220best.yaml
+outdir: results/compute220b
+replicates:
+  n: 0
+markers:
+  coi:
+    ml:
+      lengths: best
