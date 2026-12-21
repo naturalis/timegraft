@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import math
 import shutil
 import statistics
@@ -19,6 +20,8 @@ from .bionj import bionj
 from .dating import chronos_ultrametric, crown_age, lsd2_ultrametric, mean_root_to_tip, mpl_ultrametric
 from .rooting import _root_split, copy_tree, root_genus, root_uncertainty
 from .seqio import read_fasta, write_fasta
+
+log = logging.getLogger(__name__)
 
 
 def align_mafft(items: list[tuple[str, str]], threads: int = 1) -> list[tuple[str, str]]:
@@ -238,6 +241,9 @@ def build_genus(
         "dating": dating.get("method", "mpl"),
         "tree_method": built["method"],
         "tree_model": built["model"],
+        # the scale of the branch lengths, so that calibration keeps different scales apart (#220 review)
+        "length_scale": built.get("length_scale", ""),
+        "tree_program": built.get("tree_program", ""),
         "tree_seconds": f"{built['seconds']:.2f}",
         "align_seconds": built.get("align_seconds", ""),
         # tree: auto (#148): the route, why, and the measures of the alignment it was decided on
@@ -446,7 +452,9 @@ def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingro
     is no tree to search for, BioNJ. ``auto`` (#148): per genus, by the rule of :func:`route`. With
     ``ml.lengths: k2p`` (the default) the branch lengths of an ML tree and of its bootstrap trees are fitted
     again to the K2P distances of the alignment (:mod:`timegraft.edgefit`), so that crown ages are on the scale
-    the crown age settings were set on. Returns the prepared sequences, their names, the tree and what was
+    the crown age settings were set on. With ``ml.lengths: best`` (#220) BioNJ trees of ``ml`` and ``auto``
+    get their lengths from IQ-TREE under the ModelFinder model as well, so that every genus tree is on the scale
+    of the ML trees (:func:`_best_lengths`). Returns the prepared sequences, their names, the tree and what was
     built: ``method``, ``model``, ``seconds``, the ``bootstrap`` trees and, for ``auto``, the route and the
     measures it was decided on.
     """
@@ -459,13 +467,18 @@ def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingro
     start = time.perf_counter()  # alignment time, recorded apart from the tree's for #150
     ingroup = ingroup if ingroup is not None else {n for n, _ in items}
     if choice == "bionj":
+        lengths = (marker_cfg.get("ml") or {}).get("lengths", mltree.DEFAULTS["lengths"])
         if distances.NEEDS_ALIGNMENT.get(method, False):
             prepared, _, _, checked = screened_alignment(items, marker_cfg, codes, ingroup)
             extra.update(checked)
         else:
+            if lengths == "best":
+                raise ValueError(f"ml.lengths: best needs aligned sequences; tree: bionj with distance {method!r} "
+                                 "has none to fit lengths on")
             prepared = items
         extra["align_seconds"] = f"{time.perf_counter() - start:.2f}"
-        return _bionj(prepared, method, options, "bionj", extra)
+        built = _bionj(prepared, method, options, "bionj", extra)
+        return _best_lengths(genus, built, mltree.settings(marker_cfg)) if lengths == "best" else built
     # screened before any tree is inferred: units the check sets aside never reach distances or IQ-TREE
     prepared, items, aligned_how, checked = screened_alignment(items, marker_cfg, codes, ingroup)
     ingroup = {n for n, _ in items if n in ingroup}
@@ -480,14 +493,17 @@ def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingro
                  "aln_frame_breaking": f"{measured['frame_breaking']:.4f}",
                  "max_ingroup_p": f"{measured['max_p']:.4f}",
                  "divergence_flag": "yes" if measured["max_p"] > rule["max_divergence"] else ""}
-        if decision == "kmer":
-            return _bionj(items, "kmer", {"k": int(rule["kmer_k"])}, "kmer", extra)
+        if decision == "kmer":  # alignment-free: no alignment to fit model lengths on, under any lengths
+            built = _bionj(items, "kmer", {"k": int(rule["kmer_k"])}, "kmer", extra)
+            built[3]["length_scale"] = "kmer: alignment-free, not refitted"
+            return built
         if decision == "k2p":
-            return _bionj(prepared, "k2p", {}, "bionj", extra)
-    if len(prepared) < mltree.MIN_SEQUENCES:
-        return _bionj(prepared, method if choice == "ml" else "k2p", options if choice == "ml" else {},
-                      f"bionj: fewer than {mltree.MIN_SEQUENCES} sequences", extra)
+            return _best_lengths(genus, _bionj(prepared, "k2p", {}, "bionj", extra), mltree.settings(marker_cfg))
     cfg = mltree.settings(marker_cfg)
+    if len(prepared) < mltree.MIN_SEQUENCES:
+        return _best_lengths(genus, _bionj(prepared, method if choice == "ml" else "k2p",
+                                           options if choice == "ml" else {},
+                                           f"bionj: fewer than {mltree.MIN_SEQUENCES} sequences", extra), cfg)
     result = mltree.ml_tree(genus, prepared, cfg)
     labels = [name for name, _ in prepared]
     method_name, model = "ml", result.model
@@ -503,6 +519,10 @@ def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingro
         except (np.linalg.LinAlgError, ValueError) as err:
             raise RuntimeError(f"{genus}: K2P branch lengths of the ML tree could not be fitted: {err}") from err
         method_name, model = "ml topology, k2p lengths", f"{result.model}; lengths k2p"
+    scale = ("k2p" if cfg["lengths"] == "k2p" else f"{cfg['lengths']} {result.model}" if cfg["lengths"] in ("ml", "best")
+             else f"model {result.lengths_model}")
+    extra["length_scale"] = scale
+    extra["tree_program"] = mltree.version(mltree.executable(cfg.get("executable")))
     return prepared, labels, result.tree, {"method": method_name, "model": model, "seconds": result.seconds,
                                            "bootstrap": result.bootstrap, **extra}
 
@@ -530,7 +550,35 @@ def _bionj(prepared, method, options, how, extra):
     dist = distances.matrix([seq for _, seq in prepared], method=method, **options)
     unrooted = bionj(labels, dist)
     return prepared, labels, unrooted, {"method": how, "model": method, "seconds": time.perf_counter() - start,
-                                        "bootstrap": [], **extra}
+                                        "bootstrap": [], "length_scale": method, **extra}
+
+
+def _best_lengths(genus: str, built: tuple, cfg: dict) -> tuple:
+    """With ``ml.lengths: best`` (#220), a BioNJ genus tree of an aligned genus with its branch lengths fitted by
+    IQ-TREE on its own topology under the model of the ML search (:func:`mltree.fixed_lengths`), so that it is
+    on the scale of the ML genus trees. Kept with its distance lengths otherwise; with ``best``, also with fewer
+    than 3 sequences, which IQ-TREE cannot fit, and where the fit fails or does not keep the topology. Those
+    are said in ``method`` and ``length_scale`` (``k2p: fewer than 3 sequences``, ``k2p: fit failed``), so that
+    calibration can keep them apart (#220 review)."""
+    prepared, labels, tree, info = built
+    if cfg["lengths"] != "best":
+        return built
+    if len(prepared) < 3:
+        why = f"{info['model']}: fewer than 3 sequences"
+        return prepared, labels, tree, {**info, "method": f"{info['method']}; lengths {why}", "length_scale": why}
+    try:
+        fitted, model, seconds = mltree.fixed_lengths(genus, prepared, tree, cfg)
+    except RuntimeError as err:
+        log.warning("%s", err)
+        why = f"{info['model']}: fit failed"
+        return prepared, labels, tree, {**info, "method": f"{info['method']}; lengths {why}", "length_scale": why,
+                                        "fit_error": str(err).splitlines()[0],
+                                        "seconds": info["seconds"] + float(getattr(err, "seconds", 0.0))}
+    return prepared, labels, fitted, {**info, "method": f"{info['method']}; best-fit lengths",
+                                      "model": f"{info['model']} topology; lengths {model}",
+                                      "length_scale": f"best {model}",
+                                      "tree_program": mltree.version(mltree.executable(cfg.get("executable"))),
+                                      "seconds": info["seconds"] + seconds}
 
 
 def _seconds(built: dict, provenance: dict, key: str = "tree_seconds") -> str:

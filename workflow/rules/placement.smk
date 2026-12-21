@@ -15,7 +15,7 @@ rule place_asvs:
     params:
         src=SRC,
         settings=config["markers"][config["marker"]]["placement"],
-        rate=config["markers"][config["marker"]]["crown_age"].get("rate"),
+        rate=PLACEMENT_RATE,
     threads: 4
     log:
         f"{OUT}/logs/place_asvs.log",

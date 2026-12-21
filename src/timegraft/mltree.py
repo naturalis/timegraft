@@ -4,16 +4,22 @@ One genus alignment (its units and outgroup units) goes to IQ-TREE with ModelFin
 bootstrap (UFBoot). The ML tree takes the place of the BioNJ tree: it is rooted and dated as the BioNJ tree
 is. The bootstrap trees, with branch lengths, are kept for tree sets (``genus_topologies``).
 
-Branch lengths (``lengths``): ``ml`` keeps IQ-TREE's lengths under the model it searched with (by default the
-best-fit model of ModelFinder). A model name such as ``K80`` (the default since #210) has IQ-TREE fit the lengths
-of the ML topology and of the kept bootstrap trees again under that model, with the topologies fixed (``-te``
-with ``-n 0``, and ``-z`` for the bootstrap trees): K80 keeps the lengths on the K2P scale the crown age settings
-were set on. ``k2p``, the default of #148, refits them by least squares to K2P distances in timegraft itself
-(:mod:`timegraft.edgefit`); it is kept to compare against.
+Branch lengths (``lengths``): ``k2p``, the default (#148), refits the lengths of the ML tree and its bootstrap
+trees by least squares to K2P distances in timegraft itself (:mod:`timegraft.edgefit`), the scale the crown age
+settings were set on. ``ml`` keeps IQ-TREE's lengths under the model it searched with (by default the best-fit
+model of ModelFinder). A model name such as ``K80`` has IQ-TREE fit the lengths of the ML topology and of the
+kept bootstrap trees again under that model, with the topologies fixed (``-te`` with ``-n 0``, and ``-z`` for
+the bootstrap trees; #210). ``best`` (#220) puts every genus tree in substitutions per site under a ModelFinder
+model: ML trees keep IQ-TREE's lengths, as with ``ml``, and BioNJ trees (too few or too many sequences for an ML
+search) get theirs from IQ-TREE on their own topology under the same ``ml.model`` (and ``ml.mset``)
+(:func:`fixed_lengths`). No model keeps
+the K2P scale: tree lengths grow with the units of a genus (the node-density effect; #220).
 """
 
 from __future__ import annotations
 
+import functools
+import math
 import re
 import shutil
 import subprocess
@@ -40,7 +46,10 @@ DEFAULTS = {
     "seed": 1,                # combined with the genus name, so a genus gets the same tree in every run
     "lengths": "k2p",         # k2p: least squares to K2P distances (#148), the scale the crown age settings
                               # were set on; a model: IQ-TREE fits the lengths of the fixed topologies under it
-                              # (#210); ml: IQ-TREE's own lengths
+                              # (#210); ml: IQ-TREE's own lengths; best: every tree under the search's model
+    "model_sample": 100,      # best, ModelFinder on a larger BioNJ genus: the model is chosen on this many of
+                              # its sequences, evenly spread, then fitted on the whole tree (#222 review)
+    "experimental": False,    # true: allow untested combinations of lengths: best, such as tree sets (#220)
 }
 
 
@@ -57,7 +66,7 @@ class MLResult:
 def settings(marker_cfg: dict) -> dict:
     """The ``ml`` block of a marker, with defaults filled in and checked."""
     cfg = {**DEFAULTS, **(marker_cfg.get("ml") or {})}
-    for key in ("bootstrap", "bootstrap_trees", "threads", "seed"):
+    for key in ("bootstrap", "bootstrap_trees", "threads", "seed", "model_sample"):
         if isinstance(cfg[key], bool) or not isinstance(cfg[key], int) or cfg[key] < 0:
             raise ValueError(f"ml.{key} must be a whole number of at least 0, not {cfg[key]!r}")
     if cfg["bootstrap"] and cfg["bootstrap"] < 1000:
@@ -66,7 +75,7 @@ def settings(marker_cfg: dict) -> dict:
         raise ValueError(f"ml.bootstrap_trees ({cfg['bootstrap_trees']}) cannot exceed ml.bootstrap "
                          f"({cfg['bootstrap']})")
     if not isinstance(cfg["lengths"], str) or not re.fullmatch(r"[A-Za-z0-9+{}.,/_-]+", cfg["lengths"]):
-        raise ValueError(f"ml.lengths must be k2p, ml or an IQ-TREE model such as K80, not {cfg['lengths']!r}")
+        raise ValueError(f"ml.lengths must be k2p, ml, best or an IQ-TREE model such as K80, not {cfg['lengths']!r}")
     if cfg["threads"] < 1:
         raise ValueError("ml.threads must be at least 1")
     return cfg
@@ -126,7 +135,7 @@ def ml_tree(genus: str, items: list[tuple[str, str]], cfg: dict) -> MLResult:
             lines = [line for line in Path(f"{prefix}.ufboot").read_text().splitlines() if line.strip()]
             kept = lines[: cfg["bootstrap_trees"]]
         refit, fit_seconds = "", 0.0
-        if cfg["lengths"] not in ("k2p", "ml"):
+        if cfg["lengths"] not in ("k2p", "ml", "best"):
             treefile, kept, fit_seconds = _refit(program, aln, Path(f"{prefix}.treefile"), kept, cfg, genus, tmp)
             tree, refit = _read(treefile, names), cfg["lengths"]
         bootstrap = [_read(line, names) for line in kept]
@@ -162,6 +171,132 @@ def _refit(program: str, aln: Path, treefile: Path, bootstrap: list[str], cfg: d
         if len(fitted) != len(bootstrap):
             raise RuntimeError(f"{genus}: IQ-TREE fitted {len(fitted)} of {len(bootstrap)} bootstrap trees")
     return Path(f"{prefix}.treefile").read_text(), fitted, seconds
+
+
+SELECTION = ("MFP", "MF", "TEST", "TESTONLY", "TESTNEW", "TESTNEWONLY", "TESTMERGE", "TESTNEWMERGE")
+
+
+def is_selection(model: str) -> bool:
+    """Whether ``model`` has IQ-TREE choose the model (ModelFinder) rather than name one."""
+    return str(model).split("+")[0].upper() in SELECTION
+
+
+@functools.lru_cache(maxsize=None)
+def version(program: str) -> str:
+    """IQ-TREE's version line, e.g. ``IQ-TREE multicore version 2.0.7``, for the provenance (#220 review)."""
+    try:
+        out = subprocess.run([program, "--version"], capture_output=True, text=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    line = next((l for l in out.splitlines() if "version" in l.lower()), "")
+    return re.sub(r"\s+for\s.*$", "", line.strip())
+
+
+def _splits(tree: dendropy.Tree) -> set[frozenset[str]]:
+    """The splits of an unrooted tree, each as the side without the first tip by name."""
+    tips = sorted(l.taxon.label for l in tree.leaf_node_iter())
+    out = set()
+    for node in tree.postorder_node_iter():
+        if node.is_leaf() or node is tree.seed_node:
+            continue
+        below = frozenset(l.taxon.label for l in node.leaf_iter())
+        side = below if tips[0] not in below else frozenset(tips) - below
+        if 1 < len(side) < len(tips) - 1:
+            out.add(side)
+    return out
+
+
+def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree, cfg: dict
+                  ) -> tuple[dendropy.Tree, str, float]:
+    """``tree`` (unrooted, labelled by the names of ``items``) with its branch lengths fitted by IQ-TREE on
+    aligned ``items``, its topology fixed (``-te``, ``-n 0``), under the model the ML search uses: ``ml.model``,
+    with ``ml.mset`` where that is a ModelFinder setting (MFP, by default). So ``lengths: best`` means the same
+    on every route: lengths under the model ``ml.model`` names or ModelFinder chooses (#220 review). The genus's
+    seed is passed as in the search. The fit is checked: the same tips and splits as ``tree``, and every length
+    finite and not negative; otherwise ``RuntimeError``. With ModelFinder and more than ``ml.model_sample``
+    sequences, the model is chosen on that many of them (evenly spaced in input order: an approximation of
+    model choice on the whole alignment) and only it is fitted on the whole tree:
+    ModelFinder on a fixed tree of 1,000 tips takes about 7 hours on one thread, this about 5 minutes (#222
+    review). Returns the fitted tree, the model used and the seconds
+    taken, model choice included; a ``RuntimeError`` carries the seconds spent in ``seconds``. IQ-TREE needs at least three sequences."""
+    if len(items) < 3:
+        raise ValueError(f"{genus}: IQ-TREE fits branch lengths of at least 3 sequences, not {len(items)}")
+    if len({len(seq) for _, seq in items}) > 1:
+        raise ValueError(f"{genus}: fitting branch lengths needs aligned sequences")
+    model = str(cfg["model"])
+    program = executable(cfg.get("executable"))
+    codes = {name: f"s{i}" for i, (name, _) in enumerate(items)}
+    names = {code: name for name, code in codes.items()}
+    copy = dendropy.Tree(tree)
+    for leaf in copy.leaf_node_iter():
+        leaf.taxon = dendropy.Taxon(codes[leaf.taxon.label])
+    began = time.perf_counter()  # all of it: choosing a model on a sample, fitting, and a fit that fails
+    try:
+        return _fixed_lengths(genus, items, tree, cfg, model, program, codes, names, copy)
+    except RuntimeError as err:
+        err.seconds = time.perf_counter() - began  # so that tree_seconds keeps the time a failed fit took
+        raise
+
+
+def _fixed_lengths(genus, items, tree, cfg, model, program, codes, names, copy):
+    """:func:`fixed_lengths` once its inputs are checked."""
+    began = time.perf_counter()
+    with tempfile.TemporaryDirectory() as tmp:
+        aln, start_tree, prefix = Path(tmp) / "aln.fasta", Path(tmp) / "start.tre", Path(tmp) / "fit"
+        write_fasta(aln, [(codes[name], seq) for name, seq in items])
+        start_tree.write_text(copy.as_string(schema="newick", suppress_rooting=True,
+                                             suppress_internal_node_labels=True))
+        sample = int(cfg.get("model_sample") or 0)
+        chosen_on = ""
+        if is_selection(model) and sample >= 4 and len(items) > sample:
+            # ModelFinder on a fixed tree of thousands of tips takes hours: choose the model on an even spread
+            # of the sequences, then fit only that model on the whole tree
+            model, chosen_on = _choose_model(program, items, codes, model, cfg, genus, sample, Path(tmp)), \
+                f" (chosen on {sample} of {len(items)})"
+        command = [program, "-s", str(aln), "-m", model, "-te", str(start_tree), "-n", "0",
+                   "--prefix", str(prefix), "-T", str(cfg["threads"]), "--seed", str(genus_seed(genus, cfg["seed"])),
+                   "--keep-ident", "--quiet", "-redo"]
+        if is_selection(model) and cfg.get("mset"):
+            command += ["-mset", str(cfg["mset"])]
+        result = subprocess.run(command, capture_output=True, text=True)
+        if result.returncode != 0:
+            log = Path(f"{prefix}.log")
+            tail = log.read_text()[-2000:] if log.exists() else result.stderr[-2000:]
+            raise RuntimeError(f"{genus}: IQ-TREE could not fit {model} branch lengths ({result.returncode}):\n{tail}")
+        fitted = _read(Path(f"{prefix}.treefile").read_text(), names)
+        used = _model(Path(f"{prefix}.iqtree"), model) + chosen_on
+    seconds = time.perf_counter() - began  # with the model choice on a sample
+    tips = sorted(l.taxon.label for l in tree.leaf_node_iter())
+    if sorted(l.taxon.label for l in fitted.leaf_node_iter()) != tips:
+        raise RuntimeError(f"{genus}: IQ-TREE's fitted tree does not have the tips it was given")
+    if _splits(fitted) != _splits(tree):
+        raise RuntimeError(f"{genus}: IQ-TREE's fitted tree does not have the topology it was given")
+    lengths = [n.edge.length for n in fitted.preorder_node_iter() if n is not fitted.seed_node]
+    if not all(isinstance(x, (int, float)) and math.isfinite(x) and x >= 0 for x in lengths):
+        raise RuntimeError(f"{genus}: IQ-TREE's fitted lengths are not all finite and not negative")
+    return fitted, used, seconds
+
+
+def _choose_model(program: str, items: list[tuple[str, str]], codes: dict[str, str], model: str, cfg: dict,
+                  genus: str, sample: int, tmp: Path) -> str:
+    """The model ModelFinder (``-m MF`` with ``ml.mset``) chooses on ``sample`` of ``items``, evenly spaced in the
+    order given (every len/sample-th), with the genus's seed. That is a spread over the input, not a sample
+    shown to represent the genus's phylogeny: an approximation of model choice on the whole alignment."""
+    step = len(items) / sample
+    chosen = [items[int(i * step)] for i in range(sample)]
+    aln, prefix = tmp / "sample.fasta", tmp / "sample"
+    write_fasta(aln, [(codes[name], seq) for name, seq in chosen])
+    command = [program, "-s", str(aln), "-m", "MF", "--prefix", str(prefix), "-T", str(cfg["threads"]),
+               "--seed", str(genus_seed(genus, cfg["seed"])), "--keep-ident", "--quiet", "-redo"]
+    if cfg.get("mset"):
+        command += ["-mset", str(cfg["mset"])]
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(f"{genus}: ModelFinder failed on {sample} sequences ({result.returncode})")
+    found = _model(Path(f"{prefix}.iqtree"), "")
+    if not found:
+        raise RuntimeError(f"{genus}: ModelFinder named no model on {sample} sequences")
+    return found
 
 
 def _read(newick: str, names: dict[str, str]) -> dendropy.Tree:

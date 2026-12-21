@@ -16,15 +16,15 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 
 ## Summary
 
-89 numeric settings, 58 of which shape the default tree.
+91 numeric settings, 59 of which shape the default tree.
 
 | Origin | All | Shape the tree | Set before Iberia | Set after Iberia |
 | --- | --- | --- | --- | --- |
-| Literature | 6 | 4 | 3 | 3 |
+| Literature | 7 | 5 | 4 | 3 |
 | Measured | 19 | 12 | 1 | 18 |
 | Convention | 50 | 39 | 19 | 31 |
-| Technical | 14 | 3 | 5 | 9 |
-| **All** | 89 | 58 | 28 | 61 |
+| Technical | 15 | 3 | 6 | 9 |
+| **All** | 91 | 59 | 30 | 61 |
 
 ## Records and representatives
 
@@ -109,12 +109,13 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 | `markers.its.distance.k` | 8 | measured | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | ITS only; k-mer length of the alignment-free distance. Kept on evidence (#113, data/boletales/kmer); k = 6, 7 and 8 agree about equally well with K2P on within-genus alignments of 61 Boletales genera (rank correlation 0.84 to 0.85, RF 0.46 to 0.49), longer k-mers worse as they saturate in large and divergent genera, and shorter ones share more words by chance between genera |  |
 | `markers.coi.dating.seq_length` | 658 | literature | before | [`2d90e18`](https://github.com/naturalis/timegraft/commit/2d90e18) | no: non-default option only | Length of the COI barcode region (Folmer); only for LSD2's variance model, and MPL is the default |  |
 | `markers.its.dating.seq_length` | 500 | convention | before | [`2d90e18`](https://github.com/naturalis/timegraft/commit/2d90e18) | no: non-default option only | ITS only; a typical ITS length, only for LSD2 |  |
+| `markers.coi.ml.model_sample` | 100 | technical | before | [#222](https://github.com/naturalis/timegraft/issues/222) | no: run time only | With ml.lengths best, ModelFinder on the fixed BioNJ tree of a large genus would take about 7 hours at 1,000 tips on one thread (simulated COI-like alignment, 21 December 2026); choosing the model on 100 sequences took 36 s and fitting it on the 1,000-tip tree 4 minutes. 100 is route.ml_max_sequences, the largest genus whose model comes from a full ML search | [#220](https://github.com/naturalis/timegraft/issues/220) |
 
 ## Crown ages
 
 | Setting | Value | Origin | Iberia | Since | Shapes the tree | Basis | Next |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `markers.coi.crown_age.rate` | 0.0115 | literature | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | Per lineage per Myr (about 2.3% pairwise), within COI rates calibrated on splits of about 3 Ma (0.007 in Alpheus, Knowlton and Weigt 1998; 0.016 to 0.026 in Arctic invertebrates, Loeza-Quintana et al. 2019); rates fitted per class on Iberia were rejected (#18); also sets placement heights | [#83](https://github.com/naturalis/timegraft/issues/83), [#145](https://github.com/naturalis/timegraft/issues/145) |
+| `markers.coi.crown_age.rate` | 0.0115 | literature | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | Per lineage per Myr (about 2.3% pairwise), within COI rates calibrated on splits of about 3 Ma (0.007 in Alpheus, Knowlton and Weigt 1998; 0.016 to 0.026 in Arctic invertebrates, Loeza-Quintana et al. 2019); rates fitted per class on Iberia were rejected (#18); set on K2P least-squares lengths, so to be recalibrated with any other ml.lengths (#220); placement heights have their own rate since #222 | [#83](https://github.com/naturalis/timegraft/issues/83), [#145](https://github.com/naturalis/timegraft/issues/145) |
 | `markers.coi.crown_age.cap_fraction` | 0.9 | convention | before | [`ebd481d`](https://github.com/naturalis/timegraft/commit/ebd481d) | yes | A crown is never older than 0.9 of its stem, so that the stem branch keeps a length | [#144](https://github.com/naturalis/timegraft/issues/144) |
 | `markers.coi.crown_age.plausibility.rate_factor` | 10 | convention | after | [#54](https://github.com/naturalis/timegraft/issues/54) | yes | An order of magnitude, after the slow mitochondrial evolution of sponges and anthozoans against insects; no published value was taken, and it was set while the Iberian run was in view, not tuned on it | [#83](https://github.com/naturalis/timegraft/issues/83) |
 | `markers.coi.crown_age.plausibility.saturation` | 0.15 | measured | after | [#54](https://github.com/naturalis/timegraft/issues/54) | yes | About where the mean root-to-tip distances of the oldest Iberian genera level off; one value for all COI | [#83](https://github.com/naturalis/timegraft/issues/83) |
@@ -131,6 +132,7 @@ Settings that are not numbers (methods, modes, paths, switches) are not listed. 
 | `markers.coi.placement.place_identity` | 0.8 | convention | before | [`41d2e22`](https://github.com/naturalis/timegraft/commit/41d2e22) | yes | Below it an ASV is not placed; at 80% the attachment age is already about 9 Ma | [#21](https://github.com/naturalis/timegraft/issues/21) |
 | `markers.coi.placement.query_cov` | 0.9 | convention | before | [`41d2e22`](https://github.com/naturalis/timegraft/commit/41d2e22) | yes | Share of the ASV that must align |  |
 | `markers.coi.placement.maxaccepts` | 20 | technical | before | [`41d2e22`](https://github.com/naturalis/timegraft/commit/41d2e22) | yes | Hits kept per query in the VSEARCH search |  |
+| `markers.coi.placement.rate` | 0.0115 | literature | before | [#222](https://github.com/naturalis/timegraft/issues/222) | yes | The crown rate's value, which set placement heights until #222 (age = (1 - identity) / (2 rate), on raw identity); kept apart so that recalibrating crown_age.rate for model-based branch lengths (#220) does not move placement heights | [#220](https://github.com/naturalis/timegraft/issues/220) |
 | `markers.coi.placement.stem_fraction` | 0.5 | convention | after | [#38](https://github.com/naturalis/timegraft/issues/38) | yes | Set-aside units that match nothing go halfway along their genus's stem; this raises Faith's PD of samples with five units per genus by 8% | [#144](https://github.com/naturalis/timegraft/issues/144) |
 | `markers.its.placement.match_identity` | 0.97 | convention | before | [`41d2e22`](https://github.com/naturalis/timegraft/commit/41d2e22) | yes | ITS only; as for COI | [#21](https://github.com/naturalis/timegraft/issues/21) |
 | `markers.its.placement.place_identity` | 0.8 | convention | before | [`41d2e22`](https://github.com/naturalis/timegraft/commit/41d2e22) | yes | ITS only; as for COI | [#21](https://github.com/naturalis/timegraft/issues/21) |

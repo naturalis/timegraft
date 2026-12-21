@@ -222,3 +222,12 @@ def test_a_new_label_gives_no_warning(recwarn):
     index.attach("D", index.leaf["C"], 5.0)
     assert not [w for w in recwarn if "namespace" in str(w.message)]
     assert index.taxon["d"].label == "D"
+
+
+def test_the_placement_rate_is_kept_apart_from_the_crown_rate():
+    """#222 review: placement heights come from raw identity, whatever scale crown ages are on."""
+    from timegraft.placement import placement_rate
+    assert placement_rate({"crown_age": {"rate": 0.02}, "placement": {"rate": 0.0115}}) == 0.0115
+    assert placement_rate({"crown_age": {"rate": 0.02}, "placement": {}}) == 0.02  # as before #222
+    assert placement_rate({"crown_age": {"rate": 0.02}, "placement": {"rate": None}}) == 0.02
+    assert placement_rate({"placement": {}}) is None

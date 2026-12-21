@@ -257,11 +257,17 @@ markers:
       threads: 1             # per genus; genera run in parallel over shards
       seed: 1                # with the genus name, IQ-TREE's seed: a genus gets the same tree in every run
       executable:            # default: the first of iqtree3, iqtree2, iqtree on PATH
+      model_sample: 100      # lengths best: on a BioNJ genus larger than this, ModelFinder chooses the model on this
+                             # many of its sequences, evenly spread, and only that model is fitted on the whole
+                             # tree; ModelFinder on a fixed 1,000-tip tree takes hours (#222 review)
+      experimental: false    # true: allow lengths best with tree sets (replicates.n > 0), untested (#220)
       lengths: k2p           # k2p: least squares to K2P distances (#148), the scale the crown age settings were
                              # set on. An IQ-TREE model (K80, HKY+G4, ...): IQ-TREE fits the branch lengths of the
                              # ML topology and its bootstrap trees under it, topologies fixed (#210); ml: IQ-TREE's
-                             # own lengths under the search model. Lengths other than k2p need the crown age
-                             # settings recalibrated: even K80 lengths grow with the units of a genus
+                             # own lengths under the search model; best: every genus tree under a ModelFinder
+                             # model, BioNJ trees refitted by IQ-TREE on their topology (#220). Lengths other than
+                             # k2p need the crown age settings recalibrated: even K80 lengths grow with the units
+                             # of a genus
     screening:               # set aside units that do not fit their genus before subtrees are built
       enabled: true
       margin: 0.02           # ... at least this much more similar to another genus than to any congener
@@ -324,7 +330,9 @@ markers:
       place_identity: 0.80   # at or above: attached near its nearest unit; below: unplaced
       query_cov: 0.9         # share of the ASV that must align
       maxaccepts: 20
-      height: rate           # attach at age (1 - identity) / (2 * rate), using crown_age.rate
+      height: rate           # attach at age (1 - identity) / (2 * rate)
+      rate: 0.0115           # per lineage per Myr on p-distance, for placement heights only; kept apart from
+                             # crown_age.rate, whose scale follows ml.lengths (#222 review); empty: crown_age.rate
       stem_fraction: 0.5     # units set aside by screening that match nothing: joined to the stem of
                              # their own genus, this fraction of the way from its crown to its stem node
 
