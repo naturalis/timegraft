@@ -26,56 +26,78 @@ carried over.
 
 ## What is new in the code (this PR)
 
-`ages.node_check.correspondence` (default `report`) records `timetree_correspondence_check` for every answer:
-`own` (no enclosing taxon), `within`, `wider` or `unchecked`, with per enclosing taxon the share of its genera
-outside its side. With `basis: run` an `indeterminate` taxon counts as `wider`. With `basis: clade` each
-enclosing taxon is compared with the whole synthesis clade of its side, with the same `tolerance`, so the
-outcome does not depend on the sample. With `correspondence: check` a `wider` answer is used as the mode uses a
-wider one (with `bound`, an upper bound), unless the node check already found it to date another node.
+After the ChatGPT review of 21 December (review 6447062721, NO GO at 7c8a0e3):
+
+- **Directions only where membership shows nesting.** `wider` (an upper bound) needs the answer to hold the
+  whole node and more; `narrower` (a lower bound) needs it to lie within the node. A taxon that lacks genera of
+  the node and holds others is `overlap` (named) or `mismatch` (unnamed, or probes that saw only part). These
+  have no direction: `reject` rejects them, `bound` downweights them (sigma times `sigma_factor`), `report`
+  records them. `timetree_check_evidence` says what an outcome rests on. On whole clades the outcomes are
+  approximate, by `tolerance`.
+- **Probes** send a taxon TimeTree holds (not the bare genus id), and a probe answer that loses or replaces an
+  id the first answer found is `lost`, not counted.
+- **Correspondence against the node, not the side.** For each enclosing taxon TimeTree found in the answer:
+  `outside_parent` (reaches outside the node's synthesis clade; with `basis: clade` only), `side_leak` (into
+  another child of the node only, which keeps the answer at the node), `unknown` (with `basis: run`, an
+  `indeterminate` taxon), `within`, `dropped` (not found in the answer). With `correspondence: check` only
+  `outside_parent` makes an answer wider, and only where the node check is `unchecked`; a `match` is not
+  overridden but marked `contradicts_match`.
+- **Bounds** report whether they settled, how many are in use, calibrating or merged into an ancestor
+  (`:used_merged`), and how far the final ages break them (`metadata.json`, `ages.node_check`).
 
 ## Design
 
 Fixed before the run, so that the result cannot steer it:
 
-- **Units:** the reference units of #77, as in results_123, so that only the queries and the code differ. (The
-  units of #210's Iberian rerun would also change the records; that is a separate question.)
-- **Subsamples:** half the genera, seeds 1 to 10 (5 in results_123, which could not resolve the differences
-  among the `basis: run` modes).
-- **Noise:** five builds per mode with every TimeTree age perturbed (sigma 0.3), offline from the merged cache,
-  re-queries off, as in the gate.
-- **Modes (10):** `report`, `reject`, `downweight`, `bound`, `bound_corr`, `attach_bound`, `clade_reject`,
-  `clade_reject_corr`, `clade_bound`, `clade_bound_corr` (`_corr`: `correspondence: check`). `attach` is left
-  out (5 of 45 answers attached in results_123; `attach_bound` covers it). Tolerance 0.05 and 0.2 for
-  `clade_bound` and `clade_bound_corr`, on the subsamples only.
-- **Online, once:** per sample all modes run in turn on one cache, which starts from the Iberian and benchmark
-  caches of results_123 (answers to questions already asked are reused, new questions are asked). The sample
-  caches are merged (`merge_caches.py` stops if two disagree) and kept as `cache204.json.gz`, so that every
-  table can be rebuilt offline.
-- **Metrics:** those of results_123 (`compare_modes.py`: 2a, 2b, 5a to 5d, the use of each answer, the shared
-  clades the mode's check flags in one build only), plus 5c and 5d per seed (`seeds.tsv`), the correspondence
-  outcomes on the clean build, and the shared clades whose correspondence changes with the sample. A `_corr`
-  mode counts a `wider` correspondence as flagged.
+- **Units:** filtered, representative and screened units of the Iberian records, all three made by the code
+  under test in the run's own folder. This is a new benchmark on the current pipeline, not a rerun of #77's units
+  (whose filtered records the current code would regenerate under the #210 filters, mixing vintages). The
+  three files are checked against each other and their checksums kept.
+- **Subsamples:** half the genera, seeds 1 to 10.
+- **Evidence first, then scoring.** Per sample one build online (`report`, re-queries off: the #53 re-query is a
+  diagnostic and the only question that depends on the fit) acquires the evidence; the per-sample caches are
+  merged (stopping where two disagree) and frozen read-only. Each sample is replayed from the frozen cache alone
+  (`TIMEGRAFT_CACHE_ONLY`: any request raises, past every handler of failed requests) and must reproduce its
+  acquisition build; where it does not (a passing error during acquisition), the sample is acquired again, at
+  most 3 rounds. Every scored arm, control included, is then built from a copy of the frozen cache alone, and
+  must leave it unchanged. `check_arms.py` checks that the arms of a sample have the same topology and, node by
+  node, the same questions, picks, found ids, named taxon and age.
+- **Noise:** five builds per mode with every TimeTree age of the frozen cache perturbed (sigma 0.3).
+- **Modes (10):** `report` (control), `reject`, `downweight`, `bound`, `bound_corr`, `attach_bound`,
+  `clade_reject`, `clade_reject_corr`, `clade_bound`, `clade_bound_corr` (`_corr`: `correspondence: check`);
+  tolerance 0.05 and 0.2 for `clade_bound` and `clade_bound_corr`, on the subsamples only.
+- **Metrics** (`compare_204.py`): the use of each answer and coverage; 2a, 2b (not comparable between modes that
+  fit different calibrations); the bounds (settled in every build, largest factor broken); 5a to 5d; root and
+  median node age; the median absolute log ratio of final age to TimeTree's answer on a common subset (nodes
+  matching on both checks with own taxa in every mode); shared clades matched by their synthesis node whose
+  flag differs, split into the same question classified differently and another question; 5c and 5d per seed
+  with the difference from the control (`seeds.tsv`).
 
-**What would justify a change of default** (to be proposed then, not made by this run): a candidate with 5c and
-5d at or below those of `report` in this run, lower in at least 7 of 10 seeds for each, 5a and 5b no more than
-0.01 above `report`, and then 6f passing (step 2). If no mode meets this, `report` stays and results_123's
+These measure stability under subsampling and noise, not accuracy: no external truth for backbone ages is
+used, and a smoother tree can look more stable. A better score is no evidence of more accurate ages.
+
+**What would justify going on to step 2** (`verdict` in `modes.tsv`; no default changes from it): a candidate
+with 5c and 5d at or below those of `report` in this run, lower in at least 7 of 10 seeds for each, 5a and 5b no
+more than 0.01 above `report`, and its bounds settled in every build. A change of default would further need 6f
+(step 2), the release gate, and the tree-set and uncertainty checks. If no mode meets this, `report` stays and results_123's
 conclusion is withdrawn. If `clade_bound` meets it but `clade_bound_corr` does not improve on it, the
 correspondence check stays `report`.
 
 ## Compute
 
-Step 1, this script: 10 modes x (1 clean + 10 subsamples + 5 noise) + 4 x 11 tolerance builds = 204 builds. An
-offline Iberian backbone took 35 s on two cores in results_123. The online part asks TimeTree the new questions
-of 11 samples; most `taxon:` resolutions are shared between samples, the node questions are not. Expected a few
-hours on srv-0002 with `JOBS=4` (TimeTree is the limit, not the cores), about 4 GB of scratch.
+Preflight first (`PREFLIGHT=1`: the clean build and seed 1, `report`, `clade_bound`, `clade_bound_corr`, one
+noise build each), on srv-0002, posted for review. Then step 1: 11 acquisition builds online, 11 replays, and
+10 x 11 + 4 x 11 + 10 x 5 = 204 scored builds offline (an offline Iberian backbone took 35 s on two cores in
+results_123), plus making the units. Expected a few hours with `JOBS=4`, mostly the online acquisition; about
+4 GB of scratch.
 
-Step 2, only after step 1 is reviewed: 6f and 5f (`../results_123/pd_modes.py`, the genus stage on the clean
-build and two subsamples) for `report` and at most two candidates, about half an hour per run on two cores.
+Step 2, only after step 1 is reviewed: 6f and 5f for `report` and at most two candidates.
 
 ## Files
 
 | File | Contents |
 | --- | --- |
-| `run204.sh` | Step 1: all builds and the tables. Refuses to run on uncommitted code or into a used WORK folder; writes `manifest.txt` with the revision |
-| `compare_204.py` | `modes.tsv`, `seeds.tsv`, `switches.tsv` (and the same under `tolerance/`) from the builds |
-| `toy_backbone.py`, `toy_check.sh` | The toy check: `run204.sh` end to end with the real `date_topology` on a toy tree and a fake TimeTree, the guards, a failing build and a resumed run. Passed on 21 December 2026 (106 builds) |
+| `run204.sh` | The run: units, acquisition, freezing and replay, scoring, the arm check and the tables. Refuses uncommitted code, a non-empty WORK that is no run of it, or one made with another revision or settings (`settings.txt`, with checksums of every input); resumes otherwise, making again only builds without a valid `DONE` |
+| `check_arms.py` | The arms of a sample share topology and evidence |
+| `compare_204.py` | `modes.tsv` (with the verdict), `seeds.tsv`, `switches.tsv`, and the same under `tolerance/` |
+| `toy_backbone.py`, `toy_check.sh` | The toy check: the guards, a passing error in acquisition caught by the cache-only replay and acquired again, a scored build interrupted after `backbone.tre` and resumed without touching finished builds, the arm check, the tables and the preflight. Not covered: making the units with Snakemake (the preflight is the first run of that step) |

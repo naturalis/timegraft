@@ -1,13 +1,25 @@
 #!/usr/bin/env bash
-# Run run204.sh end to end on a toy case, in a few minutes and without network or Open Tree files: every step,
-# the guards, a resumed run and a failing build. The builds are toy_backbone.py (the real date_topology on a
-# toy tree with a fake TimeTree); the comparison is the real compare_204.py. Needs a clean checkout.
+# Run run204.sh end to end on a toy case, in a few minutes, without network or Open Tree files (#204 review):
 #
-#     bash toy_check.sh [SCRATCH]
+# - the guards: no arguments, missing Open Tree files, a WORK that is not empty, uncommitted code, a WORK made
+#   with other settings;
+# - a passing TimeTree error in the first acquisition, which leaves the evidence incomplete: the replay from the
+#   frozen cache misses it (cache-only), the sample is acquired again, and the run goes on;
+# - a scored build interrupted after writing backbone.tre: the run stops, and a second run with the same WORK
+#   makes that build again and leaves the finished ones alone;
+# - the arms share their evidence (check_arms.py), and the tables have every mode;
+# - PREFLIGHT=1.
+#
+# The builds are toy_backbone.py (the real date_topology on a toy tree, with a fake TimeTree that honours
+# TIMEGRAFT_CACHE_ONLY as webapi does); the comparison is the real compare_204.py. Needs a clean checkout.
+#
+#     bash toy_check.sh [SCRATCH]      SCRATCH must not exist or be empty (default: a new temporary folder)
 set -euo pipefail
 R=$(cd "$(dirname "$0")" && pwd)
 T=${1:-$(mktemp -d)}
-rm -rf "$T"; mkdir -p "$T/units" "$T/otol/opentree16.1" "$T/otol/ott3.7.3" "$T/out"
+mkdir -p "$T"
+[ -z "$(ls -A "$T")" ] || { echo "toy: $T is not empty" >&2; exit 1; }
+mkdir -p "$T/units" "$T/otol/opentree16.1" "$T/otol/ott3.7.3" "$T/out" "$T/marks"
 for f in opentree16.1/labelled_supertree.tre opentree16.1/annotations.json ott3.7.3/taxonomy.tsv; do echo x > "$T/otol/$f"; done
 python - "$T/units" <<'PY'
 import csv, sys
@@ -21,31 +33,63 @@ for name, cols in (("representatives.tsv", ["genus", "unit"]), ("filtered.tsv", 
             w.writerow([f"G{i}", f"u{i}", f"G{(i + 1) % 64}"][:len(cols)])
 PY
 echo '{}' > "$T/empty.json"
-export REF_UNITS=$T/units START_CACHES=$T/empty.json BACKBONE=$R/toy_backbone.py OUT=$T/out SEEDS="1 2 3"
+export UNITS_FROM=$T/units START_CACHES=$T/empty.json BACKBONE=$R/toy_backbone.py SEEDS="1 2" NOISE="1 2"
+fail() { echo "toy: $*" >&2; exit 1; }
 expect_fail() {  # expect_fail MESSAGE COMMAND...
   local msg=$1; shift
-  if "$@" > "$T/fail.log" 2>&1; then echo "toy: expected a failure: $msg" >&2; exit 1; fi
-  grep -q "$msg" "$T/fail.log" || { echo "toy: wrong failure, wanted '$msg':" >&2; cat "$T/fail.log" >&2; exit 1; }
+  if "$@" > "$T/fail.log" 2>&1; then fail "expected a failure: $msg"; fi
+  grep -q -- "$msg" "$T/fail.log" || { cat "$T/fail.log" >&2; fail "wrong failure, wanted '$msg'"; }
   echo "ok: refused ($msg)"
 }
-expect_fail "usage" bash "$R/run204.sh" "$T/w"
-expect_fail "missing" bash "$R/run204.sh" "$T/w" "$T/nootol"
-# a build that fails stops the run, and the run resumes where it stopped
-BACKBONE=/bin/false expect_fail "an online build failed" bash "$R/run204.sh" "$T/w0" "$T/otol" 2
-rm -rf "$T/w0/exp"
-bash "$R/run204.sh" "$T/w0" "$T/otol" 2 > "$T/run.log" 2>&1 || { cat "$T/run.log"; exit 1; }
-echo "ok: full run"
-expect_fail "exists" bash "$R/run204.sh" "$T/w0" "$T/otol" 2
-# every build is there, the noise builds ran offline from the merged cache, and the tables have every mode
-n=$(find "$T/w0/exp" -name backbone.tre | wc -l)
-[ "$n" -eq $((10 * (4 + 5) + 4 * 4)) ] || { echo "toy: $n builds" >&2; exit 1; }
-grep -q "bound_corr" "$T/out/modes.tsv" && grep -q "clade_bound_corr_t0.2" "$T/out/tolerance/modes.tsv"
-[ "$(wc -l < "$T/out/seeds.tsv")" -eq 4 ]
-grep -q "correspondence" "$T/out/modes.tsv"
-python -c "import json,sys; d=json.load(open(sys.argv[1])); assert sum(k.startswith('mrca:') for k in d) > 10" "$T/w0/cache204.json"
-gzip -t "$T/w0/cache204.json.gz"
-grep -q "^revision " "$T/out/manifest.txt" && grep -q "^finished " "$T/out/manifest.txt"
-# a noise build that asks TimeTree anything fails, so the offline builds were served by the merged cache
-if cat "$T"/w0/exp/*/n*/stdout.log | grep -q "offline build asked"; then echo "toy: a noise build went online" >&2; exit 1; fi
-echo "ok: $n builds, tables and merged cache; scratch in $T"
-cut -f1-6 "$T/out/modes.tsv"
+run() { bash "$R/run204.sh" "$@"; }
+
+expect_fail "usage" run
+expect_fail "missing" run "$T/w" "$T/nootol"
+mkdir -p "$T/busy" && echo x > "$T/busy/x"
+expect_fail "not empty" run "$T/busy" "$T/otol" 2
+# uncommitted code: a clone of this checkout with a tracked file changed
+git clone -q --shared "$(git -C "$R" rev-parse --show-toplevel)" "$T/dirty"
+echo "# changed" >> "$T/dirty/README.md"
+REPO=$T/dirty expect_fail "uncommitted" run "$T/wd" "$T/otol" 2
+
+# a full run: a passing error in the first acquisition, and a scored build interrupted after backbone.tre
+W=$T/w
+export OUT=$T/out
+TOY_FAIL_ONCE=$T/marks TOY_CRASH=$T/marks/crashed TOY_CRASH_AT=exp/clade_bound/s1 \
+  expect_fail "a scored build failed" run "$W" "$T/otol" 2
+[ -s "$T/marks/failed" ] || fail "the passing error was never raised"
+grep -q "round 2: acquiring" "$T/fail.log" || fail "the incomplete sample was not acquired again"
+grep -q "frozen cache lacks evidence" "$T/fail.log" || fail "the replay did not notice the missing evidence"
+echo "ok: a passing error was caught by the cache-only replay and acquired again"
+[ -s "$W/exp/clade_bound/s1/backbone.tre" ] && [ ! -e "$W/exp/clade_bound/s1/DONE" ] || fail "no interrupted build"
+done_before=$(find "$W/exp" -name DONE | wc -l)
+stamp=$(stat -c %Y "$W/exp/report/clean/DONE")
+expect_fail "another revision or with other settings" env SEEDS="1 2 3" bash "$R/run204.sh" "$W" "$T/otol" 2
+sleep 1
+TOY_CRASH=$T/marks/crashed TOY_CRASH_AT=exp/clade_bound/s1 run "$W" "$T/otol" 2 > "$T/run.log" 2>&1 \
+  || { cat "$T/run.log"; fail "the resumed run failed"; }
+grep -q "resuming" "$T/run.log" || fail "not resumed"
+[ -s "$W/exp/clade_bound/s1/DONE" ] || fail "the interrupted build was not made again"
+[ "$(stat -c %Y "$W/exp/report/clean/DONE")" = "$stamp" ] || fail "a finished build was made again"
+echo "ok: resumed; the interrupted build made again, $done_before finished ones kept"
+
+# every build, the arms' evidence, the frozen cache, the tables
+n=$(find "$W/exp" -name DONE | wc -l)
+[ "$n" -eq $((14 * 3 + 10 * 2)) ] || fail "$n scored builds, expected $((14 * 3 + 10 * 2))"
+grep -q "check_arms: 62 builds checked, 0 differ" "$W/logs/check_arms.log" || fail "check_arms: $(cat "$W/logs/check_arms.log")"
+(cd "$W/frozen" && sha256sum -c --quiet DONE) || fail "frozen cache changed"
+[ ! -w "$W/frozen/cache.json" ] || [ "$(id -u)" = 0 ] || fail "frozen cache writable"
+grep -q "clade_bound_corr" "$OUT/modes.tsv" && grep -q "^verdict" "$OUT/modes.tsv" || fail "modes.tsv incomplete"
+grep -q "clade_bound_corr_t0.2" "$OUT/tolerance/modes.tsv" || fail "tolerance table incomplete"
+[ "$(wc -l < "$OUT/seeds.tsv")" -eq 3 ] || fail "seeds.tsv"
+grep -q "^frozen cache sha256" "$OUT/manifest.txt" && grep -q "^revision" "$OUT/manifest.txt" || fail "manifest"
+echo "ok: $n scored builds share their evidence; tables, verdicts and manifest written"
+grep -E "^(verdict|5c half|5d half|flag differs|bounds: settled|common subset)" "$OUT/modes.tsv" | cut -f1-5
+
+# the preflight
+unset OUT
+PREFLIGHT=1 SEEDS= NOISE= run "$T/pre" "$T/otol" 2 > "$T/pre.log" 2>&1 || { cat "$T/pre.log"; fail "preflight failed"; }
+[ "$(find "$T/pre/exp" -name DONE | wc -l)" -eq $((3 * 2 + 3 * 1)) ] || fail "preflight builds"
+[ -s "$T/pre/tables/modes.tsv" ] || fail "preflight tables"
+echo "ok: preflight (3 modes, clean and s1, one noise build each)"
+echo "toy check passed; scratch in $T"
