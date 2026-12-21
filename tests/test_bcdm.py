@@ -99,3 +99,55 @@ def test_the_cap_keeps_the_longest_unambiguous_records(tmp_path):
     for src, out in ((source, "c.tsv"), (parquet, "d.tsv")):
         convert(src, tmp_path / out, max_per_unit=1)
         assert [r["record_id"] for r in read_tsv(tmp_path / out)] == ["P5"]
+
+
+def test_the_cap_does_not_let_noncompliant_records_displace_a_compliant_one(tmp_path):
+    """#210 review: the cap ranks before the record filter, so records the filter would reject for length or
+    ambiguity go after every record it would keep; both routes agree."""
+    from timegraft.filters import check_coi
+
+    def row(pid, seq):
+        return [pid, "s", "BOLD:AAA0001", *ROWS[0][3:12], seq]
+    good = "ATG" * 200 + "A"  # 601 bases, an open frame
+    rows = [row("P1", "ACGTN" * 140), row("P2", "ACGTN" * 135), row("P3", "A" * 498 + "NN" + "A" * 200),
+            row("P4", good), row("P5", "A" * 499)]
+    source = tmp_path / "bold.tsv"
+    source.write_text("\n".join("\t".join(r) for r in [HEADER] + rows) + "\n")
+    # P1 and P2 are long but 20% ambiguous, P3 has 698 unambiguous bases and passes, P5 is too short
+    assert [check_coi(r[-1], min_length=500) for r in rows] == ["too_ambiguous", "too_ambiguous", None, None,
+                                                                "too_short"]
+    convert(source, tmp_path / "a.tsv", max_per_unit=2)
+    assert [r["record_id"] for r in read_tsv(tmp_path / "a.tsv")] == ["P3", "P4"]
+    duckdb = __import__("pytest").importorskip("duckdb")
+    parquet = tmp_path / "bold.parquet"
+    duckdb.execute(
+        f"COPY (SELECT * FROM read_csv('{source}', delim='\t', header=true, all_varchar=true)) TO '{parquet}' (FORMAT parquet)"
+    )
+    convert(parquet, tmp_path / "b.tsv", max_per_unit=2)
+    assert sorted(r["record_id"] for r in read_tsv(tmp_path / "b.tsv")) == ["P3", "P4"]
+
+
+def test_the_500_bases_are_unambiguous_bases():
+    from timegraft.filters import check_coi
+    seq = "ATG" * 166 + "AN"  # 500 bases, 499 of them A, C, G or T
+    assert check_coi(seq, min_length=500) == "too_short"
+    assert check_coi(seq[:-1] + "A", min_length=500) is None
+
+
+def test_the_cap_audit_counts_bins_at_the_cap_that_kept_no_record(tmp_path):
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("audit_cap", Path(__file__).parents[1] / "data" / "compute" / "audit_cap.py")
+    audit_cap = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(audit_cap)
+    records = [{"record_id": f"a{i}", "unit_id": "A"} for i in range(3)] + \
+              [{"record_id": f"b{i}", "unit_id": "B"} for i in range(3)] + [{"record_id": "c", "unit_id": "C"}]
+    kept = [{"record_id": "a0", "unit_id": "A"}]
+    rejected = [{"record_id": "a1", "unit_id": "A", "reason": "stop_codon"}] + \
+               [{"record_id": f"b{i}", "unit_id": "B", "reason": r} for i, r in
+                enumerate(["stop_codon", "reverse_complement", "stop_codon"])] + \
+               [{"record_id": "c", "unit_id": "C", "reason": "too_short"}]
+    rows = audit_cap.audit(records, kept, rejected, cap=3)
+    assert rows[0] == {"scope": "all", "cap": 3, "units": 3, "units_without_kept_record": 2,
+                       "reasons": "reverse_complement+stop_codon:1;too_short:1"}
+    assert rows[1]["units"] == 2 and rows[1]["units_without_kept_record"] == 1

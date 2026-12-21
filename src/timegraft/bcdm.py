@@ -17,7 +17,7 @@ import heapq
 import sys
 from pathlib import Path
 
-from .filters import BARCODE_LENGTH_CAP, barcode_key
+from .filters import BARCODE_LENGTH_CAP, MAX_AMBIGUOUS, MIN_LENGTH, barcode_key
 
 RANKS = ("phylum", "class", "order", "family", "subfamily", "genus", "species")
 OUT_COLUMNS = ("record_id", "unit_id", "genus", "family", "order", "class", "phylum", "species", "country", "sequence")
@@ -89,12 +89,15 @@ def _convert_parquet(source, target, marker, taxa, countries, exclude, max_per_u
     where.append(f"{clean(cols['sequence'])} <> ''")
     base = f"FROM read_parquet(?) WHERE " + " AND ".join(where)
     if max_per_unit:
-        # the best records of each BIN (#210), as filters.barcode_key orders them: longest by unambiguous bases up
-        # to the cap, then fewest ambiguous bases, then fewest bases beyond the cap, then record id
+        # the best records of each BIN (#210), as filters.barcode_key orders them: those that pass the length and
+        # ambiguity checks first, then longest by unambiguous bases up to the cap, then fewest ambiguous bases,
+        # then fewest bases beyond the cap, then record id
         seq = f"regexp_replace(upper({clean(cols['sequence'])}), '[-.]', '', 'g')"
         acgt = f"length(regexp_replace({seq}, '[^ACGT]', '', 'g'))"
+        compliant = (f"CASE WHEN {acgt} >= {int(MIN_LENGTH)} AND length({seq}) - {acgt} <= "
+                     f"{float(MAX_AMBIGUOUS)} * length({seq}) THEN 0 ELSE 1 END")
         base += (f" QUALIFY row_number() OVER (PARTITION BY {clean(cols['unit_id'])} "
-                 f"ORDER BY least({acgt}, {BARCODE_LENGTH_CAP}) DESC, length({seq}) - {acgt}, "
+                 f"ORDER BY {compliant}, least({acgt}, {BARCODE_LENGTH_CAP}) DESC, length({seq}) - {acgt}, "
                  f"greatest({acgt} - {BARCODE_LENGTH_CAP}, 0), "
                  f"{clean(cols['record_id'])}) <= {int(max_per_unit)}")
     read = con.execute(f"SELECT count(*) FROM read_parquet(?)", [str(source)]).fetchone()[0]
@@ -137,8 +140,8 @@ def convert(
     ``taxa`` keeps records whose rank values are all in the given sets;
     ``exclude`` drops records with a rank value in its sets; ``max_per_unit``
     keeps at most that many records per unit, the best by
-    :func:`timegraft.filters.barcode_key` (longest by unambiguous bases up to
-    the cap, then fewest ambiguous bases, then record id; #210), which is
+    :func:`timegraft.filters.barcode_key` (records that pass the filter's length and ambiguity checks first,
+    then longest by unambiguous bases up to the cap, then fewest ambiguous bases, then record id; #210), which is
     plenty for choosing a representative and keeps the table small. With a cap,
     the TSV route holds the kept records of every unit in memory until the end.
     For Parquet input, all removed records are counted as ``filtered_out``.

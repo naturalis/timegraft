@@ -1,0 +1,75 @@
+{
+  "_comment": "What TimeTree's MRCA endpoint (https://api.timetree.org/mrca/id/<ids>/json) answered on 15 and 16 December 2026, as recorded in #208. Scomber genus 13675, S. japonicus 13676, S. scombrus 13677; Pomatomus genus 75033, P. saltatrix 94948; Centrolophus genus 316129, species 316130; human 9606. Only the ids #208 reports as found or missing are listed: an id of a query that is in neither list was not reported. precomputed_age is given only where #208 quotes it.",
+  "answers": {
+    "13675+13676": {
+      "found_ids": [
+        13675
+      ],
+      "missing_ids": [
+        13676
+      ],
+      "precomputed_age": null
+    },
+    "75033+94948": {
+      "found_ids": [
+        75033
+      ],
+      "missing_ids": [
+        94948
+      ],
+      "precomputed_age": null
+    },
+    "9606+75033": {
+      "found_ids": [
+        75033,
+        9606
+      ],
+      "missing_ids": [],
+      "precomputed_age": null
+    },
+    "13677+75033": {
+      "found_ids": [],
+      "missing_ids": [
+        75033
+      ],
+      "precomputed_age": null
+    },
+    "13675+75033": {
+      "found_ids": [],
+      "missing_ids": [
+        75033
+      ],
+      "precomputed_age": null
+    },
+    "75033+316129": {
+      "found_ids": [],
+      "missing_ids": [
+        75033
+      ],
+      "precomputed_age": null
+    },
+    "13675+94948": {
+      "found_ids": [
+        13675,
+        94948
+      ],
+      "missing_ids": [],
+      "precomputed_age": 49.5
+    },
+    "13675+75033+94948": {
+      "found_ids": [
+        13675
+      ],
+      "missing_ids": [],
+      "precomputed_age": null
+    },
+    "13675+13676+75033+94948+316129+316130": {
+      "found_ids": [
+        13675,
+        316129
+      ],
+      "missing_ids": [],
+      "precomputed_age": null
+    }
+  }
+}

@@ -36,14 +36,24 @@ def unambiguous_length(seq: str) -> int:
     return sum(seq.upper().count(b) for b in "ACGT")
 
 
-def barcode_key(record_id: str, seq: str, cap: int = BARCODE_LENGTH_CAP) -> tuple[int, int, int, str]:
-    """Sort key that puts the best record of a BIN first (#210): the longest by unambiguous bases up to ``cap``,
-    then the fewest ambiguous bases, then the fewest unambiguous bases beyond ``cap`` (a barcode before a
-    whole-gene record, whose extra bases lie outside the barcode region), then the record id, so that the
-    choice is deterministic."""
+MIN_LENGTH = 500      # unambiguous bases of a barcode-compliant COI record (#210); markers.coi.filter.min_length
+MAX_AMBIGUOUS = 0.01  # markers.coi.filter.max_ambiguous
+
+
+def barcode_key(record_id: str, seq: str, cap: int = BARCODE_LENGTH_CAP, min_length: int = MIN_LENGTH,
+                max_ambiguous: float = MAX_AMBIGUOUS) -> tuple[int, int, int, int, str]:
+    """Sort key that puts the best record of a BIN first (#210): records that pass the length and ambiguity
+    checks of the record filter (``min_length`` unambiguous bases, at most ``max_ambiguous`` ambiguous) before
+    those that do not, so that a cap on records per BIN cannot displace a BIN's compliant records with longer
+    noncompliant ones (#210 review); then the longest by unambiguous bases up to ``cap``, then the fewest
+    ambiguous bases, then the fewest unambiguous bases beyond ``cap`` (a barcode before a whole-gene record,
+    whose extra bases lie outside the barcode region), then the record id, so that the choice is
+    deterministic. The reading-frame check is not in the key; ``data/compute/audit_cap.py`` measures what the
+    cap can still lose to it."""
     bases = _degap(seq)
     n = unambiguous_length(bases)
-    return (-min(n, cap), len(bases) - n, max(n - cap, 0), record_id)
+    fails = n < min_length or not bases or (len(bases) - n) / len(bases) > max_ambiguous
+    return (int(fails), -min(n, cap), len(bases) - n, max(n - cap, 0), record_id)
 
 
 def has_open_frame(seq: str, genetic_code: int = 5) -> bool:
@@ -61,11 +71,12 @@ def reverse_complement(seq: str) -> str:
 def check_coi(seq: str, min_length: int = 200, max_ambiguous: float = 0.01, genetic_code: int = 5, **_) -> str | None:
     """Return None if the record passes, otherwise the reason for rejection.
 
-    A record with no open frame on its forward strand but one on its reverse complement is
+    ``min_length`` counts unambiguous bases (A, C, G, T), as the #210 audit and the cap's key do; the ambiguous
+    bases are held to ``max_ambiguous`` apart. A record with no open frame on its forward strand but one on its reverse complement is
     ``reverse_complement`` rather than ``stop_codon`` (#210); the record filter can turn it round instead
     (``orient: flip``).
     """
-    if len(_degap(seq)) < min_length:
+    if unambiguous_length(_degap(seq)) < min_length:  # A, C, G and T, as the audit of #210 counted
         return "too_short"
     if ambiguous_fraction(seq) > max_ambiguous:
         return "too_ambiguous"

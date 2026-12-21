@@ -93,25 +93,18 @@ def build_genus(
     rooting = rooting or {}
     if len(ingroup) < 2:
         raise ValueError("build_genus needs at least two units")
-    items, labels, unrooted, built = genus_tree(genus, ingroup + outgroup, marker_cfg,
-                                                {n for n, _ in ingroup}, unit_codes)
-    check_cfg = marker_cfg.get("alignment_check") or {}
+    try:
+        items, labels, unrooted, built = genus_tree(genus, ingroup + outgroup, marker_cfg,
+                                                    {n for n, _ in ingroup}, unit_codes)
+    except TooFewRetained as few:
+        return _single_unit(genus, few, stem_age, outgroup)
+    # units the alignment screen left out (#210) never reached the tree; the rest of the build, and its
+    # rebuilds without misplaced units or rate outliers, work on the retained units only
     failed = built.get("_set_aside") or {}
-    overlap_action = check_cfg.get("action", "set_aside") if failed else ""
-    if overlap_action not in ("", "flag", "set_aside"):
-        raise ValueError(f"alignment_check.action must be flag or set_aside, not {overlap_action!r}")
-    if overlap_action == "set_aside":
-        kept = [(n, s) for n, s in ingroup if n not in failed]
-        if len(kept) >= 2:
-            # rebuild without them, once; they are placed later like units set aside by screening (#210)
-            flagged = {**marker_cfg, "alignment_check": {**check_cfg, "action": "flag"}}
-            tree, provenance = build_genus(genus, kept, outgroup, stem_age, flagged, known_crowns, timetree_crowns,
-                                           rooting, rate, crown_basis, unit_species, unit_codes)
-            provenance.update(overlap_set_aside=";".join(f"{u}:{r}" for u, r in sorted(failed.items())),
-                              overlap_action="set_aside", tree_seconds=_seconds(built, provenance),
-                              align_seconds=_seconds(built, provenance, "align_seconds"))
-            return tree, provenance
-        overlap_action = "kept: fewer than two units would be left"
+    out_failed = built.get("_outgroup_set_aside") or {}
+    ingroup = [(n, s) for n, s in ingroup if n not in failed]
+    outgroup = [(n, s) for n, s in outgroup if n not in out_failed]
+    screen = _screen_columns(built)
     in_names, out_names = [n for n, _ in ingroup], [n for n, _ in outgroup]
     uncertainty = rooting.get("uncertainty", True)
     before = copy_tree(unrooted) if uncertainty else None  # root_genus changes the tree it is given
@@ -127,6 +120,7 @@ def build_genus(
             tree, provenance = build_genus(genus, kept, outgroup, stem_age, marker_cfg, known_crowns,
                                            timetree_crowns, {**rooting, "misplaced_action": "keep"}, rate,
                                            crown_basis, unit_species, unit_codes)
+            _carry_screen(provenance, screen)
             provenance.update(misplaced_set_aside=";".join(rooted["misplaced"]), misplaced_action="set_aside",
                               tree_seconds=_seconds(built, provenance),
                               align_seconds=_seconds(built, provenance, "align_seconds"))
@@ -151,6 +145,7 @@ def build_genus(
             flagged = {**marker_cfg, "screening": {**screening, "rate_outlier_action": "flag"}}
             tree, provenance = build_genus(genus, kept, outgroup, stem_age, flagged, known_crowns, timetree_crowns,
                                            rooting, rate, crown_basis, unit_species, unit_codes)
+            _carry_screen(provenance, screen)
             provenance.update(rate_outliers=";".join(outliers["units"]), rate_outlier_z=outliers["max_z"],
                               rate_outlier_action="set_aside", tree_seconds=_seconds(built, provenance),
                               align_seconds=_seconds(built, provenance, "align_seconds"))
@@ -248,10 +243,7 @@ def build_genus(
         # tree: auto (#148): the route, why, and the measures of the alignment it was decided on
         **{k: built.get(k, "") for k in ROUTE_COLUMNS},
         # the overlap check of the alignment (#210)
-        "aln_columns": built.get("aln_columns", ""),
-        "min_pair_overlap": built.get("min_pair_overlap", ""),
-        "overlap_set_aside": ";".join(f"{u}:{r}" for u, r in sorted(failed.items())) if failed else "",
-        "overlap_action": overlap_action,
+        **screen,
         "outgroup": ";".join(n for n, _ in outgroup),
         "status": "subtree",
         # not provenance columns: what tree sets need to recompute the crown at full precision (#144)
@@ -304,6 +296,60 @@ def align_genus(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[s
                           int(marker_cfg.get("trim_max_length", 0) or 0)), how
 
 
+SCREEN_COLUMNS = ("aln_columns", "min_pair_overlap", "aln_columns_initial", "min_pair_overlap_initial",
+                  "overlap_rounds", "overlap_set_aside", "overlap_flagged", "overlap_action", "outgroup_set_aside")
+
+
+def _pairs(reasons: dict[str, str]) -> str:
+    return ";".join(f"{u}:{r}" for u, r in sorted(reasons.items()))
+
+
+def _unpairs(text: str) -> dict[str, str]:
+    return dict(item.rsplit(":", 1) for item in text.split(";")) if text else {}
+
+
+def _screen_columns(built: dict) -> dict:
+    """The provenance of the alignment screen (#210): ``overlap_set_aside`` the ingroup units left out, with
+    their reason, ``overlap_flagged`` those only listed (``action: flag``), ``outgroup_set_aside`` outgroup
+    units left out, and ``overlap_action`` set_aside where any unit was left out, flag where units were only
+    listed, else empty."""
+    failed, flagged = built.get("_set_aside") or {}, built.get("_flagged") or {}
+    out_failed = built.get("_outgroup_set_aside") or {}
+    action = "set_aside" if failed else ("flag" if flagged else "")
+    return {"aln_columns": built.get("aln_columns", ""), "min_pair_overlap": built.get("min_pair_overlap", ""),
+            "aln_columns_initial": built.get("aln_columns_initial", ""),
+            "min_pair_overlap_initial": built.get("min_pair_overlap_initial", ""),
+            "overlap_rounds": built.get("overlap_rounds", ""), "overlap_set_aside": _pairs(failed),
+            "overlap_flagged": _pairs(flagged), "overlap_action": action, "outgroup_set_aside": _pairs(out_failed)}
+
+
+def _carry_screen(provenance: dict, outer: dict) -> None:
+    """After a rebuild without some units, the screen of the first build and of the rebuild together: units
+    left out by either and the first alignment's initial figures; ``overlap_rounds`` and the final figures are
+    those of the rebuild, whose alignment the tree is inferred from."""
+    for key in ("overlap_set_aside", "overlap_flagged", "outgroup_set_aside"):
+        provenance[key] = _pairs({**_unpairs(outer[key]), **_unpairs(provenance.get(key, ""))})
+    for key in ("aln_columns_initial", "min_pair_overlap_initial"):
+        if outer[key] != "":
+            provenance[key] = outer[key]
+    provenance["overlap_action"] = ("set_aside" if provenance["overlap_set_aside"]
+                                    else "flag" if provenance["overlap_flagged"] else "")
+
+
+def _single_unit(genus: str, few: TooFewRetained, stem_age: float, outgroup) -> tuple[dendropy.Tree, dict]:
+    """A genus of which fewer than two ingroup units pass the alignment screen: a single tip, grafted as a
+    single-unit genus is (``n_units`` 1, ``status`` single_unit), its other units set aside to be placed."""
+    tree = dendropy.Tree.get(data=f"'{few.kept}';", schema="newick", preserve_underscores=True)
+    screen = _screen_columns({**few.screen, "_set_aside": few.excluded})
+    screen["overlap_action"] = "single: fewer than two units retained"
+    from .graft import PROVENANCE_COLUMNS
+    provenance = {col: "" for col in PROVENANCE_COLUMNS}
+    provenance.update(genus=genus, n_units=1, stem_age=f"{stem_age:.4f}", crown_age="0", crown_source="single_unit",
+                      tree_method="", tree_model="", tree_seconds="0.00", status="single_unit", **screen,
+                      outgroup=";".join(n for n, _ in outgroup))
+    return tree, provenance
+
+
 def checked_alignment(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[str, int] | None,
                       ingroup: set[str]) -> tuple[list[tuple[str, str]], str, dict]:
     """:func:`align_genus`, then the overlap check of ``alignment_check`` (#210), if the marker has one.
@@ -331,6 +377,66 @@ def checked_alignment(items: list[tuple[str, str]], marker_cfg: dict, codes: Map
                            "_set_aside": set_aside}
 
 
+class TooFewRetained(Exception):
+    """Fewer than two ingroup units of a genus pass the alignment screen (#210 review): the genus is built as
+    a single unit, ``kept``, and the others (``excluded``, unit and reason) are placed later."""
+
+    def __init__(self, kept: str, excluded: dict[str, str], screen: dict):
+        super().__init__(f"fewer than two units retained; kept {kept}")
+        self.kept, self.excluded, self.screen = kept, excluded, screen
+
+
+def screened_alignment(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[str, int] | None,
+                       ingroup: set[str]) -> tuple[list[tuple[str, str]], list[tuple[str, str]], str, dict]:
+    """The alignment a genus tree is inferred from: aligned, checked, and screened before any distance or tree.
+
+    With ``alignment_check.action: set_aside`` (the default), ingroup units that fail :func:`checked_alignment`
+    are removed and the rest aligned and checked again, until none fails. Whatever the action, no pair of the
+    final alignment is left without a site in common (:func:`alignment.without_common_sites`): an outgroup unit
+    goes first, then the ingroup unit with fewer sites. ``flag`` only lists the units that fail the check
+    (``_flagged``). Returns the alignment, the retained items unaligned, how it was aligned, and the check:
+    ``aln_columns`` and ``min_pair_overlap`` of the final alignment and of the first (``_initial``), the
+    ``overlap_rounds`` aligned, and ``_set_aside`` (ingroup) and ``_outgroup_set_aside`` (unit and reason).
+    Raises :class:`TooFewRetained` where fewer than two ingroup units would be left.
+    """
+    cfg = marker_cfg.get("alignment_check") or {}
+    prepared, how, checked = checked_alignment(items, marker_cfg, codes, ingroup)
+    if not cfg:
+        return prepared, items, how, checked
+    action = cfg.get("action", "set_aside")
+    if action not in ("flag", "set_aside"):
+        raise ValueError(f"alignment_check.action must be flag or set_aside, not {action!r}")
+    screen = {"aln_columns_initial": checked["aln_columns"], "min_pair_overlap_initial": checked["min_pair_overlap"],
+              "_flagged": dict(checked["_set_aside"]) if action == "flag" else {}}
+    retained, current_in = list(items), {n for n, _ in items if n in ingroup}
+    excluded: dict[str, str] = {}
+    rounds = 1
+    while True:
+        failed = {u: r for u, r in checked["_set_aside"].items() if u in current_in} if action == "set_aside" else {}
+        if not failed:
+            failed = alignment.without_common_sites(prepared, current_in)
+        if not failed:
+            break
+        left = sorted(current_in - set(failed))
+        if len(left) < 2:
+            if not left:  # keep the ingroup unit with the most sites, ties by name
+                sites = {n: sum(c in alignment.NUC for c in s) for n, s in prepared if n in current_in}
+                left = [min(sites, key=lambda n: (-sites[n], n))]
+            excluded.update({u: r for u, r in failed.items() if u in current_in and u != left[0]})
+            screen.update(overlap_rounds=rounds)
+            raise TooFewRetained(left[0], {u: r for u, r in excluded.items() if u in ingroup}, screen)
+        excluded.update(failed)
+        current_in = set(left)
+        retained = [(n, s) for n, s in retained if n not in failed]
+        prepared, how, checked = checked_alignment(retained, marker_cfg, codes, current_in)
+        rounds += 1
+    screen.update(aln_columns=checked["aln_columns"], min_pair_overlap=checked["min_pair_overlap"],
+                  overlap_rounds=rounds,
+                  _set_aside={u: r for u, r in excluded.items() if u in ingroup},
+                  _outgroup_set_aside={u: r for u, r in excluded.items() if u not in ingroup})
+    return prepared, retained, how, screen
+
+
 def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingroup: set[str] | None = None,
                codes: Mapping[str, int] | None = None):
     """The unrooted tree of a genus and its outgroup units, built as the marker's ``tree`` says.
@@ -356,13 +462,15 @@ def genus_tree(genus: str, items: list[tuple[str, str]], marker_cfg: dict, ingro
     ingroup = ingroup if ingroup is not None else {n for n, _ in items}
     if choice == "bionj":
         if distances.NEEDS_ALIGNMENT.get(method, False):
-            prepared, _, checked = checked_alignment(items, marker_cfg, codes, ingroup)
+            prepared, _, _, checked = screened_alignment(items, marker_cfg, codes, ingroup)
             extra.update(checked)
         else:
             prepared = items
         extra["align_seconds"] = f"{time.perf_counter() - start:.2f}"
         return _bionj(prepared, method, options, "bionj", extra)
-    prepared, aligned_how, checked = checked_alignment(items, marker_cfg, codes, ingroup)
+    # screened before any tree is inferred: units the check sets aside never reach distances or IQ-TREE
+    prepared, items, aligned_how, checked = screened_alignment(items, marker_cfg, codes, ingroup)
+    ingroup = {n for n, _ in items if n in ingroup}
     extra.update(checked)
     extra["align_seconds"] = f"{time.perf_counter() - start:.2f}"
     if choice == "auto":
