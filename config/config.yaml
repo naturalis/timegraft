@@ -102,6 +102,9 @@ backbone_build:
       tolerance: 0.1         # basis clade: share of the clade's genera outside TimeTree's taxon (narrower), or
                              # of the taxon's outside the clade (wider), above which an answer dates another node
       sigma_factor: 3.0      # mode downweight: multiply the sigma of such an answer by this
+      correspondence: report # an answer asked with an enclosing taxon that may reach beyond its side (#204,
+                             # timetree_picks of #210), judged on the same basis: report: only record it
+                             # (timetree_correspondence_check); check: use it as the mode uses a wider answer
       probes: 3              # genera to add, one at a time, to test an unnamed answer
   reference:                 # date backbone nodes by matching a dated reference tree, such as TimeTree's (#118)
     mode: off                # off; match: a node the reference holds with the same genera takes its time, the rest
