@@ -25,6 +25,10 @@ if BCDM.get("path") and UNITE.get("path"):
     raise ValueError("give bcdm.path or unite.path, not both")
 SOURCE_RECORDS = f"{OUT}/units/records.tsv" if (BCDM.get("path") or UNITE.get("path")) else config["records"]
 MARKER_CFG = config["markers"][config["marker"]]
+# the rate that turns raw identity into a placement height, apart from the crown rate (#222 review)
+from timegraft.placement import placement_rate  # noqa: E402
+
+PLACEMENT_RATE = placement_rate(MARKER_CFG)
 # the BOLD marker code each marker block is built for (#210): a BCDM filter on another marker would feed, say,
 # COI-3P records into the COI settings
 BCDM_MARKER = {"coi": "COI-5P"}

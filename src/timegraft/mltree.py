@@ -11,12 +11,15 @@ model of ModelFinder). A model name such as ``K80`` has IQ-TREE fit the lengths 
 kept bootstrap trees again under that model, with the topologies fixed (``-te`` with ``-n 0``, and ``-z`` for
 the bootstrap trees; #210). ``best`` (#220) puts every genus tree in substitutions per site under a ModelFinder
 model: ML trees keep IQ-TREE's lengths, as with ``ml``, and BioNJ trees (too few or too many sequences for an ML
-search) get theirs from IQ-TREE on their own topology with ``-m MFP`` (:func:`fixed_lengths`). No model keeps
+search) get theirs from IQ-TREE on their own topology under the same ``ml.model`` (and ``ml.mset``)
+(:func:`fixed_lengths`). No model keeps
 the K2P scale: tree lengths grow with the units of a genus (the node-density effect; #220).
 """
 
 from __future__ import annotations
 
+import functools
+import math
 import re
 import shutil
 import subprocess
@@ -167,16 +170,53 @@ def _refit(program: str, aln: Path, treefile: Path, bootstrap: list[str], cfg: d
     return Path(f"{prefix}.treefile").read_text(), fitted, seconds
 
 
-def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree, cfg: dict,
-                  model: str = "MFP") -> tuple[dendropy.Tree, str, float]:
-    """``tree`` (unrooted, labelled by the names of ``items``) with its branch lengths fitted by IQ-TREE under
-    ``model`` on aligned ``items``, its topology fixed (``-te``, ``-n 0``). ``MFP`` has ModelFinder choose the
-    model on that topology (with ``ml.mset``, if set). Returns the fitted tree, the model used and the seconds
-    taken. IQ-TREE needs at least three sequences (#220)."""
+SELECTION = ("MFP", "MF", "TEST", "TESTONLY", "TESTNEW", "TESTNEWONLY", "TESTMERGE", "TESTNEWMERGE")
+
+
+def is_selection(model: str) -> bool:
+    """Whether ``model`` has IQ-TREE choose the model (ModelFinder) rather than name one."""
+    return str(model).split("+")[0].upper() in SELECTION
+
+
+@functools.lru_cache(maxsize=None)
+def version(program: str) -> str:
+    """IQ-TREE's version line, e.g. ``IQ-TREE multicore version 2.0.7``, for the provenance (#220 review)."""
+    try:
+        out = subprocess.run([program, "--version"], capture_output=True, text=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    line = next((l for l in out.splitlines() if "version" in l.lower()), "")
+    return re.sub(r"\s+for\s.*$", "", line.strip())
+
+
+def _splits(tree: dendropy.Tree) -> set[frozenset[str]]:
+    """The splits of an unrooted tree, each as the side without the first tip by name."""
+    tips = sorted(l.taxon.label for l in tree.leaf_node_iter())
+    out = set()
+    for node in tree.postorder_node_iter():
+        if node.is_leaf() or node is tree.seed_node:
+            continue
+        below = frozenset(l.taxon.label for l in node.leaf_iter())
+        side = below if tips[0] not in below else frozenset(tips) - below
+        if 1 < len(side) < len(tips) - 1:
+            out.add(side)
+    return out
+
+
+def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree, cfg: dict
+                  ) -> tuple[dendropy.Tree, str, float]:
+    """``tree`` (unrooted, labelled by the names of ``items``) with its branch lengths fitted by IQ-TREE on
+    aligned ``items``, its topology fixed (``-te``, ``-n 0``), under the model the ML search uses: ``ml.model``,
+    with ``ml.mset`` where that is a ModelFinder setting (MFP, by default). So ``lengths: best`` means the same
+    on every route: lengths under the model ``ml.model`` names or ModelFinder chooses (#220 review). The genus's
+    seed is passed as in the search. The fit is checked: the same tips and splits as ``tree``, and every length
+    finite and not negative; otherwise ``RuntimeError``. Returns the fitted tree, the model used and the seconds
+    taken. IQ-TREE needs at least three sequences."""
     if len(items) < 3:
         raise ValueError(f"{genus}: IQ-TREE fits branch lengths of at least 3 sequences, not {len(items)}")
     if len({len(seq) for _, seq in items}) > 1:
         raise ValueError(f"{genus}: fitting branch lengths needs aligned sequences")
+    model = str(cfg["model"])
     program = executable(cfg.get("executable"))
     codes = {name: f"s{i}" for i, (name, _) in enumerate(items)}
     names = {code: name for name, code in codes.items()}
@@ -188,9 +228,10 @@ def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree,
         write_fasta(aln, [(codes[name], seq) for name, seq in items])
         start_tree.write_text(copy.as_string(schema="newick", suppress_rooting=True,
                                              suppress_internal_node_labels=True))
-        command = [program, "-s", str(aln), "-m", str(model), "-te", str(start_tree), "-n", "0",
-                   "--prefix", str(prefix), "-T", str(cfg["threads"]), "--keep-ident", "--quiet", "-redo"]
-        if model == "MFP" and cfg.get("mset"):
+        command = [program, "-s", str(aln), "-m", model, "-te", str(start_tree), "-n", "0",
+                   "--prefix", str(prefix), "-T", str(cfg["threads"]), "--seed", str(genus_seed(genus, cfg["seed"])),
+                   "--keep-ident", "--quiet", "-redo"]
+        if is_selection(model) and cfg.get("mset"):
             command += ["-mset", str(cfg["mset"])]
         start = time.perf_counter()
         result = subprocess.run(command, capture_output=True, text=True)
@@ -201,6 +242,14 @@ def fixed_lengths(genus: str, items: list[tuple[str, str]], tree: dendropy.Tree,
             raise RuntimeError(f"{genus}: IQ-TREE could not fit {model} branch lengths ({result.returncode}):\n{tail}")
         fitted = _read(Path(f"{prefix}.treefile").read_text(), names)
         used = _model(Path(f"{prefix}.iqtree"), model)
+    tips = sorted(l.taxon.label for l in tree.leaf_node_iter())
+    if sorted(l.taxon.label for l in fitted.leaf_node_iter()) != tips:
+        raise RuntimeError(f"{genus}: IQ-TREE's fitted tree does not have the tips it was given")
+    if _splits(fitted) != _splits(tree):
+        raise RuntimeError(f"{genus}: IQ-TREE's fitted tree does not have the topology it was given")
+    lengths = [n.edge.length for n in fitted.preorder_node_iter() if n is not fitted.seed_node]
+    if not all(isinstance(x, (int, float)) and math.isfinite(x) and x >= 0 for x in lengths):
+        raise RuntimeError(f"{genus}: IQ-TREE's fitted lengths are not all finite and not negative")
     return fitted, used, seconds
 
 

@@ -326,7 +326,9 @@ markers:
       place_identity: 0.80   # at or above: attached near its nearest unit; below: unplaced
       query_cov: 0.9         # share of the ASV that must align
       maxaccepts: 20
-      height: rate           # attach at age (1 - identity) / (2 * rate), using crown_age.rate
+      height: rate           # attach at age (1 - identity) / (2 * rate)
+      rate: 0.0115           # per lineage per Myr on p-distance, for placement heights only; kept apart from
+                             # crown_age.rate, whose scale follows ml.lengths (#222 review); empty: crown_age.rate
       stem_fraction: 0.5     # units set aside by screening that match nothing: joined to the stem of
                              # their own genus, this fraction of the way from its crown to its stem node
 

@@ -169,3 +169,27 @@ def test_toy_its_workflow_from_a_unite_release(tmp_path):
         check=True,
     )
     assert (outdir / "units" / "rejected_preprocessing.tsv").exists()
+
+
+@pytest.mark.skipif(shutil.which("snakemake") is None or shutil.which("vsearch") is None,
+                    reason="snakemake or vsearch not installed")
+def test_placement_heights_do_not_follow_the_crown_rate(tmp_path):
+    """#222 review: with placement.rate set, changing crown_age.rate (as recalibration for model-based lengths
+    would) leaves the ages placed units are attached at unchanged, in the point tree and its tree set."""
+    placed = {}
+    for rate in ("0.0115", "0.02"):
+        extra = tmp_path / f"r{rate}.yaml"
+        extra.write_text(f"markers:\n  coi:\n    crown_age:\n      rate: {rate}\n    placement:\n      rate: 0.0115\n"
+                         "replicates:\n  n: 2\n")
+        outdir = tmp_path / rate
+        subprocess.run(
+            ["snakemake", "--cores", "2", "--quiet", "rules", "--snakefile", str(REPO / "workflow" / "Snakefile"),
+             "--directory", str(REPO), "--configfile", str(REPO / "config" / "config.yaml"), str(extra),
+             "--config", f"outdir={outdir}"],
+            check=True,
+        )
+        placed[rate] = ([(r["unit_id"], r["attach_age"]) for r in read_tsv(outdir / "units_placed.tsv")],
+                        read_tsv(outdir / "replicates" / "draws" / "placement.tsv"))
+    assert placed["0.0115"] == placed["0.02"]
+    ages = [float(a) for _, a in placed["0.02"][0] if a]
+    assert ages and all(a > 0 for a in ages)

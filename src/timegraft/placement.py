@@ -221,6 +221,18 @@ def attach(tree: dendropy.Tree, label: str, anchor: dendropy.Node, age: float) -
     return TreeIndex(tree).attach(label, anchor, age)
 
 
+def placement_rate(marker_cfg: dict) -> float | None:
+    """The rate that turns a placed sequence's raw identity into an age (``height: rate``): ``placement.rate``,
+    which is per lineage on p-distance (1 - identity), and where that is not set ``crown_age.rate``, as before
+    #220. The two are kept apart because crown ages come from fitted branch lengths, whose scale depends on
+    ``ml.lengths``, and identity is the same whatever that is: recalibrating the crown rate for model-based
+    lengths must not move placement heights (#222 review)."""
+    rate = (marker_cfg.get("placement") or {}).get("rate")
+    if rate in (None, ""):
+        rate = (marker_cfg.get("crown_age") or {}).get("rate")
+    return float(rate) if rate not in (None, "") else None
+
+
 def place_all(
     tree: dendropy.Tree,
     rows: list[dict],

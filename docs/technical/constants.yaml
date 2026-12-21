@@ -535,7 +535,7 @@ constants:
     iberia: before
     since: ebd481d
     effect: tree
-    basis: Per lineage per Myr (about 2.3% pairwise), within COI rates calibrated on splits of about 3 Ma (0.007 in Alpheus, Knowlton and Weigt 1998; 0.016 to 0.026 in Arctic invertebrates, Loeza-Quintana et al. 2019); rates fitted per class on Iberia were rejected (#18); also sets placement heights
+    basis: "Per lineage per Myr (about 2.3% pairwise), within COI rates calibrated on splits of about 3 Ma (0.007 in Alpheus, Knowlton and Weigt 1998; 0.016 to 0.026 in Arctic invertebrates, Loeza-Quintana et al. 2019); rates fitted per class on Iberia were rejected (#18); set on K2P least-squares lengths, so to be recalibrated with any other ml.lengths (#220); placement heights have their own rate since #222"
     next: "#83, #145"
   markers.coi.crown_age.cap_fraction:
     value: 0.9
@@ -635,6 +635,15 @@ constants:
     since: 41d2e22
     effect: tree
     basis: Hits kept per query in the VSEARCH search
+  markers.coi.placement.rate:
+    value: 0.0115
+    stage: Placement
+    origin: literature
+    iberia: before
+    since: "#222"
+    effect: tree
+    basis: "The crown rate's value, which set placement heights until #222 (age = (1 - identity) / (2 rate), on raw identity); kept apart so that recalibrating crown_age.rate for model-based branch lengths (#220) does not move placement heights"
+    next: "#220"
   markers.coi.placement.stem_fraction:
     value: 0.5
     stage: Placement

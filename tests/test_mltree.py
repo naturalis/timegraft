@@ -241,3 +241,116 @@ def test_best_puts_bionj_genus_trees_on_the_scale_of_ml_trees():
     # other lengths leave BioNJ trees as they were
     _, _, _, plain = genus_tree("Genus", items[:3], {**best, "ml": {**best["ml"], "lengths": "ml"}})
     assert plain["method"] == "bionj: fewer than 4 sequences"
+
+
+def _bionj_of(items):
+    from timegraft import distances
+    from timegraft.bionj import bionj
+    labels = [n for n, _ in items]
+    return bionj(labels, distances.matrix([s for _, s in items], method="k2p"))
+
+
+def _splits(tree):
+    return mltree._splits(tree)
+
+
+@needs_iqtree
+def test_best_uses_the_model_of_the_search_on_every_route():
+    """#222 review: with a fixed ml.model, BioNJ trees are fitted under that model too, not under ModelFinder;
+    with ModelFinder, ml.mset restricts it on both routes."""
+    ingroup, outgroup = _genus()
+    items = ingroup + outgroup
+    fixed = {**MARKER, "tree": "auto", "ml": {**MARKER["ml"], "model": "HKY+G4", "lengths": "best"},
+             "route": {"ml_max_sequences": 4, "max_gap_cells": 1.0, "max_frame_breaking": 1.0}}
+    _, _, _, built = genus_tree("Genus", items, fixed)
+    # IQ-TREE writes HKY+G4 as HKY+F+G4: the same model
+    assert built["route"] == "k2p" and built["model"] == "k2p topology; lengths HKY+F+G4"
+    assert built["length_scale"] == "best HKY+F+G4" and "version" in built["tree_program"]
+    restricted = {**fixed, "ml": {**fixed["ml"], "model": "MFP", "mset": "JC,K2P"}}
+    _, _, _, built = genus_tree("Genus", items, restricted)
+    assert built["model"].split("lengths ")[1].split("+")[0] in ("JC", "K2P")
+    ml_route = {**restricted, "route": {**restricted["route"], "ml_max_sequences": 100}}
+    _, _, _, built = genus_tree("Genus", items, ml_route)
+    assert built["route"] == "ml" and built["model"].split("+")[0] in ("JC", "K2P")
+    assert built["length_scale"].startswith("best ")
+
+
+@needs_iqtree
+def test_fixed_topology_fits_are_repeatable_and_keep_the_tree():
+    ingroup, outgroup = _genus()
+    items = ingroup + outgroup
+    start = _bionj_of(items)
+    cfg = mltree.settings({"ml": {"model": "MFP", "threads": 1}})
+    a, model_a, _ = mltree.fixed_lengths("Genus", items, start, cfg)
+    b, model_b, _ = mltree.fixed_lengths("Genus", items, start, cfg)
+    assert model_a == model_b and a.as_string(schema="newick") == b.as_string(schema="newick")
+    assert _splits(a) == _splits(start)
+    assert sorted(l.taxon.label for l in a.leaf_node_iter()) == sorted(n for n, _ in items)
+
+
+def _hard_cases():
+    rng = np.random.default_rng(11)
+    root = BASES[rng.integers(0, 4, 600)]
+    same = "".join(root)
+    yield "identical", [(f"I{i}", same) for i in range(5)] + [("O", "".join(_mutate(rng, root, 60)))]
+    yield "near_identical", [(f"N{i}", "".join(_mutate(rng, root, 1))) for i in range(6)]
+    gappy = []
+    for i in range(6):
+        s = list("".join(_mutate(rng, root, 15)))
+        a = int(rng.integers(0, 200))
+        s[:a] = "-" * a
+        gappy.append((f"G{i}", "".join(s)))
+    yield "gap_heavy", gappy
+    short = BASES[rng.integers(0, 4, 90)]
+    yield "short", [(f"S{i}", "".join(_mutate(rng, short, 6))) for i in range(5)]
+    yield "divergent", [(f"D{i}", "".join(_mutate(rng, root, 330))) for i in range(6)]
+    yield "large", [(f"L{i}", "".join(_mutate(rng, _mutate(rng, root, 40 * (i % 5)), 10))) for i in range(200)]
+
+
+@needs_iqtree
+@pytest.mark.parametrize("case", [name for name, _ in _hard_cases()])
+def test_fixed_topology_fits_on_hard_inputs_keep_tips_splits_and_sane_lengths(case):
+    import math
+    items = dict(_hard_cases())[case]
+    start = _bionj_of(items)
+    cfg = mltree.settings({"ml": {"model": "MFP", "threads": 2}})
+    fitted, model, _ = mltree.fixed_lengths(case, items, start, cfg)
+    assert sorted(l.taxon.label for l in fitted.leaf_node_iter()) == sorted(n for n, _ in items)
+    assert _splits(fitted) == _splits(start) and model
+    assert all(math.isfinite(n.edge.length) and n.edge.length >= 0
+               for n in fitted.preorder_node_iter() if n is not fitted.seed_node)
+
+
+@needs_iqtree
+def test_a_failed_fit_keeps_k2p_lengths_and_says_so(monkeypatch):
+    ingroup, outgroup = _genus()
+    best = {**MARKER, "tree": "auto", "ml": {**MARKER["ml"], "model": "MFP", "lengths": "best"},
+            "route": {"ml_max_sequences": 4, "max_gap_cells": 1.0, "max_frame_breaking": 1.0}}
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("Genus: IQ-TREE's fitted tree does not have the topology it was given")
+
+    monkeypatch.setattr(mltree, "fixed_lengths", fail)
+    _, _, _, built = genus_tree("Genus", ingroup + outgroup, best)
+    assert built["method"] == "bionj; lengths k2p: fit failed" and built["length_scale"] == "k2p: fit failed"
+
+
+def test_best_with_alignment_free_bionj_is_refused_and_the_kmer_route_is_labelled():
+    items = [("a", "ACGTACGTAC" * 30), ("b", "ACGTACGTAA" * 30), ("c", "ACGAACGTAA" * 30), ("d", "ACGAACCTAA" * 30)]
+    refused = {**MARKER, "tree": "bionj", "distance": {"method": "kmer", "k": 8}, "ml": {"lengths": "best"}}
+    with pytest.raises(ValueError, match="best needs aligned"):
+        genus_tree("G", items, refused)
+    kmer = {**MARKER, "tree": "auto", "ml": {**MARKER["ml"], "lengths": "best"},
+            "route": {"max_gap_cells": -1.0}}  # every alignment counts as gappy: the k-mer route
+    _, _, _, built = genus_tree("G", items, kmer)
+    assert built["route"] == "kmer" and built["length_scale"] == "kmer: alignment-free, not refitted"
+
+
+def test_bionj_with_aligned_distances_gets_best_lengths():
+    pytest.importorskip("dendropy")
+    if not any(shutil.which(e) for e in mltree.EXECUTABLES):
+        pytest.skip("IQ-TREE not on PATH")
+    ingroup, outgroup = _genus()
+    plain = {**MARKER, "tree": "bionj", "ml": {**MARKER["ml"], "model": "MFP", "lengths": "best"}}
+    _, _, _, built = genus_tree("Genus", ingroup + outgroup, plain)
+    assert built["method"] == "bionj; best-fit lengths" and built["length_scale"].startswith("best ")
