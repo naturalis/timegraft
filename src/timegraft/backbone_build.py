@@ -112,7 +112,8 @@ class _Picker:
     different genera, taken in :func:`_spread` order from at most ``max_genera`` genera: the first candidate of
     each genus (:func:`_candidates`) that TimeTree holds itself, or that it replaces by an enclosing taxon of that
     genus. A side none of whose genera gives one is represented by the enclosing taxa of its genera
-    (``higher``). A species or genus id TimeTree holds is the genus's own; an enclosing taxon stands for the side
+    (``higher``). A side with fewer than ``per_side`` picks from its genera is used as it is, not filled up with
+    enclosing taxa: one taxon of a genus of the side dates the node more surely than an enclosing taxon does. A species or genus id TimeTree holds is the genus's own; an enclosing taxon stands for the side
     only if no genus of the tree outside the side lies in it (:meth:`membership`).
 
     Membership is judged on what is known of every genus of the tree: its NCBI lineage (``known``) and its OTT
