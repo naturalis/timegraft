@@ -15,6 +15,11 @@
 #   crown_shape.py        (where TimeTree's genus crowns fall between barcode age and stem cap)
 # SPLITS and REPLICATES (environment, default 40 each) set the size of the coverage check; smaller only to test.
 # Results land in data/calibration/results/spreads/<group>/: commit that folder.
+# For a rerun on other settings or code (Gate 1 metric 3 on the final settings, #147), set SPREADS and RUNS
+# (environment) to new folders, e.g. SPREADS=data/calibration/results/spreads_gate1 RUNS=results/calibration_gate1:
+# the script refuses a group whose result folder already holds results, so that no earlier result (in particular
+# an earlier backbone_coverage.tsv.gz, which is otherwise kept) is taken for a new one. The records and the
+# TimeTree/OpenTree caches in resources/calibration/<group>/ are reused.
 set -euo pipefail
 PACKAGE="$1"
 CORES="${2:-96}"
@@ -25,10 +30,19 @@ for tool in mafft vsearch snakemake; do command -v "$tool" > /dev/null || { echo
 python -c "import scipy, duckdb" || { echo "missing: scipy or duckdb (conda install -n timegraft -c conda-forge scipy duckdb)"; exit 1; }
 # the loop reads groups.tsv on descriptor 3, so that no command inside it can swallow the remaining groups
 # from standard input; a group that fails is reported and the next one is run
+SPREADS="${SPREADS:-data/calibration/results/spreads}"
+RUNS="${RUNS:-results/calibration}"
+fresh=0; [ "$SPREADS" != data/calibration/results/spreads ] && fresh=1
 failed=""
 while IFS=$'\t' read -r id cls clade taxon note <&3; do
     if [ -n "$GROUPS_WANTED" ] && [[ ",$GROUPS_WANTED," != *",$id,"* ]]; then continue; fi
-    res="data/calibration/results/spreads/$id"
+    res="$SPREADS/$id"
+    if [ "$fresh" = 1 ] && [ -n "$(ls -A "$res" 2> /dev/null)" ]; then
+        echo "$id: $res already holds results; give new SPREADS and RUNS folders"; failed="$failed $id"; continue
+    fi
+    if [ "$fresh" = 1 ] && [ -e "$RUNS/$id" ]; then
+        echo "$id: $RUNS/$id exists; give new SPREADS and RUNS folders"; failed="$failed $id"; continue
+    fi
     mkdir -p "resources/calibration/$id" "$res"
     records="resources/calibration/$id/records.tsv"
     # (re-)extract unless an earlier extraction kept a plausible number of records
@@ -39,9 +53,10 @@ while IFS=$'\t' read -r id cls clade taxon note <&3; do
     if [ "$(wc -l < "$records")" -lt 100 ]; then
         echo "$id: fewer than 100 records with filter $taxon; check BOLD's names in groups.tsv"; failed="$failed $id"; continue
     fi
-    cat > "resources/calibration/$id/run.yaml" <<YAML
+    runyaml="$res/run.yaml"
+    cat > "$runyaml" <<YAML
 records: $records
-outdir: results/calibration/$id
+outdir: $RUNS/$id
 crown_ages:
 samples:
 asvs:
@@ -61,20 +76,20 @@ YAML
     echo "$id: running the pipeline (log in $res/snakemake.txt)"
     timer=(); [ ${#TIMER[@]} -gt 0 ] && timer=("${TIMER[@]}" "$res/time.txt")
     if ! "${timer[@]}" snakemake --cores "$CORES" --configfile config/config.yaml config/iberia.yaml \
-            "resources/calibration/$id/run.yaml" -- "results/calibration/$id/provenance.tsv" \
+            "$runyaml" -- "$RUNS/$id/provenance.tsv" \
             < /dev/null > "$res/snakemake.txt" 2>&1; then
         echo "$id: the pipeline failed; see the end of $res/snakemake.txt"; failed="$failed $id"; continue
     fi
     echo "$id: #145 checks"
     if [ ! -s "$res/backbone_coverage.tsv.gz" ]; then
         if ! FACTORS="1.75,1" PYTHONPATH=src python data/iberia/consistency/calibration/backbone_coverage.py \
-                "results/calibration/$id/backbone" "$res/backbone_coverage.tsv" "${SPLITS:-40}" "${REPLICATES:-40}" "$CORES" final < /dev/null; then
+                "$RUNS/$id/backbone" "$res/backbone_coverage.tsv" "${SPLITS:-40}" "${REPLICATES:-40}" "$CORES" final < /dev/null; then
             echo "$id: backbone_coverage.py failed"; failed="$failed $id"; continue
         fi
         gzip -f "$res/backbone_coverage.tsv"
     fi
     if ! PYTHONPATH=src python data/iberia/consistency/calibration/crown_shape.py \
-            "results/calibration/$id/provenance.tsv" < /dev/null > "$res/crown_shape.txt"; then
+            "$RUNS/$id/provenance.tsv" < /dev/null > "$res/crown_shape.txt"; then
         rm -f "$res/crown_shape.txt"; echo "$id: crown_shape.py failed"; failed="$failed $id"; continue
     fi
     echo "$id: done"
