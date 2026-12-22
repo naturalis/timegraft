@@ -1,0 +1,56 @@
+metric	report	reject	downweight	bound	bound_corr	attach_bound	clade_reject	clade_reject_corr	clade_bound	clade_bound_corr
+answers	437	437	437	437	437	437	437	437	437	437
+calibrations	369	315	369	347	347	348	324	322	352	351
+coverage (calibrations / answers)	0.844	0.721	0.844	0.794	0.794	0.796	0.741	0.737	0.805	0.803
+use: kept	437	317	317	317	317	317	373	370	373	370
+use: rejected	0	120	0	0	0	5	64	67	0	0
+use: downweighted	0	0	120	11	11	11	0	0	12	12
+use: upper_bound	0	0	0	73	73	69	0	0	21	22
+use: upper_bound:used	0	0	0	20	20	16	0	0	13	15
+use: upper_bound:used_merged	0	0	0	4	4	4	0	0	1	1
+use: lower_bound	0	0	0	6	6	4	0	0	11	11
+use: lower_bound:used	0	0	0	6	6	3	0	0	6	6
+use: lower_bound:used_merged	0	0	0	0	0	0	0	0	0	0
+use: attached_to	0	0	0	0	0	0	0	0	0	0
+outcome: match	222	222	222	222	222	222	103	103	103	103
+outcome: mismatch	9	9	9	9	9	9	7	7	7	7
+outcome: narrower	12	12	12	12	12	12	17	17	17	17
+outcome: overlap	2	2	2	2	2	2	5	5	5	5
+outcome: probed_outside	90	90	90	90	90	90	0	0	0	0
+outcome: unchecked	5	5	5	5	5	5	270	270	270	270
+outcome: wider	97	97	97	97	97	97	35	35	35	35
+correspondence: used as wider	0	0	0	0	0	0	0	3	0	3
+correspondence: own	401	401	401	401	401	401	401	401	401	401
+correspondence: unknown	36	36	36	36	36	36	0	0	0	0
+2a calibrations off by more than 1.5	3 of 369	3 of 315	4 of 369	3 of 347	3 of 347	3 of 348	2 of 324	2 of 322	3 of 352	3 of 351
+2b weighted RMS	0.2999	0.2298	0.232	0.2525	0.2525	0.2521	0.3007	0.3013	0.3003	0.3004
+bounds (clean): total	0	0	0	109	109	96	0	0	52	55
+bounds (clean): in_use	0	0	0	30	30	23	0	0	20	22
+bounds (clean): calibrating	0	0	0	26	26	19	0	0	19	21
+bounds (clean): merged	0	0	0	4	4	4	0	0	1	1
+bounds (clean): broken_in_use	0	0	0	13	13	12	0	0	5	5
+bounds: settled in every build	True	True	True	False	False	False	True	True	True	True
+bounds: largest factor broken in use, any build	1.0	1.0	1.0	1.9539	1.9539	1.9539	1.0	1.0	3.3671	3.3671
+5a noise, 90% quantile	1.509	1.464	1.513	1.46	1.46	1.474	1.496	1.496	1.494	1.494
+5b noise, share over 1.5	0.105	0.083	0.106	0.08	0.08	0.091	0.1	0.1	0.099	0.099
+5c half the genera, 90% quantile	1.267	1.344	1.263	1.268	1.268	1.268	1.32	1.32	1.266	1.265
+5c share over 1.5	0.055	0.074	0.055	0.053	0.053	0.053	0.058	0.057	0.052	0.052
+5d half the genera, stems, 90% quantile	1.407	1.512	1.407	1.403	1.403	1.438	1.415	1.415	1.391	1.391
+root age	750.103	750.103	750.103	750.103	750.103	750.103	750.103	750.103	750.103	750.103
+median node age	107.757	108.987	107.595	107.332	107.332	106.302	108.678	108.74	107.757	107.757
+common subset: nodes in the subsamples	587	587	587	587	587	587	587	587	587	587
+common subset: median |log(subsample age / clean TimeTree)|	0.0	0.0	0.0	0.0	0.0	0.0	0.0	0.0	0.0	0.0
+common subset: 90% quantile of the same	0.128	0.128	0.127	0.128	0.128	0.108	0.167	0.167	0.167	0.167
+shared clades with an answer in both builds	2406	2406	2406	2406	2406	2406	2406	2406	2406	2406
+flag differs: same question	30	30	30	30	30	30	0	0	0	0
+flag differs: another question	207	207	207	207	207	207	46	49	46	49
+flag differs: 90% quantile of the age factor	1.252	1.667	1.279	1.495	1.495	1.494	1.704	1.704	1.719	1.71
+flag steady: 90% quantile of the age factor	1.074	1.114	1.084	1.084	1.084	1.074	1.114	1.113	1.097	1.097
+5c lower than the control, seeds (full precision)	0	1	3	3	3	4	2	2	4	4
+5d lower than the control, seeds (full precision)	0	2	4	6	6	7	4	4	7	8
+5c pooled - control (full precision)	+0.000000	+0.076753	-0.004760	+0.000251	+0.000251	+0.000251	+0.052529	+0.052529	-0.001261	-0.002598
+5d pooled - control (full precision)	+0.000000	+0.105503	-0.000000	-0.003898	-0.003898	+0.030917	+0.007828	+0.007828	-0.015797	-0.015797
+verdict	control	fails: 5c above the control; 5d above the control; 5c lower in 1 of 10 seeds; 5d lower in 2 of 10 seeds	fails: 5c lower in 3 of 10 seeds; 5d lower in 4 of 10 seeds	fails: 5c above the control; 5c lower in 3 of 10 seeds; 5d lower in 6 of 10 seeds; bounds not settled in every build	fails: 5c above the control; 5c lower in 3 of 10 seeds; 5d lower in 6 of 10 seeds; bounds not settled in every build	fails: 5c above the control; 5d above the control; 5c lower in 4 of 10 seeds; bounds not settled in every build	fails: 5c above the control; 5d above the control; 5c lower in 2 of 10 seeds; 5d lower in 4 of 10 seeds	fails: 5c above the control; 5d above the control; 5c lower in 2 of 10 seeds; 5d lower in 4 of 10 seeds	fails: 5c lower in 4 of 10 seeds	fails: 5c lower in 4 of 10 seeds
+correspondence: outside_parent	0	0	0	0	0	0	4	4	4	4
+correspondence: side_leak	0	0	0	0	0	0	17	17	17	17
+correspondence: within	0	0	0	0	0	0	15	15	15	15

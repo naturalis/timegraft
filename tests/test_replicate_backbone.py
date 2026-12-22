@@ -269,3 +269,30 @@ def test_truncated_lognormal_samples_narrow_and_far_ranges_without_a_point_mass(
     assert rp.truncated_lognormal(rng, 10.0, 0.0, 1.0, 20.0) == 10.0
     assert rp.truncated_lognormal(rng, 30.0, 0.0, 1.0, 20.0) == 20.0
     assert rp.truncated_lognormal(rng, 10.0, 0.3, 5.0, 5.0) == 5.0
+
+
+def test_an_attached_calibration_is_drawn_around_the_answer_it_takes():
+    # the node check attached n2's answer to n1 (#123): n1's own row keeps an answer it did not use (raw 60,
+    # adjusted 90), but its draws follow n2's answer (60, no adjusted time, from enclosing taxa)
+    tree, rows = _point()
+    rows["n1"]["calibration_from"] = "n2"
+    rows["n2"].update(timetree_age="60.0", timetree_adjusted_age="", timetree_attempt="higher_taxa")
+    seen = []
+    real = rp.draw_sigma
+
+    def spy(settings, row, sigma, fit_higher_factor=2.0):
+        seen.append(row["node"])
+        return real(settings, row, sigma, fit_higher_factor)
+
+    settings = _settings(backbone_timetree=True)
+    for r in list(settings.replicates())[:5]:
+        _, draws = rp.replicate_backbone(settings, r, tree, rows)
+        assert "n1:time" not in {d["quantity"] for d in draws}  # no adjusted time to choose
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(rp, "draw_sigma", spy)
+        rp.replicate_backbone(settings, 1, tree, rows)
+    assert "n2" in seen and "n1" not in seen
+    # an answer from enclosing taxa is known by its attempt as well as by its source
+    s = rp.Settings.from_config({"higher_taxa_sigma_factor": 1.0, "sigma_scale": 1})
+    assert rp.draw_sigma(s, {"source": "timetree_attached_fit", "timetree_attempt": "higher_taxa"}, 1.0) == \
+        pytest.approx(0.5)

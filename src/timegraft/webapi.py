@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import os
 import time
 import urllib.error
 from email.utils import parsedate_to_datetime
@@ -50,9 +51,21 @@ def _wait(attempt: int, retry_after: str | None = None, now: float | None = None
 MAX_WAIT = 300.0
 
 
+# set (to anything but 0 or empty) for a build that may only use what its cache holds (#204 review)
+CACHE_ONLY = "TIMEGRAFT_CACHE_ONLY"
+
+
+class CacheMiss(BaseException):
+    """A request made where only the cache may be used (``TIMEGRAFT_CACHE_ONLY``). A BaseException, so that no
+    handler of failed requests (which would read it as a passing failure and carry on) can swallow it."""
+
+
 def request_json(url: str, payload: dict | None = None, retries: int = 9, timeout: int = 120, sleep=time.sleep):
     """GET (or POST ``payload``) and parse JSON. Server errors (5xx), rate limits (429) and dropped connections
-    are retried with backoff (``_wait``); other client errors raise ``ApiError`` at once."""
+    are retried with backoff (``_wait``); other client errors raise ``ApiError`` at once. With
+    ``TIMEGRAFT_CACHE_ONLY`` set, any request raises :class:`CacheMiss`."""
+    if os.environ.get(CACHE_ONLY, "") not in ("", "0"):
+        raise CacheMiss(url)
     data = json.dumps(payload).encode() if payload is not None else None
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     if data is not None:
