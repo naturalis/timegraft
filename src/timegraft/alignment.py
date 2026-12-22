@@ -9,11 +9,14 @@ spread a fragment over the alignment.
 
 Records of the whole COI gene (about 1,540 bp) next to barcodes (658 bp) make alignments about twice as long as
 the barcode and half gaps. :func:`trim` cuts off leading and trailing columns that fewer than half the sequences
-cover.
+cover. Where every sequence is longer than the barcode, the cover says nothing about where the barcode is: the
+alignment is then cut to the columns that reference barcodes take when added to it (:func:`reference_span`,
+#221).
 """
 
 from __future__ import annotations
 
+import functools
 import re
 import shutil
 import statistics
@@ -26,6 +29,11 @@ import numpy as np
 from .geneticcode import best_frame, translate
 from .seqio import read_fasta, write_fasta
 
+# COI-5P barcodes (BOLD, 658 or 652 bp) of three insect orders and a fish, from the records of the calibration
+# groups of #83 (data/calibration/records_*.tsv.gz): the reference for the barcode region (#221)
+COI_BARCODES = Path(__file__).parent / "data" / "coi_barcode_references.fasta"
+REFERENCES = {"coi": COI_BARCODES}
+
 # codes tried per sequence, the first with the fewest stops in its best frame wins: invertebrate,
 # vertebrate and echinoderm mitochondrial; they differ in which codons are stops, not in the frame
 CODES = (5, 2, 9)
@@ -33,35 +41,96 @@ GAP_RUN = re.compile(r"-+")
 NUC = {"A": 0, "C": 1, "G": 2, "T": 3}
 
 
-def trim(items: list[tuple[str, str]], min_cover: float = 0.5, max_length: int = 0) -> list[tuple[str, str]]:
+def trim(items: list[tuple[str, str]], min_cover: float = 0.5, max_length: int = 0,
+         reference: list[tuple[str, str]] | None = None) -> list[tuple[str, str]]:
     """Cut leading and trailing columns that fewer than ``min_cover`` of the sequences cover.
 
     Columns are cut only at the ends, and in whole codons when the alignment's length is a multiple of 3, so a
     codon alignment stays in frame. ``min_cover`` 0 leaves the alignment as it is. With ``max_length``, the
     cover is counted over the sequences of at most that many bases only (where there are any), so that records
     of a longer region (whole-gene COI next to barcodes) are cut to the region of the others however many of
-    them there are (#210).
+    them there are (#210). Where there are none, and ``reference`` sequences are given, the alignment is first
+    cut to the columns they take (:func:`reference_span`) and the cover is then counted over all sequences
+    within them (#221); without a reference, or where the reference cannot be placed, over all sequences.
     """
+    return trim_with_reference(items, min_cover, max_length, reference)[0]
+
+
+def trim_with_reference(items: list[tuple[str, str]], min_cover: float = 0.5, max_length: int = 0,
+                        reference: list[tuple[str, str]] | None = None) -> tuple[list[tuple[str, str]], bool]:
+    """:func:`trim`, and whether the alignment was cut to the reference's columns."""
     if not items or min_cover <= 0:
-        return items
+        return items, False
     cols = np.array([list(s) for _, s in items])
     present = cols != "-"
+    cut = False
     if max_length:
         short = present.sum(axis=1) <= max_length
         if short.any():
             present = present[short]
+        elif reference:
+            span = reference_span(items, reference, max_length // 2)
+            if span is not None:
+                items = [(name, seq[span[0]:span[1]]) for name, seq in items]
+                cols, present, cut = cols[:, span[0]:span[1]], present[:, span[0]:span[1]], True
     cover = present.mean(axis=0)
     ok = np.flatnonzero(cover >= min_cover)
     if ok.size == 0:
-        return items
+        return items, cut
     start, end = int(ok[0]), int(ok[-1]) + 1
     if cols.shape[1] % 3 == 0:
         start, end = start - start % 3, end + (-end) % 3
-    return [(name, seq[start:end]) for name, seq in items]
+    return [(name, seq[start:end]) for name, seq in items], cut
 
 
-def _mafft(args: list[str], items: list[tuple[str, str]], extra: list[tuple[str, str]] | None = None
-           ) -> dict[str, str]:
+def reference_span(items: list[tuple[str, str]], reference: list[tuple[str, str]], min_columns: int = 0
+                   ) -> tuple[int, int] | None:
+    """The columns of an alignment that reference sequences (barcodes) take when added to it (#221).
+
+    The references are added with MAFFT (``--add --keeplength``, so the alignment's columns stay as they are);
+    the span runs from the median of their first columns to the median of their last, widened to whole codons
+    when the alignment's length is a multiple of 3. None where MAFFT fails or the span is shorter than
+    ``min_columns`` (half the barcode, say): the reference was not placed, and the caller keeps the alignment.
+    """
+    length = len(items[0][1])
+    names = [f"tg_reference_{i}" for i in range(len(reference))]
+    try:
+        added = _mafft(["--keeplength"], items, list(zip(names, (s for _, s in reference))), add="--add")
+    except (RuntimeError, subprocess.CalledProcessError):
+        return None
+    starts, ends = [], []
+    for name in names:
+        covered = [i for i, c in enumerate(added.get(name, "")) if c != "-"]
+        if covered:
+            starts.append(covered[0])
+            ends.append(covered[-1] + 1)
+    if not starts:
+        return None
+    start, end = int(statistics.median_low(starts)), int(statistics.median_high(ends))
+    if length % 3 == 0:
+        start, end = start - start % 3, min(length, end + (-end) % 3)
+    if end - start < max(min_columns, 1):
+        return None
+    return start, end
+
+
+@functools.lru_cache(maxsize=8)
+def _read_references(path: str) -> tuple[tuple[str, str], ...]:
+    return tuple(read_fasta(path))
+
+
+def references(name: str) -> list[tuple[str, str]]:
+    """The reference sequences named in a marker's ``trim_reference``: a shipped set (``coi``) or a FASTA path;
+    none for an empty name."""
+    if not name:
+        return []
+    return list(_read_references(str(REFERENCES.get(name, name))))
+
+
+def _mafft(args: list[str], items: list[tuple[str, str]], extra: list[tuple[str, str]] | None = None,
+           add: str = "--addfragments") -> dict[str, str]:
+    """MAFFT on ``items``; ``extra`` sequences are added to their alignment with ``add`` (``--addfragments``,
+    or ``--add`` for whole sequences)."""
     if shutil.which("mafft") is None:
         raise RuntimeError("mafft not found on PATH")
     with tempfile.TemporaryDirectory() as tmp:
@@ -71,7 +140,7 @@ def _mafft(args: list[str], items: list[tuple[str, str]], extra: list[tuple[str,
         if extra:
             frag = Path(tmp) / "fragments.fasta"
             write_fasta(frag, extra)
-            command += ["--addfragments", str(frag)]
+            command += [add, str(frag)]
         result = subprocess.run(command + [str(main)], check=True, capture_output=True, text=True)
         out = Path(tmp) / "out.fasta"
         out.write_text(result.stdout)
