@@ -1,0 +1,9 @@
+tips: 544,171 NCBI species
+
+== all nodes: 153,260 internal nodes
+phylogeny      equal   11,027  refines   72,143  conflict   32,321  total  115,491
+taxonomy only  equal   29,502  refines    3,087  conflict    5,180  total   37,769
+
+== above genus (LCA in NCBI not inside a genus): 55,236 internal nodes
+phylogeny      equal    2,773  refines   13,133  conflict   29,315  total   45,221
+taxonomy only  equal    3,658  refines    1,284  conflict    5,073  total   10,015

@@ -1,0 +1,5 @@
+kind	setting	class	units	injected	recall	baseline_set_aside_share	min_identity
+family	calibrated	Insecta	2635	251	0.9641	0.0213	0.83
+family	default	Insecta	2635	251	0.9562	0.0121	0.8
+order	calibrated	Insecta	2635	261	1.0000	0.0213	0.83
+order	default	Insecta	2635	261	1.0000	0.0121	0.8
