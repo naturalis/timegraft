@@ -15,6 +15,9 @@ H=$(cd "$(dirname "$0")" && pwd)
 E=$BENCH/exp; D=$E/downstream; U=$BENCH/branch/results/iberia/units
 mkdir -p "$D"; rm -f "$D/failed.txt"
 export PYTHONPATH=$H
+# one math-library thread per shard process, as Snakemake gives the rule's job (ml.threads, 1 by default): unset,
+# numpy's OpenBLAS starts one thread per core in each shard, about 15 times slower on srv-0002 (#226)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
 ds() {  # ds NAME BACKBONE ARM [downstream.py options]: one downstream run
   local name=$1 backbone=$2 arm=$3; shift 3
