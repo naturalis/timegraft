@@ -10,7 +10,11 @@
 # known-truth tests and a dating model calibrated for this scale are in #223. Use it on top of the run's
 # configuration:
 #   snakemake --cores N --configfile config/config.yaml config/iberia.yaml config/best_lengths.yaml
-# Insecta's plateau (0.133, #83) was not recalibrated: no insect genera in the Iberian pair.
+# Known gap (#223): the per-taxon settings of config.yaml still apply on top of this overlay, and they are on
+# the K2P scale. Insecta keeps saturation 0.133 and saturation_cap 0.965 (#83), measured on K2P lengths, so
+# under best its plateau is far below the 0.50 set here: insect crowns are judged as saturated too early. It was
+# not recalibrated because the Iberian pair has no insect genera. Until #223 measures it, this variant is not
+# used for the BOLD COI research preview (milestone 1), whose trees use the K2P default throughout.
 markers:
   coi:
     ml:
