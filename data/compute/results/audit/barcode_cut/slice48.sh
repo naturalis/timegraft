@@ -15,7 +15,7 @@ H=data/compute/results/audit/barcode_cut
 for f in backbone/backbone.tre units/screened_representatives.tsv; do
     [ -s "$SLICE/$f" ] || { echo "missing: $SLICE/$f"; exit 1; }
 done
-git fetch origin epic-130-sequence-handling issue-221-folmer-cut
+for b in epic-130-sequence-handling issue-221-folmer-cut; do git fetch -q origin "+refs/heads/$b:refs/remotes/origin/$b"; done
 mkdir -p "$WORK"; WORK="$(cd "$WORK" && pwd)"
 git worktree add --detach "$WORK/base" origin/epic-130-sequence-handling
 git worktree add --detach "$WORK/after" origin/issue-221-folmer-cut
