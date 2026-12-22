@@ -149,3 +149,46 @@ def test_genus_tables_are_split_by_replicate_in_one_pass(tmp_path):
     paths = rp.partition_genus_tables([table], tmp_path / "parts", [1, 3])
     assert sorted(paths) == [1, 3]
     assert rp.read_parts(paths[3]) == {"A": ("(a:2.5,'b c':2.5);", 2.5), "B": ("(a:2.5,'b c':2.5);", 2.5)}
+
+
+def test_identity_one_on_replicates_keeps_the_nearest_unit_a_tip():
+    """#213 on the replicate trees: the replay attaches at age 0 whatever the replicate's rate factor."""
+    rows = [{"unit_id": "Z", "status": "placed", "nearest_units": "B1", "identity": "1.0", "genus": "B"}]
+    settings = rp.Settings.from_config({"n": 2})
+    for replicate, factor in ((1, 1.0), (2, 1.7)):
+        tree = _tree()
+        _, counts = treeset.place_replicate(tree, rows, GENUS_UNITS, settings, replicate, rate=0.0115, factor=factor)
+        assert counts == {"placed": 1}
+        tips = sorted(leaf.taxon.label for leaf in tree.leaf_node_iter())
+        assert tips == ["A1", "A2", "B1", "C1", "C2", "Z"]
+
+
+def test_genus_stem_replay_after_identity_one_to_the_genus_tip():
+    """#213, review of PR 225: the replay keeps the stem of a genus of one unit after a unit at identity 1.0
+    was paired with its tip, as the point run does: at the same stem fraction, the same age."""
+    tree = dendropy.Tree.get(data="((A:2,B:2):8,C:10);", schema="newick", rooting="force-rooted")
+    rows = [{"unit_id": "q", "status": "placed", "nearest_units": "A", "identity": "1.0", "genus": "GA"},
+            {"unit_id": "S", "status": "genus_stem", "nearest_units": "", "identity": "", "genus": "GA"}]
+    settings = rp.Settings.from_config({"n": 2})
+    _, counts = treeset.place_replicate(tree, rows, {"GA": ["A"]}, settings, 1, rate=0.0115, stem_fraction=0.5)
+    assert counts == {"placed": 1, "genus_stem": 1}
+    assert sorted(leaf.taxon.label for leaf in tree.leaf_node_iter()) == ["A", "B", "C", "S", "q"]
+    s = tree.find_node_with_taxon_label("S")
+    assert s.edge.length == pytest.approx(1.0)
+    root_to_tip = {round(leaf.distance_from_root(), 6) for leaf in tree.leaf_node_iter()}
+    assert root_to_tip == {10.0}
+
+
+def test_pd_and_mpd_of_a_sample_holding_the_nearest_unit():
+    """#213's example: a sample of A and C has Faith's PD 20 and MPD 20 after q is placed at identity 1.0."""
+    tree = dendropy.Tree.get(data="((A:2,B:2):8,C:10);", schema="newick", rooting="force-rooted")
+    place_all(tree, [{"asv_id": "q", "status": "placed", "units": ["A"], "identity": 1.0, "genus": ""}],
+              height="rate", rate=0.0115)
+    table, missing = edge_table(tree, {"s": {"A": 1.0, "C": 1.0}, "t": {"A": 1.0, "q": 1.0}})
+    rows = {r["sample"]: r for r in alpha(table)}
+    assert not any(missing.values())
+    assert rows["s"]["faith_pd"] == pytest.approx(20.0)
+    assert rows["s"]["mpd"] == pytest.approx(20.0)
+    # the two units the sequences cannot tell apart share their branch once, at distance 0
+    assert rows["t"]["faith_pd"] == pytest.approx(10.0)
+    assert rows["t"]["mpd"] == pytest.approx(0.0)

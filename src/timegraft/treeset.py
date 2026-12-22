@@ -78,12 +78,11 @@ def place_replicate(tree: dendropy.Tree, placements: Iterable[dict], genus_units
         if status == "matched" or label in index.leaf:
             continue
         if status == "genus_stem":
-            crown = index.mrca(genus_units.get(row.get("genus", ""), []))
-            if crown is None or crown.parent_node is None:
+            stem = index.genus_stem(genus_units.get(row.get("genus", ""), []))
+            if stem is None:
                 counts["no_anchor"] += 1
                 continue
-            crown_age = index.age(crown)
-            stem_age = crown_age + (crown.edge.length or 0.0)
+            crown, crown_age, stem_age = stem
             fraction = draws.draw("placement_stems", f"{label}:stem", stem_fraction, lambda rng: rng.random())
             index.attach(label, crown, crown_age + fraction * (stem_age - crown_age))
         elif status in ("placed", "matched_ambiguous"):
