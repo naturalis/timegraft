@@ -96,7 +96,9 @@ def test_memo_reuses_a_result_only_for_the_same_inputs(ds, tmp_path, monkeypatch
 
 
 def test_memo_keys_on_the_genetic_codes_of_the_genus_units(ds, tmp_path, monkeypatch):
-    """build_shard.py passes unit_codes (#148) by keyword; the memo must take it and key on the genus's own codes."""
+    """build_shard.py passes unit_codes (#148) by keyword; the memo must take it and key on the codes of every
+    sequence the genus aligns, outgroup included (codon_align reads each one's frame; review of PR 227), and on
+    nothing else's."""
     sys.path.insert(0, str(REPO / "src"))
     import timegraft.build as build
 
@@ -110,18 +112,26 @@ def test_memo_keys_on_the_genetic_codes_of_the_genus_units(ds, tmp_path, monkeyp
     monkeypatch.setattr(build, "build_genus", fake)
     stats = ds.install_memo(str(REPO), tmp_path / "memo")
     args = ("A", [("u1", "ACGT"), ("u2", "ACGA")], [("o1", "TCGT")], 10.0, {"tree": "auto"}, {})
-    first = build.build_genus(*args, timetree_crowns={}, rooting={}, unit_species={}, unit_codes={"u1": 5, "u2": 5})
-    assert first[1]["codes"] == {"u1": 5, "u2": 5}
-    # the codes of other units do not matter, and positional or keyword passing gives the same key
-    again = build.build_genus(*args, {}, {}, None, None, {}, {"u1": 5, "u2": 5, "o1": 2})
+    codes = {"u1": 5, "u2": 5, "o1": 2}
+    first = build.build_genus(*args, timetree_crowns={}, rooting={}, unit_species={}, unit_codes=codes)
+    assert first[1]["codes"] == codes
+    # codes of units the genus does not align do not matter, and positional or keyword passing gives one key
+    again = build.build_genus(*args, {}, {}, None, None, {}, {**codes, "x9": 1})
     assert again == first and len(calls) == 1 and stats == {"hits": 1, "misses": 1}
     # the code of one of the genus's own units does
-    build.build_genus(*args, timetree_crowns={}, rooting={}, unit_species={}, unit_codes={"u1": 5, "u2": 2})
+    build.build_genus(*args, timetree_crowns={}, rooting={}, unit_species={}, unit_codes={**codes, "u2": 2})
     assert len(calls) == 2
+    # and so does the code of its outgroup, changed or newly given
+    build.build_genus(*args, timetree_crowns={}, rooting={}, unit_species={}, unit_codes={**codes, "o1": 5})
+    build.build_genus(*args, timetree_crowns={}, rooting={}, unit_species={}, unit_codes={"u1": 5, "u2": 5})
+    assert len(calls) == 4
+    # species count for the ingroup only: an outgroup's species do not change the key
+    build.build_genus(*args, timetree_crowns={}, rooting={}, unit_species={"o1": ["S"]}, unit_codes=codes)
+    assert len(calls) == 4
     # installed again, as a pool process does for each shard: still one lookup per call, on build_genus itself
     stats = ds.install_memo(str(REPO), tmp_path / "memo")
-    build.build_genus(*args, timetree_crowns={}, rooting={}, unit_species={}, unit_codes={"u1": 5, "u2": 5})
-    assert len(calls) == 2 and stats == {"hits": 1, "misses": 0}
+    build.build_genus(*args, timetree_crowns={}, rooting={}, unit_species={}, unit_codes=codes)
+    assert len(calls) == 4 and stats == {"hits": 1, "misses": 0}
 
 
 def _toy_backbone(tmp_path):

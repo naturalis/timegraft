@@ -20,7 +20,8 @@ unassigned units whose genera are all among them.
 
 ``--memo`` keeps the result of every ``build_genus()`` call in DIR, keyed on everything it reads: the genus, its
 ingroup and outgroup sequences, its stem age, the marker and rooting settings, its own entries of the crown
-tables, its rate, the species named in its units (#79), the genetic codes of its units (#148), every other argument, and
+tables, its rate, the species named in its ingroup units (#79), the genetic codes of its ingroup and outgroup units
+(#148; codon_align reads every aligned sequence's frame), every other argument, and
 the source of ``src/timegraft``. A later call with
 the same inputs takes the result from DIR instead of computing it again. ``build_genus()`` is deterministic (``evaluate.py`` checks that the harness
 reproduces the full runs), so this changes nothing but the time; it saves most of the genus stage where an
@@ -121,18 +122,21 @@ def install_memo(repo, memo):
 
     signature = inspect.signature(original)
     own_entries = ("known_crowns", "timetree_crowns", "crown_basis")  # tables of all genera: the genus's entry only
-    per_unit = ("unit_species", "unit_codes")  # per unit: those of the genus's own units only
+    # per unit, only the units that build_genus reads them for: species for the ingroup (the crown's species
+    # count), genetic codes for every sequence aligned, the outgroup included (codon_align reads each one's frame)
+    per_unit = {"unit_species": ("ingroup",), "unit_codes": ("ingroup", "outgroup")}
 
     def memoised(*args, **kwargs):
         bound = signature.bind(*args, **kwargs)
         bound.apply_defaults()
         values = dict(bound.arguments)
-        genus, units = values["genus"], [u for u, _ in values["ingroup"]]
+        genus = values["genus"]
         parts = {}
         for name, value in values.items():
             if name in own_entries:
                 parts[name] = repr((value or {}).get(genus))
             elif name in per_unit:
+                units = [u for side in per_unit[name] for u, _ in values[side] or ()]
                 parts[name] = None if value is None else {
                     u: sorted(value.get(u, ())) if name == "unit_species" else value.get(u) for u in units}
             elif name == "stem_age":
