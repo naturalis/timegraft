@@ -41,4 +41,9 @@ PYTHONPATH=$H python "$H/downstream.py" --repo . --backbone "$BACKBONE" --units 
     --out "$WORK/harness" --base "$BASE" --memo "$WORK/memo" --jobs "$CORES" --threads "$CORES" \
     < /dev/null > "$WORK/harness.log" 2>&1 || { echo "the harness failed; see $WORK/harness.log"; exit 1; }
 echo "$(date '+%H:%M') comparison"
-python "$H/parity.py" "$WORK/workflow" "$WORK/harness" "$WORK/parity.tsv"
+# the run's n_shards, as the workflow reads it: the last of the configuration files that sets it
+# shellcheck disable=SC2086
+SHARDS=$(python -c 'import sys, yaml; n = None
+for f in sys.argv[1:]: n = (yaml.safe_load(open(f)) or {}).get("n_shards", n)
+print(n)' $CONFIGS)
+python "$H/parity.py" "$WORK/workflow" "$WORK/harness" "$WORK/parity.tsv" --shards "$SHARDS"
