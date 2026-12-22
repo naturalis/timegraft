@@ -1,7 +1,53 @@
 # The node check again, after the queries of #210 (#204)
 
-Status: **plan, not yet run.** Nothing in this folder is a result until `run204.sh` has been run on the node and
-reviewed. The defaults stay `ml.lengths: k2p` and `ages.node_check.mode: report`.
+Status: **step 1 done (21 December 2026); no mode passes, so none goes on to step 2.** `report` stays the
+default, with `ml.lengths: k2p`, and the conclusion of results_123 (whole clades with bounds) is withdrawn. The
+other modes stay available as experimental, non-default settings. The design and the criterion below were fixed
+before the run (review 6448567347); the results review (6451737286) concurred.
+
+## Results of step 1
+
+Run on srv-0002 at `a6b8db9`, default settings (10 seeds, 5 noise builds, 10 modes, 4 tolerance arms), fresh WORK,
+exit 0 in 63 min with one acquisition round; frozen cache 39,900 entries (sha256 in `manifest.txt`);
+`check_arms`: 204 builds, 0 differ; `synth_node` unique in the clean build (784 of 784).
+
+| Mode | 5a | 5b | 5c | 5d | Bounds settled | 5c / 5d lower than `report` in seeds |
+| --- | --- | --- | --- | --- | --- | --- |
+| report | 1.509 | 0.105 | 1.267 | 1.407 | yes | control |
+| reject | 1.464 | 0.083 | 1.344 | 1.512 | yes | 1 / 2 |
+| downweight | 1.513 | 0.106 | 1.263 | 1.407 | yes | 3 / 4 |
+| bound | 1.460 | 0.080 | 1.268 | 1.403 | no | 3 / 6 |
+| bound_corr | 1.460 | 0.080 | 1.268 | 1.403 | no | 3 / 6 |
+| attach_bound | 1.474 | 0.091 | 1.268 | 1.438 | no | 4 / ≥7 |
+| clade_reject | 1.496 | 0.100 | 1.320 | 1.415 | yes | 2 / 4 |
+| clade_reject_corr | 1.496 | 0.100 | 1.320 | 1.415 | yes | 2 / 4 |
+| clade_bound | 1.494 | 0.099 | 1.266 | 1.391 | yes | 4 / 7 |
+| clade_bound_corr | 1.494 | 0.099 | 1.265 | 1.391 | yes | 4 / ≥7 |
+
+- **Closest candidates:** `clade_bound` and `clade_bound_corr` fail only on the seed count for 5c (4 of 10, one of
+  them by less than 0.0005). Pooled 5c is level with `report`; 5d is about 1% lower. On the common subset the 90%
+  quantile of the absolute log residual is worse (0.167 against 0.128), the median 0 in every mode.
+- **What whole clades do:** flag switches for the same question fall from 30 (run basis) to 0 of 2,406 shared
+  answered clades, and for another question from 207 to 46 (49 with the correspondence check). But the clade basis
+  leaves 270 of 437 answers unchecked and intervenes less (21-22 upper bounds against 73 under `bound`), so part of
+  its stability may come from challenging fewer calibrations. That is mechanistic evidence, not better dates.
+- **Bounds:** the run-basis bound modes are the most robust to noise (5a 1.460, 5b 0.080) but do not settle in
+  every build. The clade-basis bounds settle, yet a bound in use is broken by up to a factor of 3.367 in a noise
+  build (1.529 in the clean and subsample builds): settled is not the same as feasible.
+- **Correspondence check:** changes little (3 more answers used as wider). Run-basis `bound_corr` is identical to
+  `bound` in every metric, the expected negative control.
+- **Tolerance** (0.05, 0.2): sensitivity only (no noise builds; the table compares with `clade_bound`). Against
+  `report`, none is lower on 5c in 7 seeds.
+- 2a and 2b are not comparable between modes that fit different calibrations.
+
+These are stability metrics, not accuracy. A later study (whole-clade evidence for unnamed answers, more principled
+soft constraints, independent age validation) needs a new preregistered protocol, not a search over settings here.
+
+**Close-out** (`close_204.sh`, after the results review): the tables made again from the retained builds with the
+verdict on unrounded values and six digits in `seeds.tsv`; an audit of the retained outputs (`audit/`); four
+scored builds replayed with the cache copy compared as JSON; and a `report` regression against the merged base. The
+scored builds of step 1 checked only the keys of their cache copies, and those copies were removed, so equality of
+their values is not claimed for every build: the replays check it on four.
 
 ## Why the comparison of results_123 has to be repeated
 
@@ -100,4 +146,7 @@ Step 2, only after step 1 is reviewed: 6f and 5f for `report` and at most two ca
 | `run204.sh` | The run: units, acquisition, freezing and replay, scoring, the arm check and the tables. Refuses uncommitted code, a non-empty WORK that is no run of it, or one made with another revision or settings (`settings.txt`, with checksums of every input); resumes otherwise, making again only builds without a valid `DONE` |
 | `check_arms.py` | The arms of a sample share topology and evidence |
 | `compare_204.py` | `modes.tsv` (with the verdict), `seeds.tsv`, `switches.tsv`, and the same under `tolerance/` |
-| `toy_backbone.py`, `toy_check.sh` | The toy check: the guards, a passing error in acquisition caught by the cache-only replay and acquired again, a scored build interrupted after `backbone.tre` and resumed without touching finished builds, the arm check, the tables and the preflight. Not covered: making the units with Snakemake (the preflight is the first run of that step) |
+| `audit_204.py` | Integrity of a finished run's retained outputs (builds and checksums, caches and noise caches made again, units and subsamples made again, the same raw evidence in every arm of every sample, unique `synth_node`) and descriptive tables: outcomes by basis, named or unnamed answer and treatment, conflicts against missing information; correspondence; bounds per build |
+| `close_204.sh` | The close-out: `audit_204.py`, the tables again, four replays, the regression against the base |
+| `modes.tsv`, `seeds.tsv`, `switches.tsv`, `tolerance/`, `manifest.txt` | Step 1 results; `audit/`, `replay.txt`, `regression.txt`, `close.txt` once `close_204.sh` has run |
+| `toy_backbone.py`, `toy_check.sh` | The toy check: the guards, a passing error in acquisition caught by the cache-only replay and acquired again, a scored build interrupted after `backbone.tre` and resumed without touching finished builds, the arm check, the tables, the close-out (with a changed value the audit must catch) and the preflight. Not covered: making the units with Snakemake (the preflight is the first run of that step) |

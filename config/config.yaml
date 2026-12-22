@@ -90,6 +90,7 @@ backbone_build:
       sigma_factor: 3.0      # downweight: multiply the calibration's sigma by this
     node_check:              # does each TimeTree answer date the intended node? (#108, step 2)
       mode: report           # what to do with an answer that dates a wider or narrower node (#123):
+                             # (modes other than report and off are experimental: none passed results_204, #204)
                              # report: keep it, only record the outcome; reject: leave it out and interpolate
                              # the node (less robust to sampling, #108); bound: use it as an upper (wider) or
                              # lower (narrower) bound, only where the ages without it break it (an overlap or
