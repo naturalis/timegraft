@@ -186,12 +186,21 @@ class TreeIndex:
 
         If ``age`` is not above the anchor's own age, the tip joins the anchor
         directly (a polytomy). Returns the age at which it was attached.
+
+        An anchor that is a tip is never given a child, which would turn it into an internal node and drop it
+        from everything that works on tips (#213). Its own age is 0, so this happens for an age of 0: a placed
+        unit at identity 1.0 with ``height: rate``, or a zero-length terminal edge with ``height: terminal``.
+        A new node then takes the tip's place, with the tip and the new unit as its children on edges of length
+        0: both stay tips, the tree stays ultrametric, and their shared branch is counted once.
         """
         if self._key(label) in self.taxon:
             warnings.warn(f"placement: {label} is already in the tree's namespace; the new tip shares its taxon")
         tip = dendropy.Node(taxon=self._require_taxon(label))
         self.leaf.setdefault(label, tip)
         node, node_age = anchor, self.age(anchor)
+        if age <= node_age and anchor.is_leaf():
+            self._pair(anchor, tip)
+            return node_age
         if age <= node_age:
             node.add_child(tip)
             tip.edge.length = node_age
@@ -214,6 +223,23 @@ class TreeIndex:
         node.add_child(tip)
         tip.edge.length = node_age
         return node_age
+
+
+    def _pair(self, leaf: dendropy.Node, tip: dendropy.Node) -> None:
+        """Put a new node where ``leaf`` is, with ``leaf`` and ``tip`` as its children on edges of length 0."""
+        joint = dendropy.Node()
+        parent = leaf.parent_node
+        if parent is None:  # a tree of one tip
+            self.tree.seed_node = joint
+        else:
+            position = parent.child_nodes().index(leaf)  # keep the order of the children, and so the Newick
+            parent.remove_child(leaf)
+            parent.insert_child(position, joint)
+            joint.edge.length = leaf.edge.length
+        joint.add_child(leaf)
+        leaf.edge.length = 0.0
+        joint.add_child(tip)
+        tip.edge.length = 0.0
 
 
 def attach(tree: dendropy.Tree, label: str, anchor: dendropy.Node, age: float) -> float:

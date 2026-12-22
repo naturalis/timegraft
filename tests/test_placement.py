@@ -101,6 +101,17 @@ def _scan_mrca(tree, labels):
 def _scan_attach(tree, label, anchor, age):
     tip = dendropy.Node(taxon=tree.taxon_namespace.require_taxon(label=label))
     node, node_age = anchor, _scan_age(anchor)
+    if age <= node_age and anchor.is_leaf():  # #213: the tip stays a tip, paired with the new one
+        parent, joint = anchor.parent_node, dendropy.Node()
+        position = parent.child_nodes().index(anchor)
+        parent.remove_child(anchor)
+        parent.insert_child(position, joint)
+        joint.edge.length = anchor.edge.length
+        joint.add_child(anchor)
+        anchor.edge.length = 0.0
+        joint.add_child(tip)
+        tip.edge.length = 0.0
+        return node_age
     if age > node_age:
         while node.parent_node is not None:
             parent_age = node_age + (node.edge.length or 0.0)
@@ -231,3 +242,71 @@ def test_the_placement_rate_is_kept_apart_from_the_crown_rate():
     assert placement_rate({"crown_age": {"rate": 0.02}, "placement": {}}) == 0.02  # as before #222
     assert placement_rate({"crown_age": {"rate": 0.02}, "placement": {"rate": None}}) == 0.02
     assert placement_rate({"placement": {}}) is None
+
+
+# #213: a unit attached at age 0 to a tip must not turn that tip into an internal node
+
+EXAMPLE = "((A:2,B:2):8,C:10);"
+
+
+def _example():
+    return dendropy.Tree.get(data=EXAMPLE, schema="newick", rooting="force-rooted")
+
+
+def _tips(tree):
+    return sorted(leaf.taxon.label for leaf in tree.leaf_node_iter())
+
+
+def test_identity_one_keeps_the_nearest_unit_a_tip():
+    tree = _example()
+    rows = [{"asv_id": "q", "status": "placed", "units": ["A"], "identity": 1.0, "genus": ""}]
+    placed = place_all(tree, rows, height="rate", rate=0.0115)
+    assert placed[0]["attach_age"] == "0.0000"
+    assert _tips(tree) == ["A", "B", "C", "q"]
+    assert tree.as_string(schema="newick", suppress_rooting=True).strip() == \
+        "(((A:0.0,q:0.0):2.0,B:2.0):8.0,C:10.0);"
+    assert is_ultrametric(tree)
+
+
+def test_just_below_identity_one_is_unchanged():
+    tree = _example()
+    rows = [{"asv_id": "q", "status": "placed", "units": ["A"], "identity": 0.9999, "genus": ""}]
+    place_all(tree, rows, height="rate", rate=0.01)
+    a, q = tree.find_node_with_taxon_label("A"), tree.find_node_with_taxon_label("q")
+    assert a.parent_node is q.parent_node and a.parent_node.parent_node.parent_node is tree.seed_node
+    assert a.edge.length == pytest.approx(0.005) and q.edge.length == pytest.approx(0.005)
+    assert a.parent_node.edge.length == pytest.approx(1.995)
+
+
+def test_zero_length_terminal_edge_with_height_terminal():
+    tree = dendropy.Tree.get(data="((A:0,B:0):10,C:10);", schema="newick", rooting="force-rooted")
+    rows = [{"asv_id": "q", "status": "placed", "units": ["A"], "identity": 0.9, "genus": ""}]
+    place_all(tree, rows, height="terminal", terminal_fraction=0.5)
+    assert _tips(tree) == ["A", "B", "C", "q"]
+    assert is_ultrametric(tree)
+
+
+def test_genus_stem_of_a_single_unit_on_a_zero_length_edge():
+    tree = dendropy.Tree.get(data="((A:0,B:0):10,C:10);", schema="newick", rooting="force-rooted")
+    # genus of A alone, whose stem (the edge above its tip) has length 0
+    age = attach_to_genus_stem(tree, "A_odd", ["A"], 0.5)
+    assert age == 0.0
+    assert _tips(tree) == ["A", "A_odd", "B", "C"]
+    assert is_ultrametric(tree)
+
+
+def test_two_units_at_identity_one_to_the_same_tip():
+    tree = _example()
+    index = TreeIndex(tree)
+    rows = [{"asv_id": q, "status": "placed", "units": ["A"], "identity": 1.0, "genus": ""} for q in ("q", "r")]
+    place_all(tree, rows, height="rate", rate=0.0115, index=index)
+    assert _tips(tree) == ["A", "B", "C", "q", "r"]
+    assert all(leaf.is_leaf() for leaf in index.leaf.values())
+    assert is_ultrametric(tree)
+
+
+def test_a_tree_of_one_tip():
+    tree = dendropy.Tree.get(data="A;", schema="newick", rooting="force-rooted")
+    index = TreeIndex(tree)
+    index.attach("q", index.leaf["A"], 0.0)
+    assert _tips(tree) == ["A", "q"]

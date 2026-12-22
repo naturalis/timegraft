@@ -149,3 +149,30 @@ def test_genus_tables_are_split_by_replicate_in_one_pass(tmp_path):
     paths = rp.partition_genus_tables([table], tmp_path / "parts", [1, 3])
     assert sorted(paths) == [1, 3]
     assert rp.read_parts(paths[3]) == {"A": ("(a:2.5,'b c':2.5);", 2.5), "B": ("(a:2.5,'b c':2.5);", 2.5)}
+
+
+def test_identity_one_on_replicates_keeps_the_nearest_unit_a_tip():
+    """#213 on the replicate trees: the replay attaches at age 0 whatever the replicate's rate factor."""
+    rows = [{"unit_id": "Z", "status": "placed", "nearest_units": "B1", "identity": "1.0", "genus": "B"}]
+    settings = rp.Settings.from_config({"n": 2})
+    for replicate, factor in ((1, 1.0), (2, 1.7)):
+        tree = _tree()
+        _, counts = treeset.place_replicate(tree, rows, GENUS_UNITS, settings, replicate, rate=0.0115, factor=factor)
+        assert counts == {"placed": 1}
+        tips = sorted(leaf.taxon.label for leaf in tree.leaf_node_iter())
+        assert tips == ["A1", "A2", "B1", "C1", "C2", "Z"]
+
+
+def test_pd_and_mpd_of_a_sample_holding_the_nearest_unit():
+    """#213's example: a sample of A and C has Faith's PD 20 and MPD 20 after q is placed at identity 1.0."""
+    tree = dendropy.Tree.get(data="((A:2,B:2):8,C:10);", schema="newick", rooting="force-rooted")
+    place_all(tree, [{"asv_id": "q", "status": "placed", "units": ["A"], "identity": 1.0, "genus": ""}],
+              height="rate", rate=0.0115)
+    table, missing = edge_table(tree, {"s": {"A": 1.0, "C": 1.0}, "t": {"A": 1.0, "q": 1.0}})
+    rows = {r["sample"]: r for r in alpha(table)}
+    assert not any(missing.values())
+    assert rows["s"]["faith_pd"] == pytest.approx(20.0)
+    assert rows["s"]["mpd"] == pytest.approx(20.0)
+    # the two units the sequences cannot tell apart share their branch once, at distance 0
+    assert rows["t"]["faith_pd"] == pytest.approx(10.0)
+    assert rows["t"]["mpd"] == pytest.approx(0.0)
