@@ -31,9 +31,12 @@ class NS(types.SimpleNamespace):
         return list(vars(self).values())[i]
 
 
-def settings_for(repo, overlays=(), sets=()):
+def settings_for(repo, overlays=(), sets=(), base="config/iberia.yaml"):
+    """``config/config.yaml`` of ``repo``, then ``base`` (a path in ``repo``; None or "none" for none), then the
+    overlays, then the ``--set`` values."""
     cfg = {}
-    for path in [f"{repo}/config/config.yaml", f"{repo}/config/iberia.yaml", *overlays]:
+    bases = [] if base in (None, "", "none") else [f"{repo}/{base}"]
+    for path in [f"{repo}/config/config.yaml", *bases, *overlays]:
         merge(cfg, yaml.safe_load(open(path)) or {})
     for item in sets:
         key, value = item.split("=", 1)

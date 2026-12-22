@@ -1,15 +1,18 @@
 """Run the genus stage, grafting and placement on a backbone outside Snakemake (#81).
 
-    python downstream.py --repo REPO --backbone DIR --units DIR --out DIR
+    python downstream.py --repo REPO --backbone DIR --units DIR --out DIR [--base FILE|none]
                          [--overlay FILE ...] [--set key.path=value ...] [--genera FILE]
                          [--memo DIR] [--jobs N] [--threads N]
 
 Runs the unchanged workflow scripts ``shard_genera.py``, ``build_shard.py`` (one per shard, ``--jobs`` at a
 time), ``graft.py`` and ``place_units.py``, as the rules of ``workflow/rules/genus.smk``, ``graft.smk`` and
-``placement.smk`` do, with the settings of ``config/config.yaml`` and ``config/iberia.yaml`` of the repository,
-the overlays on top (e.g. ``legacy.yaml``) and then the ``--set`` values.
+``placement.smk`` do, with the settings of ``config/config.yaml`` and ``config/iberia.yaml`` of the repository
+(``--base`` names another file of the repository instead, or ``none``), the overlays on top (e.g. ``legacy.yaml``)
+and then the ``--set`` values. The scripts get what their rules give them, threads and outputs included;
+``tests/test_downstream_harness.py`` checks that the harness gives the workflow's outputs on the toy data (#224).
 
-``--backbone`` is a folder as ``backbone.py`` leaves it (``backbone.tre`` and ``crown_ages.tsv``). ``--units``
+``--backbone`` is a folder as ``backbone.py`` leaves it (``backbone.tre`` and ``crown_ages.tsv``; without
+``crown_ages.tsv`` the genera get no TimeTree crowns, as with a backbone given in the configuration). ``--units``
 holds the units of a run: ``screened_representatives.tsv``, ``screened_unassigned.tsv``, ``filtered.tsv`` and
 ``representatives.tsv`` (``results/<run>/units`` of a full run, or ``exp/legacy_units``). ``--genera`` (one genus
 per line, as ``subsample.py`` writes ``genera.txt``) keeps only those genera: their units, their records, and the
@@ -17,7 +20,9 @@ unassigned units whose genera are all among them.
 
 ``--memo`` keeps the result of every ``build_genus()`` call in DIR, keyed on everything it reads: the genus, its
 ingroup and outgroup sequences, its stem age, the marker and rooting settings, its own entries of the crown
-tables, its rate, the species named in its units (#79), and the source of ``src/timegraft``. A later call with
+tables, its rate, the species named in its ingroup units (#79), the genetic codes of its ingroup and outgroup units
+(#148; codon_align reads every aligned sequence's frame), every other argument, and
+the source of ``src/timegraft``. A later call with
 the same inputs takes the result from DIR instead of computing it again. ``build_genus()`` is deterministic (``evaluate.py`` checks that the harness
 reproduces the full runs), so this changes nothing but the time; it saves most of the genus stage where an
 experiment leaves most genera's inputs as they were, as an injected misplacement does. The function is wrapped
@@ -33,6 +38,7 @@ has finished, so OUT exists only for a complete run.
 import argparse
 import csv
 import hashlib
+import inspect
 import json
 import os
 import pickle
@@ -107,31 +113,53 @@ def install_memo(repo, memo):
     """Wrap timegraft.build.build_genus so that its results are kept in ``memo`` (see the module docstring)."""
     import timegraft.build as build
 
-    original = build.build_genus
+    # a pool process runs several shards and so installs the memo more than once: wrap the function itself, never
+    # a memo installed before, so that one call is one lookup and the signature is build_genus's
+    original = getattr(build.build_genus, "_memo_original", build.build_genus)
     version = code_version(repo)
     Path(memo).mkdir(parents=True, exist_ok=True)
     stats = {"hits": 0, "misses": 0}
 
-    def memoised(genus, ingroup, outgroup, stem_age, marker_cfg, known_crowns, timetree_crowns=None, rooting=None,
-                 rate=None, crown_basis=None, unit_species=None):
-        species = None if unit_species is None else {u: sorted(unit_species.get(u, ())) for u, _ in ingroup}
-        key = json.dumps([version, genus, ingroup, outgroup, repr(float(stem_age)), marker_cfg,
-                          repr((known_crowns or {}).get(genus)), repr((timetree_crowns or {}).get(genus)), rooting,
-                          repr(rate), (crown_basis or {}).get(genus), species], sort_keys=True, default=repr)
+    signature = inspect.signature(original)
+    own_entries = ("known_crowns", "timetree_crowns", "crown_basis")  # tables of all genera: the genus's entry only
+    # per unit, only the units that build_genus reads them for: species for the ingroup (the crown's species
+    # count), genetic codes for every sequence aligned, the outgroup included (codon_align reads each one's frame)
+    per_unit = {"unit_species": ("ingroup",), "unit_codes": ("ingroup", "outgroup")}
+
+    def memoised(*args, **kwargs):
+        bound = signature.bind(*args, **kwargs)
+        bound.apply_defaults()
+        values = dict(bound.arguments)
+        genus = values["genus"]
+        parts = {}
+        for name, value in values.items():
+            if name in own_entries:
+                parts[name] = repr((value or {}).get(genus))
+            elif name in per_unit:
+                units = [u for side in per_unit[name] for u, _ in values[side] or ()]
+                parts[name] = None if value is None else {
+                    u: sorted(value.get(u, ())) if name == "unit_species" else value.get(u) for u in units}
+            elif name == "stem_age":
+                parts[name] = repr(float(value))
+            elif name == "rate":
+                parts[name] = repr(value)
+            else:
+                parts[name] = value
+        key = json.dumps([version, parts], sort_keys=True, default=repr)
         path = Path(memo) / f"{hashlib.sha256(key.encode()).hexdigest()}.pickle"
         if path.exists():
             stats["hits"] += 1
             with open(path, "rb") as handle:
                 return pickle.load(handle)
         stats["misses"] += 1
-        result = original(genus, ingroup, outgroup, stem_age, marker_cfg, known_crowns, timetree_crowns, rooting,
-                          rate, crown_basis, unit_species)
+        result = original(*bound.args, **bound.kwargs)
         partial = path.with_suffix(f".{os.getpid()}.tmp")
         with open(partial, "wb") as handle:
             pickle.dump(result, handle)
         os.replace(partial, path)
         return result
 
+    memoised._memo_original = original
     build.build_genus = memoised
     return stats
 
@@ -152,6 +180,8 @@ def main():
     ap.add_argument("--backbone", required=True)
     ap.add_argument("--units", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--base", default="config/iberia.yaml",
+                    help="configuration of the repository merged over config/config.yaml, or none")
     ap.add_argument("--overlay", action="append", default=[])
     ap.add_argument("--set", action="append", default=[])
     ap.add_argument("--genera")
@@ -169,7 +199,7 @@ def main():
         (out / sub).mkdir(parents=True, exist_ok=True)
     if args.memo:
         Path(args.memo).mkdir(parents=True, exist_ok=True)
-    cfg = settings_for(repo, args.overlay, args.set)
+    cfg = settings_for(repo, args.overlay, args.set, base=args.base)
     marker = cfg["markers"][cfg["marker"]]
     if marker.get("dating", {}).get("method", "mpl") != "mpl":
         sys.exit("downstream.py runs the default dating (mpl) only; lsd2 and chronos need their tools")
@@ -187,6 +217,12 @@ def main():
         steps.append({"step": name, "seconds": f"{time.time() - start:.1f}"})
 
     sys.path.insert(0, src)
+    try:  # as the Snakefile's PLACEMENT_RATE (#222); a repository from before #222 has only the crown rate
+        from timegraft.placement import placement_rate
+    except ImportError:
+        def placement_rate(marker_cfg):
+            return marker_cfg["crown_age"].get("rate")
+
     start = time.time()
     script("shard_genera", types.SimpleNamespace(
         input=NS(reps=units["screened_representatives.tsv"], records=units["filtered.tsv"],
@@ -197,12 +233,17 @@ def main():
 
     crown_table = f"{repo}/{cfg['crown_ages']}" if cfg.get("crown_ages") else []
     rate_table = marker["crown_age"].get("rate_table") or []
+    timetree_crowns = str(backbone / "crown_ages.tsv") if (backbone / "crown_ages.tsv").exists() else []
+    # as rule build_shard: threads for ML genus trees (tree: ml or auto), one otherwise
+    shard_threads = (marker.get("ml") or {}).get("threads", 1) if marker.get("tree") in ("ml", "auto") else 1
     jobs = [(repo, types.SimpleNamespace(
         input=NS(shard=str(out / f"genera/shard_{i}.tsv"), crown_ages=crown_table,
-                 timetree_crowns=str(backbone / "crown_ages.tsv"), taxonomy=str(out / "genera/taxonomy.tsv"),
+                 timetree_crowns=timetree_crowns, taxonomy=str(out / "genera/taxonomy.tsv"),
                  rate_table=f"{repo}/{rate_table}" if rate_table else [], lsd2=[]),
-        output=NS(main=str(out / f"subtrees/shard_{i}.tsv"), set_aside=str(out / f"subtrees/set_aside_{i}.tsv")),
-        params=NS(src=src, marker_cfg=marker, rooting=rooting), log=[str(out / f"logs/build_shard_{i}.log")]),
+        output=NS(main=str(out / f"subtrees/shard_{i}.tsv"), set_aside=str(out / f"subtrees/set_aside_{i}.tsv"),
+                  roots=str(out / f"subtrees/roots_{i}.tsv"), topologies=str(out / f"subtrees/topologies_{i}.tsv")),
+        params=NS(src=src, marker_cfg=marker, rooting=rooting), threads=shard_threads,
+        log=[str(out / f"logs/build_shard_{i}.log")]),
         args.memo) for i in shards]
     begin = time.time()
     hits = misses = 0
@@ -223,7 +264,7 @@ def main():
                  set_aside=[str(out / f"subtrees/set_aside_{i}.tsv") for i in shards]),
         output=NS(tree=str(out / "timegraft.tre"), placements=str(out / "units_placed.tsv")),
         params=NS(src=src, enabled=cfg.get("place_unassigned_units", True), settings=marker["placement"],
-                  rate=marker["crown_age"].get("rate")),
+                  rate=placement_rate(marker)),
         threads=args.threads, log=[str(out / "logs/place_units.log")]))
     write(out / "steps.tsv", steps, ["step", "seconds", "memo_hits", "memo_misses"])
     (out / "seconds.txt").write_text(f"{time.time() - start:.1f}\n")

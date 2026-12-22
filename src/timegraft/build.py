@@ -273,6 +273,11 @@ ROUTE_DEFAULTS = {
 }
 
 
+# added to how a genus was aligned where its alignment was cut to the reference barcodes' columns (#221)
+BARCODE_CUT = ", cut to the reference barcodes"
+BARCODE_NOT_CUT = ", not cut: reference barcodes not placed"
+
+
 def align_genus(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[str, int] | None = None
                 ) -> tuple[list[tuple[str, str]], str]:
     """Align a genus as the marker says, then trim the ends (#148). Returns the alignment and how it was made.
@@ -282,7 +287,9 @@ def align_genus(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[s
     its genetic code from ``codes`` where given; where that fails, the nucleotide alignment is kept, and the
     reason recorded: ``mafft (no open frame)`` or ``mafft (no phase evidence)``). ``trim``: leading and trailing
     columns covered by fewer than this share of the sequences are cut (0: none); ``trim_max_length``: that share
-    is counted over the sequences of at most this many bases (0: all; #210).
+    is counted over the sequences of at most this many bases (0: all; #210); ``trim_reference``: where no
+    sequence is that short, the alignment is cut to the columns these reference sequences take (``coi``, the
+    shipped COI barcodes, or a FASTA path; #221), and ``how`` says so.
     """
     how = marker_cfg.get("align", "none")
     if how == "none":
@@ -298,8 +305,14 @@ def align_genus(items: list[tuple[str, str]], marker_cfg: dict, codes: Mapping[s
         aligned, how = (codon, "codon") if codon is not None else (nt, f"mafft ({reason})")
     else:
         raise ValueError(f"unknown align option {how!r}; none, mafft or codon")
-    return alignment.trim(aligned, float(marker_cfg.get("trim", 0) or 0),
-                          int(marker_cfg.get("trim_max_length", 0) or 0)), how
+    trimmed, cut = alignment.trim_with_reference(aligned, float(marker_cfg.get("trim", 0) or 0),
+                                                 int(marker_cfg.get("trim_max_length", 0) or 0),
+                                                 alignment.references(marker_cfg.get("trim_reference") or ""))
+    if cut == "cut":
+        how += BARCODE_CUT
+    elif cut:  # needed, but the references were not placed well enough: flagged, the whole alignment kept
+        how += f"{BARCODE_NOT_CUT} ({cut.removeprefix('not cut: ')})"
+    return trimmed, how
 
 
 SCREEN_COLUMNS = ("aln_columns", "min_pair_overlap", "aln_columns_initial", "min_pair_overlap_initial",
@@ -371,7 +384,7 @@ def checked_alignment(items: list[tuple[str, str]], marker_cfg: dict, codes: Map
         return prepared, how, {}
     min_overlap, max_columns = int(cfg.get("min_overlap", 300)), cfg.get("max_columns")
     check = alignment.overlap_check(prepared, ingroup, min_overlap, max_columns)
-    if check["too_long"] and how == "codon":
+    if check["too_long"] and how.split(",")[0] == "codon":
         again, again_how = align_genus(items, {**marker_cfg, "align": "mafft"}, codes)
         recheck = alignment.overlap_check(again, ingroup, min_overlap, max_columns)
         if not recheck["too_long"]:
