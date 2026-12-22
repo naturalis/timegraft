@@ -163,6 +163,22 @@ def test_identity_one_on_replicates_keeps_the_nearest_unit_a_tip():
         assert tips == ["A1", "A2", "B1", "C1", "C2", "Z"]
 
 
+def test_genus_stem_replay_after_identity_one_to_the_genus_tip():
+    """#213, review of PR 225: the replay keeps the stem of a genus of one unit after a unit at identity 1.0
+    was paired with its tip, as the point run does: at the same stem fraction, the same age."""
+    tree = dendropy.Tree.get(data="((A:2,B:2):8,C:10);", schema="newick", rooting="force-rooted")
+    rows = [{"unit_id": "q", "status": "placed", "nearest_units": "A", "identity": "1.0", "genus": "GA"},
+            {"unit_id": "S", "status": "genus_stem", "nearest_units": "", "identity": "", "genus": "GA"}]
+    settings = rp.Settings.from_config({"n": 2})
+    _, counts = treeset.place_replicate(tree, rows, {"GA": ["A"]}, settings, 1, rate=0.0115, stem_fraction=0.5)
+    assert counts == {"placed": 1, "genus_stem": 1}
+    assert sorted(leaf.taxon.label for leaf in tree.leaf_node_iter()) == ["A", "B", "C", "S", "q"]
+    s = tree.find_node_with_taxon_label("S")
+    assert s.edge.length == pytest.approx(1.0)
+    root_to_tip = {round(leaf.distance_from_root(), 6) for leaf in tree.leaf_node_iter()}
+    assert root_to_tip == {10.0}
+
+
 def test_pd_and_mpd_of_a_sample_holding_the_nearest_unit():
     """#213's example: a sample of A and C has Faith's PD 20 and MPD 20 after q is placed at identity 1.0."""
     tree = dendropy.Tree.get(data="((A:2,B:2):8,C:10);", schema="newick", rooting="force-rooted")

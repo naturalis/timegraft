@@ -133,6 +133,7 @@ class TreeIndex:
     def __init__(self, tree: dendropy.Tree):
         self.tree = tree
         self.leaf: dict[str, dendropy.Node] = {}
+        self._joints: dict[int, dendropy.Node] = {}  # nodes made by _pair (#213), by id (kept, so ids stay unique)
         for leaf in tree.leaf_node_iter():
             self.leaf.setdefault(leaf.taxon.label, leaf)
         namespace = tree.taxon_namespace
@@ -219,15 +220,40 @@ class TreeIndex:
                 tip.edge.length = age
                 return age
             node, node_age = node.parent_node, parent_age
-        # older than the root: join at the root
+        # older than the root: join at the root; a root that is a tip (a tree of one tip) is paired, as the age
+        # of a tip is 0 however much older the age asked for (#213)
+        if node.is_leaf():
+            self._pair(node, tip)
+            return node_age
         node.add_child(tip)
         tip.edge.length = node_age
         return node_age
 
+    def genus_stem(self, genus_units: list[str]) -> tuple[dendropy.Node, float, float] | None:
+        """The crown of a genus, its age and its stem age, for a unit placed on the genus's stem; None if no unit
+        of the genus is in the tree or the crown is the root. Shared by the point placement
+        (:func:`attach_to_genus_stem`) and its replay on the replicates (``treeset.place_replicate``).
+
+        The crown is the most recent common ancestor of the genus's units in the tree (a single one: its tip).
+        A tip that :meth:`attach` paired with a unit at its own age (#213) has handed its edge to the new node
+        above it and kept an edge of length 0, so its genus's stem is that node's edge: the crown is taken up
+        through such nodes, which are at the tip's age. A zero-length edge that was in the tree from the start
+        is the stem itself, and gives a stem age equal to the crown age.
+        """
+        crown = self.mrca(genus_units)
+        if crown is None:
+            return None
+        while crown.parent_node is not None and id(crown.parent_node) in self._joints:
+            crown = crown.parent_node
+        if crown.parent_node is None:
+            return None
+        crown_age = self.age(crown)
+        return crown, crown_age, crown_age + (crown.edge.length or 0.0)
 
     def _pair(self, leaf: dendropy.Node, tip: dendropy.Node) -> None:
         """Put a new node where ``leaf`` is, with ``leaf`` and ``tip`` as its children on edges of length 0."""
         joint = dendropy.Node()
+        self._joints[id(joint)] = joint
         parent = leaf.parent_node
         if parent is None:  # a tree of one tip
             self.tree.seed_node = joint
@@ -321,9 +347,8 @@ def attach_to_genus_stem(
     in :func:`place_all`.
     """
     index = index or TreeIndex(tree)
-    crown = index.mrca(genus_units)
-    if crown is None or crown.parent_node is None:
+    stem = index.genus_stem(genus_units)
+    if stem is None:
         return None
-    crown_age = index.age(crown)
-    stem_age = crown_age + (crown.edge.length or 0.0)
+    crown, crown_age, stem_age = stem
     return index.attach(label, crown, crown_age + fraction * (stem_age - crown_age))

@@ -98,19 +98,27 @@ def _scan_mrca(tree, labels):
     return next(n for n in paths[0] if n in common)
 
 
-def _scan_attach(tree, label, anchor, age):
-    tip = dendropy.Node(taxon=tree.taxon_namespace.require_taxon(label=label))
-    node, node_age = anchor, _scan_age(anchor)
-    if age <= node_age and anchor.is_leaf():  # #213: the tip stays a tip, paired with the new one
-        parent, joint = anchor.parent_node, dendropy.Node()
+def _scan_pair(tree, anchor, tip):
+    parent, joint = anchor.parent_node, dendropy.Node()
+    joint.paired_213 = True  # the scans mark the nodes they make; the index keeps its own list
+    if parent is None:
+        tree.seed_node = joint
+    else:
         position = parent.child_nodes().index(anchor)
         parent.remove_child(anchor)
         parent.insert_child(position, joint)
         joint.edge.length = anchor.edge.length
-        joint.add_child(anchor)
-        anchor.edge.length = 0.0
-        joint.add_child(tip)
-        tip.edge.length = 0.0
+    joint.add_child(anchor)
+    anchor.edge.length = 0.0
+    joint.add_child(tip)
+    tip.edge.length = 0.0
+
+
+def _scan_attach(tree, label, anchor, age):
+    tip = dendropy.Node(taxon=tree.taxon_namespace.require_taxon(label=label))
+    node, node_age = anchor, _scan_age(anchor)
+    if age <= node_age and anchor.is_leaf():  # #213: the tip stays a tip, paired with the new one
+        _scan_pair(tree, anchor, tip)
         return node_age
     if age > node_age:
         while node.parent_node is not None:
@@ -126,6 +134,9 @@ def _scan_attach(tree, label, anchor, age):
                 tip.edge.length = age
                 return age
             node, node_age = node.parent_node, parent_age
+    if node.is_leaf():  # a tree of one tip (#213)
+        _scan_pair(tree, node, tip)
+        return node_age
     node.add_child(tip)
     tip.edge.length = node_age
     return node_age
@@ -136,6 +147,9 @@ def _scan_genus_stem(tree, label, genus_units, fraction):
     if not labels:
         return None
     crown = _scan_mrca(tree, labels)
+    # a tip paired at its own age (#213) handed its stem to the node made above it
+    while crown.parent_node is not None and getattr(crown.parent_node, "paired_213", False):
+        crown = crown.parent_node
     if crown.parent_node is None:
         return None
     crown_age = _scan_age(crown)
@@ -305,8 +319,53 @@ def test_two_units_at_identity_one_to_the_same_tip():
     assert is_ultrametric(tree)
 
 
-def test_a_tree_of_one_tip():
-    tree = dendropy.Tree.get(data="A;", schema="newick", rooting="force-rooted")
+@pytest.mark.parametrize("age", [0.0, 0.1])
+def test_a_tree_of_one_tip(age):
+    """Its tip stays a tip whatever the age asked for: the age of the tree's only node is 0 (#213)."""
+    for attach_with in ("index", "scan"):
+        tree = dendropy.Tree.get(data="A;", schema="newick", rooting="force-rooted")
+        if attach_with == "index":
+            index = TreeIndex(tree)
+            assert index.attach("q", index.leaf["A"], age) == 0.0
+        else:
+            assert _scan_attach(tree, "q", tree.find_node_with_taxon_label("A"), age) == 0.0
+        assert _tips(tree) == ["A", "q"]
+        assert tree.as_string(schema="newick", suppress_rooting=True).strip() == "(A:0.0,q:0.0);"
+
+
+@pytest.mark.parametrize("repeats", [1, 3])
+def test_genus_stem_after_a_unit_at_identity_one_to_the_genus_tip(repeats):
+    """A genus of one unit A, with q (and more) placed at identity 1.0 next to it, keeps the stem of A for a
+    set-aside unit: halfway along A's 2 Ma stem is 1 Ma, not 0 (#213, review of PR 225)."""
+    for attach_with in ("index", "scan"):
+        tree = _example()
+        index = TreeIndex(tree)
+        for i in range(repeats):
+            rows = [{"asv_id": f"q{i}", "status": "placed", "units": ["A"], "identity": 1.0, "genus": ""}]
+            if attach_with == "index":
+                place_all(tree, rows, height="rate", rate=0.0115, index=index)
+            else:
+                _scan_attach(tree, f"q{i}", tree.find_node_with_taxon_label("A"), 0.0)
+        if attach_with == "index":
+            age = attach_to_genus_stem(tree, "S", ["A"], 0.5, index=index)
+        else:
+            age = _scan_genus_stem(tree, "S", ["A"], 0.5)
+        assert age == pytest.approx(1.0)
+        assert _tips(tree) == sorted(["A", "B", "C", "S"] + [f"q{i}" for i in range(repeats)])
+        assert is_ultrametric(tree)
+        s = tree.find_node_with_taxon_label("S")
+        assert s.edge.length == pytest.approx(1.0)
+        assert TreeIndex.age(s.parent_node) == pytest.approx(1.0)
+        assert s.parent_node.parent_node is tree.find_node_with_taxon_label("B").parent_node
+
+
+def test_a_zero_length_stem_from_the_start_still_gives_age_0():
+    """Only the nodes made by pairing are looked through: a genus tip whose own stem has length 0 in the tree
+    as given still gives a stem age of 0, also after a unit at identity 1.0 is paired with it."""
+    tree = dendropy.Tree.get(data="((A:0,B:0):10,C:10);", schema="newick", rooting="force-rooted")
     index = TreeIndex(tree)
-    index.attach("q", index.leaf["A"], 0.0)
-    assert _tips(tree) == ["A", "q"]
+    place_all(tree, [{"asv_id": "q", "status": "placed", "units": ["A"], "identity": 1.0, "genus": ""}],
+              height="rate", rate=0.0115, index=index)
+    assert attach_to_genus_stem(tree, "S", ["A"], 0.5, index=index) == 0.0
+    assert _tips(tree) == ["A", "B", "C", "S", "q"]
+    assert is_ultrametric(tree)
