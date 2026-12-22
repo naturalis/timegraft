@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/naturalis/timegraft/actions/workflows/ci.yml/badge.svg)](https://github.com/naturalis/timegraft/actions/workflows/ci.yml)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
-[![Output data: CC BY-SA 4.0 (COI), CC BY 4.0 (ITS)](https://img.shields.io/badge/output%20data-CC%20BY--SA%204.0%20(COI)%20%7C%20CC%20BY%204.0%20(ITS)-lightgrey.svg)](docs/technical/licences.md)
+[![Output data: CC BY 4.0 (trees), CC BY-SA 4.0 (BOLD record tables)](https://img.shields.io/badge/output%20data-CC%20BY%204.0%20(trees)%20%7C%20CC%20BY--SA%204.0%20(BOLD%20record%20tables)-lightgrey.svg)](docs/technical/licences.md)
 [![Python ≥ 3.10](https://img.shields.io/badge/python-%E2%89%A5%203.10-3776ab.svg?logo=python&logoColor=white)](pyproject.toml)
 [![Snakemake ≥ 8](https://img.shields.io/badge/snakemake-%E2%89%A5%208-039475.svg)](https://snakemake.readthedocs.io)
 [![Open issues](https://img.shields.io/github/issues/naturalis/timegraft.svg)](https://github.com/naturalis/timegraft/issues)
@@ -59,7 +59,8 @@ A preprint is in preparation ([draft](docs/manuscript/manuscript.md)). Until the
 
 Terms for the timegraft source code and results obtained with the pipeline:
 - timegraft code is made available under the [Apache-2.0](LICENSE) license
-- Trees and tables built from BOLD (COI), without TimeTree data: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as BOLD's data packages require.
+- Trees built from BOLD (COI), with only BINs at the tips, and tables of timegraft's own results per BIN, without TimeTree data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). BOLD (Guelph) confirmed that ShareAlike does not apply to such trees.
+- Tables that repackage BOLD records (record ids, taxonomy, sequences): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as BOLD's data packages require.
 - Trees and tables built from UNITE (ITS): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Outputs that hold no source data: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
   
