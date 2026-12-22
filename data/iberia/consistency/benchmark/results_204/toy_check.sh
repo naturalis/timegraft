@@ -8,6 +8,7 @@
 # - a scored build interrupted after writing backbone.tre: the run stops, and a second run with the same WORK
 #   makes that build again and leaves the finished ones alone;
 # - the arms share their evidence (check_arms.py), and the tables have every mode;
+# - close_204.sh: the audit, the tables again, the replays and the regression, and a changed value caught;
 # - PREFLIGHT=1.
 #
 # The builds are toy_backbone.py (the real date_topology on a toy tree, with a fake TimeTree that honours
@@ -88,6 +89,40 @@ grep -q "clade_bound_corr_t0.2" "$OUT/tolerance/modes.tsv" || fail "tolerance ta
 grep -q "^frozen cache sha256" "$OUT/manifest.txt" && grep -q "^revision" "$OUT/manifest.txt" || fail "manifest"
 echo "ok: $n scored builds share their evidence; tables, verdicts and manifest written"
 grep -E "^(verdict|5c half|5d half|flag differs|bounds: settled|common subset)" "$OUT/modes.tsv" | cut -f1-5
+
+# the close-out (close_204.sh): audit, tables again, replays, regression (here against a clone of this checkout)
+git clone -q --shared "$(git -C "$R" rev-parse --show-toplevel)" "$T/base"
+bash "$R/close_204.sh" "$W" "$T/otol" "$T/base" "$T/close" > "$T/close.log" 2>&1 || { cat "$T/close.log"; fail "close-out failed"; }
+grep -q "^FAIL" "$T/close/audit/integrity.txt" && fail "audit: $(grep FAIL "$T/close/audit/integrity.txt")"
+grep -q "^ok   1 builds: 62 of 62" "$T/close/audit/integrity.txt" || fail "audit builds: $(head -3 "$T/close/audit/integrity.txt")"
+grep -q "^ok   4 arms: 57 builds compared" "$T/close/audit/integrity.txt" || fail "audit arms: $(grep ' 4 ' "$T/close/audit/integrity.txt")"
+[ "$(grep -c "identical: yes" "$T/close/replay.txt")" -eq 4 ] || fail "replay: $(cat "$T/close/replay.txt")"
+grep -q "topology identical: yes" "$T/close/regression.txt" && grep -q "ages identical: \([0-9]*\) of \1" "$T/close/regression.txt" \
+  || fail "regression: $(cat "$T/close/regression.txt")"
+grep -q "full precision" "$T/close/modes.tsv" && [ -s "$T/close/audit/outcomes.tsv" ] && [ -s "$T/close/audit/bounds.tsv" ] \
+  && [ -s "$T/close/audit/correspondence.tsv" ] || fail "close-out tables incomplete"
+grep "^verdict" "$T/close/modes.tsv" | grep -q "not eligible" && fail "complete modes called not eligible"
+grep "^verdict" "$T/close/tolerance/modes.tsv" | grep -q "not eligible" || fail "tolerance arms without noise builds called eligible"
+cut -f2 "$T/close/seeds.tsv" | tail -1 | grep -q "\.[0-9]\{6\}$" || fail "seeds.tsv without six digits"
+echo "ok: close-out (audit, tables, 4 replays, regression)"
+expect_fail "not empty" bash "$R/close_204.sh" "$W" "$T/otol" "$T/base" "$T/close"
+# a changed evidence value in one noise build: the audit must notice
+cp -a "$W" "$T/w2"
+python - "$T/w2/exp/reject/n1/node_ages.tsv" <<'PY'
+import csv, sys
+p = sys.argv[1]
+rows = list(csv.DictReader(open(p), delimiter="\t"))
+r = next(r for r in rows if r["timetree_age"])
+r["timetree_age"] = str(float(r["timetree_age"]) * 1.01)
+with open(p, "w", newline="") as f:
+    w = csv.DictWriter(f, rows[0].keys(), delimiter="\t", lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+PY
+expect_fail "an integrity check failed" bash "$R/close_204.sh" "$T/w2" "$T/otol" "$T/base" "$T/close2"
+grep -q "^FAIL 1 builds: 61 of 62" "$T/close2/audit/integrity.txt" && grep -q "^FAIL 4 arms.*reject/n1" "$T/close2/audit/integrity.txt" \
+  || fail "audit missed the change: $(cat "$T/close2/audit/integrity.txt")"
+echo "ok: the audit caught a changed evidence value"
 
 # the preflight
 unset OUT

@@ -1,6 +1,6 @@
 """Compare the modes of ages.node_check on the Iberian backbone, all scored from one frozen cache (#204).
 
-    SEEDS="1 2 ..." python compare_204.py EXP OUT_DIR MODE [MODE ...]
+    SEEDS="1 2 ..." NOISE="1 2 ..." python compare_204.py EXP OUT_DIR MODE [MODE ...]
 
 EXP holds one folder per mode as ``run204.sh`` makes it (``clean``, ``s<seed>``, and ``n1`` to ``n5`` where
 present). The first mode is the control (``report``). Writes to OUT_DIR:
@@ -42,7 +42,7 @@ from subsample_by_step import subsample_metrics  # noqa: E402
 
 csv.field_size_limit(10**9)
 SEEDS = tuple(int(s) for s in os.environ.get("SEEDS", "1 2 3 4 5 6 7 8 9 10").split())
-NOISE = (1, 2, 3, 4, 5)
+NOISE = tuple(int(s) for s in os.environ.get("NOISE", "1 2 3 4 5").split())
 FLAGS = ("wider", "narrower", "overlap", "mismatch")
 
 
@@ -126,9 +126,14 @@ def evaluate(folder, corr, common):
     out["bounds: largest factor broken in use, any build"] = max((i.get("max_factor_in_use", 1.0) for i in infos),
                                                                  default=1.0)
     moves = noise_moves(folder)
-    out["5a noise, 90% quantile"] = r3(quantile(moves, 0.9)) if moves else ""
-    out["5b noise, share over 1.5"] = r3(sum(x > 1.5 for x in moves) / len(moves)) if moves else ""
     q, share, stem = subsample_metrics(folder / "clean", [folder / f"s{s}" for s in SEEDS])
+    # unrounded, for the verdict (#204 results review); the table shows them rounded
+    raw = {"5a": quantile(moves, 0.9) if moves else None,
+           "5b": sum(x > 1.5 for x in moves) / len(moves) if moves else None, "5c": q, "5d": stem,
+           "builds": {"seeds": sum((folder / f"s{s}" / "DONE").exists() for s in SEEDS),
+                      "noise": sum((folder / f"n{s}" / "DONE").exists() for s in NOISE)}}
+    out["5a noise, 90% quantile"] = r3(raw["5a"])
+    out["5b noise, share over 1.5"] = r3(raw["5b"])
     out["5c half the genera, 90% quantile"] = r3(q)
     out["5c share over 1.5"] = r3(share)
     out["5d half the genera, stems, 90% quantile"] = r3(stem)
@@ -181,7 +186,7 @@ def evaluate(folder, corr, common):
     rest = [x for x in moved["rest"] if not math.isnan(x)]
     out["flag differs: 90% quantile of the age factor"] = r3(quantile(sw, 0.9)) if sw else ""
     out["flag steady: 90% quantile of the age factor"] = r3(quantile(rest, 0.9)) if rest else ""
-    return out, switch_rows
+    return out, switch_rows, raw
 
 
 def common_subset(exp, modes):
@@ -197,22 +202,31 @@ def common_subset(exp, modes):
     return keep or set()
 
 
-def verdict(table, seeds, control, mode):
-    """The criterion of README.md, fixed before the run."""
-    t, c = table[mode], table[control]
+def lower_in(seeds, control, mode, i):
+    """In how many seeds the mode is lower than the control, at full precision."""
+    return sum(seeds[mode][s][i] < seeds[control][s][i] for s in SEEDS)
+
+
+def verdict(table, raw, seeds, control, mode):
+    """The criterion of README.md, fixed before the run, on unrounded values (#204 results review). A mode is
+    eligible only with every seed and every noise build present."""
+    t, r, c = table[mode], raw[mode], raw[control]
     if mode == control:
         return "control"
     reasons = []
-    for k in ("5c half the genera, 90% quantile", "5d half the genera, stems, 90% quantile"):
-        if t[k] == "" or c[k] == "" or t[k] > c[k]:
-            reasons.append(f"{k.split(' ')[0]} above the control")
+    if r["builds"]["seeds"] < len(SEEDS) or r["builds"]["noise"] < len(NOISE):
+        reasons.append(f"not eligible: {r['builds']['seeds']} of {len(SEEDS)} seeds, "
+                       f"{r['builds']['noise']} of {len(NOISE)} noise builds")
+    for k in ("5c", "5d"):
+        if r[k] is None or c[k] is None or r[k] > c[k]:
+            reasons.append(f"{k} above the control")
     for key, i in (("5c", 0), ("5d", 2)):
-        better = sum(seeds[mode][s][i] < seeds[control][s][i] for s in SEEDS)
+        better = lower_in(seeds, control, mode, i)
         if better < math.ceil(0.7 * len(SEEDS)):
             reasons.append(f"{key} lower in {better} of {len(SEEDS)} seeds")
-    for k, slack in (("5a noise, 90% quantile", 0.01), ("5b noise, share over 1.5", 0.01)):
-        if t[k] != "" and c[k] != "" and t[k] > c[k] + slack:
-            reasons.append(f"{k.split(' ')[0]} more than {slack} above the control")
+    for k, slack in (("5a", 0.01), ("5b", 0.01)):
+        if r[k] is not None and c[k] is not None and r[k] > c[k] + slack:
+            reasons.append(f"{k} more than {slack} above the control")
     if not t["bounds: settled in every build"]:
         reasons.append("bounds not settled in every build")
     return "passes step 1" if not reasons else "fails: " + "; ".join(reasons)
@@ -223,14 +237,18 @@ def main():
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     common = common_subset(exp, modes)
-    table, switches, seeds = {}, [], {}
+    table, switches, seeds, raw = {}, [], {}, {}
     for mode in modes:
-        table[mode], sw = evaluate(Path(exp) / mode, "_corr" in mode, common)
+        table[mode], sw, raw[mode] = evaluate(Path(exp) / mode, "_corr" in mode, common)
         switches += [{"mode": mode, **x} for x in sw]
         seeds[mode] = {s: subsample_metrics(Path(exp) / mode / "clean", [Path(exp) / mode / f"s{s}"]) for s in SEEDS}
     control = modes[0]
     for mode in modes:
-        table[mode]["verdict"] = verdict(table, seeds, control, mode)
+        table[mode]["5c lower than the control, seeds (full precision)"] = lower_in(seeds, control, mode, 0)
+        table[mode]["5d lower than the control, seeds (full precision)"] = lower_in(seeds, control, mode, 2)
+        table[mode]["5c pooled - control (full precision)"] = f"{raw[mode]['5c'] - raw[control]['5c']:+.6f}"
+        table[mode]["5d pooled - control (full precision)"] = f"{raw[mode]['5d'] - raw[control]['5d']:+.6f}"
+        table[mode]["verdict"] = verdict(table, raw, seeds, control, mode)
     metrics = []
     for mode in modes:
         metrics += [k for k in table[mode] if k not in metrics]
@@ -247,7 +265,7 @@ def main():
             cells = []
             for mode in modes:
                 v, c = seeds[mode][s], seeds[control][s]
-                cells += [f"{v[0]:.3f}", f"{v[2]:.3f}", f"{v[0] - c[0]:+.3f}", f"{v[2] - c[2]:+.3f}"]
+                cells += [f"{v[0]:.6f}", f"{v[2]:.6f}", f"{v[0] - c[0]:+.6f}", f"{v[2] - c[2]:+.6f}"]
             w.writerow([s, *cells])
     columns = ["mode", "seed", "synth_node", "example_genera", "same_question", "clean_check", "subsample_check",
                "clean_correspondence", "subsample_correspondence", "clean_use", "subsample_use", "factor"]

@@ -209,10 +209,10 @@ score() {  # score MODE NAME: a copy of the frozen (or perturbed) cache, offline
   case $name in n*) units=$W/units; src=$W/frozen/noise_s${name#n}.json;; *) units=$(units_of "$name"); src=$W/frozen/cache.json;; esac
   mkdir -p "$W/exp/$mode"; rm -rf "$d.cache"; cp "$src" "$d.cache"; chmod u+w "$d.cache"
   build "$d" "$units" "$d.cache" offline "$mode" || return 1
-  # the build added nothing to its copy: it was served by the frozen evidence alone
-  cmp -s <(python -c "import json,sys; print(sorted(json.load(open(sys.argv[1]))))" "$src") \
-         <(python -c "import json,sys; print(sorted(json.load(open(sys.argv[1]))))" "$d.cache") \
-    || { echo "$d added cache entries" >&2; rm -f "$d/DONE"; return 1; }
+  # the build changed nothing in its copy, keys or values (compared as JSON, not as text): it was served by the
+  # frozen evidence alone (#204 results review)
+  python -c "import json,sys; sys.exit(json.load(open(sys.argv[1])) != json.load(open(sys.argv[2])))" "$src" "$d.cache" \
+    || { echo "$d changed its cache copy" >&2; rm -f "$d/DONE"; return 1; }
   rm -f "$d.cache"
 }
 export -f score
@@ -225,9 +225,9 @@ python "$R/check_arms.py" "$W/exp" $SAMPLES $(for s in $NOISE; do printf 'n%s ' 
   || die "the arms do not share their evidence (see $W/logs/check_arms.log)"
 
 # 4. tables
-SEEDS="$SEEDS" python "$R/compare_204.py" "$W/exp" "$OUT" $MODES > "$W/logs/compare.log"
+SEEDS="$SEEDS" NOISE="$NOISE" python "$R/compare_204.py" "$W/exp" "$OUT" $MODES > "$W/logs/compare.log"
 if [ -n "$TOLERANCE" ]; then
-  SEEDS="$SEEDS" python "$R/compare_204.py" "$W/exp" "$OUT/tolerance" clade_bound clade_bound_t0.05 clade_bound_t0.2 \
+  SEEDS="$SEEDS" NOISE="$NOISE" python "$R/compare_204.py" "$W/exp" "$OUT/tolerance" clade_bound clade_bound_t0.05 clade_bound_t0.2 \
       clade_bound_corr clade_bound_corr_t0.05 clade_bound_corr_t0.2 > "$W/logs/compare_tolerance.log"
 fi
 { cat "$W/settings.txt" "$W/environment.txt"; echo "frozen cache sha256 $(sha "$W/frozen/cache.json")"
