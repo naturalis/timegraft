@@ -31,3 +31,18 @@ The figures above were measured again with the agreement check and were unchange
 ## The slice genera themselves
 
 `slice48.sh` runs the harness twice on srv-0002, at epic-130 and at the branch of #221. Both runs use the 48 genera of the #150 slice whose alignments were longer than 860 columns (`slice_genera.txt`, from `../slice_rerun/genera.tsv`), with the slice's units, backbone and settings. `compare.py` then gives each genus before and after: alignment columns, the overlap screen, status and crown age. Genera whose alignment is not cut must come out the same.
+
+### Result (srv-0002, 22 Dec 2026; base 8e30d5c, after f5cfec5; slice `results/slice210`)
+
+- **The cut.** All 48 genera were cut to the reference barcodes. None was flagged, and no MAFFT error appears in either log. Every one of them had no sequence of at most 700 bases, outgroup included.
+- **Alignment length.** The median went from 1,539 to 660 columns; after the cut, alignments range from 624 to 660 columns.
+- **Screens and status.** No genus changed status. The overlap screen set nothing aside in either run.
+- **Rate-outlier screen.** It now sets one unit aside in three genera, where before it set none aside. `place_units` puts each of the three back in its own genus.
+
+  | genus | units | set aside | outlier z before, after | crown age |
+  |---|---|---|---|---|
+  | Cardellina | 4 to 3 | BOLD:AAK2617 | 0.73, 15.50 | 3.1536, unchanged (TimeTree) |
+  | Hyalenna | 5 to 4 | BOLD:ACQ6690 | 2.75, 3.55 | 6.6330, unchanged (TimeTree) |
+  | Pharmacus | 17 to 16 | BOLD:AGK5753 | 2.33, 4.27 | 7.0532 to 6.5557 |
+
+- **Crown ages.** 29 of the 48 crown ages come from TimeTree, and none of those changed. The other 19 use the midpoint of the barcode age and the stem cap, which now comes from the barcode region. For those 19 the median ratio after/before is 1.013, ranging from 0.799 (Chartergus) to 1.140 (Neonetus); 11 got older and 8 younger.
