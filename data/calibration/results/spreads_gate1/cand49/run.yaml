@@ -1,0 +1,16 @@
+records: results/calibration_gate1/inputs/cand49/records.tsv
+outdir: results/calibration_gate1/cand49
+crown_ages:
+samples:
+asvs:
+asv_table:
+validation:
+  reference_tree:
+backbone_build:
+  enabled: true
+  source: static
+  synthesis: opentree16.1
+  taxonomy: ott3.7.3
+  context: Metazoa
+  cache: resources/calibration/cand49/api_cache.json
+  root_age: 234.25
