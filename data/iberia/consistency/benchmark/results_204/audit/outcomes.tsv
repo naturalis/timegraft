@@ -1,0 +1,145 @@
+mode	builds	basis	answer	outcome	kind	treatment	count
+report	clean+seeds	run	named	match	no flag	kept	903
+report	clean+seeds	run	named	narrower	conflict	kept	20
+report	clean+seeds	run	named	overlap	conflict	kept	1
+report	clean+seeds	run	named	unchecked	missing information	kept	13
+report	clean+seeds	run	named	wider	conflict	kept	162
+report	clean+seeds	run	unnamed	match	no flag	kept	773
+report	clean+seeds	run	unnamed	mismatch	conflict	kept	66
+report	clean+seeds	run	unnamed	narrower	conflict	kept	40
+report	clean+seeds	run	unnamed	overlap	conflict	kept	4
+report	clean+seeds	run	unnamed	probed_outside	no flag	kept	553
+report	clean+seeds	run	unnamed	unchecked	missing information	kept	32
+report	clean+seeds	run	unnamed	wider	conflict	kept	322
+reject	clean+seeds	run	named	match	no flag	kept	903
+reject	clean+seeds	run	named	narrower	conflict	rejected	20
+reject	clean+seeds	run	named	overlap	conflict	rejected	1
+reject	clean+seeds	run	named	unchecked	missing information	kept	13
+reject	clean+seeds	run	named	wider	conflict	rejected	162
+reject	clean+seeds	run	unnamed	match	no flag	kept	773
+reject	clean+seeds	run	unnamed	mismatch	conflict	rejected	66
+reject	clean+seeds	run	unnamed	narrower	conflict	rejected	40
+reject	clean+seeds	run	unnamed	overlap	conflict	rejected	4
+reject	clean+seeds	run	unnamed	probed_outside	no flag	kept	553
+reject	clean+seeds	run	unnamed	unchecked	missing information	kept	32
+reject	clean+seeds	run	unnamed	wider	conflict	rejected	322
+downweight	clean+seeds	run	named	match	no flag	kept	903
+downweight	clean+seeds	run	named	narrower	conflict	downweighted	20
+downweight	clean+seeds	run	named	overlap	conflict	downweighted	1
+downweight	clean+seeds	run	named	unchecked	missing information	kept	13
+downweight	clean+seeds	run	named	wider	conflict	downweighted	162
+downweight	clean+seeds	run	unnamed	match	no flag	kept	773
+downweight	clean+seeds	run	unnamed	mismatch	conflict	downweighted	66
+downweight	clean+seeds	run	unnamed	narrower	conflict	downweighted	40
+downweight	clean+seeds	run	unnamed	overlap	conflict	downweighted	4
+downweight	clean+seeds	run	unnamed	probed_outside	no flag	kept	553
+downweight	clean+seeds	run	unnamed	unchecked	missing information	kept	32
+downweight	clean+seeds	run	unnamed	wider	conflict	downweighted	322
+bound	clean+seeds	run	named	match	no flag	kept	903
+bound	clean+seeds	run	named	narrower	conflict	lower_bound	20
+bound	clean+seeds	run	named	overlap	conflict	downweighted	1
+bound	clean+seeds	run	named	unchecked	missing information	kept	13
+bound	clean+seeds	run	named	wider	conflict	upper_bound	162
+bound	clean+seeds	run	unnamed	match	no flag	kept	773
+bound	clean+seeds	run	unnamed	mismatch	conflict	downweighted	66
+bound	clean+seeds	run	unnamed	narrower	conflict	lower_bound	40
+bound	clean+seeds	run	unnamed	overlap	conflict	downweighted	4
+bound	clean+seeds	run	unnamed	probed_outside	no flag	kept	553
+bound	clean+seeds	run	unnamed	unchecked	missing information	kept	32
+bound	clean+seeds	run	unnamed	wider	conflict	upper_bound	322
+bound_corr	clean+seeds	run	named	match	no flag	kept	903
+bound_corr	clean+seeds	run	named	narrower	conflict	lower_bound	20
+bound_corr	clean+seeds	run	named	overlap	conflict	downweighted	1
+bound_corr	clean+seeds	run	named	unchecked	missing information	kept	13
+bound_corr	clean+seeds	run	named	wider	conflict	upper_bound	162
+bound_corr	clean+seeds	run	unnamed	match	no flag	kept	773
+bound_corr	clean+seeds	run	unnamed	mismatch	conflict	downweighted	66
+bound_corr	clean+seeds	run	unnamed	narrower	conflict	lower_bound	40
+bound_corr	clean+seeds	run	unnamed	overlap	conflict	downweighted	4
+bound_corr	clean+seeds	run	unnamed	probed_outside	no flag	kept	553
+bound_corr	clean+seeds	run	unnamed	unchecked	missing information	kept	32
+bound_corr	clean+seeds	run	unnamed	wider	conflict	upper_bound	322
+attach_bound	clean+seeds	run	named	match	no flag	kept	903
+attach_bound	clean+seeds	run	named	narrower	conflict	attached_to	1
+attach_bound	clean+seeds	run	named	narrower	conflict	lower_bound	12
+attach_bound	clean+seeds	run	named	narrower	conflict	rejected	7
+attach_bound	clean+seeds	run	named	overlap	conflict	downweighted	1
+attach_bound	clean+seeds	run	named	unchecked	missing information	kept	13
+attach_bound	clean+seeds	run	named	wider	conflict	attached_to	35
+attach_bound	clean+seeds	run	named	wider	conflict	upper_bound	127
+attach_bound	clean+seeds	run	unnamed	match	no flag	kept	773
+attach_bound	clean+seeds	run	unnamed	mismatch	conflict	downweighted	66
+attach_bound	clean+seeds	run	unnamed	narrower	conflict	lower_bound	29
+attach_bound	clean+seeds	run	unnamed	narrower	conflict	rejected	11
+attach_bound	clean+seeds	run	unnamed	overlap	conflict	downweighted	4
+attach_bound	clean+seeds	run	unnamed	probed_outside	no flag	kept	553
+attach_bound	clean+seeds	run	unnamed	unchecked	missing information	kept	32
+attach_bound	clean+seeds	run	unnamed	wider	conflict	upper_bound	322
+clade_reject	clean+seeds	clade	named	match	no flag	kept	733
+clade_reject	clean+seeds	clade	named	narrower	conflict	rejected	62
+clade_reject	clean+seeds	clade	named	overlap	conflict	rejected	28
+clade_reject	clean+seeds	clade	named	unchecked	missing information	kept	82
+clade_reject	clean+seeds	clade	named	wider	conflict	rejected	194
+clade_reject	clean+seeds	clade	unnamed	mismatch	conflict	rejected	44
+clade_reject	clean+seeds	clade	unnamed	narrower	conflict	rejected	36
+clade_reject	clean+seeds	clade	unnamed	unchecked	missing information	kept	1710
+clade_reject_corr	clean+seeds	clade	named	match	no flag	kept	733
+clade_reject_corr	clean+seeds	clade	named	narrower	conflict	rejected	62
+clade_reject_corr	clean+seeds	clade	named	overlap	conflict	rejected	28
+clade_reject_corr	clean+seeds	clade	named	unchecked	missing information	kept	82
+clade_reject_corr	clean+seeds	clade	named	wider	conflict	rejected	194
+clade_reject_corr	clean+seeds	clade	unnamed	mismatch	conflict	rejected	44
+clade_reject_corr	clean+seeds	clade	unnamed	narrower	conflict	rejected	36
+clade_reject_corr	clean+seeds	clade	unnamed	unchecked	missing information	kept	1688
+clade_reject_corr	clean+seeds	clade	unnamed	unchecked	missing information	rejected (correspondence)	22
+clade_bound	clean+seeds	clade	named	match	no flag	kept	733
+clade_bound	clean+seeds	clade	named	narrower	conflict	lower_bound	62
+clade_bound	clean+seeds	clade	named	overlap	conflict	downweighted	28
+clade_bound	clean+seeds	clade	named	unchecked	missing information	kept	82
+clade_bound	clean+seeds	clade	named	wider	conflict	upper_bound	194
+clade_bound	clean+seeds	clade	unnamed	mismatch	conflict	downweighted	44
+clade_bound	clean+seeds	clade	unnamed	narrower	conflict	lower_bound	36
+clade_bound	clean+seeds	clade	unnamed	unchecked	missing information	kept	1710
+clade_bound_corr	clean+seeds	clade	named	match	no flag	kept	733
+clade_bound_corr	clean+seeds	clade	named	narrower	conflict	lower_bound	62
+clade_bound_corr	clean+seeds	clade	named	overlap	conflict	downweighted	28
+clade_bound_corr	clean+seeds	clade	named	unchecked	missing information	kept	82
+clade_bound_corr	clean+seeds	clade	named	wider	conflict	upper_bound	194
+clade_bound_corr	clean+seeds	clade	unnamed	mismatch	conflict	downweighted	44
+clade_bound_corr	clean+seeds	clade	unnamed	narrower	conflict	lower_bound	36
+clade_bound_corr	clean+seeds	clade	unnamed	unchecked	missing information	kept	1688
+clade_bound_corr	clean+seeds	clade	unnamed	unchecked	missing information	upper_bound (correspondence)	22
+clade_bound_t0.05	clean+seeds	clade	named	match	no flag	kept	707
+clade_bound_t0.05	clean+seeds	clade	named	narrower	conflict	lower_bound	65
+clade_bound_t0.05	clean+seeds	clade	named	overlap	conflict	downweighted	36
+clade_bound_t0.05	clean+seeds	clade	named	unchecked	missing information	kept	82
+clade_bound_t0.05	clean+seeds	clade	named	wider	conflict	upper_bound	209
+clade_bound_t0.05	clean+seeds	clade	unnamed	mismatch	conflict	downweighted	84
+clade_bound_t0.05	clean+seeds	clade	unnamed	narrower	conflict	lower_bound	26
+clade_bound_t0.05	clean+seeds	clade	unnamed	unchecked	missing information	kept	1680
+clade_bound_t0.2	clean+seeds	clade	named	match	no flag	kept	791
+clade_bound_t0.2	clean+seeds	clade	named	narrower	conflict	lower_bound	59
+clade_bound_t0.2	clean+seeds	clade	named	overlap	conflict	downweighted	22
+clade_bound_t0.2	clean+seeds	clade	named	unchecked	missing information	kept	82
+clade_bound_t0.2	clean+seeds	clade	named	wider	conflict	upper_bound	145
+clade_bound_t0.2	clean+seeds	clade	unnamed	mismatch	conflict	downweighted	32
+clade_bound_t0.2	clean+seeds	clade	unnamed	narrower	conflict	lower_bound	18
+clade_bound_t0.2	clean+seeds	clade	unnamed	unchecked	missing information	kept	1740
+clade_bound_corr_t0.05	clean+seeds	clade	named	match	no flag	kept	707
+clade_bound_corr_t0.05	clean+seeds	clade	named	narrower	conflict	lower_bound	65
+clade_bound_corr_t0.05	clean+seeds	clade	named	overlap	conflict	downweighted	36
+clade_bound_corr_t0.05	clean+seeds	clade	named	unchecked	missing information	kept	82
+clade_bound_corr_t0.05	clean+seeds	clade	named	wider	conflict	upper_bound	209
+clade_bound_corr_t0.05	clean+seeds	clade	unnamed	mismatch	conflict	downweighted	84
+clade_bound_corr_t0.05	clean+seeds	clade	unnamed	narrower	conflict	lower_bound	26
+clade_bound_corr_t0.05	clean+seeds	clade	unnamed	unchecked	missing information	kept	1658
+clade_bound_corr_t0.05	clean+seeds	clade	unnamed	unchecked	missing information	upper_bound (correspondence)	22
+clade_bound_corr_t0.2	clean+seeds	clade	named	match	no flag	kept	791
+clade_bound_corr_t0.2	clean+seeds	clade	named	narrower	conflict	lower_bound	59
+clade_bound_corr_t0.2	clean+seeds	clade	named	overlap	conflict	downweighted	22
+clade_bound_corr_t0.2	clean+seeds	clade	named	unchecked	missing information	kept	82
+clade_bound_corr_t0.2	clean+seeds	clade	named	wider	conflict	upper_bound	145
+clade_bound_corr_t0.2	clean+seeds	clade	unnamed	mismatch	conflict	downweighted	32
+clade_bound_corr_t0.2	clean+seeds	clade	unnamed	narrower	conflict	lower_bound	18
+clade_bound_corr_t0.2	clean+seeds	clade	unnamed	unchecked	missing information	kept	1719
+clade_bound_corr_t0.2	clean+seeds	clade	unnamed	unchecked	missing information	upper_bound (correspondence)	21

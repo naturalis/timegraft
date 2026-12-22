@@ -46,6 +46,10 @@ flag differs: same question	30	30	30	30	30	30	0	0	0	0
 flag differs: another question	207	207	207	207	207	207	46	49	46	49
 flag differs: 90% quantile of the age factor	1.252	1.667	1.279	1.495	1.495	1.494	1.704	1.704	1.719	1.71
 flag steady: 90% quantile of the age factor	1.074	1.114	1.084	1.084	1.084	1.074	1.114	1.113	1.097	1.097
+5c lower than the control, seeds (full precision)	0	1	3	3	3	4	2	2	4	4
+5d lower than the control, seeds (full precision)	0	2	4	6	6	7	4	4	7	8
+5c pooled - control (full precision)	+0.000000	+0.076753	-0.004760	+0.000251	+0.000251	+0.000251	+0.052529	+0.052529	-0.001261	-0.002598
+5d pooled - control (full precision)	+0.000000	+0.105503	-0.000000	-0.003898	-0.003898	+0.030917	+0.007828	+0.007828	-0.015797	-0.015797
 verdict	control	fails: 5c above the control; 5d above the control; 5c lower in 1 of 10 seeds; 5d lower in 2 of 10 seeds	fails: 5c lower in 3 of 10 seeds; 5d lower in 4 of 10 seeds	fails: 5c above the control; 5c lower in 3 of 10 seeds; 5d lower in 6 of 10 seeds; bounds not settled in every build	fails: 5c above the control; 5c lower in 3 of 10 seeds; 5d lower in 6 of 10 seeds; bounds not settled in every build	fails: 5c above the control; 5d above the control; 5c lower in 4 of 10 seeds; bounds not settled in every build	fails: 5c above the control; 5d above the control; 5c lower in 2 of 10 seeds; 5d lower in 4 of 10 seeds	fails: 5c above the control; 5d above the control; 5c lower in 2 of 10 seeds; 5d lower in 4 of 10 seeds	fails: 5c lower in 4 of 10 seeds	fails: 5c lower in 4 of 10 seeds
 correspondence: outside_parent	0	0	0	0	0	0	4	4	4	4
 correspondence: side_leak	0	0	0	0	0	0	17	17	17	17

@@ -1,0 +1,22 @@
+ok   1 builds: 204 of 204 expected builds done with checksums holding
+     other folders under exp/: none
+ok   1 cache copies left behind: 0
+ok   2 frozen cache matches its DONE; sha256 2fce5148c5d646184e8379d58178359b0075a964845573c47b0c195c08afa144, 39900 entries
+ok   2 noise cache 1: sha256 fef3747aa0a10a7723c4639d53340f6e8c93238827b4607f417fc50cda55cc37; made again, equal as JSON: yes
+ok   2 noise cache 2: sha256 c84244f2d978e08a297f7486b39473b1647740d5380261de5fe7f54e0c015d5f; made again, equal as JSON: yes
+ok   2 noise cache 3: sha256 0e0a905fa7edd5470bbf4a3051dc7fb16cedbcf5135830457f08179bfc50d253; made again, equal as JSON: yes
+ok   2 noise cache 4: sha256 c95b8aaaa7f4f89f6585c9a84eb8ff1c290a018833680ff7c16d25c6b85ce54e; made again, equal as JSON: yes
+ok   2 noise cache 5: sha256 711b939d8edd8d641bb7d1df499cc648bd53b0300063df473f5d852cb156a7ce; made again, equal as JSON: yes
+ok   3 units match units.sha256
+ok   3 subsample s1: 4 files, made again identical: yes; sha256 of representatives.tsv 5c797323aca6ebe465a4da2c817fbd7273c35741c5f58fa14f02392738c2b7c8
+ok   3 subsample s2: 4 files, made again identical: yes; sha256 of representatives.tsv bd1962a70db0bda7ae33b6e7197bfe02bd9afb7ed5d1e3604db261fbd5c99204
+ok   3 subsample s3: 4 files, made again identical: yes; sha256 of representatives.tsv 7583e84a19e5268846411593df94b2960cd2407fd920177b7914155197cbceb3
+ok   3 subsample s4: 4 files, made again identical: yes; sha256 of representatives.tsv d3274a3bc7127576b37b1a13eef569f0dbec56f1362f3931bff36415abf0e0a3
+ok   3 subsample s5: 4 files, made again identical: yes; sha256 of representatives.tsv 99a524ece64051dd47ee4120e807d5c8d089e62616ba9e426eb5e227c15aa6f2
+ok   3 subsample s6: 4 files, made again identical: yes; sha256 of representatives.tsv cc30902cd816b74e29403752d11ce7424ccd623db8a1a23eb9f2e9057414ad8a
+ok   3 subsample s7: 4 files, made again identical: yes; sha256 of representatives.tsv 185183f0690fd28eb16af54d39a8d0a4def69732a0a284214ed748a39e40dd60
+ok   3 subsample s8: 4 files, made again identical: yes; sha256 of representatives.tsv 4f86938114e18d5ab74265fd079887d3ce5f896263531d66a0d3611479be1eac
+ok   3 subsample s9: 4 files, made again identical: yes; sha256 of representatives.tsv a1bb148e16b819df45c9b559925e15eaf14246c1afed95438f67b6dfe92f8ded
+ok   3 subsample s10: 4 files, made again identical: yes; sha256 of representatives.tsv ac536e1298fa512c944fa30b3d691421a2c07e97dec2c5f801a67497d23633fd
+ok   4 arms: 188 builds compared with the first mode of their sample on topology and 17 evidence columns, 0 differ
+ok   5 synth_node unique in every build

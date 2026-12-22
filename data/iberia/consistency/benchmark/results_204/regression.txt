@@ -1,0 +1,10 @@
+cache entries the base added (asked online): 1530
+topology identical: yes
+nodes: base 784, head 784, shared 784
+query_ids: differs at 0 nodes
+timetree_age: differs at 0 nodes
+timetree_mrca_ncbi: differs at 0 nodes
+calibration_sigma: differs at 0 nodes
+|log(age head / age base)|: median 0.000000, 90% 0.000000, max 0.000000
+ages identical: 784 of 784
+2a: base 3 of 369, head 3 of 369; 2b: base 0.2999, head 0.2999
