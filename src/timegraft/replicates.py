@@ -251,7 +251,7 @@ class GenusContext:
         crown at full precision; the shard rounds them (a rate to 5 decimals), so without it the crown is the
         point crown only up to that rounding (6e-5 relative on the reference run).
         """
-        from timegraft.dating import crown_age
+        from timegraft.dating import crown_age, plausibility_for, taxa_from_source
 
         cfg = self.crown_cfg
         genus = point["genus"]
@@ -264,7 +264,9 @@ class GenusContext:
                          rate=rate * factor if rate else rate, fraction=cfg.get("fraction"),
                          cap_fraction=cfg.get("cap_fraction", 0.9), suggested={genus: float(tt)} if tt else {},
                          timetree_bound=cfg.get("timetree_bound", "max"), estimate=cfg.get("estimate", "minimum"),
-                         plausibility=cfg.get("plausibility"), n_units=int(point["n_units"]),
+                         plausibility=plausibility_for(cfg.get("plausibility"),
+                                                       taxa_from_source(point.get("plausibility_source")))[0],
+                         n_units=int(point["n_units"]),
                          n_species=int(point["n_species"]) if point.get("n_species") else None, distance=distance)
 
 

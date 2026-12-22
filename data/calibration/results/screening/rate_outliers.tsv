@@ -1,0 +1,13 @@
+class	threshold	genera_assessed	genera_flagged	genera_flagged_share	units_assessed	units_flagged	flagged_confirmed	flagged_confirmed_share	confirmed_share_all
+Insecta	3.5	87	24	0.276	2535	31	9	0.29	0.031
+Insecta	5	87	12	0.138	2535	14	5	0.357	0.031
+Insecta	7	87	5	0.057	2535	7	4	0.571	0.031
+Insecta	10	87	0	0.0	2535	0	0		0.031
+Teleostei	3.5	8	2	0.25	78	2	0	0.0	0.013
+Teleostei	5	8	2	0.25	78	2	0	0.0	0.013
+Teleostei	7	8	2	0.25	78	2	0	0.0	0.013
+Teleostei	10	8	2	0.25	78	2	0	0.0	0.013
+all	3.5	95	26	0.274	2613	33	9	0.273	0.03
+all	5	95	14	0.147	2613	16	5	0.312	0.03
+all	7	95	7	0.074	2613	9	4	0.444	0.03
+all	10	95	2	0.021	2613	2	0	0.0	0.03
