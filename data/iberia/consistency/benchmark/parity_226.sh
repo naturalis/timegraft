@@ -32,6 +32,10 @@ echo "$(date '+%H:%M') workflow to place_units (log: $WORK/workflow.log)"
 snakemake --cores "$CORES" --configfile $CONFIGS --config "outdir=$WORK/workflow" -- place_units \
     < /dev/null > "$WORK/workflow.log" 2>&1 || { echo "the workflow failed; see $WORK/workflow.log"; exit 1; }
 BACKBONE="${BACKBONE:-$WORK/workflow/backbone}"
+# as Snakemake does for each job, the math libraries get the threads of the rule (build_shard: ml.threads, 1 by
+# default); unset, numpy's OpenBLAS starts one thread per core in each shard process, and 8 shards on 96 cores ran
+# about 15 times slower than the workflow on the node (#226)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 echo "$(date '+%H:%M') harness, default arm (log: $WORK/harness.log)"
 PYTHONPATH=$H python "$H/downstream.py" --repo . --backbone "$BACKBONE" --units "$WORK/workflow/units" \
     --out "$WORK/harness" --base "$BASE" --memo "$WORK/memo" --jobs "$CORES" --threads "$CORES" \
