@@ -55,25 +55,65 @@ def test_a_genus_with_a_barcode_is_not_changed():
     assert build.align_genus(items, {**CFG, "trim_reference": "coi"}) == build.align_genus(items, CFG)
 
 
-def test_no_cut_where_the_reference_cannot_be_placed(monkeypatch):
-    """MAFFT failing, or a span shorter than half trim_max_length, leaves the cover over all sequences."""
-    items = [("a", "ACG" * 300), ("b", "ACG" * 300)]
+REF = "A" * 658
+
+
+def _placed(*spans, length=1200):
+    """What MAFFT would give for references placed at these (start, end) columns of an alignment."""
+    return {f"tg_reference_{i}": "-" * a + "A" * (b - a) + "-" * (length - b) for i, (a, b) in enumerate(spans)}
+
+
+def test_no_cut_where_mafft_fails(monkeypatch):
+    items = [("a", "ACG" * 400), ("b", "ACG" * 400)]
 
     def fails(*args, **kwargs):
         raise RuntimeError("mafft not found on PATH")
 
     monkeypatch.setattr(alignment, "_mafft", fails)
-    assert alignment.trim_with_reference(items, 0.5, 700, [("r", "ACG" * 200)]) == (items, False)
-    monkeypatch.setattr(alignment, "_mafft", lambda *a, **k: {"tg_reference_0": "-" * 600 + "ACG" * 50 + "-" * 150})
-    assert alignment.reference_span(items, [("r", "ACG" * 200)], 350) is None
-    assert alignment.trim_with_reference(items, 0.5, 700, [("r", "ACG" * 200)]) == (items, False)
+    assert alignment.reference_span(items, [("r", REF)] * 4, 350) == (None, "MAFFT failed")
+    assert alignment.trim_with_reference(items, 0.5, 700, [("r", REF)] * 4) == (items, "not cut: MAFFT failed")
 
 
-def test_the_span_is_the_median_of_the_references_in_whole_codons(monkeypatch):
+def test_one_placed_reference_does_not_set_the_cut(monkeypatch):
+    """Review of PR 230: a single placement, the others partial or missing, falls back and is flagged."""
     items = [("a", "ACG" * 400)]
-    placed = {"tg_reference_0": "-" * 100 + "A" * 658 + "-" * 442, "tg_reference_1": "-" * 104 + "A" * 650 + "-" * 446,
-              "tg_reference_2": "-" * 500 + "A" * 100 + "-" * 600}
+    placed = _placed((100, 758))
+    placed.update({"tg_reference_1": "-" * 1200, "tg_reference_2": "-" * 600 + "A" * 200 + "-" * 400})
     monkeypatch.setattr(alignment, "_mafft", lambda *a, **k: placed)
-    start, end = alignment.reference_span(items, [("r", "")] * 3, 350)
-    assert (start, end) == (102, 756)  # medians 104 and 754 (of three: the middle one), widened to codons
-    assert start % 3 == 0 and end % 3 == 0
+    span, reason = alignment.reference_span(items, [("r", REF)] * 4, 350)
+    assert span is None and reason == "1 of 4 placed"
+    trimmed, note = alignment.trim_with_reference(items, 0.5, 700, [("r", REF)] * 4)
+    assert trimmed == items and note == "not cut: 1 of 4 placed"
+
+
+def test_conflicting_placements_do_not_set_the_cut(monkeypatch):
+    """Two references at one place and two 400 columns on: no three agree, so no cut."""
+    items = [("a", "ACG" * 400)]
+    monkeypatch.setattr(alignment, "_mafft", lambda *a, **k: _placed((50, 708), (52, 710), (450, 1108),
+                                                                     (452, 1110), length=1200))
+    assert alignment.reference_span(items, [("r", REF)] * 4, 350) == (None, "0 of 4 agree")  # the median falls between the two groups
+
+
+def test_three_agreeing_references_set_the_cut_and_an_outlier_is_left_out(monkeypatch):
+    items = [("a", "ACG" * 400)]
+    monkeypatch.setattr(alignment, "_mafft", lambda *a, **k: _placed((100, 758), (104, 760), (101, 757),
+                                                                     (500, 1160)))
+    span, reason = alignment.reference_span(items, [("r", REF)] * 4, 350)
+    # medians of the three that agree: 101 and 758, widened to whole codons
+    assert span == (99, 759) and reason == ""
+
+
+def test_a_short_span_does_not_set_the_cut(monkeypatch):
+    items = [("a", "ACG" * 400)]
+    short = "A" * 300
+    monkeypatch.setattr(alignment, "_mafft", lambda *a, **k: _placed((100, 400), (100, 400), (101, 400)))
+    assert alignment.reference_span(items, [("r", short)] * 3, 350) == (None, "span of 303 columns")  # 99 to 402 in whole codons
+
+
+@needs_mafft
+def test_the_flag_reaches_how_the_genus_was_aligned(monkeypatch):
+    whole = _records("Polistes", 1500, 2000, 3)
+    monkeypatch.setattr(alignment, "reference_span", lambda *a, **k: (None, "2 of 4 agree"))
+    kept, how = build.align_genus(whole, {**CFG, "trim_reference": "coi"})
+    assert how == "codon" + build.BARCODE_NOT_CUT + " (2 of 4 agree)"
+    assert kept == build.align_genus(whole, CFG)[0]

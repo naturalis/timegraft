@@ -57,22 +57,26 @@ def trim(items: list[tuple[str, str]], min_cover: float = 0.5, max_length: int =
 
 
 def trim_with_reference(items: list[tuple[str, str]], min_cover: float = 0.5, max_length: int = 0,
-                        reference: list[tuple[str, str]] | None = None) -> tuple[list[tuple[str, str]], bool]:
-    """:func:`trim`, and whether the alignment was cut to the reference's columns."""
+                        reference: list[tuple[str, str]] | None = None) -> tuple[list[tuple[str, str]], str]:
+    """:func:`trim`, and what the reference did: ``cut`` (the alignment was cut to its columns), ``not cut:
+    REASON`` (it was needed but not placed well enough, :func:`reference_span`; the cover is then counted over all
+    sequences, as without a reference) or empty (not needed, or none given)."""
     if not items or min_cover <= 0:
-        return items, False
+        return items, ""
     cols = np.array([list(s) for _, s in items])
     present = cols != "-"
-    cut = False
+    cut = ""
     if max_length:
         short = present.sum(axis=1) <= max_length
         if short.any():
             present = present[short]
         elif reference:
-            span = reference_span(items, reference, max_length // 2)
-            if span is not None:
+            span, reason = reference_span(items, reference, max_length // 2)
+            if span is None:
+                cut = f"not cut: {reason}"
+            else:
                 items = [(name, seq[span[0]:span[1]]) for name, seq in items]
-                cols, present, cut = cols[:, span[0]:span[1]], present[:, span[0]:span[1]], True
+                cols, present, cut = cols[:, span[0]:span[1]], present[:, span[0]:span[1]], "cut"
     cover = present.mean(axis=0)
     ok = np.flatnonzero(cover >= min_cover)
     if ok.size == 0:
@@ -83,35 +87,55 @@ def trim_with_reference(items: list[tuple[str, str]], min_cover: float = 0.5, ma
     return [(name, seq[start:end]) for name, seq in items], cut
 
 
-def reference_span(items: list[tuple[str, str]], reference: list[tuple[str, str]], min_columns: int = 0
-                   ) -> tuple[int, int] | None:
-    """The columns of an alignment that reference sequences (barcodes) take when added to it (#221).
+# a reference counts as placed when MAFFT kept this share of its bases; at least this many placed references must
+# agree on both ends, to within this many columns of their median, for the span to be used (#221 review)
+MIN_REFERENCE_COVER = 0.8
+MIN_AGREEING_REFERENCES = 3
+MAX_REFERENCE_SPREAD = 30
 
-    The references are added with MAFFT (``--add --keeplength``, so the alignment's columns stay as they are);
-    the span runs from the median of their first columns to the median of their last, widened to whole codons
-    when the alignment's length is a multiple of 3. None where MAFFT fails or the span is shorter than
-    ``min_columns`` (half the barcode, say): the reference was not placed, and the caller keeps the alignment.
+
+def reference_span(items: list[tuple[str, str]], reference: list[tuple[str, str]], min_columns: int = 0
+                   ) -> tuple[tuple[int, int] | None, str]:
+    """The columns of an alignment that reference sequences (barcodes) take when added to it (#221), and why
+    there are none if there are none.
+
+    The references are added with MAFFT (``--add --keeplength``, so the alignment's columns stay as they are).
+    A reference is placed if MAFFT kept at least ``MIN_REFERENCE_COVER`` of its bases. The placed references
+    whose first and last columns both lie within ``MAX_REFERENCE_SPREAD`` columns of the medians over all placed
+    ones agree; with at least ``MIN_AGREEING_REFERENCES`` of them (all of them, where fewer are given), the span
+    runs from the median of their first columns to the median of their last, widened to whole codons when the
+    alignment's length is a multiple of 3. A single, partial or discordant placement thus never sets the cut.
+    Returns ``(None, reason)`` where MAFFT fails, too few references agree, or the span is shorter than
+    ``min_columns`` (half the barcode, say): the caller then keeps the alignment and records the reason.
     """
     length = len(items[0][1])
     names = [f"tg_reference_{i}" for i in range(len(reference))]
     try:
         added = _mafft(["--keeplength"], items, list(zip(names, (s for _, s in reference))), add="--add")
     except (RuntimeError, subprocess.CalledProcessError):
-        return None
-    starts, ends = [], []
-    for name in names:
-        covered = [i for i, c in enumerate(added.get(name, "")) if c != "-"]
-        if covered:
-            starts.append(covered[0])
-            ends.append(covered[-1] + 1)
-    if not starts:
-        return None
-    start, end = int(statistics.median_low(starts)), int(statistics.median_high(ends))
+        return None, "MAFFT failed"
+    spans = []
+    for name, (_, seq) in zip(names, reference):
+        placed = added.get(name, "")
+        covered = [i for i, c in enumerate(placed) if c != "-"]
+        if covered and len(covered) >= MIN_REFERENCE_COVER * len(seq.replace("-", "")):
+            spans.append((covered[0], covered[-1] + 1))
+    needed = min(MIN_AGREEING_REFERENCES, len(reference))
+    if len(spans) < needed:
+        return None, f"{len(spans)} of {len(reference)} placed"
+    mid_start = statistics.median(a for a, _ in spans)
+    mid_end = statistics.median(b for _, b in spans)
+    agree = [(a, b) for a, b in spans
+             if abs(a - mid_start) <= MAX_REFERENCE_SPREAD and abs(b - mid_end) <= MAX_REFERENCE_SPREAD]
+    if len(agree) < needed:
+        return None, f"{len(agree)} of {len(reference)} agree"
+    start = int(statistics.median_low(a for a, _ in agree))
+    end = int(statistics.median_high(b for _, b in agree))
     if length % 3 == 0:
         start, end = start - start % 3, min(length, end + (-end) % 3)
     if end - start < max(min_columns, 1):
-        return None
-    return start, end
+        return None, f"span of {end - start} columns"
+    return (start, end), ""
 
 
 @functools.lru_cache(maxsize=8)

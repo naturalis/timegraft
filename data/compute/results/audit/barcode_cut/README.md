@@ -2,7 +2,7 @@
 
 On the #150 slice rerun, 48 genera (0.4%) had only whole-gene COI records. `trim_max_length` then found no record to count the cover over, so their alignments kept the whole gene (up to 1,563 columns). Their crown ages came from about 1,500 bp, while the rate and the saturation plateau were set on the 658 bp barcode.
 
-With `trim_reference: coi`, such an alignment is first cut to the columns that four reference barcodes take when MAFFT adds them (`--add --keeplength`). The span runs from the median of their first columns to the median of their last, in whole codons. `trim` then counts the cover over all sequences within that span. The references are in `src/timegraft/data/coi_barcode_references.fasta`: BOLD records of the calibration groups of #83 from Diptera, Coleoptera, Lepidoptera and Characiformes. Every genus with at least one sequence of at most `trim_max_length` bases is aligned exactly as before.
+With `trim_reference: coi`, such an alignment is first cut to the columns that four reference barcodes take when MAFFT adds them (`--add --keeplength`). A reference counts as placed if MAFFT kept at least 80% of its bases. At least three placed references must agree, each within 30 columns of the medians of the first and last columns of all placed ones. The span then runs from the median of their first columns to the median of their last, in whole codons. If MAFFT fails, too few references agree, or the span is shorter than half of `trim_max_length`, nothing is cut, and the genus's `align` records why ("not cut: reference barcodes not placed (...)"; review of PR 230). `trim` then counts the cover over all sequences within that span. The references are in `src/timegraft/data/coi_barcode_references.fasta`: BOLD records of the calibration groups of #83 from Diptera, Coleoptera, Lepidoptera and Characiformes. Every genus with at least one sequence of at most `trim_max_length` bases is aligned exactly as before.
 
 ## Check against known truth
 
@@ -25,3 +25,9 @@ Two genera (Aegosoma, Parapolybia) are not in the table. For them, MAFFT 7.525 i
 Run, from the repository root, with MAFFT on the path (about 2 minutes):
 
     PYTHONPATH=src python data/compute/results/audit/barcode_cut/check.py data/compute/results/audit/barcode_cut/genera.tsv
+
+The figures above were measured again with the agreement check and were unchanged: the same 26 genera were cut, and `genera.tsv` is identical.
+
+## The slice genera themselves
+
+`slice48.sh` runs the harness twice on srv-0002, at epic-130 and at the branch of #221. Both runs use the 48 genera of the #150 slice whose alignments were longer than 860 columns (`slice_genera.txt`, from `../slice_rerun/genera.tsv`), with the slice's units, backbone and settings. `compare.py` then gives each genus before and after: alignment columns, the overlap screen, status and crown age. Genera whose alignment is not cut must come out the same.
