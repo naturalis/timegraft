@@ -1,0 +1,9 @@
+info  replicate backbones = backbone.tre (text, not part of the verdict): 100 backbones, all identical
+ok    gate1_treeset_off: parts present and non-empty: 203 files
+ok    gate1_treeset_off: replicate backbone 1 to 100: 100 of 100
+ok    gate1_treeset_off: replicate trees 1 to 100: 100 of 100
+ok    gate1_treeset_off: intervals finite, over 100 replicates: 135450 rows
+ok    replicate trees = grafted.tre: 100 trees
+ok    intervals collapse to the point value: 135450 rows
+ok    every sample has a faith_pd point value: 300 samples
+verdict: pass

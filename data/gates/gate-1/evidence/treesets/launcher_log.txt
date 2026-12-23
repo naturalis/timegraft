@@ -1,0 +1,52 @@
+300 samples from 25166 units in 1224 genera
+07:30 metric_8_tests
+........................................................................ [ 89%]
+......................................................................   [100%]
+644 passed, 2 skipped in 158.31s (0:02:38)
+07:33 metric_7_constants
+constants register up to date
+07:33 run_treeset_a
+303 of 303 steps (100%) done
+Complete log(s): /data/rutger.vos/gate1/run4/.snakemake/log/2026-12-23T073333.664051.snakemake.log
+Elapsed time: 0:43:17.552266
+08:16 run_treeset_b
+303 of 303 steps (100%) done
+Complete log(s): /data/rutger.vos/gate1/run4/.snakemake/log/2026-12-23T081653.425726.snakemake.log
+Elapsed time: 0:43:21.751497
+09:00 run_treeset_off
+303 of 303 steps (100%) done
+Complete log(s): /data/rutger.vos/gate1/run4/.snakemake/log/2026-12-23T090017.372470.snakemake.log
+Elapsed time: 0:42:16.502411
+09:42 metric_2a
+ok    gate1_treeset_a: replicate trees 1 to 100: 100 of 100
+ok    gate1_treeset_a: intervals finite, over 100 replicates: 135450 rows
+verdict: pass
+09:42 metric_2b
+ok    same files: 403 files
+ok    byte-identical: 403 compared
+verdict: pass
+09:42 metric_2c_i
+ok    intervals collapse to the point value: 135450 rows
+ok    every sample has a faith_pd point value: 300 samples
+verdict: pass
+09:42 metric_2c_ii
+exponential genera drawn 1032 of 1036 | |z| > 3: 3 | |z| > 4: 0 | sd of z 0.985 | worst (-3.22552321337175, 'Eluma', 'midpoint', 0.4745, 0.0003)
+ok    exponential: 1032 genera drawn, sd of z 0.985 (0.9 to 1.1), 0 beyond 4 (none allowed)
+verdict: pass
+09:45 metric_2c_iii
+per-node median ratio, quartiles: 0.9683 1.0136 1.0686
+median over nodes: 1.0136 (pass 0.95 to 1.05)
+verdict: pass
+status: /home/rutger.vos/data/gate1/work4/status.tsv
+step	exit	started	ended
+metric_8_tests	0	2026-12-23T07:30:54+00:00	2026-12-23T07:33:32+00:00
+metric_7_constants	0	2026-12-23T07:33:32+00:00	2026-12-23T07:33:33+00:00
+run_treeset_a	0	2026-12-23T07:33:33+00:00	2026-12-23T08:16:52+00:00
+run_treeset_b	0	2026-12-23T08:16:52+00:00	2026-12-23T09:00:16+00:00
+run_treeset_off	0	2026-12-23T09:00:16+00:00	2026-12-23T09:42:35+00:00
+metric_2a	0	2026-12-23T09:42:35+00:00	2026-12-23T09:42:36+00:00
+metric_2b	0	2026-12-23T09:42:36+00:00	2026-12-23T09:42:37+00:00
+metric_2c_i	0	2026-12-23T09:42:37+00:00	2026-12-23T09:42:38+00:00
+metric_2c_ii	0	2026-12-23T09:42:38+00:00	2026-12-23T09:45:47+00:00
+metric_2c_iii	0	2026-12-23T09:45:47+00:00	2026-12-23T09:45:50+00:00
+launcher exit 0

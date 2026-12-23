@@ -1,0 +1,17 @@
+date: 2026-12-23T07:30:51+00:00
+host: srv-0002
+mode: iberia
+cores: 96
+commit: 7b24b81765c005ab4c69b16ff374c5cacd05fd2a
+dirty (tracked): 0
+cache source: /home/rutger.vos/data/gate1/start_cache4.json
+sha256 a5a045c2b061fc58ec26464706c56fa3a3acd3726ca5dd8d7f0132c43c35b556 resources/api_cache.json
+sha256 3f959b6825346dd360ead0e4679dee4b0b24580cfe1414481d6fe3d67f1b6674 resources/iberia/records.tsv
+sha256 7cd22f07bc0703c2d3c0bf60ffd11ef496b21c43d3a14c5b9c602fcd039752da resources/compute/samples.tsv
+sha256 d3cbcc4c902d4b3e0e5a614141b5e48e6a3dcc3377cb59c476d78c806741f602 resources/otol/opentree16.1/annotations.json
+sha256 81f424eb42a0c78e98d2f9f2c61bdabf25e7946a5e2fd104772cb7ee3e18629b resources/otol/opentree16.1/labelled_supertree.tre
+sha256 b852611c131ebe678f8b2e9d5fe6b7fae073bb0f563230ef684e03ee9e151389 resources/otol/ott3.7.3/taxonomy.tsv
+v7.526 (2024/Apr/26)
+vsearch v2.32.0_linux_x86_64, 1133.6GB RAM, 96 cores
+9.27.2
+IQ-TREE version 3.1.4 for Linux x86 64-bit built Sep 29 2026
