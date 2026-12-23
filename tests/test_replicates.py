@@ -220,7 +220,7 @@ def test_gzipped_tables_are_byte_identical_across_writes(tmp_path):
 
     from timegraft.replicates import read_rows, write_rows
     rows = [{"a": 1, "b": 0.5}, {"a": 2, "b": 1.25}]
-    first, second = tmp_path / "x" / "t.tsv.gz", tmp_path / "y" / "t.tsv.gz"
+    first, second = tmp_path / "x" / "first.tsv.gz", tmp_path / "y" / "second_table.tsv.gz"  # names differ
     write_rows(first, rows, ["a", "b"])
     time.sleep(1.1)
     write_rows(second, rows, ["a", "b"])

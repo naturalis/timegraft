@@ -2,6 +2,8 @@
 
 import csv
 import gzip
+import os
+import shlex
 import shutil
 import zipfile
 
@@ -142,7 +144,7 @@ def test_itsx_given_by_a_relative_path_still_runs(monkeypatch, tmp_path):
     # a wrapper, not a copy: the real ITSx finds its HMM profiles next to its own file, so a copy elsewhere
     # cannot run (srv-0002, Gate 1 metric 8); the relative path given to extract() is still what is tested
     wrapper = tmp_path / "tools" / "ITSx"
-    wrapper.write_text(f'#!/bin/sh\nexec "{shutil.which("ITSx")}" "$@"\n')
+    wrapper.write_text(f'#!/bin/sh\nexec {shlex.quote(os.path.abspath(shutil.which("ITSx")))} "$@"\n')
     wrapper.chmod(0o755)
     monkeypatch.chdir(tmp_path)
     kept, rejected, _ = its.extract(_toy_records()[:2], executable="tools/ITSx")

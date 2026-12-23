@@ -732,8 +732,12 @@ class RowWriter:
             # no time stamp or file name in the gzip header, so that two runs from the same seed give
             # byte-identical files (Gate 1 metric 2b)
             self._raw = open(self.path, "wb")
-            self.handle = io.TextIOWrapper(gzip.GzipFile(filename="", mode="wb", fileobj=self._raw, mtime=0),
-                                           newline="")
+            try:
+                self.handle = io.TextIOWrapper(gzip.GzipFile(filename="", mode="wb", fileobj=self._raw, mtime=0),
+                                               newline="")
+            except BaseException:
+                self._raw.close()
+                raise
         else:
             self._raw = None
             self.handle = open(self.path, "wt", newline="")
@@ -744,9 +748,11 @@ class RowWriter:
         self.handle.write("\t".join(_fmt(row.get(c, "")) for c in self.columns) + "\n")
 
     def __exit__(self, *exc) -> None:
-        self.handle.close()
-        if self._raw is not None:
-            self._raw.close()
+        try:
+            self.handle.close()
+        finally:
+            if self._raw is not None:
+                self._raw.close()
 
 
 def write_rows(path: str | Path, rows: Iterable[dict], columns: Iterable[str]) -> None:
