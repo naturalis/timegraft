@@ -2,7 +2,7 @@
 # Gate 1, metric 1: the release gate of the consistency layer, version 3, on the frozen code (#147), fail closed.
 # From the root of a clean worktree at the run commit, in the conda environment timegraft (see RUNBOOK.md):
 #
-#   bash data/gates/gate-1/runs/run_metric1.sh A ROOT FROZEN OTOL JOBS [COL_SEED]  # online, untimed: the fresh cache
+#   bash data/gates/gate-1/runs/run_metric1.sh A ROOT FROZEN OTOL JOBS [COL_SEED SHA256]  # online, untimed
 #   bash data/gates/gate-1/runs/run_metric1.sh B ROOT FROZEN OTOL JOBS   # offline, timed: the gate itself
 #
 # Pass A: ROOT must not exist. A worktree of FROZEN in ROOT/A/branch makes the default full run and every build of
@@ -12,6 +12,10 @@
 #   With COL_SEED (a cache file), pass A starts instead from the Catalogue of Life answers of COL_SEED alone (its
 #   "col:" entries, all from ChecklistBank, for the fixed release of config.yaml), and asks TimeTree and everything
 #   else afresh: Rutger's choice of 23 December 2026, while ChecklistBank's name matching was down (HTTP 503).
+#   SHA256 is the full checksum COL_SEED must have; it is checked before anything runs. Pass A is then a fresh
+#   rebuild conditional on that frozen ChecklistBank cache, not a fully cold one. Any ChecklistBank question the
+#   seed does not answer is asked live and listed in ROOT/col_live.tsv with its answer's kind; a server error
+#   (5xx) is never cached and fails the run, so no name is left unresolved in silence.
 # Pass B: needs ROOT/A_done.txt, and ROOT/B must not exist. Worktrees of the legacy commit (e20fdf6, its own cache)
 #   and of FROZEN (the fresh cache) in ROOT/B make the two full runs, one after the other and timed (metric 7a); then
 #   the test suite, run_experiments.sh with "offline" from the fresh cache, run_downstream.sh and evaluate.py
@@ -30,9 +34,14 @@
 # legacy commit; default e20fdf6) and TG_POLL (seconds between checks of the guard's log; default 5).
 set -euo pipefail
 PASS=${1:?A or B}; ROOT=${2:?ROOT}; FROZEN=${3:?FROZEN}; OTOL=${4:?OTOL}; JOBS=${5:?JOBS}; COL_SEED=${6:-}
+COL_SEED_SHA=${7:-}
 if [ -n "$COL_SEED" ]; then
   if [ "$PASS" != A ]; then echo "COL_SEED is for pass A only"; exit 2; fi
   if [ ! -s "$COL_SEED" ]; then echo "refusing: COL_SEED $COL_SEED is missing or empty"; exit 2; fi
+  if ! [[ "$COL_SEED_SHA" =~ ^[0-9a-f]{64}$ ]]; then echo "refusing: COL_SEED needs its full expected SHA-256"; exit 2; fi
+  if [ "$(sha256sum "$COL_SEED" | cut -d' ' -f1)" != "$COL_SEED_SHA" ]; then
+    echo "refusing: COL_SEED $COL_SEED does not have SHA-256 $COL_SEED_SHA"; exit 2
+  fi
   COL_SEED=$(cd "$(dirname "$COL_SEED")" && pwd)/$(basename "$COL_SEED")
 fi
 REPO=${TG_REPO:-$HOME/timegraft}; LEGACY=${TG_LEGACY:-e20fdf6}; POLL=${TG_POLL:-5}
@@ -185,9 +194,19 @@ EOF2
   mapfile -t CACHES < "$ROOT/merged_caches.txt"
   step merge_caches python "$BENCH/branch/$BM/merge_caches.py" "$ROOT/fresh_cache.json.gz" "${CACHES[@]}"
   for c in "${CACHES[@]}"; do echo "$(sha "$c") $c"; done > "$ROOT/merged_caches.sha256"
+  # every ChecklistBank answer not in the start cache was asked live: list them and what came back
+  python - "$ROOT/empty_cache.json" "$ROOT/fresh_cache.json.gz" > "$ROOT/col_live.tsv" <<'EOF2'
+import gzip, json, sys
+start, fresh = json.load(open(sys.argv[1])), json.load(gzip.open(sys.argv[2], "rt"))
+print("key\tanswer")
+for k in sorted(k for k in fresh if k.startswith("col:") and k not in start):
+    v = fresh[k]
+    print(f"{k}\t{'empty (a client error or no result)' if v in (None, {}, []) else 'answered'}")
+EOF2
   { echo "frozen: $FROZEN"; echo "run commit: $(git rev-parse HEAD)"; echo "ended: $(date -Iseconds)"
     echo "caches merged: ${#CACHES[@]}"; echo "fresh_cache sha256: $(sha "$ROOT/fresh_cache.json.gz")"
     if [ -n "$COL_SEED" ]; then sed 's/^/start: /' "$ROOT/col_seed.txt"; else echo "start: an empty cache"; fi
+    echo "live ChecklistBank answers: $(($(wc -l < "$ROOT/col_live.tsv") - 1)), of which empty: $(grep -c $'\tempty' "$ROOT/col_live.tsv" || true) (col_live.tsv)"
     inputs "$BENCH/branch"; } > "$ROOT/A_done.txt"
   cat "$ROOT/A_done.txt"; cat "$STATUS"
   exit 0

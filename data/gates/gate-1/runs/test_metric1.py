@@ -34,7 +34,7 @@ BENCH=$1; OFFLINE=${5:-}
 echo "cache=$BENCH_CACHE offline=$OFFLINE cache_only=${TIMEGRAFT_CACHE_ONLY:-}" >> "$BENCH/calls.txt"
 [ -n "${STUB_FAIL_EXPERIMENTS:-}" ] && exit 1
 mkdir -p "$BENCH/exp/default_clean" "$BENCH/exp/inject/s1/default" "$BENCH/exp/noise/s1/default"
-echo '{"cb:Abra": {"id": 1}}' > "$BENCH/exp/default_clean/cache.json"
+echo '{"cb:Abra": {"id": 1}, "col:316691:match:q=Live": {"id": "L"}, "col:316691:match:q=None": {}}' > "$BENCH/exp/default_clean/cache.json"
 echo '{"cb:Bufo": {"id": 2}}' > "$BENCH/exp/inject/s1/default/cache.json"
 echo '{"cb:Abra": {"id": 999}}' > "$BENCH/exp/noise/s1/default/cache.json"
 if [ -n "${STUB_CONFLICT:-}" ]; then echo '{"cb:Bufo": {"id": 3}}' > "$BENCH/exp/default_clean/cache.json"; fi
@@ -113,11 +113,16 @@ def setup(tmp_path):
     return dict(tmp=tmp_path, repo=repo, run=run, otol=otol, env=env)
 
 
-def launch(s, pass_, root, frozen="frozen", cwd=None, seed=None, **extra):
+def sha256(path):
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest() if Path(path).exists() else "0" * 64
+
+
+def launch(s, pass_, root, frozen="frozen", cwd=None, seed=None, seed_sha=None, **extra):
     env = dict(s["env"], **extra)
+    tail = [str(seed), seed_sha or sha256(seed)] if seed else []
     return subprocess.run(["bash", "data/gates/gate-1/runs/run_metric1.sh", pass_, str(root), frozen, str(s["otol"]),
-                           "2"] + ([str(seed)] if seed else []), cwd=cwd or s["run"], env=env, capture_output=True,
-                          text=True)
+                           "2"] + tail, cwd=cwd or s["run"], env=env, capture_output=True, text=True)
 
 
 def test_both_passes_and_the_rule(setup):
@@ -126,7 +131,11 @@ def test_both_passes_and_the_rule(setup):
     assert a.returncode == 0, a.stdout + a.stderr
     with gzip.open(root / "fresh_cache.json.gz", "rt") as fh:
         fresh = json.load(fh)
-    assert fresh == {"cb:Abra": {"id": 1}, "cb:Bufo": {"id": 2}}  # the noise copy is left out
+    assert fresh == {"cb:Abra": {"id": 1}, "cb:Bufo": {"id": 2}, "col:316691:match:q=Live": {"id": "L"},
+                     "col:316691:match:q=None": {}}  # the noise copy is left out
+    live = (root / "col_live.tsv").read_text()
+    assert "col:316691:match:q=Live\tanswered" in live and "col:316691:match:q=None\tempty" in live
+    assert "live ChecklistBank answers: 2, of which empty: 1" in (root / "A_done.txt").read_text()
     assert "noise" not in (root / "merged_caches.txt").read_text()
     assert "offline= cache_only=\n" in (root / "A/calls.txt").read_text() and "empty_cache.json" in (root / "A/calls.txt").read_text()
     assert json.loads((root / "A/branch/resources/api_cache.json").read_text()) == {}
@@ -264,6 +273,7 @@ def test_pass_a_from_the_col_answers_of_a_cache(setup):
     assert "start: col seed: 3 of 5 entries taken" in done and "start: col seed source:" in done
     with gzip.open(root / "fresh_cache.json.gz", "rt") as fh:
         assert "col:dataset:316691" in json.load(fh)
+    assert "live ChecklistBank answers: 2," in done  # the stub's two, not the seed's three
     assert launch(s, "B", root).returncode == 0
 
 
@@ -274,3 +284,6 @@ def test_col_seed_refusals(setup, tmp_path):
     a = launch(s, "A", tmp_path / "b", seed=no_col)
     assert a.returncode == 1 and "holds no col: entries" in a.stderr and "STOP" in a.stdout
     assert launch(s, "B", tmp_path / "c", seed=no_col).returncode == 2
+    assert launch(s, "A", tmp_path / "d", seed=no_col, seed_sha="a" * 64).returncode == 2   # wrong checksum
+    assert launch(s, "A", tmp_path / "e", seed=no_col, seed_sha="abc").returncode == 2      # not a full checksum
+    assert not (tmp_path / "d").exists()  # refused before anything ran

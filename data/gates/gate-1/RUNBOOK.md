@@ -75,6 +75,11 @@ This follows `data/iberia/consistency/benchmark/README.md` ("Rerunning it"), wit
 - **The seed:** `~/data/gate1/start_cache4.json`, the copy of `~/timegraft/resources/api_cache.json` from which today's tree sets started (sha256 `a5a045c2…b556`). The tree sets added no answers to it.
 - **If an experiment build needs a ChecklistBank answer that the seed lacks:** it asks for it online, and the pass stops if the service is still down.
 - **What is recorded:** `A_done.txt` and `col_seed.txt` give the number of entries taken, by kind, and the checksums of both the source and the seed.
+- **What pass A therefore is:** a fresh rebuild conditional on this frozen ChecklistBank cache, not a fully cold online rebuild. TimeTree and NCBI are asked afresh. The pinned release does not by itself make the answers of other datasets immutable, such as the related-usage and classification lookups of the crosswalk, so these are frozen inputs of this run.
+- **Before anything runs:** the launcher checks the seed against its full expected SHA-256, given as the seventh argument.
+- **The seed's answers are not transient errors.** `ChecklistBank._get` raises on a server error (5xx), and request_json retries 429s, so neither is ever cached. Client errors are cached as empty answers. On srv-0002 the seed held no recorded error. Its empty answers (2,969 related, 134 classification, 52 NCBI lineage) are client errors or empty results.
+- **Live ChecklistBank questions:** every question the seed does not answer is asked live and listed in `col_live.tsv`, with whether its answer was empty. `A_done.txt` gives their number. A 503 is not cached: it propagates through the resolvers, which catch nothing, and fails the run, so no name is silently left unresolved.
+- **The first attempt is kept:** its evidence stays in `~/data/gate1/metric1/`, and the amended pass A runs in `~/data/gate1/metric1_2/`.
 
 It needs #238 (`BENCH_CACHE`). It runs after the tree sets, with nothing else on the node. The legacy arm (`e20fdf6`) keeps its own cache, as the README says, and its checkout was checked to run: a dry run gives 16 jobs and exit 0, and 121 tests pass.
 
@@ -99,7 +104,7 @@ Its stub tests (`python -m pytest -q data/gates/gate-1/runs/test_metric1.py`, 20
 - a failed step in each pass, and a conflicting cache;
 - an offline full run that makes a request (stopped within seconds, the request recorded), changes or breaks its cache, or loses its guard (the guard is checked at every poll and before success);
 - pass B on another frozen commit or other inputs than pass A's;
-- pass A from the `col:` entries of a seed cache, and a seed that is missing or holds none;
+- pass A from the `col:` entries of a seed cache, with its live ChecklistBank answers listed, and a seed that is missing, holds none, or has another checksum (refused before anything runs);
 - a reference without exactly the 41 metrics, and the four ways the rule can fail.
 
 The full pytest log of pass B stays in `logs_B/tests.txt`.
@@ -110,8 +115,9 @@ tmux new -s metric1                    # or, if it already exists: tmux attach -
 conda activate timegraft
 cd ~/data/gate1/run                    # the worktree at the run commit, as above
 FROZEN=<the frozen commit>
-bash data/gates/gate-1/runs/run_metric1.sh A ~/data/gate1/metric1 "$FROZEN" ~/timegraft/resources/otol 8 ~/data/gate1/start_cache4.json
-bash data/gates/gate-1/runs/run_metric1.sh B ~/data/gate1/metric1 "$FROZEN" ~/timegraft/resources/otol 2
+bash data/gates/gate-1/runs/run_metric1.sh A ~/data/gate1/metric1_2 "$FROZEN" ~/timegraft/resources/otol 8 \
+    ~/data/gate1/start_cache4.json a5a045c2b061fc58ec26464706c56fa3a3acd3726ca5dd8d7f0132c43c35b556
+bash data/gates/gate-1/runs/run_metric1.sh B ~/data/gate1/metric1_2 "$FROZEN" ~/timegraft/resources/otol 2
 ```
 
 Pass rule: the 41 *must* metrics that passed in `results_108/gate/metrics.tsv` are reported again and pass. `compare_gate.py` lists them, and it refuses a reference that holds any other set of passed or must metrics. `compare_gate.py` writes this to `ROOT/metric_1.txt` and fails if any of them is missing, not run, reported only, or failed.
