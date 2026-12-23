@@ -61,7 +61,9 @@ case "${HTTPS_PROXY:-}" in http://127.0.0.1:*)
     python -c "import urllib.request; urllib.request.urlopen('https://api.timetree.org/x', timeout=5)" || true
     sleep 30   # the launcher must stop the run, not wait for it
   fi
-  if [ -n "${STUB_TOUCH_CACHE:-}" ]; then echo '{"new": 1}' > resources/api_cache.json; fi ;;
+  if [ -n "${STUB_TOUCH_CACHE:-}" ]; then echo '{"new": 1}' > resources/api_cache.json; fi
+  if [ -n "${STUB_BREAK_CACHE:-}" ]; then echo 'not json' > resources/api_cache.json; fi
+  if [ -n "${STUB_KILL_GUARD:-}" ]; then pkill -f "no_network_guard.py $STUB_GUARD_DIR" || true; sleep 30; fi ;;
 esac
 [ -z "$STUB_FAIL_RUN" ]
 """
@@ -208,16 +210,19 @@ def test_compare_gate_unreadable(tmp_path):
 
 
 @pytest.mark.parametrize("extra, why", [({"STUB_REQUEST": "1"}, "VOID: the run attempted 1 request"),
-                                        ({"STUB_TOUCH_CACHE": "1"}, "VOID: the cache changed")])
+                                        ({"STUB_TOUCH_CACHE": "1"}, "VOID: the cache changed"),
+                                        ({"STUB_BREAK_CACHE": "1"}, "VOID: could not read the cache after"),
+                                        ({"STUB_KILL_GUARD": "1"}, "VOID: the guard stopped")])
 def test_offline_full_run_fails_on_a_cache_miss(setup, extra, why):
     s, root = setup, setup["tmp"] / "m1"
+    extra = dict(extra, STUB_GUARD_DIR=str(root))
     assert launch(s, "A", root).returncode == 0
     b = launch(s, "B", root, **extra)
     assert b.returncode == 1 and "STOP: full_run_main failed" in b.stdout
     log = (root / "logs_B/full_run_main.txt").read_text()
     assert why in log
-    if "STUB_REQUEST" in extra:
-        assert "CONNECT api.timetree.org:443" in log
+    if "STUB_REQUEST" in extra or "STUB_KILL_GUARD" in extra:
+        assert "STUB_KILL_GUARD" in extra or "CONNECT api.timetree.org:443" in log
         from datetime import datetime
         started, ended = (datetime.fromisoformat(t) for t in
                           (root / "status_B.tsv").read_text().splitlines()[-1].split("\t")[2:])

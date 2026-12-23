@@ -113,22 +113,31 @@ offline_fullrun() {  # offline_fullrun BENCH ARM: the same, offline; fails on an
   for _ in $(seq 100); do if [ -s "$g.port" ]; then break; fi; sleep 0.1; done
   if [ ! -s "$g.port" ]; then echo "the guard did not start"; kill "$gpid"; return 2; fi
   local proxy=http://127.0.0.1:$(cat "$g.port")
-  before=$(content "$bench/$arm/resources/api_cache.json")
+  # step() runs this with errexit off: every failure below is checked explicitly
+  if ! before=$(content "$bench/$arm/resources/api_cache.json") || [ ${#before} -ne 64 ]; then
+    echo "could not read the starting cache"; kill "$gpid"; return 2
+  fi
   if [ "$arm" = branch ]; then only=1; fi
   echo "offline: proxies $proxy, TIMEGRAFT_CACHE_ONLY=${only:-unset}, cache content $before"
   setsid env -u NO_PROXY -u no_proxy HTTPS_PROXY="$proxy" HTTP_PROXY="$proxy" https_proxy="$proxy" \
       http_proxy="$proxy" ALL_PROXY="$proxy" all_proxy="$proxy" TIMEGRAFT_CACHE_ONLY="$only" \
       bash -c 'cd "$1" && exec python "$2" "$3" snakemake --cores "$4" --configfile config/config.yaml config/iberia.yaml' \
       _ "$bench/$arm" "$bench/branch/$BM/monitor.py" "$bench/${arm}_run.json" "$JOBS" & rpid=$!
-  while kill -0 "$rpid" 2> /dev/null; do  # a request means the run is void: stop it at once
+  local dead=""
+  while kill -0 "$rpid" 2> /dev/null; do  # a request, or a guard that died, voids the run: stop it at once
     if [ -s "$g.log" ]; then kill -TERM -- "-$rpid" 2> /dev/null || true; break; fi
+    if ! kill -0 "$gpid" 2> /dev/null; then dead=1; kill -TERM -- "-$rpid" 2> /dev/null || true; break; fi
     sleep "$POLL"
   done
   wait "$rpid" || rc=$?
+  if ! kill -0 "$gpid" 2> /dev/null; then dead=1; fi
   kill "$gpid" 2> /dev/null || true
   if [ -s "$g.log" ]; then echo "VOID: the run attempted $(wc -l < "$g.log") request(s), e.g.:"; head -5 "$g.log"; return 3; fi
+  if [ -n "$dead" ]; then echo "VOID: the guard stopped during the run, so requests may have gone unrecorded"; return 5; fi
   if [ "$rc" -ne 0 ]; then return "$rc"; fi
-  after=$(content "$bench/$arm/resources/api_cache.json")
+  if ! after=$(content "$bench/$arm/resources/api_cache.json") || [ ${#after} -ne 64 ]; then
+    echo "VOID: could not read the cache after the run"; return 4
+  fi
   if [ "$after" != "$before" ]; then echo "VOID: the cache changed during the run ($before to $after)"; return 4; fi
   echo "no request attempted; cache content unchanged"
 }

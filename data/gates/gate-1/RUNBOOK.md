@@ -87,10 +87,10 @@ Both passes run through `runs/run_metric1.sh`, which fails closed:
 - It records both commits, the checksum of every cache and input, which caches were merged (`merged_caches.txt`, `.sha256`) and the exit status of every step (`status_A.tsv`, `status_B.tsv`). Any failed step stops the pass.
 - `runs/compare_gate.py` then applies the pass rule to the new `metrics.tsv`.
 
-Its stub tests (`python -m pytest -q data/gates/gate-1/runs/test_metric1.py`, 16 tests) cover:
+Its stub tests (`python -m pytest -q data/gates/gate-1/runs/test_metric1.py`, 18 tests) cover:
 - both passes, and every refusal;
 - a failed step in each pass, and a conflicting cache;
-- an offline full run that makes a request (stopped within seconds, the request recorded) or changes its cache;
+- an offline full run that makes a request (stopped within seconds, the request recorded), changes or breaks its cache, or loses its guard (the guard is checked at every poll and before success);
 - pass B on another frozen commit or other inputs than pass A's;
 - a reference without exactly the 41 metrics, and the four ways the rule can fail.
 
