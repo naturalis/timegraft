@@ -1,6 +1,6 @@
 # Gate 1: how the runs are made (draft)
 
-This file sets out the runs that judge the metrics of [`GATE.md`](GATE.md). It is written before any of them is run. Every run uses one detached worktree at the frozen commit, called `FROZEN` below. That is the head of `epic-130-sequence-handling` once every PR of step 3 and #237 is merged. The runs themselves use `RUN`, which is `FROZEN` plus only the files under `data/gates/gate-1/`, and `REPORT.md` names both. Results go to `REPORT.md`, which says for each metric which run it rests on.
+This file sets out the runs that judge the metrics of [`GATE.md`](GATE.md). It is written before any of them is run. Every run uses one detached worktree at the frozen commit, called `FROZEN` below. That is the head of `epic-130-sequence-handling` once every PR of step 3, #237 and #238 is merged. The runs themselves use `RUN`, which is `FROZEN` plus only the files under `data/gates/gate-1/`, and `REPORT.md` names both. Results go to `REPORT.md`, which says for each metric which run it rests on.
 
 Rutger gave the go on 23 December 2026. The review of #236 then asked for fail-closed checks, so the Iberian runs wait for that and for #237.
 
