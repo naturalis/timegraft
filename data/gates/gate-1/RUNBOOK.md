@@ -71,48 +71,33 @@ This follows `data/iberia/consistency/benchmark/README.md` ("Rerunning it"), wit
 
 It needs #238 (`BENCH_CACHE`). It runs after the tree sets, with nothing else on the node. The legacy arm (`e20fdf6`) keeps its own cache, as the README says, and its checkout was checked to run: a dry run gives 16 jobs and exit 0, and 121 tests pass.
 
-**Pass A, online, untimed: build the fresh cache.** The default full run and every build of `run_experiments.sh` start from an empty cache and ask TimeTree and ChecklistBank afresh. Their answers are merged into `~/data/gate1/fresh_cache.json.gz`. This takes hours: online, the backbone step alone took over 2 h in November.
+**Pass A, online, untimed: build the fresh cache.** A worktree of the frozen commit makes the default full run, and every build of `run_experiments.sh` starts from an empty cache, so TimeTree and ChecklistBank are asked everything afresh. The answers of the full run and of every build are merged into `ROOT/fresh_cache.json.gz`, leaving out the perturbed copies in `exp/noise/`. `merge_caches.py` stops on any conflicting answer. This takes hours: online, the backbone step alone took over 2 h in November.
 
-**Pass B, offline, timed: the gate.** A fresh `BENCH`. Both full runs and every build start from the fresh cache, with `offline`, so no answer can differ from pass A and the time comparison (7a) is valid.
+**Pass B, offline, timed: the gate.** Fresh worktrees of the legacy commit (`e20fdf6`, its own cache) and of the frozen commit (the fresh cache) make the two full runs one after the other. Then come the test suite, `run_experiments.sh` with `offline` from the fresh cache, `run_downstream.sh` and `evaluate.py --version 3`. No answer can differ from pass A, so the time comparison (7a) is valid.
+
+Both passes run through `runs/run_metric1.sh`, which fails closed:
+- It refuses to start if ROOT (pass A) or ROOT/B (pass B) exists, if tracked files are modified, if the run commit differs from the frozen one outside `data/gates/gate-1/`, if an OpenTree or OTT file is missing, or if another Snakemake runs on the machine.
+- Pass B also refuses unless pass A finished and the fresh cache still has the checksum pass A recorded.
+- It records both commits, the checksum of every cache and input, which caches were merged (`merged_caches.txt`, `.sha256`) and the exit status of every step (`status_A.tsv`, `status_B.tsv`). Any failed step stops the pass.
+- `runs/compare_gate.py` then applies the pass rule to the new `metrics.tsv`.
+
+Its stub tests (`python -m pytest -q data/gates/gate-1/runs/test_metric1.py`, 12 tests) cover both passes, every refusal, a failed step in each pass, a conflicting cache and the four ways the rule can fail.
 
 ```bash
+ssh rutger.vos@srv-0002.hosts.naturalis.io
+tmux new -s metric1                    # or, if it already exists: tmux attach -t metric1
+conda activate timegraft
+cd ~/data/gate1/run                    # the worktree at the run commit, as above
 FROZEN=<the frozen commit>
-echo '{}' > ~/data/gate1/empty_cache.json
-# pass A
-A=~/data/gate1/bench_online; mkdir -p $A
-cd ~/timegraft
-git worktree add --detach $A/branch "$FROZEN"
-( cd $A/branch && mkdir -p resources/iberia && ln -s ~/timegraft/resources/otol resources/otol \
-  && gunzip -c data/iberia/records.tsv.gz > resources/iberia/records.tsv && echo '{}' > resources/api_cache.json \
-  && snakemake --cores 2 --configfile config/config.yaml config/iberia.yaml )
-cd $A/branch/data/iberia/consistency/benchmark
-BENCH_CACHE=~/data/gate1/empty_cache.json ./run_experiments.sh $A $A/branch $A/branch/resources/otol 2
-python merge_caches.py ~/data/gate1/fresh_cache.json.gz $A/branch/resources/api_cache.json \
-    $(ls -d $A/exp/*/cache.json $A/exp/*/*/cache.json $A/exp/*/*/*/cache.json 2>/dev/null | grep -v /noise/)
-sha256sum ~/data/gate1/fresh_cache.json.gz
-
-# pass B
-BENCH=~/data/gate1/bench; mkdir -p $BENCH
-cd ~/timegraft
-git worktree add --detach $BENCH/main e20fdf6
-git worktree add --detach $BENCH/branch "$FROZEN"
-for w in main branch; do (
-  cd $BENCH/$w
-  mkdir -p resources/iberia && ln -s ~/timegraft/resources/otol resources/otol
-  gunzip -c data/iberia/records.tsv.gz > resources/iberia/records.tsv
-  if [ $w = main ]; then cp data/iberia/timetree_cache.json resources/api_cache.json
-  else gunzip -c ~/data/gate1/fresh_cache.json.gz > resources/api_cache.json; fi
-  python $BENCH/branch/data/iberia/consistency/benchmark/monitor.py $BENCH/${w}_run.json \
-      snakemake --cores 2 --configfile config/config.yaml config/iberia.yaml
-); done
-cd $BENCH/branch/data/iberia/consistency/benchmark
-BENCH_CACHE=~/data/gate1/fresh_cache.json.gz ./run_experiments.sh $BENCH $BENCH/branch $BENCH/branch/resources/otol 2 offline
-./run_downstream.sh $BENCH $BENCH/branch 2
-PYTHONPATH=$BENCH/branch/src python evaluate.py $BENCH ~/data/gate1/metric1 --version 3
+bash data/gates/gate-1/runs/run_metric1.sh A ~/data/gate1/metric1 "$FROZEN" ~/timegraft/resources/otol 2
+bash data/gates/gate-1/runs/run_metric1.sh B ~/data/gate1/metric1 "$FROZEN" ~/timegraft/resources/otol 2
 ```
 
-Pass rule: every *must* metric that passed in `results_108/gate/decision.txt` passes again. Before the go for metric 1:
-- **The version-3 evaluator is checked.** Every *must* metric that passed in `results_108` must be computed and reported, with none silently left out.
-- **These commands are wrapped in a fail-closed script, like `run_gate1.sh`, and tested on the toy data.** That script records the frozen commit, both caches' checksums and every exit status.
+Pass rule: every *must* metric that passed in `results_108/gate/metrics.tsv` (41 of 41) is reported again and passes. `compare_gate.py` writes this to `ROOT/metric_1.txt` and fails if any of them is missing, not run, reported only, or failed.
+
+The version-3 evaluator was checked for this:
+- `evaluate.py` has not changed since `c84d398`, the commit that introduced version 3.
+- `results_108` (`d684245`) was produced by that same evaluator. Its 41 must metrics all passed, and the 5 report metrics do not decide.
+- The parts of the benchmark that changed since `results_108` are three harness commits of #226 (the workflow scripts run again, the genetic codes in the memo key, one math thread per shard) and `BENCH_CACHE` (#238). None of them changes what is measured.
 
 Detach with Ctrl-b then d. Reattach with `tmux attach -t gate1`.

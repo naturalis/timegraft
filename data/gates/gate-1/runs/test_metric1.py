@@ -1,0 +1,181 @@
+"""Tests of the metric 1 launcher (run_metric1.sh) and its pass rule (compare_gate.py), on stubs (#147).
+
+    python -m pytest -q data/gates/gate-1/runs/test_metric1.py
+
+The launcher is run on a throwaway repository whose benchmark scripts are stubs: they record how they were called
+(the cache they were given, online or offline) and write what the real ones would, so that each refusal, each
+failed step and both verdicts of the pass rule are exercised without the hours of the real runs. The real
+monitor.py and merge_caches.py are used.
+"""
+
+import gzip
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[3]
+BM = "data/iberia/consistency/benchmark"
+REF = "metric\tname\tlegacy\tdefault\tthreshold\tstatus\tnote\n0\tx\t\tsame\tidentical\tpass\t\n1a\ty\t\tok\t\tpass\t\n9\tz\t\t\t\treport\t\n"
+
+RUN_EXPERIMENTS = r"""#!/usr/bin/env bash
+set -euo pipefail
+BENCH=$1; OFFLINE=${5:-}
+[ -s "$BENCH_CACHE" ] || exit 2
+echo "cache=$BENCH_CACHE offline=$OFFLINE" >> "$BENCH/calls.txt"
+[ -n "${STUB_FAIL_EXPERIMENTS:-}" ] && exit 1
+mkdir -p "$BENCH/exp/default_clean" "$BENCH/exp/inject/s1/default" "$BENCH/exp/noise/s1/default"
+echo '{"cb:Abra": {"id": 1}}' > "$BENCH/exp/default_clean/cache.json"
+echo '{"cb:Bufo": {"id": 2}}' > "$BENCH/exp/inject/s1/default/cache.json"
+echo '{"cb:Abra": {"id": 999}}' > "$BENCH/exp/noise/s1/default/cache.json"
+if [ -n "${STUB_CONFLICT:-}" ]; then echo '{"cb:Bufo": {"id": 3}}' > "$BENCH/exp/default_clean/cache.json"; fi
+"""
+RUN_DOWNSTREAM = "#!/usr/bin/env bash\nset -eu\nmkdir -p \"$1/exp/downstream\"\necho downstream >> \"$1/calls.txt\"\n"
+EVALUATE = r"""import os, sys
+from pathlib import Path
+bench, out = Path(sys.argv[1]), Path(sys.argv[2])
+assert (bench / "main_run.json").exists() and (bench / "branch_run.json").exists() and (bench / "tests.txt").exists()
+out.mkdir(parents=True)
+status = os.environ.get("STUB_EVAL", "pass")
+rows = ["metric\tname\tlegacy\tdefault\tthreshold\tstatus\tnote", "0\tx\t\tsame\tidentical\tpass\t"]
+if status != "missing":
+    rows.append(f"1a\ty\t\tok\t\t{status}\t")
+(out / "metrics.tsv").write_text("\n".join(rows) + "\n")
+"""
+SNAKEMAKE = "#!/bin/sh\nif [ \"$1\" = --version ]; then echo 9.0.0; exit 0; fi\necho \"$PWD\" >> \"$STUB_LOG\"\n[ -z \"$STUB_FAIL_RUN\" ]\n"
+
+
+def git(cwd, *args):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd, check=True,
+                   capture_output=True)
+
+
+@pytest.fixture
+def setup(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "data/iberia").mkdir(parents=True)
+    with gzip.open(repo / "data/iberia/records.tsv.gz", "wt") as fh:
+        fh.write("id\n1\n")
+    (repo / "data/iberia/timetree_cache.json").write_text('{"legacy": 1}')
+    (repo / "tests").mkdir()
+    (repo / "tests/test_ok.py").write_text("def test_ok():\n    pass\n")
+    git(repo, "init", "-q", "-b", "main"); git(repo, "add", "-A"); git(repo, "commit", "-qm", "legacy")
+    git(repo, "tag", "legacy")
+    b = repo / BM
+    (b / "results_108/gate").mkdir(parents=True)
+    (b / "results_108/gate/metrics.tsv").write_text(REF)
+    (b / "run_experiments.sh").write_text(RUN_EXPERIMENTS)
+    (b / "run_downstream.sh").write_text(RUN_DOWNSTREAM)
+    (b / "evaluate.py").write_text(EVALUATE)
+    for f in ("monitor.py", "merge_caches.py"):
+        shutil.copy(REPO_ROOT / BM / f, b / f)
+    (repo / "data/gates/gate-1/runs").mkdir(parents=True)
+    for f in ("run_metric1.sh", "compare_gate.py"):
+        shutil.copy(HERE / f, repo / "data/gates/gate-1/runs" / f)
+    git(repo, "add", "-A"); git(repo, "commit", "-qm", "frozen"); git(repo, "tag", "frozen")
+    (repo / "data/gates/gate-1/REPORT.md").write_text("report\n")
+    git(repo, "add", "-A"); git(repo, "commit", "-qm", "run"); git(repo, "tag", "run")
+    run = tmp_path / "run"
+    git(repo, "worktree", "add", "-q", "--detach", str(run), "run")
+    otol = tmp_path / "otol"
+    for f in ("opentree16.1/labelled_supertree.tre", "opentree16.1/annotations.json", "ott3.7.3/taxonomy.tsv"):
+        (otol / f).parent.mkdir(parents=True, exist_ok=True); (otol / f).write_text("x")
+    bin_ = tmp_path / "bin"; bin_.mkdir()
+    for tool, body in (("snakemake", SNAKEMAKE), ("mafft", "#!/bin/sh\necho v7\n"), ("vsearch", "#!/bin/sh\necho v2\n")):
+        (bin_ / tool).write_text(body); (bin_ / tool).chmod(0o755)
+    env = dict(os.environ, PATH=f"{bin_}:{Path(sys.executable).parent}:{os.environ['PATH']}", TG_REPO=str(repo),
+               TG_LEGACY="legacy", STUB_LOG=str(tmp_path / "snakemake.txt"), STUB_FAIL_RUN="")
+    return dict(tmp=tmp_path, repo=repo, run=run, otol=otol, env=env)
+
+
+def launch(s, pass_, root, frozen="frozen", cwd=None, **extra):
+    env = dict(s["env"], **extra)
+    return subprocess.run(["bash", "data/gates/gate-1/runs/run_metric1.sh", pass_, str(root), frozen, str(s["otol"]),
+                           "2"], cwd=cwd or s["run"], env=env, capture_output=True, text=True)
+
+
+def test_both_passes_and_the_rule(setup):
+    s, root = setup, setup["tmp"] / "m1"
+    a = launch(s, "A", root)
+    assert a.returncode == 0, a.stdout + a.stderr
+    with gzip.open(root / "fresh_cache.json.gz", "rt") as fh:
+        fresh = json.load(fh)
+    assert fresh == {"cb:Abra": {"id": 1}, "cb:Bufo": {"id": 2}}  # the noise copy is left out
+    assert "noise" not in (root / "merged_caches.txt").read_text()
+    assert "offline=\n" in (root / "A/calls.txt").read_text() and "empty_cache.json" in (root / "A/calls.txt").read_text()
+    assert json.loads((root / "A/branch/resources/api_cache.json").read_text()) == {}
+    b = launch(s, "B", root)
+    assert b.returncode == 0, b.stdout + b.stderr
+    calls = (root / "B/calls.txt").read_text()
+    assert "fresh_cache.json.gz offline=offline" in calls and "downstream" in calls
+    assert "metric 1: pass" in (root / "metric_1.txt").read_text()
+    assert json.loads((root / "B/main/resources/api_cache.json").read_text()) == {"legacy": 1}
+    assert json.loads((root / "B/branch/resources/api_cache.json").read_text()) == fresh
+    prov = (root / "provenance_B.txt").read_text()
+    assert "fresh_cache sha256:" in prov and "main/resources/api_cache.json" in prov
+    runs = (s["tmp"] / "snakemake.txt").read_text().split()
+    assert runs == [str(root / "A/branch"), str(root / "B/main"), str(root / "B/branch")]
+    assert launch(s, "B", root).returncode == 2  # pass B is not resumed
+
+
+@pytest.mark.parametrize("status", ["FAIL", "missing", "not run", "report"])
+def test_the_rule_fails(setup, status):
+    s, root = setup, setup["tmp"] / "m1"
+    assert launch(s, "A", root).returncode == 0
+    b = launch(s, "B", root, STUB_EVAL=status)
+    assert b.returncode == 1
+    assert "metric 1: FAIL (1a" in (root / "metric_1.txt").read_text()
+
+
+def test_refusals(setup, tmp_path):
+    s = setup
+    root = tmp_path / "exists"; root.mkdir()
+    assert launch(s, "A", root).returncode == 2
+    assert launch(s, "B", tmp_path / "nopass").returncode == 2          # no pass A
+    assert launch(s, "C", tmp_path / "x").returncode == 2
+    assert launch(s, "A", tmp_path / "x", frozen="legacy").returncode == 2  # run commit differs outside gate-1
+    (s["run"] / "tests/test_ok.py").write_text("changed\n")
+    assert launch(s, "A", tmp_path / "y").returncode == 2                # tracked files modified
+    git(s["run"], "checkout", "--", "tests/test_ok.py")
+    shutil.rmtree(s["otol"] / "ott3.7.3")
+    assert launch(s, "A", tmp_path / "z").returncode == 2                # OTOL incomplete
+
+
+def test_tampered_fresh_cache(setup):
+    s, root = setup, setup["tmp"] / "m1"
+    assert launch(s, "A", root).returncode == 0
+    with gzip.open(root / "fresh_cache.json.gz", "wt") as fh:
+        fh.write("{}")
+    assert launch(s, "B", root).returncode == 2
+
+
+@pytest.mark.parametrize("extra, failed", [({"STUB_FAIL_RUN": "1"}, "full_run_branch"),
+                                           ({"STUB_FAIL_EXPERIMENTS": "1"}, "experiments"),
+                                           ({"STUB_CONFLICT": "1"}, "merge_caches")])
+def test_failed_step_stops_pass_a(setup, extra, failed):
+    s, root = setup, setup["tmp"] / "m1"
+    a = launch(s, "A", root, **extra)
+    assert a.returncode == 1 and f"STOP: {failed} failed" in a.stdout
+    assert not (root / "A_done.txt").exists()
+
+
+def test_failed_full_run_stops_pass_b(setup):
+    s, root = setup, setup["tmp"] / "m1"
+    assert launch(s, "A", root).returncode == 0
+    b = launch(s, "B", root, STUB_FAIL_RUN="1")
+    assert b.returncode == 1 and "STOP: full_run_main failed" in b.stdout
+    assert not (root / "metric_1.txt").exists()
+
+
+def test_compare_gate_unreadable(tmp_path):
+    good = tmp_path / "ref.tsv"; good.write_text(REF)
+    bad = tmp_path / "bad.tsv"; bad.write_text("a\tb\n1\t2\n")
+    py = [sys.executable, str(HERE / "compare_gate.py")]
+    assert subprocess.run(py + [str(good), str(bad)], capture_output=True).returncode == 2
+    assert subprocess.run(py + [str(good), str(tmp_path / "none.tsv")], capture_output=True).returncode == 2
+    assert subprocess.run(py + [str(good), str(good)], capture_output=True).returncode == 0

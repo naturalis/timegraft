@@ -7,21 +7,56 @@ Judgement of the metrics declared in [`GATE.md`](GATE.md) ([#147](https://github
 | # | Metric | Pass | Result | Judgement |
 | --- | --- | --- | --- | --- |
 | 1 | Release gate of the consistency layer, version 3 | every must metric of `results_108` passes again | | not judged yet |
-| 2a | Tree set of the Iberian run, R = 100, every source on: produced | all outputs written; every replicate assembles | | not judged yet |
-| 2b | The same, reproducible from seeds | byte-identical `replicates/` | | not judged yet |
-| 2c | The same, point tree at the centre | (i) sources off: identical; (ii) crown sd 0.9 to 1.1, none beyond 4; (iii) backbone median ratio 0.95 to 1.05 | | not judged yet |
+| 2a | Tree set of the Iberian run, R = 100, every source on: produced | all outputs written; every replicate assembles | 100 of 100 trees and backbones; 135,450 interval rows, all finite | **passed** |
+| 2b | The same, reproducible from seeds | byte-identical `replicates/` | 403 of 403 files byte-identical between the runs with the same seed | **passed** |
+| 2c | The same, point tree at the centre | (i) sources off: identical; (ii) crown sd 0.9 to 1.1, none beyond 4; (iii) backbone median ratio 0.95 to 1.05 | (i) all 100 trees equal the point tree, every interval collapses; (ii) sd of z 0.985, none beyond 4; (iii) median ratio 1.0136 over 784 nodes | **passed**, all three |
 | 2d, 2e | ITS stand-in | | | deferred to the UNITE build (amendment of 22 December 2026) |
 | 3 | Calibrated uncertainty | 85% to 98%, Iberian backbone and calibration groups pooled | Iberia 95.4%; groups pooled 91.3% | to be recorded (evidence merged in #233) |
 | 4 | Method rule and ML trees | merged and documented | | not judged yet |
 | 5 | Cost of one BOLD release on the node (#150) | at most 14 days on 1 node, after the fallbacks if needed | 0.4 days at the frozen settings (ML size limit 100, *R* = 100) | **passed**, no fallback applied |
 | 6 | Per-class calibration and backbone dating free of test trees (#83, #118, #123) | merged, with no tree of the test set in their inputs, scripts or evidence | | not judged yet. If it fails, the setting goes back to its value before the issue, which is reported as a post hoc variant |
-| 7 | Constants register | `tests/test_constants.py` passes at the frozen commit; no `next` names an open issue of #129 or #130 | | not judged yet. The register was tidied in #232, and the remaining pointers are #21, #152, #155 and #223, all outside #129 and #130; that is audited again at judgement |
-| 8 | Test suite | passes | | not judged yet |
+| 7 | Constants register | `tests/test_constants.py` passes at the frozen commit; no `next` names an open issue of #129 or #130 | the constants check passes at the frozen commit; the `next` pointers are #21, #152, #155 and #223, none of them a child of #129 or #130 | **passed**, to be confirmed at judgement |
+| 8 | Test suite | passes | 644 passed, 2 skipped (lsd2 and R `ape` not installed on srv-0002), 0 failed | **passed** |
 | 9 | Durations of the remaining phases | report | | not judged yet |
 
-The frozen commit: to be named here. The runs are set out in [`RUNBOOK.md`](RUNBOOK.md).
+The frozen commit is `2e98b4c` (head of `epic-130-sequence-handling` after #239). The runs used `7b24b81`, which differs from it only in `data/gates/gate-1/` (`git diff --name-only 2e98b4c 7b24b81`). The runs are set out in [`RUNBOOK.md`](RUNBOOK.md).
 
 ## Metrics
+
+### 2a to 2c, 7 and 8. The tree-set runs (23 December 2026)
+
+Run on srv-0002 (96 cores) with `runs/run_gate1.sh iberia` at the commits above, in 2 h 15 min, with every step exiting 0. The toy step before it passed 2a, 2b and 2c (i). The evidence is in `evidence/treesets/`: status, verdicts, provenance, effective configurations and environment. The tree sets themselves (about 1.5 GB) stay on the node.
+
+| Step | Started (UTC) | Wall time |
+| --- | --- | --- |
+| Metric 8, the full test suite | 07:30:54 | 2 min 38 s |
+| Metric 7, the constants check | 07:33:32 | 1 s |
+| Tree set a, R = 100, every source on | 07:33:33 | 43 min |
+| Tree set b, the same seed | 08:16:52 | 43 min |
+| Tree set with every source off | 09:00:16 | 42 min |
+| Checks of 2a to 2c | 09:42:35 | 3 min |
+
+Peak memory was about 10 GB per tree set.
+
+- **2a:** every part is present and non-empty, the replicates are exactly 1 to 100, and all 135,450 interval rows are finite.
+- **2b:** all 403 files under `replicates/` are byte-identical between the two runs, with the deterministic gzip headers of #237.
+- **2c (i):** with every source off, all 100 trees equal `grafted.tre`, all 135,450 intervals collapse to the point value, and each of the 300 samples has its PD point.
+- **2c (ii):** the standard deviation of the crown-age z values is 0.985 (allowed 0.9 to 1.1), and none is beyond 4. 1,032 of 1,036 genera were drawn. The worst genus is *Eluma* (z = -3.23), and 3 genera lie beyond 3.
+- **2c (iii):** the median of the per-node median ratios, replicate to point, is 1.0136 (allowed 0.95 to 1.05) over 784 nodes, with quartiles 0.9683 and 1.0686.
+
+Inputs (SHA-256):
+- Start cache `api_cache.json`: `a5a045c2…b556`. It was unchanged after the runs, so they asked nothing new.
+- `records.tsv`: `3f959b68…6674`.
+- `samples.tsv`: `7cd22f07…52da`.
+- OpenTree 16.1: `annotations.json` `d3cbcc4c…f602` and `labelled_supertree.tre` `81f424eb…629b`.
+- OTT 3.7.3 `taxonomy.tsv`: `b852611c…9389`.
+
+Tools: MAFFT 7.526, VSEARCH 2.32.0, Snakemake 9.27.2 and IQ-TREE 3.1.4.
+
+**Metric 7, the pointers.**
+- #21 and #223 belong to neither epic.
+- #152 (BOLD at scale) and #155 (UNITE at scale) are children of epic #131 (E3), the production builds that follow the gate. #130's body mentions them only as later work.
+- #155 holds ITS-only settings, which the amendment of 22 December 2026 leaves untested by this gate.
 
 ### 5. Cost of a release (#150)
 
