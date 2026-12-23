@@ -230,7 +230,7 @@ constants:
     iberia: after
     since: "#49"
     effect: tree
-    basis: "The barcode-neighbour check fails only when none of a genus's cross-genus hits is in a phylum of its backbone sisters; on the Iberian run only Onchidella was flagged at every threshold tried, and injected errors were caught (#56, #71)"
+    basis: "The barcode-neighbour check fails only when none of a genus's cross-genus hits is in a phylum of its backbone sisters; on the Iberian run only Onchidella was flagged at every threshold tried, and injected errors were caught (#56, #71); kept without further calibration by #83, whose time-boxed scope left the concordance thresholds out (it would need injected placement errors per calibration group); no issue plans that yet"
   backbone_build.concordance.min_hits:
     value: 5
     stage: Backbone topology and TimeTree queries
@@ -238,7 +238,7 @@ constants:
     iberia: after
     since: "#49"
     effect: tree
-    basis: Hits needed before the barcode-neighbour check is made
+    basis: "Hits needed before the barcode-neighbour check is made; kept without further calibration by #83, whose time-boxed scope left the concordance thresholds out (it would need injected placement errors per calibration group); no issue plans that yet"
   backbone_build.concordance.min_flags:
     value: 2
     stage: Backbone topology and TimeTree queries
@@ -246,7 +246,7 @@ constants:
     iberia: after
     since: "#49"
     effect: tree
-    basis: Two of three independent checks must fail to flag a genus (and so re-anchor it); the lineage check alone suffices at class level (#71)
+    basis: "Two of three independent checks must fail to flag a genus (and so re-anchor it); the lineage check alone suffices at class level (#71); kept without further calibration by #83, whose time-boxed scope left the concordance thresholds out (it would need injected placement errors per calibration group); no issue plans that yet"
 
   # ---- backbone: ages
   backbone_build.ages.fit.sigma_floor:
@@ -660,7 +660,6 @@ constants:
     since: "#222"
     effect: tree
     basis: "The crown rate's value, which set placement heights until #222 (age = (1 - identity) / (2 rate), on raw identity); kept apart so that recalibrating crown_age.rate for model-based branch lengths (#220) does not move placement heights"
-    next: "#223"
   markers.coi.placement.stem_fraction:
     value: 0.5
     stage: Placement
@@ -745,7 +744,7 @@ constants:
     iberia: after
     since: "#142"
     effect: optional
-    basis: Number of replicate trees of a tree set; 0 builds the point tree only, as before
+    basis: "Number of replicate trees of a tree set; the configuration default 0 builds the point tree only, as before. Production tree sets use R = 100 (50 if the fallback of Gate 1 metric 5 is applied; #150 found it not needed), fixed and validated by Gate 1 (#147, metrics 2a to 2c and 5) before the freeze, and applied in the full BOLD build (#152)"
     next: "#152"
   replicates.seed:
     value: 1
