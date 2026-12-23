@@ -1,0 +1,268 @@
+asv_table: null
+asvs: null
+backbone: tests/data/toy/backbone.tre
+backbone_build:
+  ages:
+    fit:
+      higher_taxa_factor: 2.0
+      huber_k: 1.5
+      min_gap: 0.01
+      outlier_z: 3.0
+      sigma_floor: 0.1
+      sigma_single: 0.5
+      taxonomy_only_factor: 1.5
+    method: fit
+    node_check:
+      basis: run
+      correspondence: report
+      mode: report
+      probes: 3
+      sigma_factor: 3.0
+      tolerance: 0.1
+    requery:
+      attempts: 3
+      mode: classify
+      move: 1.25
+      ratio_trigger: 1.5
+      z_trigger: 2.0
+    timetree_time:
+      factor: 1.5
+      sigma_factor: 3.0
+      use: replace
+  anchoring:
+    min_sampled: 2
+    min_species: 3
+    prefer_sampled: true
+    rule: majority
+    share: 0.5
+  cache: resources/api_cache.json
+  col:
+    enabled: true
+    join: col
+    release: 316691
+    species: false
+    workers: 4
+  concordance:
+    enabled: true
+    flag_level: class
+    lineage_alone_level: class
+    max_share: 0.0
+    min_flags: 2
+    min_hits: 5
+  context: Metazoa
+  crown_ages_from_timetree: true
+  crown_query:
+    basis: sampled
+    min_sampled: 2
+    single_species: none
+  enabled: true
+  interpolation: pure_birth
+  max_genera: 25
+  otol_dir: resources/otol
+  per_side: 2
+  reanchor:
+    check_ids: true
+    min_severity: class
+    mode: apply
+    overrides: null
+    species_by_name: true
+    within_target: majority
+  reference:
+    adjusted: null
+    mode: false
+    raw: null
+  root_age: null
+  source: static
+  species_per_genus: 3
+  synthesis: opentree16.1
+  synthesis_support: true
+  taxonomy: ott3.7.3
+  upgrade_cache: true
+bcdm:
+  countries: []
+  marker: COI-5P
+  path: null
+  taxa: null
+crown_ages: data/crown_ages/literature.tsv
+genus_agreement: 0.8
+marker: coi
+markers:
+  coi:
+    align: codon
+    alignment_check:
+      action: set_aside
+      max_columns: 860
+      min_overlap: 300
+    crown_age:
+      cap_fraction: 0.9
+      estimate: timetree_midpoint
+      method: rate
+      plausibility:
+        barcode_cap: true
+        by_taxon:
+          class:
+            Insecta:
+              saturation: 0.133
+              saturation_cap: 0.965
+        enabled: true
+        rate_factor: 10
+        saturation: 0.15
+        saturation_cap: 0.9
+        young_factor: 3
+      rate: 0.0115
+      rate_table: null
+      rates: {}
+      timetree_bound: max
+    dating:
+      method: mpl
+      seq_length: 658
+    distance:
+      method: k2p
+    filter:
+      genetic_code: 5
+      genetic_code_table: null
+      genetic_codes: {}
+      max_ambiguous: 0.01
+      min_length: 500
+      orient: reject
+    ml:
+      bootstrap: 1000
+      bootstrap_trees: 100
+      executable: null
+      experimental: false
+      lengths: k2p
+      model: MFP
+      model_sample: 100
+      mset: null
+      seed: 1
+      threads: 1
+    placement:
+      height: rate
+      match_identity: 0.97
+      maxaccepts: 20
+      place_identity: 0.8
+      query_cov: 0.9
+      rate: 0.0115
+      stem_fraction: 0.5
+    representative: longest
+    route:
+      kmer_k: 8
+      max_divergence: 0.3
+      max_frame_breaking: 1.0
+      max_gap_cells: 1.0
+      ml_max_sequences: 100
+    screening:
+      classes: class
+      deep_congener_cap: 20
+      deep_maxaccepts: 100
+      enabled: true
+      margin: 0.02
+      min_identity: 0.8
+      mutual_pairs: both
+      query_cov: 0.7
+      rate_outlier_action: set_aside
+      rate_outlier_z: 3.5
+      reference:
+        path: null
+        scope: family
+      threshold_table: null
+      thresholds: {}
+      translation:
+        action: flag
+        enabled: true
+        max_nonsynonymous_share: 0.5
+        min_changed_codons: 8
+    tree: auto
+    trim: 0.5
+    trim_max_length: 700
+    trim_reference: coi
+  its:
+    align: none
+    chimera:
+      enabled: true
+      method: denovo
+      reference: null
+    crown_age:
+      cap_fraction: 0.9
+      estimate: timetree_midpoint
+      fraction: 0.5
+      method: fraction
+      timetree_bound: max
+    dating:
+      method: mpl
+      seq_length: 500
+    distance:
+      k: 8
+      method: kmer
+    extraction:
+      enabled: true
+      region: ITS2
+      taxa: F
+    filter:
+      max_ambiguous: 0.01
+      min_length: 100
+    placement:
+      height: terminal
+      match_identity: 0.97
+      maxaccepts: 20
+      place_identity: 0.8
+      query_cov: 0.8
+      terminal_fraction: 0.5
+    representative: medoid
+    screening:
+      enabled: false
+      rate_outlier_action: flag
+max_records_per_unit: 50
+n_shards: 96
+outdir: results/gate1_treeset_a
+place_unassigned_units: true
+prune_empty: true
+records: resources/iberia/records.tsv
+replicates:
+  crown_distribution: exponential
+  higher_taxa_sigma_factor: 1.0
+  interpolation_sigma: 0.39
+  interval_sigma_factor: 1.75
+  n: 100
+  rate_range: 1.9
+  seed: 1
+  sigma_scale: 1.0
+  sources:
+    backbone_interpolation: true
+    backbone_polytomies: true
+    backbone_timetree: true
+    genus_crowns: true
+    genus_rate: true
+    genus_roots: true
+    genus_topologies: true
+    placement_stems: true
+  stem_floor: true
+  timetree_crown_sigma: 0.4
+rooting:
+  fallback: mad
+  misplaced_action: keep
+  n_outgroup: 10
+  outgroup_choice: spread
+  outgroup_levels: 3
+  rule: tolerant
+  uncertainty: true
+samples: resources/compute/samples.tsv
+unite:
+  max_per_unit: null
+  path: null
+  release: null
+  taxa: null
+validation:
+  methods:
+    k2p:
+      method: k2p
+    kmer:
+      k: 8
+      method: kmer
+  per_stratum: 200
+  ranks:
+  - genus
+  - family
+  - order
+  reference_tree: null
+  seed: 1

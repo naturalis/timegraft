@@ -1,0 +1,11 @@
+ok    gate1_treeset_a: parts present and non-empty: 203 files
+ok    gate1_treeset_a: replicate backbone 1 to 100: 100 of 100
+ok    gate1_treeset_a: replicate trees 1 to 100: 100 of 100
+ok    gate1_treeset_a: intervals finite, over 100 replicates: 135450 rows
+ok    gate1_treeset_b: parts present and non-empty: 203 files
+ok    gate1_treeset_b: replicate backbone 1 to 100: 100 of 100
+ok    gate1_treeset_b: replicate trees 1 to 100: 100 of 100
+ok    gate1_treeset_b: intervals finite, over 100 replicates: 135450 rows
+ok    same files: 403 files
+ok    byte-identical: 403 compared
+verdict: pass

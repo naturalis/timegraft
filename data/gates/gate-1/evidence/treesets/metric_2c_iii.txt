@@ -1,0 +1,4 @@
+nodes: 784  replicates: 100
+per-node median ratio, quartiles: 0.9683 1.0136 1.0686
+median over nodes: 1.0136 (pass 0.95 to 1.05)
+verdict: pass
