@@ -6,9 +6,20 @@ Judgement of the metrics declared in [`GATE.md`](GATE.md) ([#147](https://github
 
 | # | Metric | Pass | Result | Judgement |
 | --- | --- | --- | --- | --- |
+| 1 | Release gate of the consistency layer, version 3 | every must metric of `results_108` passes again | | not judged yet |
+| 2a | Tree set of the Iberian run, R = 100, every source on: produced | all outputs written; every replicate assembles | | not judged yet |
+| 2b | The same, reproducible from seeds | byte-identical `replicates/` | | not judged yet |
+| 2c | The same, point tree at the centre | (i) sources off: identical; (ii) crown sd 0.9 to 1.1, none beyond 4; (iii) backbone median ratio 0.95 to 1.05 | | not judged yet |
+| 2d, 2e | ITS stand-in | | | deferred to the UNITE build (amendment of 22 December 2026) |
+| 3 | Calibrated uncertainty | 85% to 98%, Iberian backbone and calibration groups pooled | Iberia 95.4%; groups pooled 91.3% | to be recorded (evidence merged in #233) |
+| 4 | Method rule and ML trees | merged and documented | | not judged yet |
 | 5 | Cost of one BOLD release on the node (#150) | at most 14 days on 1 node, after the fallbacks if needed | 0.4 days at the frozen settings (ML size limit 100, *R* = 100) | **passed**, no fallback applied |
+| 6 | No test tree in the calibration of #83, #118, #123 | | | not judged yet |
+| 7 | Constants register | test passes; no `next` names an open issue of #129 or #130 | | not judged yet (register tidied in #232) |
+| 8 | Test suite | passes | | not judged yet |
+| 9 | Durations of the remaining phases | report | | not judged yet |
 
-Metrics 1 to 4 and 6 to 9 are not judged yet.
+The frozen commit: to be named here. The runs are set out in [`RUNBOOK.md`](RUNBOOK.md).
 
 ## Metrics
 
@@ -35,3 +46,13 @@ Every combination of the gate's fallbacks fits as well, so **none is applied**: 
 - **The longest step is now the tree-set diversity, and it needs no sharding to fit.** It was expected to grow quadratically and dominate (#150, comment of 17 December 2026); it grows sublinearly and comes to 4.1 h and about 12 GiB as one job, followed by the genus subtrees (2.2 h) and screening (1.1 h). Sharded by replicate ([#152](https://github.com/naturalis/timegraft/issues/152)) the release would take 0.2 days instead of 0.4 (`slice/sharded/estimate.md`). The verdict does not depend on it.
 - **Not included: the backbone's queries with an empty cache.** On the slice, `build_backbone` spent 8.5 h asking TimeTree and ChecklistBank about 21,796 genera, nearly all new to the cache; a release has about three times as many genera, so roughly a day more, once per cache, and spent waiting on the two services rather than on the node. With an empty cache this is now the largest part of a release; even so, it takes under 2 days.
 - **Not included either:** the record filters of [#210](https://github.com/naturalis/timegraft/issues/210), which only remove records and so can only lower the cost; and ITS, whose cost is measured with [#201](https://github.com/naturalis/timegraft/issues/201).
+
+### 3. Calibrated uncertainty (#145, #83)
+
+To be judged at the frozen commit. Evidence: `data/calibration/README.md`, section "Rerun on the final Gate 1 settings", and `data/calibration/results/spreads_gate1/`. Limitations to state with the verdict, as agreed in the review of #233:
+
+- The pass on the calibration groups rests on cand49 (Cucujiformia), which holds 96% of the held-out ages. The five small groups together come to 82.1%, over 14 nodes.
+- The 6,440 held-out ages are repeated predictions of 322 distinct nodes over random halves, not independent observations.
+- The pooled criterion was adopted on 18 December 2026, after five groups had been run and before cand49 was run (`GATE.md`).
+
+The same limitations go into the description of the research preview.
