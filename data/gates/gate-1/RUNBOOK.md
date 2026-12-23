@@ -69,6 +69,13 @@ This follows `data/iberia/consistency/benchmark/README.md` ("Rerunning it"), wit
 - The code under test is `FROZEN`, not `main`.
 - The default arm's TimeTree and ChecklistBank answers come from a cache **rebuilt online**. Rutger chose this on 23 December 2026, because the shipped benchmark cache does not cover the queries the frozen code makes since #217, and merging the node's cache into it stops on one conflicting answer.
 
+**Amended on 23 December 2026: the Catalogue of Life answers are reused.** Pass A's first attempt (10:32 UTC) stopped on HTTP 503 from ChecklistBank's name matching ("The NameIndexChronicleStore is currently not available"), and the service was still down more than three hours later. Rutger chose to start pass A from the Catalogue of Life answers of the node's cache, as the sixth argument `COL_SEED`. These are its `col:` entries, every one from ChecklistBank. Everything else, TimeTree included, is still asked afresh.
+- **Why this is defensible:** the settings fix one Catalogue of Life release (316691, COL26.10 XR), so a fresh answer should be the same. The conflicting answer that led to the online rebuild came from TimeTree.
+- **What it leaves:** answers from ChecklistBank datasets other than the release, such as the related-usage and classification lookups of the crosswalk, are reused rather than asked again.
+- **The seed:** `~/data/gate1/start_cache4.json`, the copy of `~/timegraft/resources/api_cache.json` from which today's tree sets started (sha256 `a5a045c2…b556`). The tree sets added no answers to it.
+- **If an experiment build needs a ChecklistBank answer that the seed lacks:** it asks for it online, and the pass stops if the service is still down.
+- **What is recorded:** `A_done.txt` and `col_seed.txt` give the number of entries taken, by kind, and the checksums of both the source and the seed.
+
 It needs #238 (`BENCH_CACHE`). It runs after the tree sets, with nothing else on the node. The legacy arm (`e20fdf6`) keeps its own cache, as the README says, and its checkout was checked to run: a dry run gives 16 jobs and exit 0, and 121 tests pass.
 
 **Pass A, online, untimed: build the fresh cache.** A worktree of the frozen commit makes the default full run, and every build of `run_experiments.sh` starts from an empty cache, so TimeTree and ChecklistBank are asked everything afresh. The answers of the full run and of every build are merged into `ROOT/fresh_cache.json.gz`, leaving out the perturbed copies in `exp/noise/`. `merge_caches.py` stops on any conflicting answer. This takes hours: online, the backbone step alone took over 2 h in November.
@@ -87,11 +94,12 @@ Both passes run through `runs/run_metric1.sh`, which fails closed:
 - It records both commits, the checksum of every cache and input, which caches were merged (`merged_caches.txt`, `.sha256`) and the exit status of every step (`status_A.tsv`, `status_B.tsv`). Any failed step stops the pass.
 - `runs/compare_gate.py` then applies the pass rule to the new `metrics.tsv`.
 
-Its stub tests (`python -m pytest -q data/gates/gate-1/runs/test_metric1.py`, 18 tests) cover:
+Its stub tests (`python -m pytest -q data/gates/gate-1/runs/test_metric1.py`, 20 tests) cover:
 - both passes, and every refusal;
 - a failed step in each pass, and a conflicting cache;
 - an offline full run that makes a request (stopped within seconds, the request recorded), changes or breaks its cache, or loses its guard (the guard is checked at every poll and before success);
 - pass B on another frozen commit or other inputs than pass A's;
+- pass A from the `col:` entries of a seed cache, and a seed that is missing or holds none;
 - a reference without exactly the 41 metrics, and the four ways the rule can fail.
 
 The full pytest log of pass B stays in `logs_B/tests.txt`.
@@ -102,7 +110,7 @@ tmux new -s metric1                    # or, if it already exists: tmux attach -
 conda activate timegraft
 cd ~/data/gate1/run                    # the worktree at the run commit, as above
 FROZEN=<the frozen commit>
-bash data/gates/gate-1/runs/run_metric1.sh A ~/data/gate1/metric1 "$FROZEN" ~/timegraft/resources/otol 2
+bash data/gates/gate-1/runs/run_metric1.sh A ~/data/gate1/metric1 "$FROZEN" ~/timegraft/resources/otol 8 ~/data/gate1/start_cache4.json
 bash data/gates/gate-1/runs/run_metric1.sh B ~/data/gate1/metric1 "$FROZEN" ~/timegraft/resources/otol 2
 ```
 

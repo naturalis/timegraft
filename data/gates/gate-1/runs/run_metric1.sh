@@ -2,13 +2,16 @@
 # Gate 1, metric 1: the release gate of the consistency layer, version 3, on the frozen code (#147), fail closed.
 # From the root of a clean worktree at the run commit, in the conda environment timegraft (see RUNBOOK.md):
 #
-#   bash data/gates/gate-1/runs/run_metric1.sh A ROOT FROZEN OTOL JOBS   # online, untimed: build the fresh cache
+#   bash data/gates/gate-1/runs/run_metric1.sh A ROOT FROZEN OTOL JOBS [COL_SEED]  # online, untimed: the fresh cache
 #   bash data/gates/gate-1/runs/run_metric1.sh B ROOT FROZEN OTOL JOBS   # offline, timed: the gate itself
 #
 # Pass A: ROOT must not exist. A worktree of FROZEN in ROOT/A/branch makes the default full run and every build of
 #   run_experiments.sh from an empty cache, so that every TimeTree and ChecklistBank answer is asked afresh. The
 #   answers of the full run and of every build except the perturbed copies (exp/noise/) are merged, by
 #   merge_caches.py, which stops on any conflicting answer, into ROOT/fresh_cache.json.gz. Ends with ROOT/A_done.txt.
+#   With COL_SEED (a cache file), pass A starts instead from the Catalogue of Life answers of COL_SEED alone (its
+#   "col:" entries, all from ChecklistBank, for the fixed release of config.yaml), and asks TimeTree and everything
+#   else afresh: Rutger's choice of 23 December 2026, while ChecklistBank's name matching was down (HTTP 503).
 # Pass B: needs ROOT/A_done.txt, and ROOT/B must not exist. Worktrees of the legacy commit (e20fdf6, its own cache)
 #   and of FROZEN (the fresh cache) in ROOT/B make the two full runs, one after the other and timed (metric 7a); then
 #   the test suite, run_experiments.sh with "offline" from the fresh cache, run_downstream.sh and evaluate.py
@@ -26,7 +29,12 @@
 # For the tests only: TG_REPO (the repository the worktrees are made from; default ~/timegraft), TG_LEGACY (the
 # legacy commit; default e20fdf6) and TG_POLL (seconds between checks of the guard's log; default 5).
 set -euo pipefail
-PASS=${1:?A or B}; ROOT=${2:?ROOT}; FROZEN=${3:?FROZEN}; OTOL=${4:?OTOL}; JOBS=${5:?JOBS}
+PASS=${1:?A or B}; ROOT=${2:?ROOT}; FROZEN=${3:?FROZEN}; OTOL=${4:?OTOL}; JOBS=${5:?JOBS}; COL_SEED=${6:-}
+if [ -n "$COL_SEED" ]; then
+  if [ "$PASS" != A ]; then echo "COL_SEED is for pass A only"; exit 2; fi
+  if [ ! -s "$COL_SEED" ]; then echo "refusing: COL_SEED $COL_SEED is missing or empty"; exit 2; fi
+  COL_SEED=$(cd "$(dirname "$COL_SEED")" && pwd)/$(basename "$COL_SEED")
+fi
 REPO=${TG_REPO:-$HOME/timegraft}; LEGACY=${TG_LEGACY:-e20fdf6}; POLL=${TG_POLL:-5}
 RUNS=data/gates/gate-1/runs
 BM=data/iberia/consistency/benchmark
@@ -83,7 +91,7 @@ setup() {  # setup WORKTREE COMMIT CACHE_KIND: worktree with inputs and its star
   mkdir -p "$wt/resources/iberia"; ln -s "$OTOL" "$wt/resources/otol"
   gunzip -c "$wt/data/iberia/records.tsv.gz" > "$wt/resources/iberia/records.tsv"
   case "$kind" in
-    empty)  echo '{}' > "$wt/resources/api_cache.json" ;;
+    empty)  cp "$ROOT/empty_cache.json" "$wt/resources/api_cache.json" ;;
     legacy) cp "$wt/data/iberia/timetree_cache.json" "$wt/resources/api_cache.json" ;;
     *)      gunzip -c "$kind" > "$wt/resources/api_cache.json" ;;
   esac
@@ -144,7 +152,28 @@ offline_fullrun() {  # offline_fullrun BENCH ARM: the same, offline; fails on an
 
 if [ "$PASS" = A ]; then
   BENCH=$ROOT/A; mkdir -p "$BENCH"
-  echo '{}' > "$ROOT/empty_cache.json"
+  if [ -n "$COL_SEED" ]; then  # the start cache: the Catalogue of Life answers of COL_SEED, nothing else
+    if ! python - "$COL_SEED" "$ROOT/empty_cache.json" > "$ROOT/col_seed.txt" <<'EOF2'
+import gzip, json, sys
+src, out = sys.argv[1], sys.argv[2]
+cache = json.load(gzip.open(src, "rt") if src.endswith(".gz") else open(src))
+seed = {k: v for k, v in cache.items() if k.startswith("col:")}
+if not seed:
+    sys.exit("COL_SEED holds no col: entries")
+json.dump(seed, open(out, "w"), sort_keys=True)
+kinds = {}
+for k in seed:
+    kind = k.split(":")[2] if k.split(":")[1].isdigit() else k.split(":")[1]
+    kinds[kind] = kinds.get(kind, 0) + 1
+print(f"col seed: {len(seed)} of {len(cache)} entries taken ({', '.join(f'{n} {k}' for k, n in sorted(kinds.items()))})")
+EOF2
+    then cat "$ROOT/col_seed.txt"; echo "STOP: could not make the seed cache from $COL_SEED"; exit 1; fi
+    echo "col seed source: $COL_SEED sha256 $(sha "$COL_SEED")" >> "$ROOT/col_seed.txt"
+    echo "col seed sha256: $(sha "$ROOT/empty_cache.json")" >> "$ROOT/col_seed.txt"
+    cat "$ROOT/col_seed.txt"
+  else
+    echo '{}' > "$ROOT/empty_cache.json"
+  fi
   step setup_branch setup "$BENCH/branch" "$FROZEN" empty
   provenance "$BENCH" > "$ROOT/provenance_A.txt"
   step full_run_branch fullrun "$BENCH" branch
@@ -158,6 +187,7 @@ if [ "$PASS" = A ]; then
   for c in "${CACHES[@]}"; do echo "$(sha "$c") $c"; done > "$ROOT/merged_caches.sha256"
   { echo "frozen: $FROZEN"; echo "run commit: $(git rev-parse HEAD)"; echo "ended: $(date -Iseconds)"
     echo "caches merged: ${#CACHES[@]}"; echo "fresh_cache sha256: $(sha "$ROOT/fresh_cache.json.gz")"
+    if [ -n "$COL_SEED" ]; then sed 's/^/start: /' "$ROOT/col_seed.txt"; else echo "start: an empty cache"; fi
     inputs "$BENCH/branch"; } > "$ROOT/A_done.txt"
   cat "$ROOT/A_done.txt"; cat "$STATUS"
   exit 0

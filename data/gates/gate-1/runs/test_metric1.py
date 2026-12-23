@@ -113,10 +113,11 @@ def setup(tmp_path):
     return dict(tmp=tmp_path, repo=repo, run=run, otol=otol, env=env)
 
 
-def launch(s, pass_, root, frozen="frozen", cwd=None, **extra):
+def launch(s, pass_, root, frozen="frozen", cwd=None, seed=None, **extra):
     env = dict(s["env"], **extra)
     return subprocess.run(["bash", "data/gates/gate-1/runs/run_metric1.sh", pass_, str(root), frozen, str(s["otol"]),
-                           "2"], cwd=cwd or s["run"], env=env, capture_output=True, text=True)
+                           "2"] + ([str(seed)] if seed else []), cwd=cwd or s["run"], env=env, capture_output=True,
+                          text=True)
 
 
 def test_both_passes_and_the_rule(setup):
@@ -246,3 +247,30 @@ def test_compare_gate_wrong_reference(tmp_path):
     good = tmp_path / "good.tsv"; good.write_text(REF)
     for ref in (short, failed):
         assert subprocess.run(py + [str(ref), str(good)], capture_output=True).returncode == 2
+
+
+def test_pass_a_from_the_col_answers_of_a_cache(setup):
+    s, root = setup, setup["tmp"] / "m1"
+    seed = s["tmp"] / "node_cache.json"
+    seed.write_text(json.dumps({"col:dataset:316691": {"key": 316691}, "col:316691:match:q=Abra": {"id": "A1"},
+                                "col:classification:2:x": [], "mrca:Abra|Bufo": {"v": 2, "age": 1.0},
+                                "taxon:12": ["Animalia"]}))
+    a = launch(s, "A", root, seed=seed)
+    assert a.returncode == 0, a.stdout + a.stderr
+    start = json.loads((root / "A/branch/resources/api_cache.json").read_text())
+    assert sorted(start) == ["col:316691:match:q=Abra", "col:classification:2:x", "col:dataset:316691"]
+    assert json.loads((root / "empty_cache.json").read_text()) == start  # the builds start from it too
+    done = (root / "A_done.txt").read_text()
+    assert "start: col seed: 3 of 5 entries taken" in done and "start: col seed source:" in done
+    with gzip.open(root / "fresh_cache.json.gz", "rt") as fh:
+        assert "col:dataset:316691" in json.load(fh)
+    assert launch(s, "B", root).returncode == 0
+
+
+def test_col_seed_refusals(setup, tmp_path):
+    s = setup
+    assert launch(s, "A", tmp_path / "a", seed=tmp_path / "none.json").returncode == 2
+    no_col = tmp_path / "no_col.json"; no_col.write_text(json.dumps({"mrca:x": {"v": 2}}))
+    a = launch(s, "A", tmp_path / "b", seed=no_col)
+    assert a.returncode == 1 and "holds no col: entries" in a.stderr and "STOP" in a.stdout
+    assert launch(s, "B", tmp_path / "c", seed=no_col).returncode == 2
