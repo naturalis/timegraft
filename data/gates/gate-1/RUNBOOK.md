@@ -73,15 +73,28 @@ It needs #238 (`BENCH_CACHE`). It runs after the tree sets, with nothing else on
 
 **Pass A, online, untimed: build the fresh cache.** A worktree of the frozen commit makes the default full run, and every build of `run_experiments.sh` starts from an empty cache, so TimeTree and ChecklistBank are asked everything afresh. The answers of the full run and of every build are merged into `ROOT/fresh_cache.json.gz`, leaving out the perturbed copies in `exp/noise/`. `merge_caches.py` stops on any conflicting answer. This takes hours: online, the backbone step alone took over 2 h in November.
 
-**Pass B, offline, timed: the gate.** Fresh worktrees of the legacy commit (`e20fdf6`, its own cache) and of the frozen commit (the fresh cache) make the two full runs one after the other. Then come the test suite, `run_experiments.sh` with `offline` from the fresh cache, `run_downstream.sh` and `evaluate.py --version 3`. No answer can differ from pass A, so the time comparison (7a) is valid.
+**Pass B, offline, timed: the gate.** Fresh worktrees of the legacy commit (`e20fdf6`, its own cache) and of the frozen commit (the fresh cache) make the two full runs one after the other. Then come the test suite, `run_experiments.sh` with `offline` from the fresh cache, `run_downstream.sh` and `evaluate.py --version 3`. Nothing in pass B may ask TimeTree or ChecklistBank anything, so no answer can differ from pass A, and the time comparison (7a) is valid.
+- **The two full runs:** every proxy variable points at `runs/no_network_guard.py`, and `NO_PROXY` is unset. The guard refuses each request and records it. Both commits reach the services only through `urllib` in `timegraft.webapi`.
+- **The frozen run** also has `TIMEGRAFT_CACHE_ONLY=1`, so a request fails the run at once with `CacheMiss`. Without it, the frozen code logs some failed lookups as warnings and carries on.
+- **Either run is void** if the guard recorded a request (the launcher then stops it at once) or if its starting cache's content changed.
+- **The builds and downstream runs:** `run_experiments.sh` runs with `offline` (closed proxies) and, like `run_downstream.sh`, with `TIMEGRAFT_CACHE_ONLY=1`.
+
+Network namespaces (`unshare -rn`) are not permitted on srv-0002. `systemd-run --user` with `PrivateNetwork` or `IPAddressDeny` let a request through without an error, so the guard is the isolation used.
 
 Both passes run through `runs/run_metric1.sh`, which fails closed:
 - It refuses to start if ROOT (pass A) or ROOT/B (pass B) exists, if tracked files are modified, if the run commit differs from the frozen one outside `data/gates/gate-1/`, if an OpenTree or OTT file is missing, or if another Snakemake runs on the machine.
-- Pass B also refuses unless pass A finished and the fresh cache still has the checksum pass A recorded.
+- Pass B also refuses unless pass A finished, with the same frozen commit, and the fresh cache still has the checksum pass A recorded. It stops if the records or the OpenTree and OTT files differ from pass A's by checksum.
 - It records both commits, the checksum of every cache and input, which caches were merged (`merged_caches.txt`, `.sha256`) and the exit status of every step (`status_A.tsv`, `status_B.tsv`). Any failed step stops the pass.
 - `runs/compare_gate.py` then applies the pass rule to the new `metrics.tsv`.
 
-Its stub tests (`python -m pytest -q data/gates/gate-1/runs/test_metric1.py`, 12 tests) cover both passes, every refusal, a failed step in each pass, a conflicting cache and the four ways the rule can fail.
+Its stub tests (`python -m pytest -q data/gates/gate-1/runs/test_metric1.py`, 16 tests) cover:
+- both passes, and every refusal;
+- a failed step in each pass, and a conflicting cache;
+- an offline full run that makes a request (stopped within seconds, the request recorded) or changes its cache;
+- pass B on another frozen commit or other inputs than pass A's;
+- a reference without exactly the 41 metrics, and the four ways the rule can fail.
+
+The full pytest log of pass B stays in `logs_B/tests.txt`.
 
 ```bash
 ssh rutger.vos@srv-0002.hosts.naturalis.io
@@ -93,7 +106,7 @@ bash data/gates/gate-1/runs/run_metric1.sh A ~/data/gate1/metric1 "$FROZEN" ~/ti
 bash data/gates/gate-1/runs/run_metric1.sh B ~/data/gate1/metric1 "$FROZEN" ~/timegraft/resources/otol 2
 ```
 
-Pass rule: every *must* metric that passed in `results_108/gate/metrics.tsv` (41 of 41) is reported again and passes. `compare_gate.py` writes this to `ROOT/metric_1.txt` and fails if any of them is missing, not run, reported only, or failed.
+Pass rule: the 41 *must* metrics that passed in `results_108/gate/metrics.tsv` are reported again and pass. `compare_gate.py` lists them, and it refuses a reference that holds any other set of passed or must metrics. `compare_gate.py` writes this to `ROOT/metric_1.txt` and fails if any of them is missing, not run, reported only, or failed.
 
 The version-3 evaluator was checked for this:
 - `evaluate.py` has not changed since `c84d398`, the commit that introduced version 3.

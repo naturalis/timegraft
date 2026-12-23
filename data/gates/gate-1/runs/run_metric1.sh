@@ -12,17 +12,22 @@
 # Pass B: needs ROOT/A_done.txt, and ROOT/B must not exist. Worktrees of the legacy commit (e20fdf6, its own cache)
 #   and of FROZEN (the fresh cache) in ROOT/B make the two full runs, one after the other and timed (metric 7a); then
 #   the test suite, run_experiments.sh with "offline" from the fresh cache, run_downstream.sh and evaluate.py
-#   --version 3 into ROOT/B/metric1. compare_gate.py then checks that every must metric that passed in
-#   results_108/gate/metrics.tsv is reported and passes again: the pass rule of metric 1.
+#   --version 3 into ROOT/B/metric1. compare_gate.py then checks that the 41 must metrics that passed in
+#   results_108/gate/metrics.tsv are reported and pass again: the pass rule of metric 1.
+#   Both full runs of pass B are offline: every proxy variable points at no_network_guard.py, which refuses and
+#   records each request, and the frozen run also has TIMEGRAFT_CACHE_ONLY, which turns any request into a
+#   failure of the run. A request attempted (the guard's log not empty), or a starting cache whose content changed
+#   during the run, fails the step: the cache must have answered everything. Pass B is bound to pass A: the same
+#   frozen commit, and the same records and OpenTree and OTT files, by checksum.
 # Both passes refuse to start if another Snakemake runs on the machine. They record the commits, the checksum of
 # every cache and input, and the exit status of every step (ROOT/status_A.tsv, ROOT/status_B.tsv). Any failed step
 # stops the pass: nothing is resumed or judged from a partial run. Pass B exits 1 if the gate fails.
 #
-# For the tests only: TG_REPO (the repository the worktrees are made from; default ~/timegraft) and TG_LEGACY (the
-# legacy commit; default e20fdf6).
+# For the tests only: TG_REPO (the repository the worktrees are made from; default ~/timegraft), TG_LEGACY (the
+# legacy commit; default e20fdf6) and TG_POLL (seconds between checks of the guard's log; default 5).
 set -euo pipefail
 PASS=${1:?A or B}; ROOT=${2:?ROOT}; FROZEN=${3:?FROZEN}; OTOL=${4:?OTOL}; JOBS=${5:?JOBS}
-REPO=${TG_REPO:-$HOME/timegraft}; LEGACY=${TG_LEGACY:-e20fdf6}
+REPO=${TG_REPO:-$HOME/timegraft}; LEGACY=${TG_LEGACY:-e20fdf6}; POLL=${TG_POLL:-5}
 RUNS=data/gates/gate-1/runs
 BM=data/iberia/consistency/benchmark
 case "$PASS" in A|B) ;; *) echo "the first argument is A or B, not '$PASS'"; exit 2 ;; esac
@@ -49,6 +54,9 @@ else
   if [ "$(sha256sum "$ROOT/fresh_cache.json.gz" | cut -d' ' -f1)" != "$(sed -n 's/^fresh_cache sha256: //p' "$ROOT/A_done.txt")" ]; then
     echo "refusing: fresh_cache.json.gz is not the one pass A wrote"; exit 2
   fi
+  if [ "$FROZEN" != "$(sed -n 's/^frozen: //p' "$ROOT/A_done.txt")" ]; then
+    echo "refusing: pass A ran frozen $(sed -n 's/^frozen: //p' "$ROOT/A_done.txt"), not $FROZEN"; exit 2
+  fi
 fi
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 STATUS=$ROOT/status_$PASS.tsv; LOG=$ROOT/logs_$PASS; mkdir -p "$LOG"
@@ -62,6 +70,13 @@ step() {  # step NAME CMD...: run CMD with output to LOG/NAME.txt; record its ex
   if [ "$rc" -ne 0 ]; then echo "STOP: $name failed (exit $rc), see $LOG/$name.txt"; cat "$STATUS"; exit 1; fi
 }
 sha() { sha256sum "$1" | cut -d' ' -f1; }
+content() {  # content CACHE: checksum of a cache's content, whatever its layout on disk
+  python -c "import json, hashlib, sys; print(hashlib.sha256(json.dumps(json.load(open(sys.argv[1])), sort_keys=True).encode()).hexdigest())" "$1"
+}
+inputs() {  # inputs WORKTREE: the checksums that bind pass B to pass A
+  echo "input sha256: $(sha "$1/resources/iberia/records.tsv") records.tsv"
+  for f in "$OTOL"/*/*; do if [ -f "$f" ]; then echo "input sha256: $(sha "$f") ${f#"$OTOL"/}"; fi; done
+}
 setup() {  # setup WORKTREE COMMIT CACHE_KIND: worktree with inputs and its starting cache (empty|legacy|FILE.gz)
   local wt=$1 commit=$2 kind=$3
   git -C "$REPO" worktree add --detach "$wt" "$commit"
@@ -87,9 +102,35 @@ provenance() {  # provenance BENCH: commits, caches, inputs and tools at the sta
   snakemake --version || echo "snakemake --version failed"
   (iqtree3 --version 2>/dev/null || iqtree2 --version 2>/dev/null || echo "no IQ-TREE") | head -1
 }
-fullrun() {  # fullrun BENCH ARM: the full Iberian run of ARM (main or branch), with wall time and peak memory
+fullrun() {  # fullrun BENCH ARM: the full Iberian run of ARM (main or branch), online, with wall time and peak memory
   (cd "$1/$2" && python "$1/branch/$BM/monitor.py" "$1/$2_run.json" \
       snakemake --cores "$JOBS" --configfile config/config.yaml config/iberia.yaml)
+}
+offline_fullrun() {  # offline_fullrun BENCH ARM: the same, offline; fails on any request or a changed cache
+  local bench=$1 arm=$2 g=$ROOT/guard_$2 gpid rpid rc=0 before after only=""
+  rm -f "$g.port"; : > "$g.log"
+  python "$HERE/$RUNS/no_network_guard.py" "$g.port" "$g.log" & gpid=$!
+  for _ in $(seq 100); do if [ -s "$g.port" ]; then break; fi; sleep 0.1; done
+  if [ ! -s "$g.port" ]; then echo "the guard did not start"; kill "$gpid"; return 2; fi
+  local proxy=http://127.0.0.1:$(cat "$g.port")
+  before=$(content "$bench/$arm/resources/api_cache.json")
+  if [ "$arm" = branch ]; then only=1; fi
+  echo "offline: proxies $proxy, TIMEGRAFT_CACHE_ONLY=${only:-unset}, cache content $before"
+  setsid env -u NO_PROXY -u no_proxy HTTPS_PROXY="$proxy" HTTP_PROXY="$proxy" https_proxy="$proxy" \
+      http_proxy="$proxy" ALL_PROXY="$proxy" all_proxy="$proxy" TIMEGRAFT_CACHE_ONLY="$only" \
+      bash -c 'cd "$1" && exec python "$2" "$3" snakemake --cores "$4" --configfile config/config.yaml config/iberia.yaml' \
+      _ "$bench/$arm" "$bench/branch/$BM/monitor.py" "$bench/${arm}_run.json" "$JOBS" & rpid=$!
+  while kill -0 "$rpid" 2> /dev/null; do  # a request means the run is void: stop it at once
+    if [ -s "$g.log" ]; then kill -TERM -- "-$rpid" 2> /dev/null || true; break; fi
+    sleep "$POLL"
+  done
+  wait "$rpid" || rc=$?
+  kill "$gpid" 2> /dev/null || true
+  if [ -s "$g.log" ]; then echo "VOID: the run attempted $(wc -l < "$g.log") request(s), e.g.:"; head -5 "$g.log"; return 3; fi
+  if [ "$rc" -ne 0 ]; then return "$rc"; fi
+  after=$(content "$bench/$arm/resources/api_cache.json")
+  if [ "$after" != "$before" ]; then echo "VOID: the cache changed during the run ($before to $after)"; return 4; fi
+  echo "no request attempted; cache content unchanged"
 }
 
 if [ "$PASS" = A ]; then
@@ -107,7 +148,8 @@ if [ "$PASS" = A ]; then
   step merge_caches python "$BENCH/branch/$BM/merge_caches.py" "$ROOT/fresh_cache.json.gz" "${CACHES[@]}"
   for c in "${CACHES[@]}"; do echo "$(sha "$c") $c"; done > "$ROOT/merged_caches.sha256"
   { echo "frozen: $FROZEN"; echo "run commit: $(git rev-parse HEAD)"; echo "ended: $(date -Iseconds)"
-    echo "caches merged: ${#CACHES[@]}"; echo "fresh_cache sha256: $(sha "$ROOT/fresh_cache.json.gz")"; } > "$ROOT/A_done.txt"
+    echo "caches merged: ${#CACHES[@]}"; echo "fresh_cache sha256: $(sha "$ROOT/fresh_cache.json.gz")"
+    inputs "$BENCH/branch"; } > "$ROOT/A_done.txt"
   cat "$ROOT/A_done.txt"; cat "$STATUS"
   exit 0
 fi
@@ -115,15 +157,22 @@ fi
 BENCH=$ROOT/B; mkdir -p "$BENCH"
 step setup_main setup "$BENCH/main" "$LEGACY" legacy
 step setup_branch setup "$BENCH/branch" "$FROZEN" "$ROOT/fresh_cache.json.gz"
+if [ "$(inputs "$BENCH/branch")" != "$(grep '^input sha256: ' "$ROOT/A_done.txt")" ]; then
+  echo "STOP: the records or the OpenTree and OTT files differ from pass A's:"
+  diff <(inputs "$BENCH/branch") <(grep '^input sha256: ' "$ROOT/A_done.txt") || true; exit 1
+fi
 provenance "$BENCH" > "$ROOT/provenance_B.txt"
 echo "fresh_cache sha256: $(sha "$ROOT/fresh_cache.json.gz")" >> "$ROOT/provenance_B.txt"
 # the two full runs must not overlap with each other or with anything else (metric 7a)
-step full_run_main fullrun "$BENCH" main
-step full_run_branch fullrun "$BENCH" branch
-step tests bash -c "cd '$BENCH/branch' && python -m pytest -q tests | tail -1 > '$BENCH/tests.txt'; exit \${PIPESTATUS[0]}"
-step experiments env BENCH_CACHE="$ROOT/fresh_cache.json.gz" \
+step full_run_main offline_fullrun "$BENCH" main
+step full_run_branch offline_fullrun "$BENCH" branch
+step tests bash -c "cd '$BENCH/branch' && python -m pytest -q tests"
+tail -1 "$LOG/tests.txt" > "$BENCH/tests.txt"   # the full log stays in LOG/tests.txt
+# backbone.py --offline closes the proxies; TIMEGRAFT_CACHE_ONLY also stops the frozen code from carrying on
+# past a failed lookup (it logs some as warnings), so that a missing answer fails the build
+step experiments env BENCH_CACHE="$ROOT/fresh_cache.json.gz" TIMEGRAFT_CACHE_ONLY=1 \
     bash "$BENCH/branch/$BM/run_experiments.sh" "$BENCH" "$BENCH/branch" "$BENCH/branch/resources/otol" "$JOBS" offline
-step downstream bash "$BENCH/branch/$BM/run_downstream.sh" "$BENCH" "$BENCH/branch" "$JOBS"
+step downstream env TIMEGRAFT_CACHE_ONLY=1 bash "$BENCH/branch/$BM/run_downstream.sh" "$BENCH" "$BENCH/branch" "$JOBS"
 step evaluate env PYTHONPATH="$BENCH/branch/src" python "$BENCH/branch/$BM/evaluate.py" "$BENCH" "$BENCH/metric1" --version 3
 set +e
 python "$HERE/$RUNS/compare_gate.py" "$BENCH/branch/$BM/results_108/gate/metrics.tsv" "$BENCH/metric1/metrics.tsv" \

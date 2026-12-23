@@ -3,13 +3,17 @@
     python compare_gate.py REFERENCE NEW
 
 REFERENCE is ``results_108/gate/metrics.tsv``, NEW the ``metrics.tsv`` that ``evaluate.py --version 3`` wrote for
-the frozen code. Every must metric that passed in REFERENCE must be in NEW, as a must metric, and pass again; none
-may be missing, "not run" or reported only. A metric that is new in NEW is listed but does not decide. Exits 0 when
+the frozen code. REFERENCE must hold exactly the 41 must metrics of ``EXPECTED``, every one passed, and no other
+must metric. Each of them must be in NEW and pass again; none may be missing, "not run" or reported only. A metric that is new in NEW is listed but does not decide. Exits 0 when
 the rule holds, 1 when it does not, and 2 when a file is unreadable or has no metrics.
 """
 
 import csv
 import sys
+
+# the must metrics that passed in results_108 (d684245): 41 of 41
+EXPECTED = ("0 1a 1b 1c 1d 1e 1f 1g 1h 1i 1j 1k 1l 1n 1o 2a 2b 2c 3a 3b 3c 4a 4b 5a 5b 5c 5d 5e 5f 6a 6b 6c 6e 6f "
+            "7a 7b 7c 7d 7e 8a 8b").split()
 
 
 def read(path):
@@ -35,8 +39,10 @@ def main(argv):
         print(f"unreadable: {e}")
         return 2
     passed = [m for m, r in ref.items() if r["status"] == "pass"]
-    if not passed:
-        print(f"{argv[1]}: no must metric passed; nothing to compare")
+    musts = [m for m, r in ref.items() if r["status"] != "report"]
+    if sorted(passed) != sorted(EXPECTED) or sorted(musts) != sorted(EXPECTED):
+        print(f"{argv[1]} is not the reference: its passed must metrics are {sorted(passed)} and its must metrics "
+              f"{sorted(musts)}, where exactly the {len(EXPECTED)} of EXPECTED were expected")
         return 2
     bad = []
     for m in passed:
