@@ -94,10 +94,10 @@ One row per threshold of #83 and class. "Insecta" rests on cand02, cand10, cand4
 | `screening.rate_outlier_z` | 3.5 | 28% of genera flagged; 29% of flagged units confirmed against 3.1% overall | | holds | `results/screening/rate_outliers*.tsv` |
 | `screening.translation.min_changed_codons`, `max_nonsynonymous_share` | 8, 0.5 | simulated copies at 2% divergence caught at 0.975, at 1% at 0.06; 1.8% of real pairs flagged | | holds; reported only, not class specific | `results/screening/numt_simulation.tsv` |
 | `concordance.max_share`, `min_flags`, `min_hits` | 0.0, 2, 5 | not measured | not measured | keeps its value: outside the time-boxed scope (needs injected placement errors per group, as in #56 and #71) | |
-| `replicates.interval_sigma_factor` | 1.75 | pooled coverage 89.8% over 251 held-out nodes | cand17 96.3% | holds (Gate 1 metric 3 passes) | `results/spreads/` |
-| `replicates.higher_taxa_sigma_factor` | 1 | as above | as above | holds | `results/spreads/` |
-| `replicates.timetree_crown_sigma` | 0.4 | median draw spread 0.47 at the backbone nodes younger than 30 Myr, which are covered at 90% | 0.32 (one node) | holds | `results/spreads/`, below |
-| `replicates.crown_distribution` | exponential | cand49: beta fits best (median position 0.68, Iberia 0.57), log-uniform slightly ahead of the exponential | too few crowns | holds; the alternatives stay pre-declared Gate 2 variants | `results/spreads/*/crown_shape.txt` |
+| `replicates.interval_sigma_factor` | 1.75 | pooled coverage 91.3% over 322 held-out nodes on the final settings (89.8% over 251 on 19 December) | cand17 85.0% (96.3%) | holds (Gate 1 metric 3 passes) | `results/spreads_gate1/` (`results/spreads/`) |
+| `replicates.higher_taxa_sigma_factor` | 1 | as above | as above | holds | `results/spreads_gate1/` (`results/spreads/`) |
+| `replicates.timetree_crown_sigma` | 0.4 | median draw spread 0.47 at the backbone nodes younger than 30 Myr, which are covered at 90% (95.0% on the final settings) | 0.32 (one node) | holds | `results/spreads_gate1/` (`results/spreads/`), below |
+| `replicates.crown_distribution` | exponential | cand49: beta fits best (median position 0.68, Iberia 0.57); on the final settings the exponential is slightly ahead of the log-uniform (on 19 December the reverse) | too few crowns | holds; the alternatives stay pre-declared Gate 2 variants | `results/spreads_gate1/*/crown_shape.txt` (`results/spreads/`) |
 
 ## Tree-set spreads of #145 on the calibration groups (Gate 1 metric 3)
 
@@ -132,4 +132,44 @@ At the adopted interpolation sigma (0.39). With 0.5: 91.5% pooled. **Metric 3 pa
 
 **Crown shape, cand49.** 137 genera with a TimeTree crown (11 younger than their barcode age; 126 fitted). The free beta fits best (a = 1.41, b = 0.81; median position 0.68 of the log range), by 25 AIC units over the log-uniform and 27 over the exponential. On the Iberian run the median position was 0.57 and the exponential beat the log-uniform; here the log-uniform is slightly ahead. Neither of the frozen alternatives is clearly better, and both are already pre-declared variants for Gate 2 (shape of the midpoint draws; point crown at the beta position), so the exponential default stays. The beetle figure strengthens the case for the beta-position variant: TimeTree's crowns sit further above the log midpoint in beetles than in the Iberian genera.
 
-**`timetree_crown_sigma`.** #145 set it to the median draw spread of the Iberian backbone calibrations younger than 30 Myr, since TimeTree gives no interval for a genus crown. On the calibration groups, 23 held-out backbone nodes are younger than 30 Myr (20 in cand49, one each in cand02, cand10 and cand17; 804 held-out ages over the splits). Their median draw spread (`log_sd`) is 0.46 (0.47 for the insect groups, 0.32 for cand17's one node), against 0.30 for the older nodes, and 90.3% of their held-out ages fall in the central 95% (3.7% below, 6.0% above). The young insect spreads are a little wider than 0.4, but covered as intended, and 0.4 lies between the insect and fish figures; it is kept.
+**`timetree_crown_sigma`.** #145 set it to the median draw spread of the Iberian backbone calibrations younger than 30 Myr, since TimeTree gives no interval for a genus crown. On the calibration groups, 23 held-out backbone nodes are younger than 30 Myr (20 in cand49, one each in cand02, cand10 and cand17; 804 held-out ages over the splits). Their median draw spread (`log_sd`) is 0.46 (0.47 for the insect groups, 0.32 for cand17's one node), against 0.30 for the older nodes, and 90.3% of their held-out ages fall in the central 95% (6.0% below, 3.7% above). The young insect spreads are a little wider than 0.4, but covered as intended, and 0.4 lies between the insect and fish figures; it is kept.
+
+### Rerun on the final Gate 1 settings (22 December 2026)
+
+All six groups were run again on srv-0002 at commit 0b86cd5 (epic branch of #130 with #210, #213, #217 and #221 in), with `run_groups.sh` in fresh mode: `SPREADS=data/calibration/results/spreads_gate1 RUNS=results/calibration_gate1`, records extracted afresh from `BOLD_Public.30-Oct-2026.parquet` (SHA-256 `552f65f7…5a40`; 24,641,657 records read, at most 50 per BIN). Results in `results/spreads_gate1/<group>/`; `inputs.txt` gives the package, filter and the SHA-256 of each extract, `run.txt` the host and commit. The evidence of 19 December in `results/spreads/` is unchanged.
+
+The rule this rerun is judged by: metric 3 is judged on the calibration groups **pooled**, by the amendment of 18 December 2026 in `data/gates/gate-1/GATE.md`, which was adopted after five of the six groups had been run (cand02, cand10, cand17, cand43, cand46) and before cand49 was run. The Iberian half is unchanged by it.
+
+**Code of the two halves.** The groups ran at 0b86cd5, the Iberian backbone at 62724f9. The only commit between them (f1f786e, #228) changes comment lines in `config/best_lengths.yaml`, an overlay neither run uses (`git diff 0b86cd5 62724f9` touches no other file), so the code, inputs and settings of metric 3 are the same for both halves.
+
+| Group | Held-out nodes | Held-out ages | In the central 95% | In the central 50% | Below / above |
+| --- | --- | --- | --- | --- | --- |
+| cand02 | 2 (3) | 40 (40) | 20.0% (72.5%) | 0% (40%) | 50.0% / 30.0% |
+| cand10 | 6 (3) | 120 (40) | 100% (100%) | 62.5% (77.5%) | 0 / 0 |
+| cand17 | 6 (4) | 120 (80) | 85.0% (96.3%) | 18.3% (32.5%) | 0 / 15.0% |
+| cand43, cand46 | none | | not defined | | |
+| cand49 | 308 (241) | 6,160 (4,800) | 91.7% (89.8%) | 52.8% (51.1%) | 1.4% / 6.9% |
+| **Pooled, all groups (metric 3)** | **322 (251)** | **6,440 (4,960)** | **91.3% (89.8%)** | **52.0% (51.0%)** | **1.6% / 7.1%** |
+| Pooled without cand49 | 14 (10) | 280 (160) | 82.1% (91.2%) | 34.6% (45.6%) | 7.1% / 10.7% |
+
+19 December in brackets, recomputed from the saved evidence by the same method. Held-out ages are repeated predictions of the same nodes over 40 random halves (and 40 replicates each), not independent observations: 6,440 ages come from 322 distinct nodes, and the share is a coverage over splits, not a sample of 6,440. The dominance of cand49 and the coverage outside it (below) are limitations to carry into Gate 1's `REPORT.md` and the research preview. Interpolation sigma 0.39; with 0.5, 93.0% pooled (91.5%).
+
+**The Iberian half of metric 3**, on the same final code: the backbone of the Iberian workflow run of the final #226 parity check (62724f9, `config/config.yaml config/iberia.yaml`), with `backbone_coverage.py` at 40 halves x 40 replicates. Results in `results/spreads_gate1/iberia/` (`run.txt` gives the command and the checksums of the backbone).
+
+| Iberian backbone | Held-out nodes | Held-out ages | In the central 95% | In the central 50% | Below / above |
+| --- | --- | --- | --- | --- | --- |
+| Interpolation sigma 0.39 (adopted) | 368 (386) | 7,360 (7,720) | **95.4%** (94.2%) | 57.0% (54.8%) | 2.4% / 2.2% |
+| Interpolation sigma 0.5 | 368 (386) | 7,360 (7,720) | 95.7% (94.6%) | 57.7% (55.5%) | 2.3% / 1.9% |
+
+In brackets, the #145 evidence (8 December) recomputed the same way. #145 reported 387 calibrations; the root is always kept, so 386 can be held out. The backbone has fewer dated nodes after the backbone queries were redesigned in #217.
+
+**Metric 3 passes on the final settings, on both halves** (calibration groups pooled 91.3%, Iberian backbone 95.4%, band 85% to 98%), and the #145 settings stay.
+
+Two things are stated with the verdict:
+
+- **The pass rests on cand49**, which holds 96% of the held-out ages. The five small groups together are now below the band (82.1%), but over 14 nodes; the amendment of 18 December judges the groups pooled for this reason.
+- **cand02 has two held-out nodes.** With the backbone queries redesigned in #217, TimeTree no longer dates its node at 41 Ma, so each split holds out one of two nodes and predicts it from the other and the fixed root. The node at 36 Ma is then put at about 149 Ma; the node at 18 Ma was already missed in every split on 19 December.
+
+Each group kept the same number of records as on 19 December, with 0.1% (cand17) to 9.8% (cand10) of them replaced, as expected after #210's longest-record rule: cand02 3,016 (219 replaced), cand10 13,191 (1,294), cand17 892 (1), cand43 5,836 (425), cand46 2,488 (223), cand49 305,215 (24,910). The cand49 workflow took 1 h 30 min.
+
+Crown shape, cand49: 150 genera with a TimeTree crown (140 fitted). The beta still fits best (a = 1.44, b = 0.84; median position 0.68), by 27 AIC units over the exponential and 28 over the log-uniform; the exponential is now slightly ahead of the log-uniform. The default and the pre-declared Gate 2 variants are unchanged.

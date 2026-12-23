@@ -1,0 +1,223 @@
+Config file config/config.yaml is extended by additional config specified via the command line.
+Assuming unrestricted shared filesystem usage.
+
+SNAKEMAKE
+=========
+  Date: 2026-12-22 17:32:38
+  Workflow ID: e4d5e142-cd89-4c99-86c1-d14003bc9fde
+  Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
+  Host: srv-0002
+  User: rutger.vos
+  Snakemake version: 9.27.2
+  Python version: 3.15.3 | packaged by conda-forge | (main, Dec 13 2026, 07:00:37) [GCC 15.3.0]
+  Command: /home/rutger.vos/miniforge3/envs/timegraft/bin/snakemake --cores 96 --configfile config/config.yaml config/iberia.yaml data/calibration/results/spreads_gate1/cand49/run.yaml -- results/calibration_gate1/cand49/provenance.tsv
+  Snakefile: /data/rutger.vos/timegraft-m3/workflow/Snakefile
+  Base directory: /data/rutger.vos/timegraft-m3/workflow
+  Run directory: /data/rutger.vos/timegraft-m3
+  Working directory: /data/rutger.vos/timegraft-m3
+  Config file(s): [PosixPath('/data/rutger.vos/timegraft-m3/config/config.yaml'), PosixPath('/data/rutger.vos/timegraft-m3/config/iberia.yaml'), PosixPath('/data/rutger.vos/timegraft-m3/data/calibration/results/spreads_gate1/cand49/run.yaml'), 'config/config.yaml']
+  Config MD5: 82644089eba5679419edcc268f98c903
+
+Building DAG of jobs...
+Using shell: /usr/bin/bash
+Provided cores: 96
+Rules claiming more threads will be scaled down.
+Conda environments: ignored
+Job stats:
+job                count
+---------------  -------
+filter_records         1
+representatives        1
+screen_units           1
+build_backbone         1
+shard_genera           1
+build_shard            8
+graft                  1
+total                 14
+
+Select jobs to execute...
+Execute 1 jobs...
+
+[Tue Dec 22 17:32:38 2026]
+localrule filter_records:
+    input: results/calibration_gate1/inputs/cand49/records.tsv
+    output: results/calibration_gate1/cand49/units/filtered.tsv, results/calibration_gate1/cand49/units/rejected.tsv
+    log: results/calibration_gate1/cand49/logs/filter_records.log
+    jobid: 3
+    reason: Missing output files: results/calibration_gate1/cand49/units/filtered.tsv
+    resources: tmpdir=/tmp
+[Tue Dec 22 17:33:04 2026]
+Finished jobid: 3 (Rule: filter_records)
+1 of 14 steps (7%) done
+Select jobs to execute...
+Execute 1 jobs...
+
+[Tue Dec 22 17:33:04 2026]
+localrule representatives:
+    input: results/calibration_gate1/cand49/units/filtered.tsv
+    output: results/calibration_gate1/cand49/units/representatives.tsv, results/calibration_gate1/cand49/units/unassigned.tsv
+    log: results/calibration_gate1/cand49/logs/representatives.log
+    jobid: 2
+    reason: Missing output files: results/calibration_gate1/cand49/units/unassigned.tsv, results/calibration_gate1/cand49/units/representatives.tsv; Input files updated by another job: results/calibration_gate1/cand49/units/filtered.tsv
+    resources: tmpdir=/tmp
+[Tue Dec 22 17:33:08 2026]
+Finished jobid: 2 (Rule: representatives)
+2 of 14 steps (14%) done
+Select jobs to execute...
+Execute 1 jobs...
+
+[Tue Dec 22 17:33:08 2026]
+localrule screen_units:
+    input: results/calibration_gate1/cand49/units/representatives.tsv, results/calibration_gate1/cand49/units/unassigned.tsv, results/calibration_gate1/cand49/units/filtered.tsv
+    output: results/calibration_gate1/cand49/units/screened.tsv, results/calibration_gate1/cand49/units/screened_representatives.tsv, results/calibration_gate1/cand49/units/screened_unassigned.tsv, results/calibration_gate1/cand49/units/screening_calibration.tsv
+    log: results/calibration_gate1/cand49/logs/screen_units.log
+    jobid: 4
+    reason: Missing output files: results/calibration_gate1/cand49/units/screened_representatives.tsv, results/calibration_gate1/cand49/units/screened.tsv; Input files updated by another job: results/calibration_gate1/cand49/units/filtered.tsv, results/calibration_gate1/cand49/units/unassigned.tsv, results/calibration_gate1/cand49/units/representatives.tsv
+    threads: 4
+    resources: tmpdir=/tmp
+[Tue Dec 22 17:34:35 2026]
+Finished jobid: 4 (Rule: screen_units)
+3 of 14 steps (21%) done
+Select jobs to execute...
+Execute 1 jobs...
+
+[Tue Dec 22 17:34:35 2026]
+localrule build_backbone:
+    input: results/calibration_gate1/cand49/units/representatives.tsv, results/calibration_gate1/cand49/units/filtered.tsv, results/calibration_gate1/cand49/units/screened.tsv, resources/otol/opentree16.1/labelled_supertree.tre, resources/otol/ott3.7.3/taxonomy.tsv, resources/otol/opentree16.1/annotations.json
+    output: results/calibration_gate1/cand49/backbone/backbone.tre, results/calibration_gate1/cand49/backbone/genera.tsv, results/calibration_gate1/cand49/backbone/node_ages.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/backbone/metadata.json, results/calibration_gate1/cand49/backbone/col_species.tsv, results/calibration_gate1/cand49/backbone/concordance.tsv
+    log: results/calibration_gate1/cand49/logs/build_backbone.log
+    jobid: 1
+    reason: Missing output files: results/calibration_gate1/cand49/backbone/backbone.tre, results/calibration_gate1/cand49/backbone/crown_ages.tsv; Input files updated by another job: results/calibration_gate1/cand49/units/filtered.tsv, results/calibration_gate1/cand49/units/screened.tsv, results/calibration_gate1/cand49/units/representatives.tsv
+    resources: tmpdir=/tmp
+[Tue Dec 22 18:07:46 2026]
+Finished jobid: 1 (Rule: build_backbone)
+4 of 14 steps (29%) done
+Select jobs to execute...
+Execute 1 jobs...
+
+[Tue Dec 22 18:07:46 2026]
+localrule shard_genera:
+    input: results/calibration_gate1/cand49/units/screened_representatives.tsv, results/calibration_gate1/cand49/units/filtered.tsv, results/calibration_gate1/cand49/backbone/backbone.tre
+    output: results/calibration_gate1/cand49/genera/shard_0.tsv, results/calibration_gate1/cand49/genera/shard_1.tsv, results/calibration_gate1/cand49/genera/shard_2.tsv, results/calibration_gate1/cand49/genera/shard_3.tsv, results/calibration_gate1/cand49/genera/shard_4.tsv, results/calibration_gate1/cand49/genera/shard_5.tsv, results/calibration_gate1/cand49/genera/shard_6.tsv, results/calibration_gate1/cand49/genera/shard_7.tsv, results/calibration_gate1/cand49/genera/singles.tsv, results/calibration_gate1/cand49/genera/missing_from_backbone.tsv, results/calibration_gate1/cand49/genera/taxonomy.tsv
+    log: results/calibration_gate1/cand49/logs/shard_genera.log
+    jobid: 8
+    reason: Missing output files: results/calibration_gate1/cand49/genera/shard_0.tsv, results/calibration_gate1/cand49/genera/shard_6.tsv, results/calibration_gate1/cand49/genera/shard_3.tsv, results/calibration_gate1/cand49/genera/shard_7.tsv, results/calibration_gate1/cand49/genera/singles.tsv, results/calibration_gate1/cand49/genera/shard_4.tsv, results/calibration_gate1/cand49/genera/taxonomy.tsv, results/calibration_gate1/cand49/genera/shard_1.tsv, results/calibration_gate1/cand49/genera/shard_5.tsv, results/calibration_gate1/cand49/genera/shard_2.tsv; Input files updated by another job: results/calibration_gate1/cand49/backbone/backbone.tre, results/calibration_gate1/cand49/units/screened_representatives.tsv, results/calibration_gate1/cand49/units/filtered.tsv
+    resources: tmpdir=/tmp
+[Tue Dec 22 18:13:21 2026]
+Finished jobid: 8 (Rule: shard_genera)
+5 of 14 steps (36%) done
+Select jobs to execute...
+Execute 8 jobs...
+
+[Tue Dec 22 18:13:21 2026]
+localrule build_shard:
+    input: results/calibration_gate1/cand49/genera/shard_3.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/taxonomy.tsv
+    output: results/calibration_gate1/cand49/subtrees/shard_3.tsv, results/calibration_gate1/cand49/subtrees/set_aside_3.tsv, results/calibration_gate1/cand49/subtrees/roots_3.tsv, results/calibration_gate1/cand49/subtrees/topologies_3.tsv
+    log: results/calibration_gate1/cand49/logs/build_shard_3.log
+    jobid: 11
+    reason: Missing output files: results/calibration_gate1/cand49/subtrees/shard_3.tsv; Input files updated by another job: results/calibration_gate1/cand49/genera/shard_3.tsv, results/calibration_gate1/cand49/genera/taxonomy.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv
+    wildcards: i=3
+    resources: tmpdir=/tmp
+[Tue Dec 22 18:13:21 2026]
+localrule build_shard:
+    input: results/calibration_gate1/cand49/genera/shard_5.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/taxonomy.tsv
+    output: results/calibration_gate1/cand49/subtrees/shard_5.tsv, results/calibration_gate1/cand49/subtrees/set_aside_5.tsv, results/calibration_gate1/cand49/subtrees/roots_5.tsv, results/calibration_gate1/cand49/subtrees/topologies_5.tsv
+    log: results/calibration_gate1/cand49/logs/build_shard_5.log
+    jobid: 13
+    reason: Missing output files: results/calibration_gate1/cand49/subtrees/shard_5.tsv; Input files updated by another job: results/calibration_gate1/cand49/genera/taxonomy.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/shard_5.tsv
+    wildcards: i=5
+    resources: tmpdir=/tmp
+[Tue Dec 22 18:13:21 2026]
+localrule build_shard:
+    input: results/calibration_gate1/cand49/genera/shard_1.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/taxonomy.tsv
+    output: results/calibration_gate1/cand49/subtrees/shard_1.tsv, results/calibration_gate1/cand49/subtrees/set_aside_1.tsv, results/calibration_gate1/cand49/subtrees/roots_1.tsv, results/calibration_gate1/cand49/subtrees/topologies_1.tsv
+    log: results/calibration_gate1/cand49/logs/build_shard_1.log
+    jobid: 9
+    reason: Missing output files: results/calibration_gate1/cand49/subtrees/shard_1.tsv; Input files updated by another job: results/calibration_gate1/cand49/genera/taxonomy.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/shard_1.tsv
+    wildcards: i=1
+    resources: tmpdir=/tmp
+[Tue Dec 22 18:13:21 2026]
+localrule build_shard:
+    input: results/calibration_gate1/cand49/genera/shard_6.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/taxonomy.tsv
+    output: results/calibration_gate1/cand49/subtrees/shard_6.tsv, results/calibration_gate1/cand49/subtrees/set_aside_6.tsv, results/calibration_gate1/cand49/subtrees/roots_6.tsv, results/calibration_gate1/cand49/subtrees/topologies_6.tsv
+    log: results/calibration_gate1/cand49/logs/build_shard_6.log
+    jobid: 14
+    reason: Missing output files: results/calibration_gate1/cand49/subtrees/shard_6.tsv; Input files updated by another job: results/calibration_gate1/cand49/genera/taxonomy.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/shard_6.tsv
+    wildcards: i=6
+    resources: tmpdir=/tmp
+[Tue Dec 22 18:13:21 2026]
+localrule build_shard:
+    input: results/calibration_gate1/cand49/genera/shard_4.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/taxonomy.tsv
+    output: results/calibration_gate1/cand49/subtrees/shard_4.tsv, results/calibration_gate1/cand49/subtrees/set_aside_4.tsv, results/calibration_gate1/cand49/subtrees/roots_4.tsv, results/calibration_gate1/cand49/subtrees/topologies_4.tsv
+    log: results/calibration_gate1/cand49/logs/build_shard_4.log
+    jobid: 12
+    reason: Missing output files: results/calibration_gate1/cand49/subtrees/shard_4.tsv; Input files updated by another job: results/calibration_gate1/cand49/genera/taxonomy.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/shard_4.tsv
+    wildcards: i=4
+    resources: tmpdir=/tmp
+[Tue Dec 22 18:13:21 2026]
+localrule build_shard:
+    input: results/calibration_gate1/cand49/genera/shard_0.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/taxonomy.tsv
+    output: results/calibration_gate1/cand49/subtrees/shard_0.tsv, results/calibration_gate1/cand49/subtrees/set_aside_0.tsv, results/calibration_gate1/cand49/subtrees/roots_0.tsv, results/calibration_gate1/cand49/subtrees/topologies_0.tsv
+    log: results/calibration_gate1/cand49/logs/build_shard_0.log
+    jobid: 7
+    reason: Missing output files: results/calibration_gate1/cand49/subtrees/shard_0.tsv; Input files updated by another job: results/calibration_gate1/cand49/genera/taxonomy.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/shard_0.tsv
+    wildcards: i=0
+    resources: tmpdir=/tmp
+[Tue Dec 22 18:13:21 2026]
+localrule build_shard:
+    input: results/calibration_gate1/cand49/genera/shard_2.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/taxonomy.tsv
+    output: results/calibration_gate1/cand49/subtrees/shard_2.tsv, results/calibration_gate1/cand49/subtrees/set_aside_2.tsv, results/calibration_gate1/cand49/subtrees/roots_2.tsv, results/calibration_gate1/cand49/subtrees/topologies_2.tsv
+    log: results/calibration_gate1/cand49/logs/build_shard_2.log
+    jobid: 10
+    reason: Missing output files: results/calibration_gate1/cand49/subtrees/shard_2.tsv; Input files updated by another job: results/calibration_gate1/cand49/genera/taxonomy.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/shard_2.tsv
+    wildcards: i=2
+    resources: tmpdir=/tmp
+[Tue Dec 22 18:13:21 2026]
+localrule build_shard:
+    input: results/calibration_gate1/cand49/genera/shard_7.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv, results/calibration_gate1/cand49/genera/taxonomy.tsv
+    output: results/calibration_gate1/cand49/subtrees/shard_7.tsv, results/calibration_gate1/cand49/subtrees/set_aside_7.tsv, results/calibration_gate1/cand49/subtrees/roots_7.tsv, results/calibration_gate1/cand49/subtrees/topologies_7.tsv
+    log: results/calibration_gate1/cand49/logs/build_shard_7.log
+    jobid: 15
+    reason: Missing output files: results/calibration_gate1/cand49/subtrees/shard_7.tsv; Input files updated by another job: results/calibration_gate1/cand49/genera/taxonomy.tsv, results/calibration_gate1/cand49/genera/shard_7.tsv, results/calibration_gate1/cand49/backbone/crown_ages.tsv
+    wildcards: i=7
+    resources: tmpdir=/tmp
+[Tue Dec 22 18:49:25 2026]
+Finished jobid: 13 (Rule: build_shard)
+6 of 14 steps (43%) done
+[Tue Dec 22 18:51:47 2026]
+Finished jobid: 12 (Rule: build_shard)
+7 of 14 steps (50%) done
+[Tue Dec 22 18:52:05 2026]
+Finished jobid: 10 (Rule: build_shard)
+8 of 14 steps (57%) done
+[Tue Dec 22 18:52:37 2026]
+Finished jobid: 11 (Rule: build_shard)
+9 of 14 steps (64%) done
+[Tue Dec 22 18:54:51 2026]
+Finished jobid: 7 (Rule: build_shard)
+10 of 14 steps (71%) done
+[Tue Dec 22 18:55:44 2026]
+Finished jobid: 14 (Rule: build_shard)
+11 of 14 steps (79%) done
+[Tue Dec 22 19:00:44 2026]
+Finished jobid: 15 (Rule: build_shard)
+12 of 14 steps (86%) done
+[Tue Dec 22 19:02:18 2026]
+Finished jobid: 9 (Rule: build_shard)
+13 of 14 steps (93%) done
+Select jobs to execute...
+Execute 1 jobs...
+
+[Tue Dec 22 19:02:18 2026]
+localrule graft:
+    input: results/calibration_gate1/cand49/backbone/backbone.tre, results/calibration_gate1/cand49/subtrees/shard_0.tsv, results/calibration_gate1/cand49/subtrees/shard_1.tsv, results/calibration_gate1/cand49/subtrees/shard_2.tsv, results/calibration_gate1/cand49/subtrees/shard_3.tsv, results/calibration_gate1/cand49/subtrees/shard_4.tsv, results/calibration_gate1/cand49/subtrees/shard_5.tsv, results/calibration_gate1/cand49/subtrees/shard_6.tsv, results/calibration_gate1/cand49/subtrees/shard_7.tsv, results/calibration_gate1/cand49/genera/singles.tsv
+    output: results/calibration_gate1/cand49/grafted.tre, results/calibration_gate1/cand49/provenance.tsv
+    log: results/calibration_gate1/cand49/logs/graft.log
+    jobid: 0
+    reason: Missing output files: results/calibration_gate1/cand49/provenance.tsv; Input files updated by another job: results/calibration_gate1/cand49/subtrees/shard_3.tsv, results/calibration_gate1/cand49/subtrees/shard_5.tsv, results/calibration_gate1/cand49/backbone/backbone.tre, results/calibration_gate1/cand49/subtrees/shard_6.tsv, results/calibration_gate1/cand49/subtrees/shard_1.tsv, results/calibration_gate1/cand49/subtrees/shard_0.tsv, results/calibration_gate1/cand49/genera/singles.tsv, results/calibration_gate1/cand49/subtrees/shard_7.tsv, results/calibration_gate1/cand49/subtrees/shard_4.tsv, results/calibration_gate1/cand49/subtrees/shard_2.tsv
+    resources: tmpdir=/tmp
+[Tue Dec 22 19:02:19 2026]
+Finished jobid: 0 (Rule: graft)
+14 of 14 steps (100%) done
+Complete log(s): /data/rutger.vos/timegraft-m3/.snakemake/log/2026-12-22T173238.701616.snakemake.log
+Elapsed time: 1:29:40.485765
