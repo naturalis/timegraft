@@ -138,6 +138,10 @@ At the adopted interpolation sigma (0.39). With 0.5: 91.5% pooled. **Metric 3 pa
 
 All six groups were run again on srv-0002 at commit 0b86cd5 (epic branch of #130 with #210, #213, #217 and #221 in), with `run_groups.sh` in fresh mode: `SPREADS=data/calibration/results/spreads_gate1 RUNS=results/calibration_gate1`, records extracted afresh from `BOLD_Public.30-Oct-2026.parquet` (SHA-256 `552f65f7…5a40`; 24,641,657 records read, at most 50 per BIN). Results in `results/spreads_gate1/<group>/`; `inputs.txt` gives the package, filter and the SHA-256 of each extract, `run.txt` the host and commit. The evidence of 19 December in `results/spreads/` is unchanged.
 
+The rule this rerun is judged by: metric 3 is judged on the calibration groups **pooled**, by the amendment of 18 December 2026 in `data/gates/gate-1/GATE.md`, which was adopted after five of the six groups had been run (cand02, cand10, cand17, cand43, cand46) and before cand49 was run. The Iberian half is unchanged by it.
+
+**Code of the two halves.** The groups ran at 0b86cd5, the Iberian backbone at 62724f9. The only commit between them (f1f786e, #228) changes comment lines in `config/best_lengths.yaml`, an overlay neither run uses (`git diff 0b86cd5 62724f9` touches no other file), so the code, inputs and settings of metric 3 are the same for both halves.
+
 | Group | Held-out nodes | Held-out ages | In the central 95% | In the central 50% | Below / above |
 | --- | --- | --- | --- | --- | --- |
 | cand02 | 2 (3) | 40 (40) | 20.0% (72.5%) | 0% (40%) | 50.0% / 30.0% |
@@ -148,7 +152,7 @@ All six groups were run again on srv-0002 at commit 0b86cd5 (epic branch of #130
 | **Pooled, all groups (metric 3)** | **322 (251)** | **6,440 (4,960)** | **91.3% (89.8%)** | **52.0% (51.0%)** | **1.6% / 7.1%** |
 | Pooled without cand49 | 14 (10) | 280 (160) | 82.1% (91.2%) | 34.6% (45.6%) | 7.1% / 10.7% |
 
-19 December in brackets, recomputed from the saved evidence by the same method. Interpolation sigma 0.39; with 0.5, 93.0% pooled (91.5%).
+19 December in brackets, recomputed from the saved evidence by the same method. Held-out ages are repeated predictions of the same nodes over 40 random halves (and 40 replicates each), not independent observations: 6,440 ages come from 322 distinct nodes, and the share is a coverage over splits, not a sample of 6,440. The dominance of cand49 and the coverage outside it (below) are limitations to carry into Gate 1's `REPORT.md` and the research preview. Interpolation sigma 0.39; with 0.5, 93.0% pooled (91.5%).
 
 **The Iberian half of metric 3**, on the same final code: the backbone of the Iberian workflow run of the final #226 parity check (62724f9, `config/config.yaml config/iberia.yaml`), with `backbone_coverage.py` at 40 halves x 40 replicates. Results in `results/spreads_gate1/iberia/` (`run.txt` gives the command and the checksums of the backbone).
 
