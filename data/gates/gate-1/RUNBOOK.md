@@ -1,8 +1,8 @@
 # Gate 1: how the runs are made (draft)
 
-This file sets out the runs that judge the metrics of [`GATE.md`](GATE.md). It is written before any of them is run. Every run uses one detached worktree at the frozen commit, called `FROZEN` below. That is the head of `epic-130-sequence-handling` once every PR of step 3 is merged, and the commands write it out in full. Results go to `REPORT.md`, which says for each metric which run it rests on.
+This file sets out the runs that judge the metrics of [`GATE.md`](GATE.md). It is written before any of them is run. Every run uses one detached worktree at the frozen commit, called `FROZEN` below. That is the head of `epic-130-sequence-handling` once every PR of step 3 and #237 is merged. The runs themselves use `RUN`, which is `FROZEN` plus only the files under `data/gates/gate-1/`, and `REPORT.md` names both. Results go to `REPORT.md`, which says for each metric which run it rests on.
 
-Rutger gave the go on 23 December 2026. The check scripts for 2b, 2c (i) and 2c (iii) (`runs/compare_treesets.py`, `runs/centre_backbone.py`) were tested on hand-made folders in the sandbox. They are tested end to end on a toy tree set on the node before the Iberian runs.
+Rutger gave the go on 23 December 2026. The review of #236 then asked for fail-closed checks, so the Iberian runs wait for that and for #237.
 
 ## What each metric needs
 
@@ -27,7 +27,13 @@ Runs 2a, 2b and 2c (i) do not overlap metric 1's full runs. They can follow one 
 
 ## On srv-0002
 
-All of it runs in one tmux session, `gate1`, from a worktree at the frozen commit.
+Everything except metric 1 runs through `runs/run_gate1.sh`, which fails closed:
+- It runs under `set -euo pipefail` and refuses to start if its work folder or any run's output folder already exists, or if tracked files are modified.
+- It writes `provenance.txt`: the commit, the dirty state, input and cache checksums, and tool versions. It also writes `conda_env.txt` and the effective configuration of each run (`config_*.yaml`).
+- It keeps the full output of every step and records each step's exit status in `status.tsv`.
+- A failed run stops the script. A failed check is a result: it is recorded, and the script exits 1 at the end.
+
+The Iberian runs start from a copy of the node's cache `~/timegraft/resources/api_cache.json`. It holds every TimeTree and ChecklistBank question the frozen code asked in the #226 parity run. The data package's `data/iberia/timetree_cache.json` does not hold them since #217.
 
 ```bash
 ssh rutger.vos@srv-0002.hosts.naturalis.io
@@ -35,55 +41,34 @@ tmux new -s gate1                      # or, if it already exists: tmux attach -
 conda activate timegraft
 cd ~/timegraft
 git fetch origin
-FROZEN=$(git rev-parse origin/epic-130-sequence-handling)   # write the SHA down: REPORT.md names it
-git worktree add --detach ~/data/gate1/repo "$FROZEN"
-cd ~/data/gate1/repo
-ln -s ~/timegraft/resources/otol resources/otol
-mkdir -p resources/iberia resources/compute
-gunzip -c data/iberia/records.tsv.gz > resources/iberia/records.tsv
-python data/compute/samples.py resources/iberia/records.tsv resources/compute/samples.tsv
-cp data/iberia/timetree_cache.json resources/api_cache.json
+RUN=<the commit to run>                # the frozen epic head plus only data/gates/gate-1/ files; REPORT.md names both
+git worktree add --detach ~/data/gate1/run "$RUN"
+cd ~/data/gate1/run
+mkdir -p resources && ln -s ~/timegraft/resources/otol resources/otol
+cp ~/timegraft/resources/api_cache.json ~/data/gate1/start_cache.json
+sha256sum ~/data/gate1/start_cache.json
+
+# step 0: the toy tree sets and every check on them (minutes)
+bash data/gates/gate-1/runs/run_gate1.sh toy ~/data/gate1/toy_work 8
+# then the Iberian runs: metrics 8 and 7, three tree sets of 100 replicates, the checks of 2a to 2c (about 3 h)
+bash data/gates/gate-1/runs/run_gate1.sh iberia ~/data/gate1/work 96 ~/data/gate1/start_cache.json
 ```
 
-### Metrics 7 and 8
+The checks the launcher runs are these, with R = 100 and N = 96:
+- `compare_treesets.py produced` (2a): every part is present and non-empty, exactly replicates 1 to R, finite intervals.
+- `compare_treesets.py same` (2b): byte-identical `replicates/`. This needs #237, which makes the gzip headers deterministic.
+- `compare_treesets.py off` (2c (i)).
+- `crown_centre_gate.py` (2c (ii)): the verdict of `crown_centre.py` for the frozen distribution.
+- `centre_backbone.py` (2c (iii)): every replicate has the point tips and clades, and the median ratio is between 0.95 and 1.05.
 
-```bash
-cd ~/data/gate1/repo
-python -m pytest -q tests | tail -1 | tee ~/data/gate1/tests.txt
-PYTHONPATH=src python -m timegraft.constants --check && echo "constants: ok" | tee -a ~/data/gate1/tests.txt
-```
-
-### Metrics 2a, 2b and 2c (i): three tree sets, one after another
-
-```bash
-cd ~/data/gate1/repo
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-for v in a b off; do
-  TREES=$(for r in $(seq 1 100); do printf 'results/gate1_treeset_%s/replicates/trees/%03d.tre ' "$v" "$r"; done)
-  python data/iberia/consistency/benchmark/monitor.py ~/data/gate1/treeset_$v.json \
-      snakemake --cores 96 --configfile config/config.yaml config/iberia.yaml data/gates/gate-1/runs/treeset_$v.yaml \
-      -- all $TREES 2>&1 | tee ~/data/gate1/treeset_$v.log
-done
-```
-
-Then the checks:
-
-```bash
-PYTHONPATH=src python data/gates/gate-1/runs/compare_treesets.py results/gate1_treeset_a results/gate1_treeset_b \
-    | tee ~/data/gate1/metric_2b.txt                                     # 2b: replicates/ byte-identical
-PYTHONPATH=src python data/gates/gate-1/runs/compare_treesets.py --off results/gate1_treeset_off \
-    | tee ~/data/gate1/metric_2c_i.txt                                   # 2c (i)
-python data/iberia/consistency/tree-sets/crown_centre.py results/gate1_treeset_a/provenance.tsv 4000 \
-    | tee ~/data/gate1/metric_2c_ii.txt                                  # 2c (ii)
-PYTHONPATH=src python data/gates/gate-1/runs/centre_backbone.py results/gate1_treeset_a \
-    | tee ~/data/gate1/metric_2c_iii.txt                                 # 2c (iii)
-```
+Their positive and negative cases: `python -m pytest -q data/gates/gate-1/runs/test_checks.py`.
 
 ### Metric 1: the release gate of the consistency layer
 
 This follows `data/iberia/consistency/benchmark/README.md` ("Rerunning it"), with `BENCH=~/data/gate1/bench`. The code under test is `FROZEN`, not `main`. It runs after the tree sets, with nothing else on the node.
 
 ```bash
+FROZEN=<the frozen commit>
 BENCH=~/data/gate1/bench; mkdir -p $BENCH
 cd ~/timegraft
 git worktree add --detach $BENCH/main e20fdf6
@@ -110,8 +95,10 @@ PYTHONPATH=$BENCH/branch/src python evaluate.py $BENCH ~/data/gate1/metric1 --ve
 
 Pass rule: every *must* metric that passed in `results_108/gate/decision.txt` passes again.
 
-Open points, to settle before the go:
-- Is the run `offline`? It runs offline only if the cache holds every answer the frozen code asks. Since #217 the queries have changed, so a first online pass may be needed. Its new answers are then merged into the benchmark cache, as the README describes.
-- The legacy worktree `e20fdf6` needs its old environment to be able to run. Check that first.
+**Not run yet: two open points to settle first.**
+- **Offline does not work.** The benchmark cache does not cover the frozen code. For the queries of the #226 parity run, it holds 0 of 437 node ages, 1 of 12 repeat queries and 0 of 596 single taxa, while the node's cache holds all of them. The injected and subsampled builds will ask new questions too, so the run must go online once. Merging the node's cache into the benchmark cache stops on one conflicting answer: same age (152.07 Ma), but a different TimeTree version stamp and list of missing taxa. How to resolve that conflict (keep the newer answer and record it, or start the branch run from the node's cache alone) is to be decided and recorded before metric 1 runs.
+- **The legacy checkout runs.** At `e20fdf6`, a Snakemake dry run in today's environment gives 16 jobs and exit status 0, and its unit tests pass (121 passed, 2 skipped).
+
+The version-3 evaluator is to be checked as well: every *must* metric that passed in `results_108` must be computed and reported, with none silently left out.
 
 Detach with Ctrl-b then d. Reattach with `tmux attach -t gate1`.

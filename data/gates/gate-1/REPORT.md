@@ -14,8 +14,8 @@ Judgement of the metrics declared in [`GATE.md`](GATE.md) ([#147](https://github
 | 3 | Calibrated uncertainty | 85% to 98%, Iberian backbone and calibration groups pooled | Iberia 95.4%; groups pooled 91.3% | to be recorded (evidence merged in #233) |
 | 4 | Method rule and ML trees | merged and documented | | not judged yet |
 | 5 | Cost of one BOLD release on the node (#150) | at most 14 days on 1 node, after the fallbacks if needed | 0.4 days at the frozen settings (ML size limit 100, *R* = 100) | **passed**, no fallback applied |
-| 6 | No test tree in the calibration of #83, #118, #123 | | | not judged yet |
-| 7 | Constants register | test passes; no `next` names an open issue of #129 or #130 | | not judged yet (register tidied in #232) |
+| 6 | Per-class calibration and backbone dating free of test trees (#83, #118, #123) | merged, with no tree of the test set in their inputs, scripts or evidence | | not judged yet. If it fails, the setting goes back to its value before the issue, which is reported as a post hoc variant |
+| 7 | Constants register | `tests/test_constants.py` passes at the frozen commit; no `next` names an open issue of #129 or #130 | | not judged yet. The register was tidied in #232, and the remaining pointers are #21, #152, #155 and #223, all outside #129 and #130; that is audited again at judgement |
 | 8 | Test suite | passes | | not judged yet |
 | 9 | Durations of the remaining phases | report | | not judged yet |
 
