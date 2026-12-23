@@ -65,40 +65,54 @@ Their positive and negative cases: `python -m pytest -q data/gates/gate-1/runs/t
 
 ### Metric 1: the release gate of the consistency layer
 
-This follows `data/iberia/consistency/benchmark/README.md` ("Rerunning it"), with `BENCH=~/data/gate1/bench`. The code under test is `FROZEN`, not `main`. It runs after the tree sets, with nothing else on the node.
+This follows `data/iberia/consistency/benchmark/README.md` ("Rerunning it"), with two departures:
+- The code under test is `FROZEN`, not `main`.
+- The default arm's TimeTree and ChecklistBank answers come from a cache **rebuilt online**. Rutger chose this on 23 December 2026, because the shipped benchmark cache does not cover the queries the frozen code makes since #217, and merging the node's cache into it stops on one conflicting answer.
+
+It needs #238 (`BENCH_CACHE`). It runs after the tree sets, with nothing else on the node. The legacy arm (`e20fdf6`) keeps its own cache, as the README says, and its checkout was checked to run: a dry run gives 16 jobs and exit 0, and 121 tests pass.
+
+**Pass A, online, untimed: build the fresh cache.** The default full run and every build of `run_experiments.sh` start from an empty cache and ask TimeTree and ChecklistBank afresh. Their answers are merged into `~/data/gate1/fresh_cache.json.gz`. This takes hours: online, the backbone step alone took over 2 h in November.
+
+**Pass B, offline, timed: the gate.** A fresh `BENCH`. Both full runs and every build start from the fresh cache, with `offline`, so no answer can differ from pass A and the time comparison (7a) is valid.
 
 ```bash
 FROZEN=<the frozen commit>
+echo '{}' > ~/data/gate1/empty_cache.json
+# pass A
+A=~/data/gate1/bench_online; mkdir -p $A
+cd ~/timegraft
+git worktree add --detach $A/branch "$FROZEN"
+( cd $A/branch && mkdir -p resources/iberia && ln -s ~/timegraft/resources/otol resources/otol \
+  && gunzip -c data/iberia/records.tsv.gz > resources/iberia/records.tsv && echo '{}' > resources/api_cache.json \
+  && snakemake --cores 2 --configfile config/config.yaml config/iberia.yaml )
+cd $A/branch/data/iberia/consistency/benchmark
+BENCH_CACHE=~/data/gate1/empty_cache.json ./run_experiments.sh $A $A/branch $A/branch/resources/otol 2
+python merge_caches.py ~/data/gate1/fresh_cache.json.gz $A/branch/resources/api_cache.json \
+    $(ls -d $A/exp/*/cache.json $A/exp/*/*/cache.json $A/exp/*/*/*/cache.json 2>/dev/null | grep -v /noise/)
+sha256sum ~/data/gate1/fresh_cache.json.gz
+
+# pass B
 BENCH=~/data/gate1/bench; mkdir -p $BENCH
 cd ~/timegraft
 git worktree add --detach $BENCH/main e20fdf6
 git worktree add --detach $BENCH/branch "$FROZEN"
 for w in main branch; do (
   cd $BENCH/$w
-  mkdir -p resources/iberia
-  ln -s ~/timegraft/resources/otol resources/otol
+  mkdir -p resources/iberia && ln -s ~/timegraft/resources/otol resources/otol
   gunzip -c data/iberia/records.tsv.gz > resources/iberia/records.tsv
-  if [ $w = main ]; then
-    cp data/iberia/timetree_cache.json resources/api_cache.json
-  else
-    python data/iberia/consistency/benchmark/merge_caches.py resources/api_cache.json \
-        data/iberia/timetree_cache.json data/iberia/consistency/benchmark/timetree_cache.json.gz
-  fi
+  if [ $w = main ]; then cp data/iberia/timetree_cache.json resources/api_cache.json
+  else gunzip -c ~/data/gate1/fresh_cache.json.gz > resources/api_cache.json; fi
   python $BENCH/branch/data/iberia/consistency/benchmark/monitor.py $BENCH/${w}_run.json \
       snakemake --cores 2 --configfile config/config.yaml config/iberia.yaml
 ); done
 cd $BENCH/branch/data/iberia/consistency/benchmark
-./run_experiments.sh $BENCH $BENCH/branch $BENCH/branch/resources/otol 2 offline
+BENCH_CACHE=~/data/gate1/fresh_cache.json.gz ./run_experiments.sh $BENCH $BENCH/branch $BENCH/branch/resources/otol 2 offline
 ./run_downstream.sh $BENCH $BENCH/branch 2
 PYTHONPATH=$BENCH/branch/src python evaluate.py $BENCH ~/data/gate1/metric1 --version 3
 ```
 
-Pass rule: every *must* metric that passed in `results_108/gate/decision.txt` passes again.
-
-**Not run yet: two open points to settle first.**
-- **Offline does not work.** The benchmark cache does not cover the frozen code. For the queries of the #226 parity run, it holds 0 of 437 node ages, 1 of 12 repeat queries and 0 of 596 single taxa, while the node's cache holds all of them. The injected and subsampled builds will ask new questions too, so the run must go online once. Merging the node's cache into the benchmark cache stops on one conflicting answer: same age (152.07 Ma), but a different TimeTree version stamp and list of missing taxa. How to resolve that conflict (keep the newer answer and record it, or start the branch run from the node's cache alone) is to be decided and recorded before metric 1 runs.
-- **The legacy checkout runs.** At `e20fdf6`, a Snakemake dry run in today's environment gives 16 jobs and exit status 0, and its unit tests pass (121 passed, 2 skipped).
-
-The version-3 evaluator is to be checked as well: every *must* metric that passed in `results_108` must be computed and reported, with none silently left out.
+Pass rule: every *must* metric that passed in `results_108/gate/decision.txt` passes again. Before the go for metric 1:
+- **The version-3 evaluator is checked.** Every *must* metric that passed in `results_108` must be computed and reported, with none silently left out.
+- **These commands are wrapped in a fail-closed script, like `run_gate1.sh`, and tested on the toy data.** That script records the frozen commit, both caches' checksums and every exit status.
 
 Detach with Ctrl-b then d. Reattach with `tmux attach -t gate1`.
