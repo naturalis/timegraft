@@ -2,7 +2,7 @@
 
 This file sets out the runs that judge the metrics of [`GATE.md`](GATE.md). It is written before any of them is run. Every run uses one detached worktree at the frozen commit, called `FROZEN` below. That is the head of `epic-130-sequence-handling` once every PR of step 3 is merged, and the commands write it out in full. Results go to `REPORT.md`, which says for each metric which run it rests on.
 
-**Status: draft.** The scripts for 2b, 2c (i) and 2c (iii) (`runs/compare_treesets.py` and `runs/centre_backbone.py`) are still to be written. Each is to be tested end to end on the toy data before the node runs it. Nothing here is run until Rutger gives the go.
+Rutger gave the go on 23 December 2026. The check scripts for 2b, 2c (i) and 2c (iii) (`runs/compare_treesets.py`, `runs/centre_backbone.py`) were tested on hand-made folders in the sandbox. They are tested end to end on a toy tree set on the node before the Iberian runs.
 
 ## What each metric needs
 
@@ -66,7 +66,7 @@ for v in a b off; do
 done
 ```
 
-Then the checks. These are the scripts still to be written and toy-tested:
+Then the checks:
 
 ```bash
 PYTHONPATH=src python data/gates/gate-1/runs/compare_treesets.py results/gate1_treeset_a results/gate1_treeset_b \
