@@ -148,7 +148,18 @@ All six groups were run again on srv-0002 at commit 0b86cd5 (epic branch of #130
 | **Pooled, all groups (metric 3)** | **322 (251)** | **6,440 (4,960)** | **91.3% (89.8%)** | **52.0% (51.0%)** | **1.6% / 7.1%** |
 | Pooled without cand49 | 14 (10) | 280 (160) | 82.1% (91.2%) | 34.6% (45.6%) | 7.1% / 10.7% |
 
-19 December in brackets, recomputed from the saved evidence by the same method. Interpolation sigma 0.39; with 0.5, 93.0% pooled (91.5%). **Metric 3 passes on the final settings**, and the #145 settings stay.
+19 December in brackets, recomputed from the saved evidence by the same method. Interpolation sigma 0.39; with 0.5, 93.0% pooled (91.5%).
+
+**The Iberian half of metric 3**, on the same final code: the backbone of the Iberian workflow run of the final #226 parity check (62724f9, `config/config.yaml config/iberia.yaml`), with `backbone_coverage.py` at 40 halves x 40 replicates. Results in `results/spreads_gate1/iberia/` (`run.txt` gives the command and the checksums of the backbone).
+
+| Iberian backbone | Held-out nodes | Held-out ages | In the central 95% | In the central 50% | Below / above |
+| --- | --- | --- | --- | --- | --- |
+| Interpolation sigma 0.39 (adopted) | 368 (386) | 7,360 (7,720) | **95.4%** (94.2%) | 57.0% (54.8%) | 2.4% / 2.2% |
+| Interpolation sigma 0.5 | 368 (386) | 7,360 (7,720) | 95.7% (94.6%) | 57.7% (55.5%) | 2.3% / 1.9% |
+
+In brackets, the #145 evidence (8 December) recomputed the same way. #145 reported 387 calibrations; the root is always kept, so 386 can be held out. The backbone has fewer dated nodes after the backbone queries were redesigned in #217.
+
+**Metric 3 passes on the final settings, on both halves** (calibration groups pooled 91.3%, Iberian backbone 95.4%, band 85% to 98%), and the #145 settings stay.
 
 Two things are stated with the verdict:
 
