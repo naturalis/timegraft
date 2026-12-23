@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import io
 import math
 import random
 import sys
@@ -727,8 +728,15 @@ class RowWriter:
 
     def __enter__(self) -> "RowWriter":
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        opener = gzip.open if str(self.path).endswith(".gz") else open
-        self.handle = opener(self.path, "wt", newline="")
+        if str(self.path).endswith(".gz"):
+            # no time stamp or file name in the gzip header, so that two runs from the same seed give
+            # byte-identical files (Gate 1 metric 2b)
+            self._raw = open(self.path, "wb")
+            self.handle = io.TextIOWrapper(gzip.GzipFile(filename="", mode="wb", fileobj=self._raw, mtime=0),
+                                           newline="")
+        else:
+            self._raw = None
+            self.handle = open(self.path, "wt", newline="")
         self.handle.write("\t".join(self.columns) + "\n")
         return self
 
@@ -737,6 +745,8 @@ class RowWriter:
 
     def __exit__(self, *exc) -> None:
         self.handle.close()
+        if self._raw is not None:
+            self._raw.close()
 
 
 def write_rows(path: str | Path, rows: Iterable[dict], columns: Iterable[str]) -> None:

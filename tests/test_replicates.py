@@ -211,3 +211,20 @@ def test_workflow_plans_replicate_jobs_only_when_asked(tmp_path, n):
     assert {"graft", "build_shard"} <= jobs
     replicate_jobs = {j for j in jobs if "replicate" in j}
     assert replicate_jobs == (set() if n == 0 else {"replicate_backbone", "replicate_genus"})
+
+
+def test_gzipped_tables_are_byte_identical_across_writes(tmp_path):
+    """Gate 1 metric 2b compares replicates/ byte for byte: no time stamp or name in the gzip header (#147)."""
+    import gzip
+    import time
+
+    from timegraft.replicates import read_rows, write_rows
+    rows = [{"a": 1, "b": 0.5}, {"a": 2, "b": 1.25}]
+    first, second = tmp_path / "x" / "t.tsv.gz", tmp_path / "y" / "t.tsv.gz"
+    write_rows(first, rows, ["a", "b"])
+    time.sleep(1.1)
+    write_rows(second, rows, ["a", "b"])
+    assert first.read_bytes() == second.read_bytes()
+    assert first.read_bytes()[4:8] == b"\x00\x00\x00\x00"  # mtime 0
+    assert read_rows(first) == [{"a": "1", "b": "0.500000"}, {"a": "2", "b": "1.250000"}]
+    assert gzip.decompress(first.read_bytes()).startswith(b"a\tb\n")
