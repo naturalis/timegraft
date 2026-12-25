@@ -1,21 +1,15 @@
 """Known-answer test of #151: does the option find two genera again that were given one name?
 
-    python known_151.py make  --units A0/units --backbone A0/backbone --otol OTOL --out WORK [--seeds 5]
-    python known_151.py split --work WORK --seed S --otol OTOL [--threads 4]
-    python known_151.py score --work WORK [--seeds 5]
+``run_known.py 151`` runs all steps and the backbones between them. The rules are in ``GATE.md`` (rule 5).
 
-``run_known_151.sh`` runs all steps and the backbones between them. The rules are in ``GATE.md`` (rule 5).
-
-``make`` draws the pairs and writes, per seed, the records and representatives (``merged/``) and the OTT taxonomy with
-each pair as one genus: a new identifier, a neutral name, neutral names for its species. The species keep their OTT
-identifiers, through which the synthesis knows them. Which genus a BIN is of is in ``truth.tsv`` only, which no step
-but ``score`` reads. ``split`` runs the workflow's own ``split_genera.py`` on that and writes ``split/``.
+:func:`make` draws the pairs and writes, per seed, the records and representatives (``merged/``) and the OTT taxonomy
+with each pair as one genus: a new identifier, a neutral name, neutral names for its species. The species keep their
+OTT identifiers, through which the synthesis knows them. Which genus a BIN is of is in ``truth.tsv`` only, which no
+step but :func:`score` reads. :func:`split` runs the workflow's own ``split_genera.py`` on that.
 """
 
 from __future__ import annotations
 
-import argparse
-import json
 import math
 import random
 import sys
@@ -33,11 +27,11 @@ sys.path[:0] = [str(REPO / "src"), str(REPO / "data/iberia/consistency/benchmark
 
 from backbone import settings_for  # noqa: E402
 from graft_inputs import divide  # noqa: E402
-from timegraft.graftunits import genus_name, species_of_units  # noqa: E402
+from timegraft.graftunits import check, genus_name, species_of_units  # noqa: E402
 from timegraft.otol_static import SynthTree, Taxonomy, synthesis_support  # noqa: E402
 from timegraft.seqio import read_tsv, write_tsv  # noqa: E402
 
-N_PAIRS, N_CONTROLS, FEWEST = 50, 50, 30
+SEEDS, N_PAIRS, N_CONTROLS, FEWEST = 5, 50, 50, 30
 RECOVERED = PURE = 0.95
 KINDS = ("family", "order", "control")
 PAIR_COLUMNS = ("name", "kind", "genus_a", "genus_b", "units_a", "units_b", "evidence")
@@ -45,7 +39,8 @@ TRUTH_COLUMNS = ("unit_id", "name", "genus", "kind")
 SEED_COLUMNS = ("seed", "pairs", "pairs_family", "pairs_order", "controls", "units", "recovered", "share_recovered",
                 "recovered_family", "units_family", "recovered_order", "units_order", "recovered_by_species",
                 "units_by_species", "recovered_by_neighbour", "units_by_neighbour", "missing", "controls_divided",
-                "clades_divided", "error_off", "error_on", "better")
+                "clades_divided", "not_in_backbone", "error_off", "error_on",
+                "better")
 
 
 def otol_files(otol: Path) -> tuple[Path, Path, Path, dict]:
@@ -65,9 +60,13 @@ class Pool:
         names = species_of_units(records, {r["unit_id"]: r["genus"] for r in reps})
         genus_of = synth.tip_genera(taxonomy)
         run = [m["ott_id"] for m in taxonomy.genus.values() if m["ott_id"] is not None]
-        self.any = np.concatenate([[0], np.cumsum(np.isin(genus_of, run) & (genus_of >= 0))])
+        # tips that are a species, not a genus the synthesis has no species of
+        named = {f"ott{u}" for g in taxonomy.genus for u, _ in taxonomy.species.get(g, [])}
+        species = np.array([label in named for label in synth.label], dtype=bool)
+        in_run = np.isin(genus_of, run) & (genus_of >= 0)
+        self.any, self.any_species = (np.concatenate([[0], np.cumsum(m)]) for m in (in_run, in_run & species))
+        self.clade, self.placed, self.tips, self.species_tips, self.taxon = {}, {}, {}, {}, {}
         order = np.argsort(genus_of, kind="stable")
-        self.clade, self.tips, self.taxon = {}, {}, {}
         for r in genera:
             genus = r["genus"]
             uid = taxonomy.genus.get(genus, {}).get("ott_id")
@@ -78,28 +77,41 @@ class Pool:
             placed = sorted(synth.index[f"ott{u}"] for u in placed if f"ott{u}" in synth.index)
             if placed:
                 self.clade[genus] = synth.mrca(placed) if len(placed) > 1 else placed[0]
+                self.placed[genus] = np.array(placed)
                 first, last = np.searchsorted(genus_of, [uid, uid + 1], sorter=order)
                 self.tips[genus] = order[first:last]
+                self.species_tips[genus] = self.tips[genus][species[self.tips[genus]]]
                 self.taxon[genus] = {"family": r.get("ott_family") or "", "order": r.get("ott_order") or ""}
         on_paths = {synth.label[n] for node in self.clade.values() for n in synth.path_to_root(node)}
         self.supported = {label for label, kinds in support(on_paths - {""}).items() if kinds.get("supported_by")}
 
-    def others(self, node: int, *pair: str) -> int:
-        """Tips below ``node`` of genera of the run outside ``pair``."""
-        stop = node + int(self.size[node])
-        own = sum(int(np.searchsorted(self.tips[g], stop) - np.searchsorted(self.tips[g], node)) for g in pair)
-        return int(self.any[stop] - self.any[node]) - own
+    def below(self, node: int, positions: np.ndarray) -> int:
+        """How many of the sorted ``positions`` are at or below ``node``."""
+        return int(np.searchsorted(positions, node + int(self.size[node])) - np.searchsorted(positions, node))
+
+    def others(self, node: int, *pair: str, species: bool = False) -> int:
+        """Tips below ``node`` of genera of the run outside ``pair``: all, or only those that are a species."""
+        held, tips = (self.any_species, self.species_tips) if species else (self.any, self.tips)
+        return int(held[node + int(self.size[node])] - held[node]) - sum(self.below(node, tips[g]) for g in pair)
+
+    def separates(self, node: int, genus: str, other: str) -> bool:
+        """Whether a published phylogeny supports ``node``, and it holds all sampled species of ``genus``, none of
+        ``other`` and a species of a third genus of the run."""
+        return (self.synth.label[node] in self.supported
+                and self.below(node, self.placed[genus]) == len(self.placed[genus])
+                and not self.below(node, self.placed[other])
+                and self.others(node, genus, other, species=True) > 0)
 
     def judge(self, a: str, b: str) -> tuple[str, str]:
         """``positive`` with the node that separates the two, ``control``, or neither."""
         top = self.synth.mrca([self.clade[a], self.clade[b]])
         if not self.others(top, a, b):
             return "control", ""
-        for genus in (a, b):
+        for genus, other in ((a, b), (b, a)):  # a node above ``top`` holds species of both
             for node in self.synth.path_to_root(self.clade[genus]):
                 if node == top:
                     break
-                if self.synth.label[node] in self.supported and self.others(node, a, b):
+                if self.separates(node, genus, other):
                     return "positive", self.synth.label[node]
         return "", ""
 
@@ -225,33 +237,35 @@ def merge(pairs: list[dict], records: list[dict], reps: list[dict], taxonomy: Pa
               TRUTH_COLUMNS)
 
 
-def make(args) -> int:
-    synth_path, annotations, taxonomy_path, cfg = otol_files(args.otol)
-    reps, records = read_tsv(args.units / "representatives.tsv"), read_tsv(args.units / "filtered.tsv")
+def make(a0: Path, otol: Path, out: Path, seeds: int) -> dict:
+    """Draw the pairs from the output folder ``a0`` of arm A0; returns them per seed, with the number to draw from."""
+    synth_path, annotations, taxonomy_path, cfg = otol_files(otol)
+    reps, records = read_tsv(a0 / "units/representatives.tsv"), read_tsv(a0 / "units/filtered.tsv")
     taxonomy = Taxonomy(taxonomy_path, {r["genus"] for r in reps}, context=cfg["backbone_build"].get("context"))
-    pool = Pool(reps, records, read_tsv(args.backbone / "genera.tsv"), SynthTree(synth_path), taxonomy,
+    pool = Pool(reps, records, read_tsv(a0 / "backbone/genera.tsv"), SynthTree(synth_path), taxonomy,
                 lambda labels: synthesis_support(annotations, labels))
     found = pool.pairs()
     uid_of = {g: m["ott_id"] for g, m in taxonomy.genus.items()}
-    print(f"{len(pool.clade)} genera can be paired; eligible pairs: {({k: len(v) for k, v in found.items()})}")
-    args.out.mkdir(parents=True, exist_ok=True)
-    for seed in range(1, args.seeds + 1):
+    eligible = {k: len(v) for k, v in found.items()}
+    print(f"{len(pool.clade)} genera can be paired; eligible pairs: {eligible}")
+    draws = {"genera": len(pool.clade), "eligible": eligible}
+    for seed in range(1, seeds + 1):
         rng = random.Random(seed)
-        pairs, folder = draw(found, rng), args.out / f"seed_{seed:02d}"
+        pairs, folder = draw(found, rng), out / f"seed_{seed:02d}"
         for p in pairs:
             p.update(units_a=pool.units[p["genus_a"]], units_b=pool.units[p["genus_b"]])
         merge(pairs, records, reps, taxonomy_path, folder, uid_of, rng)
         write_tsv(folder / "pairs.tsv", pairs, PAIR_COLUMNS)
+        draws[f"seed_{seed:02d}"] = pairs
         print(f"seed {seed}: {dict(Counter(p['kind'] for p in pairs))}")
-    return 0
+    return draws
 
 
-def split(args) -> int:
-    folder = args.work / f"seed_{args.seed:02d}"
-    divide(REPO, folder / "merged/filtered.tsv", folder / "merged/representatives.tsv", folder / "taxonomy.tsv",
-           args.otol, folder / "split", settings_for(str(REPO)), args.threads)
-    write_tsv(folder / "split/screened.tsv", [], ["unit_id", "genus", "best_other_genus"])
-    return 0
+def split(folder: Path, out: Path, otol: Path, threads: int) -> None:
+    """Divide the genera of the seed in ``folder``; writes the units as the backbone wants them to ``out``."""
+    divide(REPO, folder / "merged/filtered.tsv", folder / "merged/representatives.tsv", folder / "taxonomy.tsv", otol,
+           out, settings_for(str(REPO)), threads)
+    write_tsv(out / "screened.tsv", [], ["unit_id", "genus", "best_other_genus"])
 
 
 def recovered(units: dict[str, str], genus_of: dict[str, str]) -> set[str]:
@@ -275,34 +289,74 @@ def stems(folder: Path) -> dict[str, float]:
     return {t.taxon.label: float(t.edge.length) for t in tree.leaf_node_iter()}
 
 
-def score_seed(folder: Path, true: dict[str, float], in_synthesis: set[str]) -> dict:
-    truth = read_tsv(folder / "truth.tsv")
-    pairs = read_tsv(folder / "pairs.tsv")
-    unit_of = {r["unit_id"]: r["genus"] for r in read_tsv(folder / "split/representatives.tsv")}
-    how = {r["unit_id"]: r["assigned_by"] for r in read_tsv(folder / "split/graft_unit_members.tsv")}
-    off, on = stems(folder / "off"), stems(folder / "on")
-    divided = {r["genus"] for r in read_tsv(folder / "split/graft_units.tsv")}
-    by_pair = defaultdict(list)
+def checked(folder: Path, split_folder: Path) -> tuple[list[dict], dict[str, dict[str, str]], dict[str, str]]:
+    """The pairs of a seed, the true genus of every BIN per pair, and the graft unit of every BIN of the run.
+
+    Refuses tables that are not of one and the same run: a BIN that is lost must count, not go unnoticed.
+    """
+    pairs, truth = read_tsv(folder / "pairs.tsv"), read_tsv(folder / "truth.tsv")
+    merged = {r["unit_id"]: r["genus"] for r in read_tsv(folder / "merged/representatives.tsv")}
+    rows = read_tsv(split_folder / "representatives.tsv")
+    unit_of = {r["unit_id"]: r["genus"] for r in rows}
+    members = read_tsv(split_folder / "graft_unit_members.tsv")
+    by_pair: dict[str, dict[str, str]] = defaultdict(dict)
     for r in truth:
-        by_pair[r["name"]].append(r)
+        by_pair[r["name"]][r["unit_id"]] = r["genus"]
+    wrong = []
+    if sum(map(len, by_pair.values())) != len(truth) or set(by_pair) != {p["name"] for p in pairs}:
+        wrong.append("truth.tsv does not list the BINs of the pairs once")
+    for p in pairs:
+        held = Counter(by_pair[p["name"]].values())
+        if held != {p["genus_a"]: int(p["units_a"]), p["genus_b"]: int(p["units_b"])}:
+            wrong.append(f"{p['name']} has other BINs in truth.tsv than in pairs.tsv")
+        if by_pair[p["name"]].keys() != {u for u, g in merged.items() if g == p["name"]}:
+            wrong.append(f"{p['name']} has other BINs in the merged representatives than in truth.tsv")
+    if len(unit_of) != len(rows) or not unit_of.keys() <= merged.keys():
+        wrong.append("the divided representatives are not those of the merged genera")
+    if any(genus_name(name) != merged.get(unit) for unit, name in unit_of.items()):
+        wrong.append("a BIN is in a graft unit of another genus")
+    if len({m["unit_id"] for m in members}) != len(members) or any(
+            unit_of.get(m["unit_id"], m["graft_unit"]) != m["graft_unit"] for m in members):
+        wrong.append("the members of the graft units are not those of the representatives")
+    try:
+        check(read_tsv(split_folder / "graft_units.tsv"), unit_of)
+    except ValueError as error:
+        wrong.append(str(error))
+    if wrong:
+        raise SystemExit(f"{folder}: {'; '.join(wrong[:3])}")
+    return pairs, by_pair, unit_of
+
+
+def score_seed(folder: Path, built: Path, true: dict[str, float], in_synthesis: set[str]) -> dict:
+    """The figures of one seed: the cases in ``folder``, and in ``built`` the division and the two backbones."""
+    pairs, by_pair, unit_of = checked(folder, built / "split")
+    how = {r["unit_id"]: r["assigned_by"] for r in read_tsv(built / "split/graft_unit_members.tsv")}
+    off, on = stems(built / "off"), stems(built / "on")
+    divided = {r["genus"] for r in read_tsv(built / "split/graft_units.tsv")}
+    genera = {g for p in pairs if p["kind"] != "control" for g in (p["genus_a"], p["genus_b"])}
+    names = {p["name"] for p in pairs if p["kind"] != "control"}
+    if genera - true.keys() or names - off.keys():
+        raise SystemExit(f"{folder}: a genus of a pair is missing from the backbone without the option")
     row, errors = Counter(), {"off": [], "on": []}
     for pair in pairs:
-        members = by_pair[pair["name"]]
         row[f"pairs_{pair['kind']}"] += 1
         if pair["kind"] == "control":
             row["controls_divided"] += pair["name"] in divided
             continue
-        genus_of = {r["unit_id"]: r["genus"] for r in members}
-        units = {u: unit_of[u] for u in genus_of if u in unit_of and genus_name(unit_of[u]) == pair["name"]}
+        genus_of = by_pair[pair["name"]]
+        units = {u: unit_of[u] for u in genus_of if u in unit_of}
         good = recovered(units, genus_of)
         row["missing"] += len(genus_of) - len(units)
         for unit, genus in genus_of.items():
+            # without a place in the backbone a BIN is not recovered and has no age to be closer to the truth
+            placed = unit in units and units[unit] in on
+            row["not_in_backbone"] += unit in units and not placed
             by = how.get(unit, "undivided")
             for key in ("", f"_{pair['kind']}", f"_by_{by}"):
                 row[f"units{key}"] += 1
-                row[f"recovered{key}"] += unit in good
+                row[f"recovered{key}"] += unit in good and placed
             errors["off"].append(abs(math.log(off[pair["name"]] / true[genus])))
-            errors["on"].append(abs(math.log(on[units[unit]] / true[genus])) if unit in units else math.inf)
+            errors["on"].append(abs(math.log(on[units[unit]] / true[genus])) if placed else math.inf)
     values = {k: median(v) if v else math.nan for k, v in errors.items()}  # no pair at all: inconclusive
     return {**dict.fromkeys(SEED_COLUMNS, 0), **row, "pairs": row["pairs_family"] + row["pairs_order"],
             "controls": row["pairs_control"], "clades_divided": len(divided & in_synthesis),
@@ -317,41 +371,17 @@ def judge(rows: list[dict]) -> dict:
     checks = {"at least 95% of the BINs of the pairs recovered": share >= RECOVERED,
               "no control and no clade divided": not any(r["controls_divided"] or r["clades_divided"] for r in rows),
               "stem ages closer to the truth in every seed": all(r["better"] for r in rows)}
-    enough = all(r["pairs"] >= FEWEST for r in rows)
+    enough = len(rows) == SEEDS and all(r["pairs"] >= FEWEST for r in rows)
     verdict = "inconclusive" if not enough else "pass" if all(checks.values()) else "fail"
-    return {"verdict": verdict, "share_recovered": round(share, 4), "fewest_pairs": min(r["pairs"] for r in rows),
-            "checks": checks}
+    return {"verdict": verdict, "seeds": len(rows), "share_recovered": round(share, 4),
+            "fewest_pairs": min((r["pairs"] for r in rows), default=0), "checks": checks}
 
 
-def score(args) -> int:
-    true = stems(args.work / "true")
-    clades = {r["genus"] for r in read_tsv(args.work / "true/genera.tsv") if r["status"] == "in_synthesis"}
-    rows = [{**score_seed(args.work / f"seed_{s:02d}", true, clades), "seed": s}
-            for s in range(1, args.seeds + 1)]
-    out = judge(rows)
-    write_tsv(args.work / "known_151_seeds.tsv", [
+def score(cases: Path, built: Path, out: Path, seeds) -> dict:
+    """Judge the backbones in ``built`` on the ``cases``; writes ``known_151_seeds.tsv`` to ``out``."""
+    true = stems(built / "true")
+    clades = {r["genus"] for r in read_tsv(built / "true/genera.tsv") if r["status"] == "in_synthesis"}
+    rows = [{**score_seed(cases / f"seed_{s:02d}", built / f"seed_{s:02d}", true, clades), "seed": s} for s in seeds]
+    write_tsv(out / "known_151_seeds.tsv", [
         {**r, **{k: f"{r[k]:.4f}" for k in ("share_recovered", "error_off", "error_on")}} for r in rows], SEED_COLUMNS)
-    (args.work / "known_151.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps(out, indent=1))
-    return 0 if out["verdict"] == "pass" else 1
-
-
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    sub = ap.add_subparsers(dest="step", required=True)
-    for name, options in (("make", ("units", "backbone", "otol", "out")), ("split", ("work", "otol")),
-                          ("score", ("work",))):
-        step = sub.add_parser(name)
-        for option in options:
-            step.add_argument(f"--{option}", type=Path, required=True)
-        if name == "split":
-            step.add_argument("--seed", type=int, required=True)
-            step.add_argument("--threads", type=int, default=4)
-        else:
-            step.add_argument("--seeds", type=int, default=5)
-    args = ap.parse_args()
-    return {"make": make, "split": split, "score": score}[args.step](args)
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+    return judge(rows)
