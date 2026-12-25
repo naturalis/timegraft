@@ -1,0 +1,26 @@
+2 caches, 143439 answers (136233 col, 2804 mrca, 4402 taxon); /home/rutger.vos/data/gate1/metric1_2/A/exp/start_cache.json: 48.34 MB
+seed 1: 24 genera merged into hosts; 52085 hosts to choose from
+seed 1: 1650 ages perturbed, sigma 0.3
+seed 1: 610 of 1219 genera kept
+seed 1: 24 genera merged into hosts; 52085 hosts to choose from
+seed 1: 24 genera merged into hosts; 52085 hosts to choose from
+seed 2: 24 genera merged into hosts; 52085 hosts to choose from
+seed 2: 1650 ages perturbed, sigma 0.3
+seed 2: 610 of 1219 genera kept
+seed 2: 24 genera merged into hosts; 52085 hosts to choose from
+seed 2: 24 genera merged into hosts; 52085 hosts to choose from
+seed 3: 24 genera merged into hosts; 52085 hosts to choose from
+seed 3: 1650 ages perturbed, sigma 0.3
+seed 3: 610 of 1219 genera kept
+seed 3: 24 genera merged into hosts; 52085 hosts to choose from
+seed 3: 24 genera merged into hosts; 52085 hosts to choose from
+seed 4: 24 genera merged into hosts; 52085 hosts to choose from
+seed 4: 1650 ages perturbed, sigma 0.3
+seed 4: 610 of 1219 genera kept
+seed 4: 24 genera merged into hosts; 52085 hosts to choose from
+seed 4: 24 genera merged into hosts; 52085 hosts to choose from
+seed 5: 24 genera merged into hosts; 52085 hosts to choose from
+seed 5: 1650 ages perturbed, sigma 0.3
+seed 5: 610 of 1219 genera kept
+seed 5: 24 genera merged into hosts; 52085 hosts to choose from
+seed 5: 24 genera merged into hosts; 52085 hosts to choose from

@@ -1,0 +1,2 @@
+Preparing worktree (detached HEAD e20fdf6)
+HEAD is now at e20fdf6 Update README.md

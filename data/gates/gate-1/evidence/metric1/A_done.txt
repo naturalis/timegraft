@@ -1,0 +1,13 @@
+frozen: 2e98b4c958b67ebcaae62f9c3324b08944e17e82
+run commit: 8883fd90b1b3660f850b5d316a5755f151774947
+ended: 2026-12-23T21:32:53+00:00
+caches merged: 51
+fresh_cache sha256: 99c7d0864cfe38d7a63bd4d8cfaeed4d5eefac7f7d7ebec3832a83c49a4110be
+start: col seed: 136233 of 277597 entries taken (44257 classification, 1 dataset, 22855 match, 25980 ncbi_lineage, 42758 related, 382 sector)
+start: col seed source: /home/rutger.vos/data/gate1/start_cache4.json sha256 a5a045c2b061fc58ec26464706c56fa3a3acd3726ca5dd8d7f0132c43c35b556
+start: col seed sha256: 88bebd2ff5e57050e2ac95d2c7d78dc07a51455a396a884765af4f7139b89edc
+live ChecklistBank answers: 132, of which empty: 6 (col_live.tsv)
+input sha256: 3f959b6825346dd360ead0e4679dee4b0b24580cfe1414481d6fe3d67f1b6674 records.tsv
+input sha256: d3cbcc4c902d4b3e0e5a614141b5e48e6a3dcc3377cb59c476d78c806741f602 opentree16.1/annotations.json
+input sha256: 81f424eb42a0c78e98d2f9f2c61bdabf25e7946a5e2fd104772cb7ee3e18629b opentree16.1/labelled_supertree.tre
+input sha256: b852611c131ebe678f8b2e9d5fe6b7fae073bb0f563230ef684e03ee9e151389 ott3.7.3/taxonomy.tsv

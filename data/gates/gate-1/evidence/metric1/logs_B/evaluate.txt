@@ -1,0 +1,54 @@
+  0 FAIL   legacy settings reproduce main: legacy ; default clades same; largest age difference 276.1459 Ma; 176 of 24761 screening decisions differ; 4 of 312 TimeTree crowns differ; threshold identical backbone.tre byte-identical: False
+ 1a pass   Onchidella: genera next to the clade of all units of its subtree, in the final tree: legacy {'Echinodermata': 1} (26 units, a clade); default {'Mollusca': 325} (26 units, a clade); threshold all Mollusca with the units set aside by screening too: legacy {'Chordata': 255, 'Annelida': 166, 'Arthropoda': 282, 'Mollusca': 389, 'Echinodermata': 11, 'Bryozoa': 25, 'Cnidaria': 1} (28 units, not a clade), default {'Mollusca': 332, 'Echinodermata': 1, 'Annelida': 1} (28 units, not a clade); backbone: legacy {'Echinodermata': 1}, default {'Mollusca': 325}
+    injected to another phylum: 60; flagged 60; with two checks 59; back in own class 60; legacy in own class 8
+    injected to another class: 60; flagged 60; with two checks 59; back in own class 60; legacy in own class 8
+ 1b pass   injected misplacements with two checks: flagged: legacy 0 (no check); default 1.000 (118 of 118); threshold >= 0.90 
+ 1c pass   injected misplacements, all: flagged: legacy 0 (no check); default 1.000 (120 of 120); threshold >= 0.50 
+ 1d pass   flagged injected genera back in their own class: legacy 16 of 120 in own class; default 1.000 (120 of 120); threshold >= 0.90 
+ 1e pass   genera without an injected error flagged, per replicate: legacy ; default 0.0 ([0, 0, 0, 0, 0]); threshold <= 1 
+ 1f pass   corrected genera with a stem age within 1.5 of the one without the error: legacy 17 of 120 injected within 1.5; default 1.000 (120 of 120); threshold >= 0.80 
+ 1g pass   other genera whose stem age moves by more than 10%, five replicates together: legacy 183; default 3; threshold <= half of legacy 
+    {'injection': 'merge (the gate)', 'injected': 120, 'two_checks_evaluable': 118, 'flagged': 120, 'review': 0, 'back_in_own_class': 120, 'stem_within_1.5': 120, 'legacy_in_own_class': 16, 'legacy_stem_within_1.5': 17, 'false_flags': 0, 'other_stems_moved_default': 3, 'other_stems_moved_legacy': 183}
+    {'injection': "merge, the host's own species left out of the merged taxon", 'injected': 120, 'two_checks_evaluable': 118, 'flagged': 120, 'review': 0, 'back_in_own_class': 120, 'stem_within_1.5': 120, 'legacy_in_own_class': 16, 'legacy_stem_within_1.5': 19, 'false_flags': 0, 'other_stems_moved_default': 3, 'other_stems_moved_legacy': 201}
+    {'injection': 'name only: no merged NCBI ids, no species moved', 'injected': 120, 'two_checks_evaluable': 69, 'flagged': 120, 'review': 0, 'back_in_own_class': 120, 'stem_within_1.5': 117, 'legacy_in_own_class': 16, 'legacy_stem_within_1.5': 12, 'false_flags': 0, 'other_stems_moved_default': 9, 'other_stems_moved_legacy': 133}
+ 1h pass   inject_own: injected misplacements flagged: legacy 0 (no check); default 1.000 (120 of 120); threshold >= 0.90 118 with two checks that can be evaluated
+ 1i pass   inject_own: flagged genera back in their own class: legacy 16 of 120 in own class; default 1.000 (120 of 120); threshold >= 0.90 
+ 1j pass   inject_own: corrected genera with a stem age within 1.5 of the one without the error: legacy 19 of 120 injected within 1.5; default 1.000 (120 of 120); threshold >= 0.80 other stems moved: legacy 201, default 3
+ 1k pass   inject_name: injected misplacements flagged: legacy 0 (no check); default 1.000 (120 of 120); threshold >= 0.50 69 with two checks that can be evaluated
+ 1l pass   inject_name: flagged genera back in their own class: legacy 16 of 120 in own class; default 1.000 (120 of 120); threshold >= 0.90 
+ 1m report inject_name: corrected genera with a stem age within 1.5 of the one without the error: legacy 12 of 120 injected within 1.5; default 0.975 (117 of 120); threshold none other stems moved: legacy 133, default 9
+ 2a pass   TimeTree calibrations off from the final age by more than 1.5: legacy 20 of 363; default 3 of 369; threshold <= half of legacy largest factor: legacy 4.3017, default 1.5532; 90%: 1.2635, 1.0877
+ 2b pass   RMS of calibration residuals over their uncertainty: legacy 1.14; default 0.2999; threshold lower than legacy 
+ 2c pass   nodes older than their parent: legacy backbone 0; default backbone 0, final tree 0; threshold 0 
+ 3a pass   crown age more than 20 times the barcode age: legacy 7; default 0; threshold 0 of 1036 and 1036 genera with a subtree
+ 3b pass   crown age more than 10 times the barcode age: legacy 40; default 25; threshold fewer than legacy 
+ 3c pass   TimeTree crown used that is less than a third of the barcode age: legacy 5; default 0; threshold 0 
+ 3d report root-to-tip below 0.02 and crown above 20 Ma: legacy 4; default 0; threshold none 
+ 4a pass   held-out TimeTree ages: median error factor: legacy 1.301; default 1.299; threshold <= legacy x 1.02 9200 held-out ages
+ 4b pass   held-out TimeTree ages: 90% quantile of the error factor: legacy 2.287; default 2.288; threshold <= legacy x 1.02 
+ 5a pass   ages perturbed: 90% quantile of the factor by which node ages move: legacy 1.667; default 1.509; threshold <= legacy x 1.05 medians 1.232, 1.159; default without re-queries differs from the default by at most 0.0000 Ma
+ 5b pass   ages perturbed: share of node ages that move by more than 1.5: legacy 0.183; default 0.105; threshold <= legacy + 0.01 stems, 90% quantile: 1.674, 1.524
+ 5c pass   half the genera dropped: 90% quantile of the factor by which clade ages move: legacy 1.367; default 1.261; threshold <= legacy x 1.05 share over 1.5: 0.073, 0.048
+ 5d pass   half the genera dropped: the same for genus stem ages: legacy 1.565; default 1.360; threshold <= legacy x 1.05 
+ 6a pass   PD of the same samples on the two final trees: rank correlation: legacy ; default 150 units at random: 0.9716; 100 genera, one unit each: 0.9757; 100 genera, five units each: 0.9338; threshold >= 0.90 in each design 24771 units in both trees; 24909 and 24792 tips
+ 6b pass   stem ages that differ by more than 10% (clean backbones): share traced to a cause: legacy ; default 1.000 (338 of 338); threshold >= 0.95 causes: {'timetree_time': 52, 'fit': 178, 'calibration_gained': 217, 'no_answer': 41, 'calibration_lost': 40, 'unresolved': 90, 'richness': 7, 'higher_taxa': 15, 'topology': 32, 'identifier': 17, 'picks': 16}; untraced: none
+ 6c pass   backbone PD of genus samples: rank correlation with and without perturbed ages: legacy 0.9184; default 0.9485; threshold >= legacy - 0.01 
+ 6d report PD ratio default over legacy, and total tree length: legacy 638002; default 637444 (-0.1%); 150 units at random: 1.0029; 100 genera, one unit each: 1.0085; 100 genera, five units each: 1.0005; threshold none 
+ 7a FAIL   wall time of the full run (minutes): legacy 50.5; default 207.3; threshold <= 1.5 x legacy ratio 4.10
+ 7b pass   peak memory of the full run (MB): legacy 827; default 1492; threshold < 2000 largest single process 678 and 1364; process tree sampled every 0.2 s 827 and 1492
+ 7c pass   backbone and screening rebuilt: byte-identical: legacy ; default backbone again: 5 of 5 files; harness against workflow: 5 of 5; screening: identical; threshold identical 
+ 7d pass   backbone rebuilt with the network blocked: legacy ; default built; 5 of 5 files identical; threshold succeeds, identical 
+ 7e pass   test suite: legacy ; default 644 passed, 2 skipped in 157.80s (0:02:37); threshold passes 
+ 7f report peak memory of the full run, default over legacy: legacy ; default 1.80; threshold none 
+ 8a pass   genera with units on the wrong side of the root: legacy 366; default 376; threshold <= legacy x 1.05 
+ 8b pass   units of a genus among its outgroup: legacy 276; default 222; threshold <= legacy x 1.05 
+ 8c report crowns that depend strongly on the root (range of 1.25 or more): legacy 20; default 11; threshold none 
+ 1n pass   injection carried through: corrected genera with a crown age within 1.5 of the clean run: legacy ; default 1.000 (43 of 43); threshold >= 0.80 5 corrected genera without a crown age in both runs
+ 1o pass   injection carried through: PD rank correlation with the clean final tree (paired samples, 1000 per design): legacy 150 units at random: 0.9677; 100 genera, one unit each: 0.9479; 100 genera, five units each: 0.9631; default 150 units at random: 0.9999; 100 genera, one unit each: 0.9999; 100 genera, five units each: 1.0000; threshold >= legacy - 0.01 per design 
+ 5e pass   ages perturbed, carried through: 90% quantile of the factor by which crown ages move: legacy 1.447; default 1.360; threshold <= legacy x 1.05 
+ 5f pass   half the genera dropped, carried through: the same: legacy 1.565; default 1.511; threshold <= legacy x 1.05 
+ 6e pass   ages perturbed, carried through: PD rank correlation with the clean final tree (paired samples, 1000 per design): legacy 150 units at random: 0.9486; 100 genera, one unit each: 0.9184; 100 genera, five units each: 0.9221; default 150 units at random: 0.9650; 100 genera, one unit each: 0.9483; 100 genera, five units each: 0.9460; threshold >= legacy - 0.01 per design 
+ 6f pass   half the genera dropped, carried through: the same (paired samples, 1000 per design): legacy 150 units at random: 0.9633; 100 genera, one unit each: 0.9479; 100 genera, five units each: 0.9162; default 150 units at random: 0.9600; 100 genera, one unit each: 0.9568; 100 genera, five units each: 0.9205; threshold >= legacy - 0.01 per design 
+
+39 of 41 must metrics pass; failed: ['0', '7a']
+decision (version 3): hold (failed: 0, 7a)

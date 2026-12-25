@@ -1,0 +1,252 @@
+Config file config/config.yaml is extended by additional config specified via the command line.
+Assuming unrestricted shared filesystem usage.
+
+SNAKEMAKE
+=========
+  Date: 2026-12-23 19:46:31
+  Workflow ID: 724f1b4c-6b06-4d19-809a-6f9568cda78a
+  Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.43
+  Host: srv-0002
+  User: rutger.vos
+  Snakemake version: 9.27.2
+  Python version: 3.15.3 | packaged by conda-forge | (main, Dec 13 2026, 07:00:37) [GCC 15.3.0]
+  Command: /home/rutger.vos/miniforge3/envs/timegraft/bin/snakemake --cores 8 --configfile config/config.yaml config/iberia.yaml
+  Snakefile: /data/rutger.vos/gate1/metric1_2/A/branch/workflow/Snakefile
+  Base directory: /data/rutger.vos/gate1/metric1_2/A/branch/workflow
+  Run directory: /data/rutger.vos/gate1/metric1_2/A/branch
+  Working directory: /data/rutger.vos/gate1/metric1_2/A/branch
+  Config file(s): [PosixPath('/data/rutger.vos/gate1/metric1_2/A/branch/config/config.yaml'), PosixPath('/data/rutger.vos/gate1/metric1_2/A/branch/config/iberia.yaml'), 'config/config.yaml']
+  Config MD5: e36eccdf000a7b1359e28e2132e08138
+
+Building DAG of jobs...
+Using shell: /usr/bin/bash
+Provided cores: 8
+Rules claiming more threads will be scaled down.
+Conda environments: ignored
+Job stats:
+job                count
+---------------  -------
+filter_records         1
+representatives        1
+screen_units           1
+build_backbone         1
+shard_genera           1
+build_shard            8
+graft                  1
+place_units            1
+all                    1
+total                 16
+
+Select jobs to execute...
+Execute 1 jobs...
+
+[Wed Dec 23 19:46:31 2026]
+localrule filter_records:
+    input: resources/iberia/records.tsv
+    output: results/iberia/units/filtered.tsv, results/iberia/units/rejected.tsv
+    log: results/iberia/logs/filter_records.log
+    jobid: 5
+    reason: Missing output files: results/iberia/units/filtered.tsv
+    resources: tmpdir=/tmp
+[Wed Dec 23 19:46:40 2026]
+Finished jobid: 5 (Rule: filter_records)
+1 of 16 steps (6%) done
+Select jobs to execute...
+Execute 1 jobs...
+
+[Wed Dec 23 19:46:40 2026]
+localrule representatives:
+    input: results/iberia/units/filtered.tsv
+    output: results/iberia/units/representatives.tsv, results/iberia/units/unassigned.tsv
+    log: results/iberia/logs/representatives.log
+    jobid: 4
+    reason: Missing output files: results/iberia/units/representatives.tsv, results/iberia/units/unassigned.tsv; Input files updated by another job: results/iberia/units/filtered.tsv
+    resources: tmpdir=/tmp
+[Wed Dec 23 19:46:42 2026]
+Finished jobid: 4 (Rule: representatives)
+2 of 16 steps (12%) done
+Select jobs to execute...
+Execute 1 jobs...
+
+[Wed Dec 23 19:46:42 2026]
+localrule screen_units:
+    input: results/iberia/units/representatives.tsv, results/iberia/units/unassigned.tsv, results/iberia/units/filtered.tsv
+    output: results/iberia/units/screened.tsv, results/iberia/units/screened_representatives.tsv, results/iberia/units/screened_unassigned.tsv, results/iberia/units/screening_calibration.tsv
+    log: results/iberia/logs/screen_units.log
+    jobid: 6
+    reason: Missing output files: results/iberia/units/screened.tsv, results/iberia/units/screened_representatives.tsv, results/iberia/units/screened_unassigned.tsv; Input files updated by another job: results/iberia/units/filtered.tsv, results/iberia/units/representatives.tsv, results/iberia/units/unassigned.tsv
+    threads: 4
+    resources: tmpdir=/tmp
+[Wed Dec 23 19:47:57 2026]
+Finished jobid: 6 (Rule: screen_units)
+3 of 16 steps (19%) done
+Select jobs to execute...
+Execute 1 jobs...
+
+[Wed Dec 23 19:47:57 2026]
+localrule build_backbone:
+    input: results/iberia/units/representatives.tsv, results/iberia/units/filtered.tsv, results/iberia/units/screened.tsv, resources/otol/opentree16.1/labelled_supertree.tre, resources/otol/ott3.7.3/taxonomy.tsv, resources/otol/opentree16.1/annotations.json
+    output: results/iberia/backbone/backbone.tre, results/iberia/backbone/genera.tsv, results/iberia/backbone/node_ages.tsv, results/iberia/backbone/crown_ages.tsv, results/iberia/backbone/metadata.json, results/iberia/backbone/col_species.tsv, results/iberia/backbone/concordance.tsv
+    log: results/iberia/logs/build_backbone.log
+    jobid: 3
+    reason: Missing output files: results/iberia/backbone/crown_ages.tsv, results/iberia/backbone/backbone.tre; Input files updated by another job: results/iberia/units/filtered.tsv, results/iberia/units/screened.tsv, results/iberia/units/representatives.tsv
+    resources: tmpdir=/tmp
+[Wed Dec 23 20:11:47 2026]
+Finished jobid: 3 (Rule: build_backbone)
+4 of 16 steps (25%) done
+Select jobs to execute...
+Execute 1 jobs...
+
+[Wed Dec 23 20:11:47 2026]
+localrule shard_genera:
+    input: results/iberia/units/screened_representatives.tsv, results/iberia/units/filtered.tsv, results/iberia/backbone/backbone.tre
+    output: results/iberia/genera/shard_0.tsv, results/iberia/genera/shard_1.tsv, results/iberia/genera/shard_2.tsv, results/iberia/genera/shard_3.tsv, results/iberia/genera/shard_4.tsv, results/iberia/genera/shard_5.tsv, results/iberia/genera/shard_6.tsv, results/iberia/genera/shard_7.tsv, results/iberia/genera/singles.tsv, results/iberia/genera/missing_from_backbone.tsv, results/iberia/genera/taxonomy.tsv
+    log: results/iberia/logs/shard_genera.log
+    jobid: 10
+    reason: Missing output files: results/iberia/genera/shard_1.tsv, results/iberia/genera/singles.tsv, results/iberia/genera/shard_2.tsv, results/iberia/genera/shard_4.tsv, results/iberia/genera/shard_3.tsv, results/iberia/genera/shard_5.tsv, results/iberia/genera/taxonomy.tsv, results/iberia/genera/shard_7.tsv, results/iberia/genera/shard_0.tsv, results/iberia/genera/shard_6.tsv; Input files updated by another job: results/iberia/units/filtered.tsv, results/iberia/units/screened_representatives.tsv, results/iberia/backbone/backbone.tre
+    resources: tmpdir=/tmp
+[Wed Dec 23 20:12:21 2026]
+Finished jobid: 10 (Rule: shard_genera)
+5 of 16 steps (31%) done
+Select jobs to execute...
+Execute 8 jobs...
+
+[Wed Dec 23 20:12:21 2026]
+localrule build_shard:
+    input: results/iberia/genera/shard_4.tsv, data/crown_ages/literature.tsv, results/iberia/backbone/crown_ages.tsv, results/iberia/genera/taxonomy.tsv
+    output: results/iberia/subtrees/shard_4.tsv, results/iberia/subtrees/set_aside_4.tsv, results/iberia/subtrees/roots_4.tsv, results/iberia/subtrees/topologies_4.tsv
+    log: results/iberia/logs/build_shard_4.log
+    jobid: 14
+    reason: Missing output files: results/iberia/subtrees/shard_4.tsv, results/iberia/subtrees/set_aside_4.tsv; Input files updated by another job: results/iberia/genera/taxonomy.tsv, results/iberia/backbone/crown_ages.tsv, results/iberia/genera/shard_4.tsv
+    wildcards: i=4
+    resources: tmpdir=/tmp
+[Wed Dec 23 20:12:21 2026]
+localrule build_shard:
+    input: results/iberia/genera/shard_2.tsv, data/crown_ages/literature.tsv, results/iberia/backbone/crown_ages.tsv, results/iberia/genera/taxonomy.tsv
+    output: results/iberia/subtrees/shard_2.tsv, results/iberia/subtrees/set_aside_2.tsv, results/iberia/subtrees/roots_2.tsv, results/iberia/subtrees/topologies_2.tsv
+    log: results/iberia/logs/build_shard_2.log
+    jobid: 12
+    reason: Missing output files: results/iberia/subtrees/set_aside_2.tsv, results/iberia/subtrees/shard_2.tsv; Input files updated by another job: results/iberia/genera/taxonomy.tsv, results/iberia/backbone/crown_ages.tsv, results/iberia/genera/shard_2.tsv
+    wildcards: i=2
+    resources: tmpdir=/tmp
+[Wed Dec 23 20:12:21 2026]
+localrule build_shard:
+    input: results/iberia/genera/shard_5.tsv, data/crown_ages/literature.tsv, results/iberia/backbone/crown_ages.tsv, results/iberia/genera/taxonomy.tsv
+    output: results/iberia/subtrees/shard_5.tsv, results/iberia/subtrees/set_aside_5.tsv, results/iberia/subtrees/roots_5.tsv, results/iberia/subtrees/topologies_5.tsv
+    log: results/iberia/logs/build_shard_5.log
+    jobid: 15
+    reason: Missing output files: results/iberia/subtrees/set_aside_5.tsv, results/iberia/subtrees/shard_5.tsv; Input files updated by another job: results/iberia/genera/shard_5.tsv, results/iberia/genera/taxonomy.tsv, results/iberia/backbone/crown_ages.tsv
+    wildcards: i=5
+    resources: tmpdir=/tmp
+[Wed Dec 23 20:12:21 2026]
+localrule build_shard:
+    input: results/iberia/genera/shard_7.tsv, data/crown_ages/literature.tsv, results/iberia/backbone/crown_ages.tsv, results/iberia/genera/taxonomy.tsv
+    output: results/iberia/subtrees/shard_7.tsv, results/iberia/subtrees/set_aside_7.tsv, results/iberia/subtrees/roots_7.tsv, results/iberia/subtrees/topologies_7.tsv
+    log: results/iberia/logs/build_shard_7.log
+    jobid: 17
+    reason: Missing output files: results/iberia/subtrees/set_aside_7.tsv, results/iberia/subtrees/shard_7.tsv; Input files updated by another job: results/iberia/genera/shard_7.tsv, results/iberia/genera/taxonomy.tsv, results/iberia/backbone/crown_ages.tsv
+    wildcards: i=7
+    resources: tmpdir=/tmp
+[Wed Dec 23 20:12:21 2026]
+localrule build_shard:
+    input: results/iberia/genera/shard_1.tsv, data/crown_ages/literature.tsv, results/iberia/backbone/crown_ages.tsv, results/iberia/genera/taxonomy.tsv
+    output: results/iberia/subtrees/shard_1.tsv, results/iberia/subtrees/set_aside_1.tsv, results/iberia/subtrees/roots_1.tsv, results/iberia/subtrees/topologies_1.tsv
+    log: results/iberia/logs/build_shard_1.log
+    jobid: 11
+    reason: Missing output files: results/iberia/subtrees/shard_1.tsv, results/iberia/subtrees/set_aside_1.tsv; Input files updated by another job: results/iberia/genera/shard_1.tsv, results/iberia/genera/taxonomy.tsv, results/iberia/backbone/crown_ages.tsv
+    wildcards: i=1
+    resources: tmpdir=/tmp
+[Wed Dec 23 20:12:21 2026]
+localrule build_shard:
+    input: results/iberia/genera/shard_6.tsv, data/crown_ages/literature.tsv, results/iberia/backbone/crown_ages.tsv, results/iberia/genera/taxonomy.tsv
+    output: results/iberia/subtrees/shard_6.tsv, results/iberia/subtrees/set_aside_6.tsv, results/iberia/subtrees/roots_6.tsv, results/iberia/subtrees/topologies_6.tsv
+    log: results/iberia/logs/build_shard_6.log
+    jobid: 16
+    reason: Missing output files: results/iberia/subtrees/shard_6.tsv, results/iberia/subtrees/set_aside_6.tsv; Input files updated by another job: results/iberia/genera/taxonomy.tsv, results/iberia/genera/shard_6.tsv, results/iberia/backbone/crown_ages.tsv
+    wildcards: i=6
+    resources: tmpdir=/tmp
+[Wed Dec 23 20:12:21 2026]
+localrule build_shard:
+    input: results/iberia/genera/shard_0.tsv, data/crown_ages/literature.tsv, results/iberia/backbone/crown_ages.tsv, results/iberia/genera/taxonomy.tsv
+    output: results/iberia/subtrees/shard_0.tsv, results/iberia/subtrees/set_aside_0.tsv, results/iberia/subtrees/roots_0.tsv, results/iberia/subtrees/topologies_0.tsv
+    log: results/iberia/logs/build_shard_0.log
+    jobid: 9
+    reason: Missing output files: results/iberia/subtrees/shard_0.tsv, results/iberia/subtrees/set_aside_0.tsv; Input files updated by another job: results/iberia/genera/shard_0.tsv, results/iberia/genera/taxonomy.tsv, results/iberia/backbone/crown_ages.tsv
+    wildcards: i=0
+    resources: tmpdir=/tmp
+[Wed Dec 23 20:12:21 2026]
+localrule build_shard:
+    input: results/iberia/genera/shard_3.tsv, data/crown_ages/literature.tsv, results/iberia/backbone/crown_ages.tsv, results/iberia/genera/taxonomy.tsv
+    output: results/iberia/subtrees/shard_3.tsv, results/iberia/subtrees/set_aside_3.tsv, results/iberia/subtrees/roots_3.tsv, results/iberia/subtrees/topologies_3.tsv
+    log: results/iberia/logs/build_shard_3.log
+    jobid: 13
+    reason: Missing output files: results/iberia/subtrees/set_aside_3.tsv, results/iberia/subtrees/shard_3.tsv; Input files updated by another job: results/iberia/genera/shard_3.tsv, results/iberia/genera/taxonomy.tsv, results/iberia/backbone/crown_ages.tsv
+    wildcards: i=3
+    resources: tmpdir=/tmp
+[Wed Dec 23 20:57:20 2026]
+Finished jobid: 15 (Rule: build_shard)
+6 of 16 steps (38%) done
+[Wed Dec 23 21:00:30 2026]
+Finished jobid: 12 (Rule: build_shard)
+7 of 16 steps (44%) done
+[Wed Dec 23 21:01:19 2026]
+Finished jobid: 11 (Rule: build_shard)
+8 of 16 steps (50%) done
+[Wed Dec 23 21:01:41 2026]
+Finished jobid: 9 (Rule: build_shard)
+9 of 16 steps (56%) done
+[Wed Dec 23 21:01:42 2026]
+Finished jobid: 17 (Rule: build_shard)
+10 of 16 steps (62%) done
+[Wed Dec 23 21:02:52 2026]
+Finished jobid: 13 (Rule: build_shard)
+11 of 16 steps (69%) done
+[Wed Dec 23 21:03:09 2026]
+Finished jobid: 16 (Rule: build_shard)
+12 of 16 steps (75%) done
+[Wed Dec 23 21:12:11 2026]
+Finished jobid: 14 (Rule: build_shard)
+13 of 16 steps (81%) done
+Select jobs to execute...
+Execute 1 jobs...
+
+[Wed Dec 23 21:12:11 2026]
+localrule graft:
+    input: results/iberia/backbone/backbone.tre, results/iberia/subtrees/shard_0.tsv, results/iberia/subtrees/shard_1.tsv, results/iberia/subtrees/shard_2.tsv, results/iberia/subtrees/shard_3.tsv, results/iberia/subtrees/shard_4.tsv, results/iberia/subtrees/shard_5.tsv, results/iberia/subtrees/shard_6.tsv, results/iberia/subtrees/shard_7.tsv, results/iberia/genera/singles.tsv
+    output: results/iberia/grafted.tre, results/iberia/provenance.tsv
+    log: results/iberia/logs/graft.log
+    jobid: 2
+    reason: Missing output files: results/iberia/provenance.tsv, results/iberia/grafted.tre; Input files updated by another job: results/iberia/subtrees/shard_3.tsv, results/iberia/subtrees/shard_7.tsv, results/iberia/backbone/backbone.tre, results/iberia/genera/singles.tsv, results/iberia/subtrees/shard_0.tsv, results/iberia/subtrees/shard_1.tsv, results/iberia/subtrees/shard_5.tsv, results/iberia/subtrees/shard_6.tsv, results/iberia/subtrees/shard_2.tsv, results/iberia/subtrees/shard_4.tsv
+    resources: tmpdir=/tmp
+[Wed Dec 23 21:12:12 2026]
+Finished jobid: 2 (Rule: graft)
+14 of 16 steps (88%) done
+Select jobs to execute...
+Execute 1 jobs...
+
+[Wed Dec 23 21:12:12 2026]
+localrule place_units:
+    input: results/iberia/grafted.tre, results/iberia/units/screened_unassigned.tsv, results/iberia/units/filtered.tsv, results/iberia/units/screened_representatives.tsv, results/iberia/subtrees/set_aside_0.tsv, results/iberia/subtrees/set_aside_1.tsv, results/iberia/subtrees/set_aside_2.tsv, results/iberia/subtrees/set_aside_3.tsv, results/iberia/subtrees/set_aside_4.tsv, results/iberia/subtrees/set_aside_5.tsv, results/iberia/subtrees/set_aside_6.tsv, results/iberia/subtrees/set_aside_7.tsv
+    output: results/iberia/timegraft.tre, results/iberia/units_placed.tsv
+    log: results/iberia/logs/place_units.log
+    jobid: 1
+    reason: Missing output files: results/iberia/timegraft.tre; Input files updated by another job: results/iberia/units/filtered.tsv, results/iberia/units/screened_representatives.tsv, results/iberia/subtrees/set_aside_1.tsv, results/iberia/subtrees/set_aside_2.tsv, results/iberia/subtrees/set_aside_0.tsv, results/iberia/subtrees/set_aside_3.tsv, results/iberia/subtrees/set_aside_5.tsv, results/iberia/subtrees/set_aside_4.tsv, results/iberia/subtrees/set_aside_6.tsv, results/iberia/grafted.tre, results/iberia/subtrees/set_aside_7.tsv, results/iberia/units/screened_unassigned.tsv
+    threads: 4
+    resources: tmpdir=/tmp
+[Wed Dec 23 21:12:20 2026]
+Finished jobid: 1 (Rule: place_units)
+15 of 16 steps (94%) done
+Select jobs to execute...
+Execute 1 jobs...
+
+[Wed Dec 23 21:12:20 2026]
+localrule all:
+    input: results/iberia/timegraft.tre, results/iberia/provenance.tsv
+    jobid: 0
+    reason: Input files updated by another job: results/iberia/provenance.tsv, results/iberia/timegraft.tre
+    resources: tmpdir=/tmp
+[Wed Dec 23 21:12:20 2026]
+Finished jobid: 0 (Rule: all)
+16 of 16 steps (100%) done
+Complete log(s): /data/rutger.vos/gate1/metric1_2/A/branch/.snakemake/log/2026-12-23T194631.442035.snakemake.log
+Elapsed time: 1:25:49.382175
