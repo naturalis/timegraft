@@ -1,6 +1,6 @@
 # Gate 1b: revised methodological freeze for COI
 
-Declared on 25 December 2026 for [#257](https://github.com/naturalis/timegraft/issues/257), before either option it judges existed in code and before any comparison was run. It follows the decision of Rutger Vos of the same day. The judgement goes in `REPORT.md` next to this file.
+Declared on 25 December 2026 for [#257](https://github.com/naturalis/timegraft/issues/257), before any comparison of the options it judges was run. The options were written the same day ([#259](https://github.com/naturalis/timegraft/pull/259), [#260](https://github.com/naturalis/timegraft/pull/260)) and had then only been tried on made-up data. This text was revised on 25 December after the review of [#258](https://github.com/naturalis/timegraft/pull/258), with the same knowledge. It follows the decision of Rutger Vos of the same day. The judgement goes in `REPORT.md` next to this file.
 
 ## What the gate decides
 
@@ -17,13 +17,11 @@ Counts on the archived Iberian reference run (`data/iberia/iberia-reference.tar.
 
 - 518 genera with 11,429 BINs hang directly from an unresolved node. `family` would group 34 of them (623 BINs), and `family_order` 45 (811 BINs). 341 (8,467 BINs) hang from a node whose genera are all of one family.
 - 149 genera (3,769 BINs) are not a node of the synthesis. 359 BINs in 58 of them have a species outside the place where the genus is grafted.
-- The six COI calibration trees in the repository hold five genera with two or more species that are not one clade. They cannot validate #151 on their own, hence rule 5.
+- The six COI calibration trees in the repository (cand02, cand10, cand17, cand43, cand46 and cand49) hold five genera with two or more species that are not one clade. They cannot validate #151 on their own, hence the known-answer test of rule 5.
 
 No age, tree or score with either option on has been seen.
 
-## Arms
-
-All arms use the same code, records, seeds and starting cache. New TimeTree answers go into one cache that every arm then reads.
+## Arms and pinned evidence
 
 | Arm | #199 | #151 |
 | --- | --- | --- |
@@ -32,7 +30,14 @@ All arms use the same code, records, seeds and starting cache. New TimeTree answ
 | B | `off` | on |
 | C | the value chosen by rule 7 | on |
 
-They are run on the Iberian reference data (R = 100, every source on) and on the calibration groups of [#83](https://github.com/naturalis/timegraft/issues/83). Boletales is run for A0 to A3 and reported only. The candidate settings are then run once on BOLD and compared with the first build.
+They are run on the Iberian reference data (R = 100, every source on) and on the calibration groups of [#83](https://github.com/naturalis/timegraft/issues/83). Boletales is run for A0 to A3 and reported only. If no value of #199 passes, C is not run.
+
+All arms share the following, and `REPORT.md` gives the checksum of each file:
+
+- **Code, records and configuration:** one commit, the Iberian records of Gate 1, and configurations that differ only in the two options.
+- **Seeds:** `replicates.seed` as frozen at Gate 1; seeds 1 to 10 for the test of #199 and 1 to 5 for that of #151.
+- **Answers of TimeTree and ChecklistBank:** the starting cache is the one the Gate 1 tree sets started from (SHA-256 `a5a045c2b061fc58ec26464706c56fa3a3acd3726ca5dd8d7f0132c43c35b556`). What the arms and the tests need beyond it is asked once and added. No existing answer is replaced. The cache is then locked, and everything that is judged runs from it without network access.
+- **Cohorts:** the held-out ages of rule 4, the targets of rule 6 and the genera and pairs of rule 5 are written to files and committed before any arm is scored on them.
 
 ## What is reported for every arm
 
@@ -46,39 +51,90 @@ These effects are described and do not decide by themselves:
 
 ## Rules for adoption
 
-An option is a candidate default when it meets every rule that applies to it.
+An option is a candidate default when it meets every rule that applies to it. Rules 2 to 4 and 6 are applied to each of the arms A1 to A3, B and C on its own. That A0 passes them, or passed them at Gate 1, waives nothing.
 
 | # | Rule | Pass |
 | --- | --- | --- |
-| 1 | Off means unchanged | A0 gives the same files as the frozen settings of `gate-1` on the Iberian data, byte for byte, for the point tree and the replicates |
-| 2 | Construction | #199: every clade of A0's backbone is in the backbone of A1 to A3. #151: every BIN that enters grafting is in exactly one graft unit, and every genus that is not split is one clade |
-| 3 | Release gate, version 3 | every *must* metric that passed at Gate 1 passes again on the candidate settings |
-| 4 | Calibrated uncertainty and centre | held-out TimeTree ages within the central 95% in 85% to 98% of cases, on the Iberian backbone and on the calibration groups pooled; the median over backbone nodes of the median replicate age over the point age between 0.95 and 1.05 |
-| 5 | Known-answer tests | as defined below |
-| 6 | Calibration trees | over the nodes whose age differs from A0, the median error factor is at most 1.05 times that of A0. With fewer than 20 such nodes the rule is inconclusive, and Rutger Vos decides with the other evidence in hand |
+| 1 | Off means unchanged | A0 gives the same files as the tree set retained from Gate 1 itself (frozen code `2e98b4c`), byte for byte, for the point tree and the replicates. Only the columns that record run times are left out |
+| 2 | Sound tree sets | all points under "Sound tree sets" below |
+| 3 | Release gate, version 3 | each of the 39 *must* metrics that passed at Gate 1 passes again |
+| 4 | Calibrated uncertainty | held-out TimeTree ages within the central 95% in 85% to 98% of cases, on the Iberian backbone and on the calibration groups pooled. Judged on the nodes the arm shares with A0 and on all nodes of the arm, and both must pass |
+| 5 | Known-answer tests | as defined below, for #199 per value and for #151 |
+| 6 | Calibration trees | as defined below |
 | 7 | Which value of #199 | the widest value that meets rules 1 to 6, in the order `family`, `family_order`, `all_ranks` |
+| 8 | A complete BOLD build | the candidate settings build all of BOLD, point tree and replicates, within the 14 days on one node of Gate 1 metric 5. The build meets the first three points of "Sound tree sets". A failed or partial build cannot supply a default |
 
-If C fails a rule that its parts meet, neither is adopted together with the other until the cause is found. A failed rule leaves that option off, and the result is recorded.
+### Sound tree sets (rule 2)
+
+These carry metrics 2a to 2c of Gate 1 over to the arms.
+
+- **Complete:** all replicate parts, draw tables and diversity tables are written, and the point tree and every replicate assemble.
+- **Every BIN once:** each BIN of the filtered records is accounted for exactly once, by the quality report ([#153](https://github.com/naturalis/timegraft/issues/153)) with the same categories as for A0. Every replicate has exactly the tips of `grafted.tre`, and `timegraft.tre` has these and the placed BINs. A BIN that is in a tree of A0 and in none of the arm is listed with its cause and counts as a failure, unless the arm set it aside by a rule of screening that A0 has too.
+- **Dated:** no branch is negative, and every tree is ultrametric.
+- **Reproducible:** a second run with the same seeds and the locked cache gives byte-identical `replicates/` outputs.
+- **Centred:** with every source off, each replicate is byte-identical to `grafted.tre` and each diversity interval collapses to the point value. With every source on, the crowns pass the check of Gate 1 metric 2c (ii) (sd of the scores between 0.9 and 1.1, none beyond 4), and the median over backbone nodes of the median replicate age over the point age is between 0.95 and 1.05.
+- **Topology as intended:** for #199, every clade of A0's backbone is in that of the arm. For #151, every BIN that enters grafting is in exactly one graft unit, and every genus that is not divided is one clade. For C, both hold, the first against B.
 
 ### The known-answer tests (rule 5)
 
-**#199, collapsed nodes.** On the Iberian backbone of A0, a random fifth of the resolved internal nodes below the root is collapsed into their parents, with ten seeds. The tree is then dated again, from the same cache, without the option and with each value.
-- Pass: the median absolute log error of the stem ages of the affected genera, against the uncollapsed backbone, is lower with the option in at least 8 of the 10 seeds.
-- Pass: at least 90% of the nodes the option creates are compatible with the uncollapsed backbone, pooled over seeds. Compatible means that no clade of the backbone overlaps the new one in part.
+**#199, collapsed nodes.** On the Iberian backbone of A0, a random fifth of the resolved internal nodes below the root that at least one published phylogeny supports is collapsed into their parents, with ten seeds. The tree is then dated again, from the locked cache, without the option and with each value.
 
-**#151, two genera under one name.** Fifty random pairs of genera, each a node of the synthesis with at least two BINs, are given one name, with five seeds. A pair is eligible only where a published phylogeny separates the two.
-- Pass: at least 95% of the BINs of the pairs end in a graft unit that holds only BINs of their own genus, pooled over seeds.
-- Pass: the median absolute log error of the stem ages of these BINs, against the run with the true names, is lower with the option than without in every seed.
-- Pass: no genus that is a node of the synthesis, other than the pairs, is split.
+- Pass: the median absolute log error of the stem ages of the affected genera, against the uncollapsed backbone, is lower with the option in at least 8 of the 10 seeds.
+- Pass: of the nodes the option creates at a node where something was collapsed, at least 90% are compatible with the uncollapsed backbone, pooled over seeds. Compatible means that no clade of that backbone overlaps the new one in part.
+- Reported, per value: how many of the collapsed clades are recovered exactly, out of all collapsed and out of those that are a taxon at a rank the value uses; how many clades are created that the uncollapsed backbone contradicts; and how many affected genera get a new parent.
+- Nodes that the option creates where the synthesis itself has no resolution cannot be verified. They are counted separately and are in neither percentage.
+
+**#151, two genera under one name.** Each of 50 pairs of genera is presented as one genus, with five seeds.
+
+- *Eligible genera:* each is a node of the synthesis, with at least two BINs and at least one sampled species in the synthesis.
+- *Eligible pairs:* the two do not form one clade among the genera of the run. The smallest clade of the synthesis that holds the sampled species of both also holds a species of a third genus of the run, and a node supported by at least one published phylogeny holds all placed species of one of the two and a species of a third genus, and none of the other. Sister genera, which could rightly be one genus, are therefore no positives.
+- *Draw:* 25 pairs within one family, and 25 within one order but of different families, since distant pairs would be too easy. A genus is in one pair at most per seed. If one kind runs short, the other fills up. With fewer than 30 pairs in a seed the test is inconclusive, and #151 is not adopted on it.
+- *Negative controls:* up to 50 other pairs whose sampled species do form one clade among the genera of the run. They are merged in the same way, and the right answer is one graft unit.
+- *How they are merged:* in a copy of the records and of the taxonomy, both genera are replaced by one genus with a neutral name and a new identifier, and their species get neutral names in random order. The species keep their identifiers, which tie them to the synthesis, so that the published evidence is what it was. The original genus of each BIN is written to a separate file that only the scoring reads. Re-anchoring and the look-up of names in ChecklistBank are off in this test, in all its runs, since they would test the resolution of names.
+
+Each original genus is matched to one graft unit, one to one, so that the number of shared BINs is largest. A BIN is *recovered* when it is in the graft unit matched to its genus and at least 95% of the BINs of that unit are of that genus. Too many units and too few therefore both count against the option.
+
+- Pass: at least 95% of all BINs of the pairs are recovered, pooled over seeds. A BIN that is missing from the graft units counts as not recovered.
+- Pass: no negative control is divided, and neither is any genus outside the pairs that is a node of the synthesis.
+- Pass: the median absolute log error of the stem ages of the BINs of the pairs, against the run with the true names, is lower with the option than without in every seed.
+- Reported: recovery by kind of pair, and separately for BINs assigned by their species and by their nearest neighbour.
+
+### The calibration trees (rule 6)
+
+The targets are fixed before any arm is scored. They come from the six COI calibration trees in the repository (cand02, cand10, cand17, cand43, cand46 and cand49), each compared with the run of its own calibration group. The shared species of a tree are those with a BIN in `grafted.tre` of A0 for that group, with one BIN per species. Each dated internal node of the calibration tree, pruned to them, is one target: the set of BINs below it. In every arm its age is that of the most recent common ancestor of the same BINs, so each target has an age in each arm and none can drop out when a clade changes. If a BIN of a target is missing from an arm, rule 2 has failed.
+
+- Pass: the median error factor over **all** targets is at most 1.05 times that of A0.
+- Pass: the same over the targets whose age differs from that in A0, compared target by target. With fewer than 20 of them this part is **inconclusive, which is not a pass**. Rutger Vos then decides, and the decision and its reasons are written in `REPORT.md` with a date before anything is scored on the test trees.
+- Pass: the arm recovers at least as many calibration clades as A0. A clade is recovered when the common ancestor of its BINs holds none of the other shared BINs of that tree.
+- Reported: the number of targets, of changed targets, and of clades gained and lost, per tree.
+
+## Outcomes
+
+| #199 | #151 | C | Candidate for release |
+| --- | --- | --- | --- |
+| a value passes | passes | passes | C |
+| a value passes | passes | fails | none: the settings of `gate-1` stay. Neither option is adopted until the cause is found and a dated amendment has been reviewed |
+| a value passes | fails | not judged | that value of #199 alone |
+| no value passes | passes | not run | B |
+| no value passes | fails | not run | none: the settings of `gate-1` stay |
+
+If the candidate fails rule 8, the settings of `gate-1` stay as well. A failed rule leaves its option off, and the result is recorded.
 
 ## The independent test trees
 
-They play no part here. No arm is scored on a tree whose set is `test` in `data/validation/split.tsv` before the decision. After it, the test set is scored once, for the first BOLD build and the revised one together, by the metrics of Gate 2 as Gate 1 fixed them. Gate 2 is judged on the build that is released, and the other is reported next to it.
+They play no part in the choice. No arm is scored on a tree whose set is `test` in `data/validation/split.tsv` before `REPORT.md` names the release candidate and that commit is on `main`. The test set is then scored once, for the first BOLD build and the revised one together, by the metrics of Gate 2 as [Gate 1](../gate-1/GATE.md) fixed them. Gate 2 is judged on the release candidate, with its own consequences for a failure. The other build is reported next to it, and never takes its place because it scored better.
+
+**Metric G2.3 with divided genera.** G2.3 compares the subtree of a genus with random trees at the same crown. A divided genus has no single subtree, so its mapping is fixed here, before any test tree is scored, and is the same for both builds:
+
+- *The genus* is the genus name of the records before any division (`units/filtered_by_genus.tsv` where the option was on, `units/filtered.tsv` otherwise).
+- *The tree compared* is the tree that `grafted.tre` induces on all BINs of that name, wherever they are, pruned to the shared species. No divided genus is left out.
+- *The crown* is the most recent common ancestor of all those BINs in `grafted.tre`. B1 and B2 are made for all those BINs at that crown and pruned in the same way.
+- For a genus that is not divided this is the genus subtree and its crown, as in Gate 1. Eligibility, the quartet distance, the sign test and all thresholds are unchanged.
 
 ## On passing
 
-1. The adopted values become defaults, with entries in the constants register and the documentation.
+1. The candidate settings become defaults, with entries in the constants register and the documentation.
 2. The commit is tagged (annotated, naming this file and `REPORT.md`), and the first public BOLD release is built from that tag.
-3. If neither option is adopted, the settings of `gate-1` stay, and the first build remains the candidate for release.
+3. If there is no candidate, the first build remains the candidate for release.
 
 Changes to this file after its merge are dated and say what was known at the time.
