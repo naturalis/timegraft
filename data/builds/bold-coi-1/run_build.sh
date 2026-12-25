@@ -99,12 +99,16 @@ EOF
 fi
 step identity $BS identity "$STATE" "$PACKAGE" "$CACHE" "$OTOL" "${BASE[@]}"
 
-# 2. the records: written to a temporary file and published only when the ingest is complete
+# 2. the records: written to a temporary file, sorted, and published only when both are complete
 if [ "$RESUME" = 1 ] && [ -f "$STATE/records.json" ]; then
   step records $BS records "$STATE" "$RECORDS"
 else
-  rm -f "$RECORDS" "$RECORDS.partial"
-  step ingest env PYTHONPATH=src python -m timegraft.bcdm "$PACKAGE" "$RECORDS.partial" --marker COI-5P --max-per-unit 10
+  rm -f "$RECORDS" "$RECORDS.partial" "$RECORDS.unsorted"
+  step ingest env PYTHONPATH=src python -m timegraft.bcdm "$PACKAGE" "$RECORDS.unsorted" --marker COI-5P --max-per-unit 10
+  # the ingest writes the records in no fixed order (DuckDB on a parquet package), so the same package gives
+  # differently ordered tables from run to run; sorted by whole line (bytewise), the table is the same each time
+  step sort sh -c "{ head -n 1 '$RECORDS.unsorted'; tail -n +2 '$RECORDS.unsorted' | LC_ALL=C sort -S 50% -T '$(dirname "$RECORDS")'; } > '$RECORDS.partial'"
+  rm -f "$RECORDS.unsorted"
   mv "$RECORDS.partial" "$RECORDS"
   step records $BS records "$STATE" "$RECORDS"
 fi
