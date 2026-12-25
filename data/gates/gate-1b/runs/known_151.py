@@ -313,7 +313,8 @@ def score_seed(folder: Path, true: dict[str, float], in_synthesis: set[str]) -> 
     values = {k: median(v) if v else math.nan for k, v in errors.items()}  # no pair at all: inconclusive
     return {**dict.fromkeys(SEED_COLUMNS, 0), **row, "pairs": row["pairs_family"] + row["pairs_order"],
             "controls": row["pairs_control"], "clades_divided": len(divided & in_synthesis),
-            "share_recovered": row["recovered"] / max(row["units"], 1), "error_off": values["off"], "error_on": values["on"],
+            "share_recovered": row["recovered"] / max(row["units"], 1),
+            "error_off": values["off"], "error_on": values["on"],
             "better": int(values["on"] < values["off"])}
 
 
