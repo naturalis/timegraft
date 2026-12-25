@@ -1,0 +1,2 @@
+Preparing worktree (detached HEAD 2e98b4c)
+HEAD is now at 2e98b4c Merge pull request #239 from naturalis/issue-147-itsx-test-wrapper

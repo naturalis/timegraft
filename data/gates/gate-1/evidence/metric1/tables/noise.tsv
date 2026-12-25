@@ -1,0 +1,11 @@
+seed	arm	nodes	same_clades	median_factor	p90_factor	share_over_1.5	stem_p90_factor	pd_rank_correlation
+1	legacy	779	True	1.241	1.633	0.163	1.608	0.9103
+1	default	784	True	1.170	1.474	0.098	1.545	0.9444
+2	legacy	779	True	1.213	1.811	0.203	1.895	0.9231
+2	default	784	True	1.160	1.510	0.106	1.477	0.9513
+3	legacy	779	True	1.234	1.674	0.204	1.674	0.8887
+3	default	784	True	1.147	1.471	0.071	1.475	0.9570
+4	legacy	779	True	1.274	1.674	0.209	1.658	0.9157
+4	default	784	True	1.160	1.553	0.133	1.561	0.9330
+5	legacy	779	True	1.200	1.566	0.136	1.572	0.9541
+5	default	784	True	1.158	1.547	0.117	1.547	0.9568

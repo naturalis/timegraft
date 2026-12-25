@@ -1,0 +1,4 @@
+design	samples	rank_correlation	median_pd_legacy	median_pd_default	median_ratio	ratio_p05	ratio_p95
+150 units at random	200	0.9716	34664.8	34722.5	1.0029	0.9907	1.0183
+100 genera, one unit each	200	0.9757	29001.2	29310.1	1.0085	0.9944	1.0238
+100 genera, five units each	200	0.9338	42313.4	42253.9	1.0005	0.9723	1.0271

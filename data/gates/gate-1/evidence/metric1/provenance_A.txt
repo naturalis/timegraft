@@ -1,0 +1,17 @@
+date: 2026-12-23T19:46:29+00:00
+host: srv-0002
+pass: A
+jobs: 8
+run commit: 8883fd90b1b3660f850b5d316a5755f151774947
+frozen: 2e98b4c958b67ebcaae62f9c3324b08944e17e82
+legacy: e20fdf6fc53a5d5125e96e9740cbba521a7c4ed5
+branch: 2e98b4c958b67ebcaae62f9c3324b08944e17e82, tracked files modified: 0
+sha256 88bebd2ff5e57050e2ac95d2c7d78dc07a51455a396a884765af4f7139b89edc branch/resources/api_cache.json
+sha256 3f959b6825346dd360ead0e4679dee4b0b24580cfe1414481d6fe3d67f1b6674 branch/resources/iberia/records.tsv
+sha256 d3cbcc4c902d4b3e0e5a614141b5e48e6a3dcc3377cb59c476d78c806741f602 /home/rutger.vos/timegraft/resources/otol/opentree16.1/annotations.json
+sha256 81f424eb42a0c78e98d2f9f2c61bdabf25e7946a5e2fd104772cb7ee3e18629b /home/rutger.vos/timegraft/resources/otol/opentree16.1/labelled_supertree.tre
+sha256 b852611c131ebe678f8b2e9d5fe6b7fae073bb0f563230ef684e03ee9e151389 /home/rutger.vos/timegraft/resources/otol/ott3.7.3/taxonomy.tsv
+v7.526 (2024/Apr/26)
+vsearch v2.32.0_linux_x86_64, 1133.6GB RAM, 96 cores
+9.27.2
+IQ-TREE version 3.1.4 for Linux x86 64-bit built Sep 29 2026
