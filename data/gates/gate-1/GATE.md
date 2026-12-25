@@ -98,7 +98,7 @@ On 25 December 2026 metric 1 was amended **after it had been computed** (post ho
 - **Metric 0** becomes a report. Its differences and their three causes are recorded in `REPORT.md`, with the statement that `legacy.yaml` now switches off the consistency layer only, not the changes of #208 and #210.
 - **Metric 7a** becomes a report. The cost of the frozen settings is judged by metric 5 of this gate instead: 0.4 days for a BOLD release on the node, against 14 allowed. That is measured at the frozen settings, with the ML size limit at 100 and *R* = 100.
 - **What changes for the other must metrics:** metric 0 is retired as a historical reproduction requirement, so "legacy" is now a contemporary ablation: the frozen code with `legacy.yaml`, not `e20fdf6`. Every metric that compares with legacy is read as what the consistency layer adds to the current pipeline, and none of them as a claim about the pipeline of November.
-- **Metric 5's estimate:** it predates #210, #217 and #222, so it is qualified in `REPORT.md`, and the BOLD build of #152 keeps a full-build cost check against the 14 days.
+- **Metric 5's estimate:** it predates #210 and #217, so it is qualified in `REPORT.md`, and the BOLD build of #152 keeps a full-build cost check against the 14 days.
 - **What does not change:** no setting, threshold or other metric, and no part of the decision rule.
 
 The alternatives were set aside:
