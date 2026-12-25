@@ -76,7 +76,10 @@ def identity(package: Path, cache: Path | None, otol: Path | None, configs: list
     if bb.get("enabled"):
         names = [f"{bb.get('synthesis')}/labelled_supertree.tre", f"{bb.get('taxonomy')}/taxonomy.tsv",
                  f"{bb.get('synthesis')}/annotations.json"]
-        files = {n: sha256(otol / n) if otol and (otol / n).is_file() else None for n in names}
+        for n in names:  # all three must be in place, so that no download changes them between attempts
+            if not otol or not (otol / n).is_file() or (otol / n).stat().st_size == 0:
+                die(f"OToL file {n} missing or empty in {otol}")
+        files = {n: sha256(otol / n) for n in names}
         backbone = {"otol": {"synthesis": bb.get("synthesis"), "taxonomy": bb.get("taxonomy"), "files": files}}
     else:
         backbone = {"file": cfg.get("backbone"), "sha256": sha256(Path(cfg["backbone"]))}
@@ -113,6 +116,17 @@ def main(argv: list[str]) -> None:
             for k in diff:
                 print(f"{k}: recorded {json.dumps(before.get(k))}\n{k}: now      {json.dumps(now[k])}", file=sys.stderr)
             die(f"the build's identity changed since its first attempt ({', '.join(diff)})")
+        if cache:   # the snapshot of the starting cache, recreated from the source if an attempt broke it off
+            snap = state / "cache_start.json.gz"
+            try:
+                with gzip.open(snap, "rb") as fh:
+                    ok = hashlib.sha256(fh.read()).hexdigest() == before["cache_source"]["sha256"]
+            except (OSError, EOFError):
+                ok = False
+            if not ok:
+                with open(cache, "rb") as src, gzip.open(snap, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+                print(f"cache snapshot recreated from {cache}")
         print("identity unchanged")
     elif cmd == "records":
         state, records = Path(args[0]), Path(args[1])

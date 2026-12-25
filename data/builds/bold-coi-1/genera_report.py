@@ -9,8 +9,8 @@ wrong number of fields stops the report (exit 2), so that absent evidence is nev
 A genus of the records is accounted for at the first step that explains it, in the order of the workflow, and
 only by evidence in that step's table:
 
-- ``no_unit``: none of its units is a representative of the genus, and each of its units is explained: all its
-  records rejected by the filter (``units/rejected.tsv``; the reasons are counted per record), the unit left without a genus
+- ``no_unit``: none of its units is a representative of the genus, and each of its units is explained: every
+  one of its records (by record id, whatever their genus) rejected by the filter (``units/rejected.tsv``; the reasons are counted per record), the unit left without a genus
   (``units/unassigned.tsv``: no genus, conflicting genera), or the unit assigned to another genus by the
   majority of its records (``units/representatives.tsv``);
 - ``screened_out``: its representatives are all set aside by screening, each listed in
@@ -18,7 +18,8 @@ only by evidence in that step's table:
 - ``not_in_backbone``: listed in ``genera/missing_from_backbone.tsv``;
 - the genus's ``status`` in ``provenance.tsv``: ``subtree`` and ``single_unit`` are built, any other status
   (such as ``pruned``) is the reason it was not;
-- ``unaccounted``: anything else, including a step whose evidence does not explain all the genus's units.
+- ``unaccounted``: anything else, including a step whose evidence does not explain all the genus's units. A
+  blank reason or status explains nothing.
 
 Writes one row per genus (genus, built, reason, records, units) and prints the counts per reason. Exits 1 if
 any genus is unaccounted, 2 if the evidence is incomplete, 0 otherwise.
@@ -30,7 +31,7 @@ from pathlib import Path
 
 BUILT = {"subtree", "single_unit"}
 TABLES = {  # path under OUTDIR: the columns the report reads
-    "units/rejected.tsv": ("unit_id", "genus", "reason"),
+    "units/rejected.tsv": ("record_id", "unit_id", "genus", "reason"),
     "units/unassigned.tsv": ("unit_id", "reason"),
     "units/representatives.tsv": ("unit_id", "genus"),
     "units/screened_representatives.tsv": ("unit_id", "genus"),
@@ -65,7 +66,9 @@ def report(records: Path, out: Path) -> list[dict]:
     t = {name: list(rows(out / name, cols)) for name, cols in TABLES.items()}
     n_records: Counter = Counter()
     units: dict[str, set] = defaultdict(set)
-    for r in rows(records, ("unit_id", "genus")):
+    unit_records: dict[str, set] = defaultdict(set)   # per unit: its record ids, whatever their genus
+    for r in rows(records, ("record_id", "unit_id", "genus")):
+        unit_records[r["unit_id"]].add(r["record_id"])
         if r["genus"]:
             n_records[r["genus"]] += 1
             units[r["genus"]].add(r["unit_id"])
@@ -73,13 +76,14 @@ def report(records: Path, out: Path) -> list[dict]:
     reps = set(rep_genus.values())
     screened = {r["genus"] for r in t["units/screened_representatives.tsv"]}
     screened_units = {r["unit_id"] for r in t["units/screened_representatives.tsv"]}
-    rejected: dict[str, Counter] = defaultdict(Counter)   # per unit: the reasons its records were rejected
+    rejected: dict[str, dict] = defaultdict(dict)   # per unit: record id -> the reason it was rejected
     for r in t["units/rejected.tsv"]:
-        rejected[r["unit_id"]][r["reason"]] += 1
-    unassigned = {r["unit_id"]: r["reason"] for r in t["units/unassigned.tsv"]}
-    screened_out = {r["unit_id"]: r["reason"] for r in t["units/screened_unassigned.tsv"]}
+        if r["reason"]:                              # a blank reason explains nothing
+            rejected[r["unit_id"]][r["record_id"]] = r["reason"]
+    unassigned = {r["unit_id"]: r["reason"] for r in t["units/unassigned.tsv"] if r["reason"]}
+    screened_out = {r["unit_id"]: r["reason"] for r in t["units/screened_unassigned.tsv"] if r["reason"]}
     missing = {r["genus"] for r in t["genera/missing_from_backbone.tsv"]}
-    status = {r["genus"]: r["status"] for r in t["provenance.tsv"]}
+    status = {r["genus"]: r["status"] for r in t["provenance.tsv"] if r["status"]}
 
     def counted(c: Counter) -> str:
         return "; ".join(f"{k} ({v})" for k, v in c.most_common())
@@ -94,9 +98,9 @@ def report(records: Path, out: Path) -> list[dict]:
                     why["assigned to another genus by majority"] += 1
                 elif u in unassigned:
                     why[unassigned[u]] += 1
-                elif u in rejected:
-                    for reason, n in rejected[u].items():
-                        why[f"rejected {reason}"] += n
+                elif unit_records[u] and unit_records[u] <= set(rejected[u]):   # every record rejected
+                    for record in unit_records[u]:
+                        why[f"rejected {rejected[u][record]}"] += 1
                 else:
                     why["unexplained"] += 1
             if why["unexplained"]:

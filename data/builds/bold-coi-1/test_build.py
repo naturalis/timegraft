@@ -60,6 +60,33 @@ def test_every_genus_gets_a_reason_from_evidence(tmp_path):
     }
 
 
+def test_a_unit_needs_every_record_rejected(tmp_path):
+    """The case of review 6507494765: two records of one unit, only one rejected."""
+    records = tmp_path / "records.tsv"
+    write(records, ["record_id", "unit_id", "genus", "sequence"], [["r1", "U1", "GenusA", "A"], ["r2", "U1", "GenusA", "A"]])
+    out = tmp_path / "out"
+    for name, cols in load("genera_report").TABLES.items():
+        write(out / name, list(cols), [])
+    write(out / "units" / "rejected.tsv", ["record_id", "unit_id", "genus", "reason"], [["r1", "U1", "GenusA", "too_short"]])
+    report = load("genera_report")
+    assert [r["reason"] for r in report.report(records, out)] == ["unaccounted"]
+    assert report.main([str(records), str(out), str(tmp_path / "g.tsv")]) == 1
+    write(out / "units" / "rejected.tsv", ["record_id", "unit_id", "genus", "reason"],
+          [["r1", "U1", "GenusA", "too_short"], ["r2", "U1", "GenusA", "stop_codon"]])
+    assert [r["reason"] for r in report.report(records, out)] == ["no_unit: rejected too_short (1); rejected stop_codon (1)"] \
+        or [r["reason"] for r in report.report(records, out)] == ["no_unit: rejected stop_codon (1); rejected too_short (1)"]
+    write(out / "units" / "rejected.tsv", ["record_id", "unit_id", "genus", "reason"],
+          [["r1", "U1", "GenusA", "too_short"], ["r2", "U1", "GenusA", ""]])
+    assert [r["reason"] for r in report.report(records, out)] == ["unaccounted"]  # a blank reason explains nothing
+
+
+def test_blank_status_explains_nothing(tmp_path):
+    records, out = build_outputs(tmp_path)
+    (out / "provenance.tsv").write_text("genus\tstatus\nBuilt\t\nPruned\tpruned\n")
+    table = {r["genus"]: r["reason"] for r in load("genera_report").report(records, out)}
+    assert table["Built"] == "unaccounted"
+
+
 def test_unaccounted_genera_fail_the_report(tmp_path):
     records, out = build_outputs(tmp_path)
     report = load("genera_report")
@@ -182,3 +209,26 @@ def test_manifest_keeps_every_attempt(tmp_path):
     assert doc["inputs"]["bold_package"]["date"] == "30-Oct-2026"
     assert doc["code"]["commit_at_first_attempt"] == "c0"
     assert doc["run"]["genera"] == {"genera": 9, "built": 1}
+
+
+def test_identity_needs_the_otol_files_and_repairs_the_snapshot(tmp_path):
+    repo = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip())
+    package, cache, config, otol = tmp_path / "p.tsv", tmp_path / "c.json", tmp_path / "c.yaml", tmp_path / "otol"
+    package.write_text("a\n")
+    cache.write_text('{"a": 1}')
+    config.write_text("backbone_build: {enabled: true, synthesis: s1, taxonomy: t1}\n")
+    (otol / "s1").mkdir(parents=True)
+    (otol / "t1").mkdir()
+    (otol / "s1" / "labelled_supertree.tre").write_text("(a);")
+    (otol / "t1" / "taxonomy.tsv").write_text("x")
+    (otol / "s1" / "annotations.json").write_text("")
+    state = tmp_path / "state"
+    r = run_state("identity", state, package, cache, otol, config, cwd=repo)
+    assert r.returncode == 2 and "annotations.json missing or empty" in r.stderr
+    (otol / "s1" / "annotations.json").write_text("{}")
+    assert run_state("identity", state, package, cache, otol, config, cwd=repo).returncode == 0
+    (state / "cache_start.json.gz").write_bytes(b"\x1f\x8b broken")
+    r = run_state("identity", state, package, cache, otol, config, cwd=repo)
+    assert r.returncode == 0 and "snapshot recreated" in r.stdout
+    import gzip
+    assert gzip.decompress((state / "cache_start.json.gz").read_bytes()) == cache.read_bytes()

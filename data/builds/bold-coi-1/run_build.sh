@@ -146,9 +146,16 @@ if [ "$rc" -ne 0 ]; then echo "STOP: build failed (exit $rc), see $WORK/build.tx
 if [ ! -s "$OUT/timegraft.tre" ]; then echo "STOP: $OUT/timegraft.tre missing or empty"; exit 1; fi
 
 # 5. one replicate assembled from the parts, alone, to measure what assembling on demand costs
-step assemble_001 python data/iberia/consistency/benchmark/monitor.py "$WORK/assemble_001.json" \
-    snakemake --cores 1 --configfile "${BASE[@]}" -- "$OUT/replicates/trees/001.tre"
-if [ ! -s "$OUT/replicates/trees/001.tre" ]; then echo "STOP: replicate 001 not assembled"; exit 1; fi
+#    (kept in the state folder; a later attempt that finds the tree and its measurement keeps both)
+if [ -s "$OUT/replicates/trees/001.tre" ] && [ -s "$STATE/assemble_001.json" ]; then
+  echo "replicate 001 already assembled; measurement kept in $STATE/assemble_001.json"
+else
+  rm -f "$OUT/replicates/trees/001.tre"
+  step assemble_001 python data/iberia/consistency/benchmark/monitor.py "$WORK/assemble_001.json" \
+      snakemake --cores 1 --configfile "${BASE[@]}" -- "$OUT/replicates/trees/001.tre"
+  if [ ! -s "$OUT/replicates/trees/001.tre" ]; then echo "STOP: replicate 001 not assembled"; exit 1; fi
+  cp "$WORK/assemble_001.json" "$STATE/assemble_001.json"
+fi
 
 # 6. every genus built or listed with its reason, the final cache, and the manifest
 step genera python "$HERE/genera_report.py" "$RECORDS" "$OUT" "$WORK/genera.tsv"

@@ -35,6 +35,10 @@ expect "complete build" 0 "^done:" bash $L toy "$SCRATCH/w_complete" 4 "$SCRATCH
 [ -s $OUT/replicates/trees/001.tre ] && [ ! -e $OUT/replicates/trees/002.tre ] && pass "only replicate 001 assembled" || fail "only replicate 001 assembled"
 [ "$(jq_py $OUT/manifest.json 'd["run"]["assemble_one_replicate"]["returncode"]')" = 0 ] && pass "assembly cost recorded" || fail "assembly cost recorded"
 [ -s $OUT.build/cache_start.json.gz ] && [ -s $OUT.build/cache_end.json.gz ] && pass "cache snapshots kept" || fail "cache snapshots kept"
+M1=$(sha256sum $OUT.build/assemble_001.json | cut -d' ' -f1)
+expect "report-only retry after a complete build" 0 "^done:" env RESUME=1 bash $L toy "$SCRATCH/w_retry" 4 "$SCRATCH/cache.json"
+[ "$(sha256sum $OUT.build/assemble_001.json | cut -d' ' -f1)" = "$M1" ] && [ ! -e "$SCRATCH/w_retry/assemble_001.json" ] \
+  && pass "assembly measurement kept on retry" || fail "assembly measurement kept on retry"
 expect "fresh start refused: WORK exists" 2 "exists" bash $L toy "$SCRATCH/w_complete" 4
 expect "fresh start refused: output exists" 2 "RESUME=1" bash $L toy "$SCRATCH/w_again" 4
 echo x >> README.md

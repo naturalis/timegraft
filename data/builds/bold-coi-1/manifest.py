@@ -3,8 +3,8 @@
     python data/builds/bold-coi-1/manifest.py WORK OUTDIR STATE CONFIG.yaml [CONFIG.yaml ...] > manifest.json
 
 Reads the state folder of the build (STATE: ``identity.json``, ``records.json``, ``attempts.jsonl``, the
-starting and final cache snapshots; see build_state.py), what the last attempt left in WORK (``tools.txt``,
-``assemble_001.json``, ``genera.txt``) and the build's output folder, and writes one JSON document with:
+starting and final cache snapshots, ``assemble_001.json``; see build_state.py), what the last attempt left in
+WORK (``tools.txt``, ``genera.txt``) and the build's output folder, and writes one JSON document with:
 
 - ``code``: the commit the build ran from, the tag it descends from and the commit of that tag, whether
   tracked files were modified, and the files changed since the tag;
@@ -102,7 +102,7 @@ def manifest(work: Path, out: Path, state: Path, configs: list[Path]) -> dict:
     for line in (work / "genera.txt").read_text().splitlines() if (work / "genera.txt").is_file() else []:
         key, _, value = line.partition("\t")
         genera[key] = int(value) if value.isdigit() else value
-    assemble = work / "assemble_001.json"
+    assemble = state / "assemble_001.json"
     return {
         "build": "bold-coi-1",
         "code": {
