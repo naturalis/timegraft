@@ -64,11 +64,13 @@ mkdir -p "$WORK"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 printf 'step\texit\tstarted\tended\n' > "$WORK/status.tsv"
 step() {  # step NAME CMD...: run CMD with output to WORK/NAME.txt, record its exit status, stop if it failed
+          # (exit 2 where a check of build_state.py or genera_report.py refused, 1 otherwise)
   local name=$1; shift; local start rc
   start=$(date -Iseconds); echo "$(date '+%H:%M') $name"
   set +e; "$@" > "$WORK/$name.txt" 2>&1; rc=$?; set -e
   printf '%s\t%s\t%s\t%s\n' "$name" "$rc" "$start" "$(date -Iseconds)" >> "$WORK/status.tsv"
   tail -3 "$WORK/$name.txt"
+  if [ "$rc" -eq 2 ] && [ "${name}" != ingest ]; then echo "STOP: $name refused, see $WORK/$name.txt"; exit 2; fi
   if [ "$rc" -ne 0 ]; then echo "STOP: $name failed (exit $rc), see $WORK/$name.txt"; exit 1; fi
 }
 
