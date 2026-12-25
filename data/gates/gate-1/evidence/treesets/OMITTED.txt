@@ -1,0 +1,6 @@
+Files left out: over 1 MB. They are on srv-0002 in /home/rutger.vos/data/gate1/work4.
+The tree sets themselves are in ~/data/gate1/run4/results/gate1_treeset_{a,b,off}, also not included.
+file	bytes	sha256
+run_treeset_a.txt	2486305	da6a40cb62398ae7eb8d9b7a0dfc8d981efb36155333f6b3f4e747782281b8e3
+run_treeset_b.txt	2486260	8cee732e97a78ecaaac72e10bc4ae8f0e9da648b719849b38c46588020a923fb
+run_treeset_off.txt	2573365	267c399e50ef6e4931e9499673d12fea129817334a39bdff1ced9b34c73a75b9

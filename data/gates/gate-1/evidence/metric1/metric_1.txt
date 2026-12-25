@@ -1,0 +1,43 @@
+0	FAIL	clades same; largest age difference 276.1459 Ma; 176 of 24761 screening decisions differ; 4 of 312 TimeTree crowns differ
+1a	pass	{'Mollusca': 325} (26 units, a clade)
+1b	pass	1.000 (118 of 118)
+1c	pass	1.000 (120 of 120)
+1d	pass	1.000 (120 of 120)
+1e	pass	0.0 ([0, 0, 0, 0, 0])
+1f	pass	1.000 (120 of 120)
+1g	pass	3
+1h	pass	1.000 (120 of 120)
+1i	pass	1.000 (120 of 120)
+1j	pass	1.000 (120 of 120)
+1k	pass	1.000 (120 of 120)
+1l	pass	1.000 (120 of 120)
+1n	pass	1.000 (43 of 43)
+1o	pass	150 units at random: 0.9999; 100 genera, one unit each: 0.9999; 100 genera, five units each: 1.0000
+2a	pass	3 of 369
+2b	pass	0.2999
+2c	pass	backbone 0, final tree 0
+3a	pass	0
+3b	pass	25
+3c	pass	0
+4a	pass	1.299
+4b	pass	2.288
+5a	pass	1.509
+5b	pass	0.105
+5c	pass	1.261
+5d	pass	1.360
+5e	pass	1.360
+5f	pass	1.511
+6a	pass	150 units at random: 0.9716; 100 genera, one unit each: 0.9757; 100 genera, five units each: 0.9338
+6b	pass	1.000 (338 of 338)
+6c	pass	0.9485
+6e	pass	150 units at random: 0.9650; 100 genera, one unit each: 0.9483; 100 genera, five units each: 0.9460
+6f	pass	150 units at random: 0.9600; 100 genera, one unit each: 0.9568; 100 genera, five units each: 0.9205
+7a	FAIL	207.3
+7b	pass	1492
+7c	pass	backbone again: 5 of 5 files; harness against workflow: 5 of 5; screening: identical
+7d	pass	built; 5 of 5 files identical
+7e	pass	644 passed, 2 skipped in 157.80s (0:02:37)
+8a	pass	376
+8b	pass	222
+39 of 41 must metrics that passed in the reference pass again
+metric 1: FAIL (0 (FAIL), 7a (FAIL))

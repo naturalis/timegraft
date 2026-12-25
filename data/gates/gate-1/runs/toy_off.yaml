@@ -1,0 +1,6 @@
+# Toy test of the Gate 1 runs (RUNBOOK.md, step 0): every source off, 5 replicates.
+outdir: results/gate1_toy_off
+replicates:
+  n: 5
+  seed: 1
+  sources: {}

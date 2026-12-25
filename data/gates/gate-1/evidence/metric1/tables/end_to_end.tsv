@@ -1,0 +1,24 @@
+quantity	legacy	default
+genera in the backbone	1183	1186
+backbone nodes	779	784
+genera: subtree	1036	1036
+genera: single_unit	147	150
+units set aside by screening	1294	1150
+units in genus subtrees	23259	22860
+genera with units on the wrong side of the root	366	376
+units of a genus among its outgroup	276	222
+crown age from TimeTree	261	255
+TimeTree crown demoted to a bound		17
+sum of crown ages, genera with a subtree in both (Ma)	30994	29737
+median crown age (Ma)	24.79	25.49
+crown ages that differ by more than 10%		296
+crown ages that differ by more than a factor 1.5		124
+genus stems that differ by more than 10%		335
+genus stems that differ by more than a factor 1.5		177
+units placed next to their nearest unit	1029	1255
+units on the stem of their genus	474	527
+units not placed	6	10
+tips of the final tree	24909	24792
+total branch length of the final tree (Ma)	638002	637444
+units flagged numt_like		280
+units listed as long branches		437

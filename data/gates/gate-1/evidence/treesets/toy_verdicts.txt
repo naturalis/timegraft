@@ -1,0 +1,29 @@
+== metric_2a.txt
+ok    gate1_toy_a: parts present and non-empty: 19 files
+ok    gate1_toy_a: replicate backbone 1 to 5: 5 of 5
+ok    gate1_toy_a: replicate trees 1 to 5: 5 of 5
+ok    gate1_toy_a: intervals finite, over 5 replicates: 18 rows
+verdict: pass
+== metric_2b.txt
+ok    gate1_toy_a: parts present and non-empty: 19 files
+ok    gate1_toy_a: replicate backbone 1 to 5: 5 of 5
+ok    gate1_toy_a: replicate trees 1 to 5: 5 of 5
+ok    gate1_toy_a: intervals finite, over 5 replicates: 18 rows
+ok    gate1_toy_b: parts present and non-empty: 19 files
+ok    gate1_toy_b: replicate backbone 1 to 5: 5 of 5
+ok    gate1_toy_b: replicate trees 1 to 5: 5 of 5
+ok    gate1_toy_b: intervals finite, over 5 replicates: 18 rows
+ok    same files: 29 files
+ok    byte-identical: 29 compared
+verdict: pass
+== metric_2c_i.txt
+ok    gate1_toy_off: parts present and non-empty: 19 files
+ok    gate1_toy_off: replicate backbone 1 to 5: 5 of 5
+ok    gate1_toy_off: replicate trees 1 to 5: 5 of 5
+ok    gate1_toy_off: intervals finite, over 5 replicates: 18 rows
+ok    replicate trees = grafted.tre: 5 trees
+ok    intervals collapse to the point value: 18 rows
+ok    every sample has a faith_pd point value: 3 samples
+verdict: pass
+== metric_2c_iii.txt
+no built backbone in results/gate1_toy_a: 2c (iii) not checked

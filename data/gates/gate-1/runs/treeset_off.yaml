@@ -1,0 +1,13 @@
+# Gate 1, metric 2c (i): the same tree set with every source of uncertainty off; every assembled replicate must
+# be byte-identical to grafted.tre and every diversity interval must collapse to the point value.
+outdir: results/gate1_treeset_off
+samples: resources/compute/samples.tsv
+n_shards: 96
+replicates:
+  n: 100
+  seed: 1
+  sources: {}
+markers:
+  coi:
+    ml:
+      threads: 1

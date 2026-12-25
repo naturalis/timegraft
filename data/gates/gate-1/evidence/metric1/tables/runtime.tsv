@@ -1,0 +1,21 @@
+rule	legacy_seconds	default_seconds
+build_backbone	13.4	25.2
+build_shard	3909.1	24271.6
+diversity		0.2
+filter_records	8.6	9.2
+graft	13.1	1.1
+its_preprocess		6.2
+place_asvs		0.3
+place_units	799.2	12.7
+replicate_backbone		0.1
+replicate_genus		0.1
+representatives	92.3	2.1
+screen_units	53.8	135.8
+shard_genera	32.4	35.2
+treeset_diversity		0.2
+unite_records		0.3
+validate		0.6
+whole run (wall)	3031.1	12437.4
+peak memory (MB)	827	1492
+peak memory of the process tree, sampled every 0.2 s (MB)	827	1492
+peak memory of the largest single process, exact (MB)	678	1364

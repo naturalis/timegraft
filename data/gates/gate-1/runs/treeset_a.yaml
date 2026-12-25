@@ -1,0 +1,22 @@
+# Gate 1, metrics 2a and 2b: tree set of the Iberian run at the frozen settings, R = 100, every source on.
+# Run a of two with the same seed; 2b compares replicates/ of both byte for byte. On top of
+# config/config.yaml and config/iberia.yaml (see RUNBOOK.md).
+outdir: results/gate1_treeset_a
+samples: resources/compute/samples.tsv
+n_shards: 96
+replicates:
+  n: 100
+  seed: 1
+  sources:
+    backbone_timetree: true
+    backbone_interpolation: true
+    backbone_polytomies: true
+    genus_crowns: true
+    genus_roots: true
+    genus_rate: true
+    genus_topologies: true
+    placement_stems: true
+markers:
+  coi:
+    ml:
+      threads: 1
