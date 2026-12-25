@@ -17,12 +17,14 @@
 # it is copied to resources/api_cache.json (never written back) and its checksum and size recorded. OTOL_DIR
 # holds the OToL release files already downloaded (opentree16.1, ott3.7.3); it is linked as resources/otol. The output
 # folder must not exist either, unless RESUME=1 is set: then the records and cache already in resources/ are
-# kept and Snakemake carries on where the earlier attempt stopped (a new WORK each time).
+# kept and Snakemake carries on where the earlier attempt stopped (a new WORK each time). With DRYRUN=1 the
+# script stops after a dry run of Snakemake (snakemake -n, in WORK/dryrun.txt): the preflight on the node.
 set -euo pipefail
 MODE=${1:?toy or bold}; WORK=${2:?WORK}; CORES=${3:?CORES}; PACKAGE=${4:-}; CACHE=${5:-}; OTOL=${6:-}
 HERE=data/builds/bold-coi-1
 TAG=gate-1
 RESUME=${RESUME:-0}
+DRYRUN=${DRYRUN:-0}
 case "$MODE" in
   toy)  BASE=(config/config.yaml "$HERE/toy.yaml"); RECORDS=resources/bold_toy/records.tsv
         PACKAGE=resources/bold_toy/bcdm.tsv ;;
@@ -128,6 +130,10 @@ conda list --export > "$WORK/conda_env.txt" 2>/dev/null || pip freeze > "$WORK/c
 # 4. the build: point tree, placements and every replicate tree
 R=$(python -c "import sys, yaml; print(yaml.safe_load(open(sys.argv[1]))['replicates']['n'])" "${BASE[-1]}")
 TREES=$(for r in $(seq 1 "$R"); do printf '%s/replicates/trees/%03d.tre ' "$OUT" "$r"; done)
+if [ "$DRYRUN" = 1 ]; then
+  step dryrun snakemake -n --cores "$CORES" --configfile "${BASE[@]}" -- all $TREES
+  echo "dry run only: $WORK/dryrun.txt"; cat "$WORK/status.tsv"; exit 0
+fi
 step build python data/iberia/consistency/benchmark/monitor.py "$WORK/run.json" \
     snakemake --cores "$CORES" --rerun-incomplete --configfile "${BASE[@]}" -- all $TREES
 missing=0
