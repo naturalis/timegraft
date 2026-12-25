@@ -63,7 +63,7 @@ class Pool:
                  support):
         self.synth, self.size = synth, synth.subtree_sizes()
         self.units = Counter(r["genus"] for r in reps)
-        names = species_of_units(records)
+        names = species_of_units(records, {r["unit_id"]: r["genus"] for r in reps})
         genus_of = synth.tip_genera(taxonomy)
         run = [m["ott_id"] for m in taxonomy.genus.values() if m["ott_id"] is not None]
         self.any = np.concatenate([[0], np.cumsum(np.isin(genus_of, run) & (genus_of >= 0))])
@@ -156,7 +156,12 @@ def draw(pairs: dict[str, list], rng: random.Random, n: int = N_PAIRS, n_control
 
 def merge(pairs: list[dict], records: list[dict], reps: list[dict], taxonomy: Path, out: Path, uid_of: dict[str, int],
           rng: random.Random) -> None:
-    """Write the records, representatives and taxonomy in which every pair is one genus (module docstring)."""
+    """Write the records, representatives and taxonomy in which every pair is one genus (module docstring).
+
+    Only a BIN's records of its own genus change. A record that names a genus of a pair in a BIN of another genus, or
+    in one whose genera conflict, stays as it is: with a new name it could change which genus the BIN has.
+    """
+    own = {r["unit_id"]: r["genus"] for r in reps}
     name_of = {g: p["name"] for p in pairs for g in (p["genus_a"], p["genus_b"])}
     head, *rows = Path(taxonomy).read_text(encoding="utf-8").rstrip("\n").split("\n")
     cells = [r.split("\t|\t") for r in rows]
@@ -182,7 +187,7 @@ def merge(pairs: list[dict], records: list[dict], reps: list[dict], taxonomy: Pa
                 below[c[0]] = hit
                 species[hit].add(c[2])
     for r in records:
-        if r["genus"] in name_of and (r.get("species") or "").strip():
+        if r["genus"] in name_of and own.get(r["unit_id"]) == r["genus"] and (r.get("species") or "").strip():
             species[name_of[r["genus"]]].add(r["species"].strip())
     neutral = {}
     for name, found in sorted(species.items()):
@@ -207,7 +212,7 @@ def merge(pairs: list[dict], records: list[dict], reps: list[dict], taxonomy: Pa
     folder.mkdir(exist_ok=True)
     changed = []
     for r in records:
-        if r["genus"] in name_of:
+        if r["genus"] in name_of and own.get(r["unit_id"]) == r["genus"]:
             name, s = name_of[r["genus"]], (r.get("species") or "").strip()
             r = {**r, "genus": name, "species": neutral.get((name, s), "")}
         changed.append(r)
@@ -253,6 +258,8 @@ def split(args) -> int:
         output=SimpleNamespace(records=str(out / "filtered.tsv"), units=str(out / "graft_units.tsv"),
                                members=str(out / "graft_unit_members.tsv")),
         params=SimpleNamespace(src=str(REPO / "src"), context=cfg["backbone_build"].get("context"),
+                               max_records=cfg["max_records_per_unit"], genus_agreement=cfg["genus_agreement"],
+                               rule=cfg["markers"][cfg["marker"]].get("representative", "medoid"),
                                placement=cfg["markers"][cfg["marker"]]["placement"]),
         log=[str(out / "split_genera.log")], threads=args.threads)})
     reps = read_tsv(folder / "merged/representatives.tsv")

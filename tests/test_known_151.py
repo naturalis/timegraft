@@ -148,6 +148,26 @@ def test_the_whole_test_on_one_pair_and_one_control(data, monkeypatch):
     assert float(row["error_on"]) < 0.01 < 0.4 < float(row["error_off"])
 
 
+@pytest.mark.skipif(shutil.which("vsearch") is None, reason="vsearch not installed")
+def test_merging_two_genera_decides_no_bin_that_was_undecided(data, monkeypatch):
+    """A BIN with records of both genera of a pair has no genus in either run, and one of another genus keeps it."""
+    path = data / "A0/units/filtered.tsv"
+    records = read_tsv(path)
+    like = {r["genus"]: r for r in records}
+    more = [("torn", "Pa", 3), ("torn", "Qa", 2), ("Ra-one", "Pa", 1), ("Ra-one", "Ra", 8)]
+    for unit, genus, n in more:
+        records += [{**like[genus], "record_id": f"{unit}{genus}{i}", "unit_id": unit} for i in range(n)]
+    write_tsv(path, records, list(records[0]))
+    monkeypatch.setattr(known.Pool, "pairs", lambda self: {"family": [("Pa", "Qa", "pr")], "order": [], "control": []})
+    make(data, monkeypatch)
+    call(monkeypatch, known, "split", "--work", data / "w", "--seed", 1, "--otol", data / "otol", "--threads", 1)
+    split = data / "w/seed_01/split"
+    reps = {r["unit_id"]: r["genus"] for r in read_tsv(split / "representatives.tsv")}
+    assert "torn" not in reps and reps["Ra-one"] == "Ra"
+    members = {r["unit_id"]: r["graft_unit"] for r in read_tsv(split / "graft_unit_members.tsv")}
+    assert len(members) == 6 and members == {u: reps[u] for u in members}
+
+
 def test_neither_too_many_units_nor_a_mixed_one_counts_as_recovered():
     genus_of = {**{f"a{i}": "A" for i in range(10)}, **{f"b{i}": "B" for i in range(10)}}
     whole = {u: "P" if g == "A" else "P~2" for u, g in genus_of.items()}
