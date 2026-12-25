@@ -1,6 +1,7 @@
 """Score a run against dated trees from outside its sources: topology, ages, intervals and genus trees (#157 to #159).
 
-    PYTHONPATH=src python data/validation/scripts/score_trees.py OUTDIR --configfile config/config.yaml ... --out FOLDER
+    PYTHONPATH=src python data/validation/scripts/score_trees.py OUTDIR --out FOLDER
+        (--manifest manifest.json | --configfile config/config.yaml ...)
         [--trees data/validation/scoring.tsv] [--set calibration|test] [--only ID ...]
         [--replicates all|none|1,2,5-10] [--legacy FOLDER]
 
@@ -53,10 +54,10 @@ from map_tips import read_tree  # noqa: E402
 
 from timegraft.backbone import read_backbone  # noqa: E402
 from timegraft.placement import TreeIndex  # noqa: E402
-from timegraft.replicates import _node_names, iter_rows, write_rows  # noqa: E402
-from timegraft.rooting_diagnostics import load_config  # noqa: E402
+from timegraft.quality import Incomplete, rows  # noqa: E402
+from timegraft.replicates import _node_names, write_rows  # noqa: E402
 from timegraft.seqio import read_tsv  # noqa: E402
-from timegraft.subtree import Run, numbers_of, prune, tips  # noqa: E402
+from timegraft.subtree import Run, add_run_arguments, prune, publish, tips  # noqa: E402
 from timegraft.treeset import quantile  # noqa: E402
 from timegraft.validation import spearman  # noqa: E402
 
@@ -245,7 +246,8 @@ class Sources:
 
     def __init__(self, run: Run, genus_of: dict[str, str]):
         self.genus_of = genus_of
-        self.crown = {r["genus"]: r["crown_source"] for r in iter_rows(run.out / "provenance.tsv")}
+        self.crown = {r["genus"]: r["crown_source"]
+                      for r in rows(run.out / "provenance.tsv", ("genus", "crown_source"))}
         table = run.out / "backbone/node_ages.tsv"
         self.rows = {r["node"]: r["source"] for r in read_tsv(table)} if table.exists() else {}
         backbone = read_backbone(run.backbone)
@@ -401,10 +403,93 @@ def verdicts(nodes: list[dict], genera: list[dict], legacy: Path | None) -> list
     return out
 
 
+def score(args: argparse.Namespace, out: Path) -> None:
+    """What the command line ``args`` asks for, written in ``out``."""
+    chosen = [r for r in read_tsv(args.trees) if r["set"] == args.chosen and (not args.only or r["id"] in args.only)]
+    if not chosen:
+        raise ValueError(f"no {args.chosen} trees chosen from {args.trees}")
+    base = args.trees.resolve().parent
+    run = Run.of(args)
+    numbers = run.numbers(args.replicates)
+    point = dendropy.Tree.get(path=str(run.out / "grafted.tre"), schema="newick", preserve_underscores=True,
+                              rooting="force-rooted")
+    in_run = tips(point)
+    genus_of = {r["unit_id"]: r["genus"] for r in rows(run.out / "units/representatives.tsv", ("unit_id", "genus"))
+                if r["unit_id"] in in_run}
+    units_of = defaultdict(list)
+    for unit, genus in sorted(genus_of.items()):
+        units_of[genus].append(unit)
+    crown_age = {r["genus"]: r["crown_age"] for r in rows(run.out / "provenance.tsv", ("genus", "crown_age"))}
+    sources = Sources(run, genus_of)
+
+    loaded, tree_rows = [], []
+    for row in chosen:
+        dated = load_dated(base / row["file"], row["schema"], float(row["unit_ma"]))
+        pinned = pinned_nodes(dated, base / f"calibrations/{row['id']}.tsv")
+        n_tips = len(tips(dated))
+        unit_of, left_out = shared_species(dated, base / f"mappings/{row['id']}.tsv", in_run)
+        tree_rows.append({"tree": row["id"], "part": row["part"], "tips": n_tips, "shared_species": len(unit_of),
+                          **{c: left_out[c] for c in ("mapped", "not_in_run", "shared_unit", "not_a_clade")}})
+        if len(unit_of) >= 2:
+            loaded.append((row, relabel(dated, unit_of), pinned, tree_rows[-1]))
+    wanted = {unit for _, dated, _, _ in loaded for unit in tips(dated)}
+    if not wanted:
+        raise ValueError("no dated tree shares two species with the run")
+    prune(point, wanted)
+
+    nodes, genera = [], []
+    for row, dated, pinned, about in loaded:
+        units = tips(dated)
+        ours = copy_of(point, units)
+        found = score_nodes(row, dated, ours, sources, pinned)
+        nodes += found
+        genera += genus_scores(row, dated, ours, sources, units_of, crown_age)
+        # above the genera: one species for each, the first by name
+        first = {}
+        for unit in sorted(units):
+            first.setdefault(genus_of[unit], unit)
+        order = sorted(units)
+        about.update(nodes=len(found), matching=sum(n["matches"] for n in found),
+                     clade_distance=clade_distance(dated, ours), genera=len(first),
+                     genus_clade_distance=clade_distance(*(copy_of(t, set(first.values())) for t in (dated, ours)))
+                     if len(first) > 2 else math.nan,
+                     patristic=spearman(patristic(dated, order), patristic(ours, order)))
+    one_per_genus(genera)
+    if numbers:
+        with TemporaryDirectory() as folder:
+            for r, tree in run.replicates(numbers, Path(folder), wanted):
+                lost = wanted - tips(tree)
+                if lost:
+                    raise ValueError(f"replicate {r} lacks {len(lost)} units of the point tree: "
+                                     f"{', '.join(sorted(lost)[:5])}")
+                index = TreeIndex(prune(tree, wanted))
+                for n in nodes:
+                    n["ages"].append(index.age(index.mrca(n["species"].split(";"))))
+    for n in nodes:
+        n["replicates"] = len(n["ages"])
+        if n["ages"]:
+            n["median"], n["lower"], n["upper"] = (quantile(n["ages"], q) for q in (0.5, 0.025, 0.975))
+            n["covered"] = n["lower"] <= n["age"] <= n["upper"]
+
+    def plain(table: list[dict], columns: tuple[str, ...]) -> list[dict]:
+        return [{c: {True: "yes", False: "no"}[v] if isinstance(v := r.get(c, ""), bool) else v for c in columns}
+                for r in table]
+
+    judged = verdicts(nodes, genera, args.legacy)
+    for name, table, columns in (("nodes", nodes, NODE_COLUMNS), ("genera", genera, GENUS_COLUMNS),
+                                 ("trees", tree_rows, TREE_COLUMNS), ("summary", summarise(nodes), SUMMARY_COLUMNS),
+                                 ("verdict", judged, VERDICT_COLUMNS)):
+        write_rows(out / f"{name}.tsv", plain(table, columns), columns)
+    for v in judged:
+        print(f"{v['metric']}\t{v['value']}\t{v['verdict']}")
+    if args.chosen != "test":
+        print("These are calibration trees: the verdicts show that the script works and judge nothing.")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Score a run against independent dated trees (#157 to #159).")
-    parser.add_argument("outdir", type=Path, help="the output folder of the run; only read")
-    parser.add_argument("--configfile", nargs="+", required=True, help="the configuration files of the run, in order")
+    add_run_arguments(parser)
+    parser.set_defaults(records=None)
     parser.add_argument("--out", type=Path, required=True, help="folder for the results, outside outdir")
     parser.add_argument("--trees", type=Path, default=HERE.parent / "scoring.tsv", help="the table of dated trees")
     parser.add_argument("--set", choices=("calibration", "test"), default="calibration", dest="chosen",
@@ -416,86 +501,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.out.resolve() == args.outdir.resolve() or args.outdir.resolve() in args.out.resolve().parents:
         parser.error("--out must be outside outdir, which is only read")
     try:
-        rows = [r for r in read_tsv(args.trees) if r["set"] == args.chosen and (not args.only or r["id"] in args.only)]
-        if not rows:
-            raise ValueError(f"no {args.chosen} trees chosen from {args.trees}")
-        base = args.trees.resolve().parent
-        run = Run(args.outdir, load_config(args.configfile))
-        numbers = numbers_of(args.replicates, run.settings.n)
-        point = dendropy.Tree.get(path=str(run.out / "grafted.tre"), schema="newick", preserve_underscores=True,
-                                  rooting="force-rooted")
-        in_run = tips(point)
-        genus_of = {r["unit_id"]: r["genus"] for r in iter_rows(run.out / "units/representatives.tsv")
-                    if r["unit_id"] in in_run}
-        units_of = defaultdict(list)
-        for unit, genus in sorted(genus_of.items()):
-            units_of[genus].append(unit)
-        crown_age = {r["genus"]: r["crown_age"] for r in iter_rows(run.out / "provenance.tsv")}
-        sources = Sources(run, genus_of)
-
-        loaded, tree_rows = [], []
-        for row in rows:
-            dated = load_dated(base / row["file"], row["schema"], float(row["unit_ma"]))
-            pinned = pinned_nodes(dated, base / f"calibrations/{row['id']}.tsv")
-            n_tips = len(tips(dated))
-            unit_of, left_out = shared_species(dated, base / f"mappings/{row['id']}.tsv", in_run)
-            tree_rows.append({"tree": row["id"], "part": row["part"], "tips": n_tips, "shared_species": len(unit_of),
-                              **{c: left_out[c] for c in ("mapped", "not_in_run", "shared_unit", "not_a_clade")}})
-            if len(unit_of) >= 2:
-                loaded.append((row, relabel(dated, unit_of), pinned, tree_rows[-1]))
-        wanted = {unit for _, dated, _, _ in loaded for unit in tips(dated)}
-        if not wanted:
-            raise ValueError("no dated tree shares two species with the run")
-        prune(point, wanted)
-
-        nodes, genera = [], []
-        for row, dated, pinned, about in loaded:
-            units = tips(dated)
-            ours = copy_of(point, units)
-            found = score_nodes(row, dated, ours, sources, pinned)
-            nodes += found
-            genera += genus_scores(row, dated, ours, sources, units_of, crown_age)
-            # above the genera: one species for each, the first by name
-            first = {}
-            for unit in sorted(units):
-                first.setdefault(genus_of[unit], unit)
-            order = sorted(units)
-            about.update(nodes=len(found), matching=sum(n["matches"] for n in found),
-                         clade_distance=clade_distance(dated, ours), genera=len(first),
-                         genus_clade_distance=clade_distance(*(copy_of(t, set(first.values())) for t in (dated, ours)))
-                         if len(first) > 2 else math.nan,
-                         patristic=spearman(patristic(dated, order), patristic(ours, order)))
-        one_per_genus(genera)
-        if numbers:
-            with TemporaryDirectory() as folder:
-                for r, tree in run.replicates(numbers, Path(folder), wanted):
-                    lost = wanted - tips(tree)
-                    if lost:
-                        raise ValueError(f"replicate {r} lacks {len(lost)} units of the point tree: "
-                                         f"{', '.join(sorted(lost)[:5])}")
-                    index = TreeIndex(prune(tree, wanted))
-                    for n in nodes:
-                        n["ages"].append(index.age(index.mrca(n["species"].split(";"))))
-        for n in nodes:
-            n["replicates"] = len(n["ages"])
-            if n["ages"]:
-                n["median"], n["lower"], n["upper"] = (quantile(n["ages"], q) for q in (0.5, 0.025, 0.975))
-                n["covered"] = n["lower"] <= n["age"] <= n["upper"]
-
-        def plain(table: list[dict], columns: tuple[str, ...]) -> list[dict]:
-            return [{c: {True: "yes", False: "no"}[v] if isinstance(v := r.get(c, ""), bool) else v for c in columns}
-                    for r in table]
-
-        judged = verdicts(nodes, genera, args.legacy)
-        for name, table, columns in (("nodes", nodes, NODE_COLUMNS), ("genera", genera, GENUS_COLUMNS),
-                                     ("trees", tree_rows, TREE_COLUMNS), ("summary", summarise(nodes), SUMMARY_COLUMNS),
-                                     ("verdict", judged, VERDICT_COLUMNS)):
-            write_rows(args.out / f"{name}.tsv", plain(table, columns), columns)
-        for v in judged:
-            print(f"{v['metric']}\t{v['value']}\t{v['verdict']}")
-        if args.chosen != "test":
-            print("These are calibration trees: the verdicts show that the script works and judge nothing.")
-    except (ValueError, OSError, csv.Error) as err:
+        with publish(args.out, [f"{name}.tsv" for name in ("verdict", "summary", "nodes", "genera", "trees")]) as out:
+            score(args, out)
+    except (Incomplete, ValueError, OSError, csv.Error) as err:
         print(f"ERROR: {err}", file=sys.stderr)
         return 1
     return 0

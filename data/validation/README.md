@@ -206,11 +206,11 @@ What the scan showed:
 `scripts/score_trees.py` computes the metrics that `data/gates/gate-1/GATE.md` fixes for Gate 2, from the folder of a finished run, which it only reads. **The test trees have not been scored.** The script takes the calibration set unless it is given `--set test`, which is for a release.
 
 ```bash
-PYTHONPATH=src python data/validation/scripts/score_trees.py OUTDIR --configfile config/config.yaml ... \
+PYTHONPATH=src python data/validation/scripts/score_trees.py OUTDIR --manifest OUTDIR/manifest.json \
     --set test --legacy LEGACY_SCORES --out SCORES
 ```
 
-`LEGACY_SCORES` is the folder the script wrote for a run with `legacy.yaml`, for G2.2.
+`LEGACY_SCORES` is the folder the script wrote for a run with `legacy.yaml`, for G2.2. A run without a build manifest takes `--configfile` with the files it was built with instead.
 
 | File | Content |
 | --- | --- |
