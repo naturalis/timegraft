@@ -9,6 +9,10 @@ paired samples (sections "Version 2" and "Version 3" of GATE.md).
 BENCH holds ``main/results/iberia`` and ``branch/results/iberia`` (the two full runs), ``main_run.json`` and
 ``branch_run.json`` (time and memory), ``tests.txt`` (the last line of pytest) and ``exp/`` as
 ``run_experiments.sh`` leaves it. OUT gets ``metrics.tsv`` (the gate) and a table per experiment.
+
+Where the default arm divides genera into graft units (#151), every metric about genera counts all of their parts
+(``graft_pairs.py``; the rule per metric is in ``data/gates/gate-1b/GATE.md``). OUT then also gets
+``graft_unit_pairs.tsv``, with every part against the whole genus of legacy, and ``graft_unit_bins.tsv``, with its BINs.
 """
 
 import argparse
@@ -22,8 +26,8 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from benchlib import (Backbone, PDTree, factor, fit_departs, paired_pd, quantile, read, refuse_graft_units, rows_by_node,
-                      spearman, write)
+from benchlib import Backbone, PDTree, factor, fit_departs, paired_pd, quantile, read, rows_by_node, spearman, write
+from graft_pairs import MARK, CrownPairs, Units, company, genus_name, pairs, worst_stem
 
 ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 ap.add_argument("bench")
@@ -52,6 +56,31 @@ if VERSION >= 2:  # the two injection variants are metrics from version 2 on (ru
 missing = [name for name in REQUIRED if not (EXP / name / "seconds.txt").exists()]
 if missing:
     sys.exit(f"{len(missing)} builds are missing or incomplete, e.g. {missing[:3]}; rerun run_experiments.sh first")
+
+# The graft units of every run. Only the default arm may divide genera, and an injected error can change how
+units_of = {"main": Units(MAIN / "units"), "legacy": Units(EXP / "legacy_units"), "default": Units(BRANCH / "units")}
+units_of["main"].require_whole("the full run of legacy")
+units_of["legacy"].require_whole("the legacy arm")
+DIVIDED = units_of["default"].divided
+INJECTIONS = [k for k in ("inject", "inject_own", "inject_name") if (EXP / k / "s5/default/seconds.txt").exists()]
+for name in (f"{kind}/s{seed}" for kind in INJECTIONS for seed in SEEDS):
+    own = EXP / name / "units"
+    if DIVIDED and not own.exists():
+        sys.exit(f"{own} is missing: with divided genera, the units have to be divided again with the injected taxonomy")
+    units_of[name] = Units(own) if own.exists() else units_of["default"]
+if DIVIDED:
+    units_of["sub"] = [Units(EXP / f"sub/s{seed}/units") for seed in SEEDS]
+    for units in units_of["sub"]:
+        if any(not units.same_division(units_of["default"], g) for g in units.parts):
+            sys.exit(f"{units.folder} divides a genus in another way than the full run")
+    for name in ("default_clean", "default_norequery", "repro/again", "repro/offline",
+                 *(f"noise/s{seed}/default" for seed in SEEDS)):
+        units_of["default"].check_backbone(EXP / name)
+    units_of["default"].check_backbone(BRANCH / "backbone")
+    for seed, units in zip(SEEDS, units_of["sub"]):
+        units.check_backbone(EXP / f"sub/s{seed}/default")
+    for name in (f"{kind}/s{seed}" for kind in INJECTIONS for seed in SEEDS):
+        units_of[name].check_backbone(EXP / name / "default")
 
 
 def gate(number, name, legacy, default, threshold, passed, note=""):
@@ -88,18 +117,39 @@ gate("0", "legacy settings reproduce main", "",
 
 # the harness against the workflow: the default backbone of the full run and of backbone.py
 default_bb, e2e_bb = Backbone(EXP / "default_clean/backbone.tre"), Backbone(BRANCH / "backbone/backbone.tre")
-refuse_graft_units(set(default_bb.leaf) | set(e2e_bb.leaf), "the backbone of the default arm")
+for name, bb in (("the full run of legacy", main_bb), ("the legacy arm", legacy_bb)):
+    if any(MARK in g for g in bb.leaf):
+        sys.exit(f"the backbone of {name} has graft units; it has to be run with whole genera")
 harness_same = filecmp.cmp(EXP / "default_clean/backbone.tre", BRANCH / "backbone/backbone.tre", False)
 
 genera = {r["genus"]: r for r in read(EXP / "default_clean/genera.tsv")}
-klass = {g: r["records_class"] for g, r in genera.items()}
-phylum = {g: r["records_phylum"] for g, r in genera.items()}
+klass = {genus_name(g): r["records_class"] for g, r in genera.items()}
+phylum = {genus_name(g): r["records_phylum"] for g, r in genera.items()}
+
+if DIVIDED:
+    pair_rows = []
+    for g in sorted(DIVIDED):
+        for whole, part in pairs(units_of["legacy"], units_of["default"], g):
+            x = legacy_bb.stem_age(whole) if whole in legacy_bb.leaf else None
+            y = default_bb.stem_age(part) if part in default_bb.leaf else None
+            pair_rows.append({"genus": g, "graft_unit": part, "n_bins": len(units_of["default"].parts[g][part]),
+                              "in_legacy_backbone": x is not None, "in_default_backbone": y is not None,
+                              "stem_legacy": fmt(x, 2), "stem_default": fmt(y, 2),
+                              "factor": fmt(factor(x, y)) if x and y else ""})
+    write(OUT / "graft_unit_pairs.tsv", pair_rows)
+    write(OUT / "graft_unit_bins.tsv", [
+        {"unit_id": u, "genus": g, "graft_unit": name, "genus_legacy": units_of["legacy"].leaf.get(u, "")}
+        for g in sorted(DIVIDED) for name, own in units_of["default"].parts[g].items() for u in sorted(own)])
+    print(f"    {len(DIVIDED)} genera divided into {len(pair_rows)} graft units, of which "
+          f"{sum(not r['in_default_backbone'] for r in pair_rows)} have no place in the default backbone")
 
 # 1a. Onchidella ------------------------------------------------------------------------------------------
 
 
 def company_phyla(bb, genus):
-    return Counter(phylum.get(g, "?") for g in bb.smallest_clade_with_company(genus))
+    """The phyla next to a genus in the backbone; next to all of its parts if it is divided."""
+    tips = [t for t in bb.leaf if genus_name(t) == genus]
+    return Counter(phylum.get(g, "?") for g in {genus_name(o) for t in tips for o in company(bb, t)})
 
 
 SET_ASIDE = ("other_genus", "isolated", "numt_like")
@@ -121,7 +171,7 @@ def unit_company(root, genus, all_units=False):
     """
     import dendropy
 
-    unit_genus = {r["unit_id"]: r["genus"] for r in read(root / "units/representatives.tsv")}
+    unit_genus = {r["unit_id"]: genus_name(r["genus"]) for r in read(root / "units/representatives.tsv")}
     decision = {r["unit_id"]: r["decision"] for r in read(root / "units/screened.tsv")}
     if not all_units:
         later = {r["unit_id"] for f in sorted((root / "subtrees").glob("set_aside_*.tsv")) for r in read(f)}
@@ -161,6 +211,8 @@ def injection(name):
     rows, collateral = [], []
     for seed in SEEDS:
         folder = EXP / f"{name}/s{seed}"
+        units = {"default": units_of[f"{name}/s{seed}"], "legacy": units_of["legacy"]}
+        clean_units = {"default": units_of["default"], "legacy": units_of["legacy"]}
         manifest = read(folder / "manifest.tsv")
         injected = {m["genus"] for m in manifest}
         conc = {r["genus"]: r for r in read(folder / "default/concordance.tsv")}
@@ -168,35 +220,42 @@ def injection(name):
         d_bb, l_bb = Backbone(folder / "default/backbone.tre"), Backbone(folder / "legacy/backbone.tre")
         for m in manifest:
             g = m["genus"]
-            c = conc.get(g, {})
+            # a divided genus is as its worst part: flagged, or back in its class, only if every part is
+            tested = [conc.get(p, {}) for p in units["default"].parts.get(g, {g: ()})]
+            c = min(tested, key=lambda r: {"flag": 2, "review": 1}.get(r.get("concordance_flag"), 0))
+            evaluable = max((r.get("n_evaluable") or "" for r in tested), key=lambda n: int(n or 0))
 
-            def own_class(bb):
-                if g not in bb.leaf:
+            def own_class(bb, arm):
+                parts = units[arm].parts.get(g, {g: ()})
+                if not any(p in bb.leaf for p in parts):
                     return None
-                others = bb.smallest_clade_with_company(g)
-                return bool(others) and all(klass.get(o) == klass[g] for o in others)
+                others = [company(bb, p) if p in bb.leaf else set() for p in parts]
+                return all(near and all(klass.get(genus_name(o)) == klass[g] for o in near) for near in others)
 
-            def stem_factor(bb, clean):
-                return factor(bb.stem_age(g), clean.stem_age(g)) if g in bb.leaf and g in clean.leaf else None
+            def stem_factor(bb, clean, arm):
+                return worst_stem(bb, clean, pairs(units[arm], clean_units[arm], g))
 
             rows.append({
-                **m, "n_evaluable": c.get("n_evaluable", ""), "n_flags": c.get("n_flags", ""),
+                **m, "n_evaluable": evaluable, "n_flags": c.get("n_flags", ""),
                 "lineage_flag": c.get("lineage_flag", ""), "merged_flag": c.get("merged_flag", ""),
                 "neighbour_flag": c.get("neighbour_flag", ""), "neighbour_hits": c.get("neighbour_hits", ""),
                 "concordance_flag": c.get("concordance_flag", ""), "placement_action": c.get("placement_action", ""),
-                "reanchor_target": gen.get(g, {}).get("reanchor_target", ""),
-                "default_in_backbone": g in d_bb.leaf, "default_own_class": own_class(d_bb),
-                "legacy_in_backbone": g in l_bb.leaf, "legacy_own_class": own_class(l_bb),
-                "default_stem_factor": fmt(stem_factor(d_bb, default_bb)),
-                "legacy_stem_factor": fmt(stem_factor(l_bb, legacy_bb)),
+                "reanchor_target": gen.get(c.get("genus", g), {}).get("reanchor_target", ""),
+                "default_in_backbone": all(p in d_bb.leaf for p in units["default"].parts.get(g, {g: ()})),
+                "default_own_class": own_class(d_bb, "default"),
+                "legacy_in_backbone": g in l_bb.leaf, "legacy_own_class": own_class(l_bb, "legacy"),
+                "default_stem_factor": fmt(stem_factor(d_bb, default_bb, "default")),
+                "legacy_stem_factor": fmt(stem_factor(l_bb, legacy_bb, "legacy")),
             })
-        false_flags = [g for g, c in conc.items() if c["concordance_flag"] == "flag" and g not in injected
-                       and g != "Onchidella"]
+        false_flags = list(dict.fromkeys(genus_name(g) for g, c in conc.items() if c["concordance_flag"] == "flag"
+                                         and genus_name(g) not in injected and genus_name(g) != "Onchidella"))
         moved = {}
         for arm, bb, clean in (("legacy", l_bb, legacy_bb), ("default", d_bb, default_bb)):
-            shared = [g for g in bb.leaf if g in clean.leaf and g not in injected]
-            moved[arm] = sum(1 for g in shared if factor(bb.stem_age(g), clean.stem_age(g)) > 1.10)
-            moved[arm + "_n"] = len(shared)
+            moves = [worst_stem(bb, clean, pairs(units[arm], clean_units[arm], g))
+                     for g in units[arm].parts if g not in injected]
+            moves = [f for f in moves if f is not None]  # None: a genus that is not in both backbones
+            moved[arm] = sum(1 for f in moves if f > 1.10)
+            moved[arm + "_n"] = len(moves)
         collateral.append({"seed": seed, "injected": len(manifest), "false_flags": len(false_flags),
                            "false_flag_genera": ";".join(false_flags),
                            "legacy_other_stems_moved": moved["legacy"], "legacy_other_genera": moved["legacy_n"],
@@ -308,20 +367,22 @@ gate("2c", "nodes older than their parent", f"backbone {main_bb.negative}",
 
 
 def crown_tails(path):
-    out = Counter()
+    """How many genera have each kind of odd crown; a divided genus counts once, if any of its parts has it."""
+    out = defaultdict(set)
     for r in read(path):
         if r.get("status", "subtree") != "subtree" or not r["crown_age"]:
             continue
-        crown = float(r["crown_age"])
-        out["genera"] += 1
+        crown, genus = float(r["crown_age"]), genus_name(r["genus"])
+        out["genera"].add(genus)
         if r.get("barcode_age"):
             ratio = crown / float(r["barcode_age"])
-            out["over20"] += ratio > 20
-            out["over10"] += ratio > 10
-            out["young"] += r["crown_source"].startswith("timetree") and ratio < 1 / 3
+            for kind, odd in (("over20", ratio > 20), ("over10", ratio > 10),
+                              ("young", r["crown_source"].startswith("timetree") and ratio < 1 / 3)):
+                if odd:
+                    out[kind].add(genus)
         if r.get("root_to_tip") and float(r["root_to_tip"]) < 0.02 and crown > 20:
-            out["shallow_old"] += 1
-    return out
+            out["shallow_old"].add(genus)
+    return Counter({kind: len(found) for kind, found in out.items()})
 
 
 lt, dt = crown_tails(MAIN / "provenance.tsv"), crown_tails(BRANCH / "provenance.tsv")
@@ -366,11 +427,16 @@ for seed in SEEDS:
         stems[arm] += s
         # PD of genus samples on the backbone: is the ranking of samples the same with and without the noise?
         if genus_samples is None:
-            pool = sorted(set(legacy_bb.leaf) & set(default_bb.leaf))
+            tips_of = {arm: defaultdict(list) for arm in ("legacy", "default")}  # all parts of a divided genus
+            for name, tree in (("legacy", legacy_bb), ("default", default_bb)):
+                for tip in sorted(tree.leaf):
+                    tips_of[name][genus_name(tip)].append(tip)
+            pool = sorted(set(tips_of["legacy"]) & set(tips_of["default"]))
             genus_samples = [rng.sample(pool, 100) for _ in range(200)]
         t0, t1 = PDTree(EXP / ("legacy_clean" if arm == "legacy" else "default_norequery") / "backbone.tre"), \
             PDTree(EXP / f"noise/s{seed}/{arm}/backbone.tre")
-        rho = spearman([t0.pd(s_) for s_ in genus_samples], [t1.pd(s_) for s_ in genus_samples])
+        samples = [[tip for g in s_ for tip in tips_of[arm][g]] for s_ in genus_samples]
+        rho = spearman([t0.pd(s_) for s_ in samples], [t1.pd(s_) for s_ in samples])
         pd_rho[arm].append(rho)
         noise_rows.append({"seed": seed, "arm": arm, "nodes": len(f), "same_clades": len(f) == len(ages),
                            "median_factor": fmt(statistics.median(f)), "p90_factor": fmt(quantile(f, 0.9)),
@@ -416,7 +482,7 @@ gate("5d", "half the genera dropped: the same for genus stem ages", fmt(l), fmt(
 
 # 6. Diversity ---------------------------------------------------------------------------------------------
 old, new = PDTree(MAIN / "timegraft.tre"), PDTree(BRANCH / "timegraft.tre")
-unit_genus = {r["unit_id"]: r["genus"] for r in read(BRANCH / "units/representatives.tsv")}
+unit_genus = {r["unit_id"]: genus_name(r["genus"]) for r in read(BRANCH / "units/representatives.tsv")}
 shared = sorted(set(old.tip) & set(new.tip))
 by_genus = defaultdict(list)
 for u in shared:
@@ -451,22 +517,25 @@ e2e_gen = {r["genus"]: r for r in read(BRANCH / "backbone/genera.tsv")}
 row_of = rows_by_node(e2e_bb.tree, read(BRANCH / "backbone/node_ages.tsv"))
 legacy_anchor = {r["genus"]: r.get("anchor_node", "") for r in read(EXP / "legacy_clean/genera.tsv")}
 cause_rows = []
-for g in sorted(set(main_bb.leaf) & set(e2e_bb.leaf)):
-    f = factor(e2e_bb.stem_age(g), main_bb.stem_age(g))
+for g in sorted(e2e_bb.leaf):
+    whole = genus_name(g)  # legacy has every genus whole, so each part of a divided one is compared with that
+    if whole not in main_bb.leaf:
+        continue
+    f = factor(e2e_bb.stem_age(g), main_bb.stem_age(whole))
     if f <= 1.10:
         continue
     r = e2e_gen[g]
-    causes = []
+    causes = ["divided"] if whole in DIVIDED else []
     if r.get("placement_action") in ("reanchored",):
         causes.append("reanchored")
-    if r.get("anchor_node", "") != legacy_anchor.get(g, ""):
+    if r.get("anchor_node", "") != legacy_anchor.get(whole, ""):
         causes.append("anchor")
-    if r.get("join_ncbi_source") == "col" and r.get("join_ncbi_id") != main_gen.get(g, {}).get("ncbi_id"):
+    if r.get("join_ncbi_source") == "col" and r.get("join_ncbi_id") != main_gen.get(whole, {}).get("ncbi_id"):
         causes.append("identifier")
     fitted, nearest = fit_departs(e2e_bb, row_of, g)
     if fitted:
         causes.append("fit_on_path")
-    cause_rows.append({"genus": g, "stem_legacy": fmt(main_bb.stem_age(g), 2), "stem_default": fmt(e2e_bb.stem_age(g), 2),
+    cause_rows.append({"genus": g, "stem_legacy": fmt(main_bb.stem_age(whole), 2), "stem_default": fmt(e2e_bb.stem_age(g), 2),
                        "factor": fmt(f), "causes": ";".join(causes), "fit_at_nearest_dated_ancestor": nearest})
 write(OUT / "stem_changes.tsv", cause_rows)
 n_changed = len(cause_rows)
@@ -504,9 +573,9 @@ prov = {arm: {r["genus"]: r for r in read(root / "provenance.tsv")} for arm, roo
 placed = {arm: Counter(r["status"] for r in read(root / "units_placed.tsv")) for arm, root in (("legacy", MAIN), ("default", BRANCH))}
 decisions = {"legacy": Counter(main_dec.values()),
              "default": Counter(r["decision"] for r in read(BRANCH / "units/screened.tsv"))}
-both = [g for g in prov["legacy"] if g in prov["default"] and prov["legacy"][g]["status"] == "subtree"
-        and prov["default"][g]["status"] == "subtree"]
-crown_factor = [factor(float(prov["legacy"][g]["crown_age"]), float(prov["default"][g]["crown_age"])) for g in both]
+in_both = CrownPairs(MAIN, units_of["main"], BRANCH, units_of["default"])
+crown_pairs = [pair for g in units_of["main"].parts for pair in in_both.of(g)]
+crown_factor = [factor(x, y) for x, y in crown_pairs]
 side = []
 
 
@@ -527,9 +596,8 @@ add("units of a genus among its outgroup",
     *(sum(len(r["misplaced"].split(";")) for r in prov[arm].values() if r.get("misplaced")) for arm in ("legacy", "default")))
 add("crown age from TimeTree", *(sum(1 for r in prov[arm].values() if r.get("crown_source") == "timetree") for arm in ("legacy", "default")))
 add("TimeTree crown demoted to a bound", "", sum(1 for r in prov["default"].values() if r.get("crown_source") == "midpoint_timetree_demoted"))
-add("sum of crown ages, genera with a subtree in both (Ma)", *(fmt(sum(float(prov[arm][g]["crown_age"]) for g in both), 0)
-                                                               for arm in ("legacy", "default")))
-add("median crown age (Ma)", *(fmt(statistics.median(float(prov[arm][g]["crown_age"]) for g in both), 2) for arm in ("legacy", "default")))
+add("sum of crown ages, genera with a subtree in both (Ma)", *(fmt(sum(pair[i] for pair in crown_pairs), 0) for i in (0, 1)))
+add("median crown age (Ma)", *(fmt(statistics.median(pair[i] for pair in crown_pairs), 2) for i in (0, 1)))
 add("crown ages that differ by more than 10%", "", sum(f > 1.10 for f in crown_factor))
 add("crown ages that differ by more than a factor 1.5", "", sum(f > 1.5 for f in crown_factor))
 add("genus stems that differ by more than 10%", "", len(cause_rows))
@@ -541,6 +609,9 @@ add("tips of the final tree", len(old.tip), len(new.tip))
 add("total branch length of the final tree (Ma)", fmt(old.total, 0), fmt(new.total, 0))
 add("units flagged numt_like", "", sum(1 for r in read(BRANCH / "units/screened.tsv") if r.get("translation") == "numt_like"))
 add("units listed as long branches", "", sum(len(r["rate_outliers"].split(";")) for r in prov["default"].values() if r.get("rate_outliers")))
+if DIVIDED:  # the counts of genera and stems above are then of graft units
+    add("genera divided into graft units", 0, len(DIVIDED))
+    add("graft units of divided genera", 0, sum(len(units_of["default"].parts[g]) for g in DIVIDED))
 write(OUT / "end_to_end.tsv", side)
 
 # Ablation: one feature switched back at a time, against the default backbone (report only)
@@ -622,13 +693,15 @@ if VERSION >= 2:
 if VERSION >= 2:
     # 8. Rooting (version 2) -----------------------------------------------------------------------------
     def rooting(rows):
-        wrong = sum(1 for r in rows.values() if r.get("violations") and int(r["violations"]) > 0)
+        # genera are counted once, whether divided or not
+        wrong = len({genus_name(g) for g, r in rows.items() if r.get("violations") and int(r["violations"]) > 0})
         outgroup = sum(len(r["misplaced"].split(";")) for r in rows.values() if r.get("misplaced"))
-        strong = 0
-        for r in rows.values():
+        strong = set()
+        for g, r in rows.items():
             lo, hi = r.get("crown_age_min", ""), r.get("crown_age_max", "")
-            strong += bool(lo and hi and float(lo) > 0 and float(hi) / float(lo) >= 1.25)
-        return wrong, outgroup, strong
+            if lo and hi and float(lo) > 0 and float(hi) / float(lo) >= 1.25:
+                strong.add(genus_name(g))
+        return wrong, outgroup, len(strong)
 
     lr, dr = rooting(prov["legacy"]), rooting(prov["default"])
     gate("8a", "genera with units on the wrong side of the root", lr[0], dr[0], "<= legacy x 1.05", dr[0] <= lr[0] * 1.05)
@@ -661,13 +734,20 @@ if VERSION >= 2:
             else:
                 gate(number, name, "", "", threshold, "not run", f"needs the downstream harness of #81 ({DOWN} is absent)")
     else:
-        def crowns(folder):
-            return {r["genus"]: float(r["crown_age"]) for r in read(folder / "provenance.tsv")
-                    if r.get("status") == "subtree" and r.get("crown_age")}
-
         down_units = {}
         for arm in ("legacy", "default"):
-            down_units.update({r["unit_id"]: r["genus"] for r in read(DOWN / "clean" / arm / "units/representatives.tsv")})
+            down_units.update({r["unit_id"]: genus_name(r["genus"])
+                               for r in read(DOWN / "clean" / arm / "units/representatives.tsv")})
+
+        if DIVIDED:  # each run on the units of its experiment
+            for folder in needed:
+                kind, arm = folder.relative_to(DOWN).parts[0], folder.name
+                units = units_of["legacy" if arm == "legacy" else "default"]
+                if arm == "default" and kind == "inject":
+                    units = units_of[f"inject/{folder.parent.name}"]
+                used = {r["unit_id"]: r["genus"] for r in read(folder / "units/representatives.tsv")}
+                if any(units.leaf.get(u) != g for u, g in used.items()) or kind != "sub" and len(used) != len(units.leaf):
+                    sys.exit(f"{folder} was not made from the units in {units.folder}")
 
         def pd_designs(path_a, path_b):
             """Rank correlation of PD on two final trees for the three designs of 6a, drawn as 6a draws them
@@ -698,8 +778,10 @@ if VERSION >= 2:
             for seed in DOWN_SEEDS:
                 for arm in ("legacy", "default"):
                     run, clean = DOWN / kind / f"s{seed}" / arm, DOWN / "clean" / arm
-                    a, b = crowns(clean), crowns(run)
-                    f = [factor(b[g], a[g]) for g in a if g in b and a[g] > 0 and b[g] > 0]
+                    own = units_of["legacy"] if arm == "legacy" else units_of["default"]
+                    other = units_of[f"inject/s{seed}"] if (kind, arm) == ("inject", "default") else own
+                    both = CrownPairs(clean, own, run, other)
+                    f = [factor(y, x) for g in own.parts for x, y in both.of(g) if x > 0 and y > 0]
                     crown_moves[kind][arm] += f
                     rhos = pd_designs(clean / "timegraft.tre", run / "timegraft.tre")
                     for design, rho in rhos.items():
@@ -707,8 +789,7 @@ if VERSION >= 2:
                     if kind == "inject" and arm == "default":
                         for r in rows:
                             if str(r["seed"]) == str(seed) and r["concordance_flag"] == "flag" and r["default_own_class"]:
-                                g = r["genus"]
-                                corrected_crowns.append(factor(b[g], a[g]) if g in a and g in b else None)
+                                corrected_crowns.append(both.factor(r["genus"]))
                     down_rows.append({"experiment": kind, "seed": seed, "arm": arm, "genera_compared": len(f),
                                       "crown_median_factor": fmt(statistics.median(f)) if f else "",
                                       "crown_p90_factor": fmt(quantile(f, 0.9)) if f else "",

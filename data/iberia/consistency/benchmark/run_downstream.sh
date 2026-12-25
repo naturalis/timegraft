@@ -15,19 +15,23 @@ H=$(cd "$(dirname "$0")" && pwd)
 E=$BENCH/exp; D=$E/downstream; U=$BENCH/branch/results/iberia/units
 mkdir -p "$D"; rm -f "$D/failed.txt"
 export PYTHONPATH=$H
+ARM=()  # the configuration of the default arm on top of the defaults, as in run_experiments.sh
+if [ -n "${ARM_OVERLAY:-}" ]; then ARM=(--overlay "$(realpath "$ARM_OVERLAY")"); fi
 # one math-library thread per shard process, as Snakemake gives the rule's job (ml.threads, 1 by default): unset,
 # numpy's OpenBLAS starts one thread per core in each shard, about 15 times slower on srv-0002 (#226)
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
 ds() {  # ds NAME BACKBONE ARM [downstream.py options]: one downstream run
   local name=$1 backbone=$2 arm=$3; shift 3
-  local units=$U overlay=()
+  local units=$U overlay=(${ARM[@]+"${ARM[@]}"})
+  # genera divided again with the injected taxonomy, where the full run divided genera (#151)
+  if [ -d "$backbone/../units" ] && [ "${name%%/*}" = inject ]; then units=$(cd "$backbone/../units" && pwd); fi
   if [ "$arm" = legacy ]; then units=$E/legacy_units; overlay=(--overlay "$H/legacy.yaml"); fi
   [ -s "$D/$name/seconds.txt" ] && return 0
   mkdir -p "$(dirname "$D/$name")"
   echo "$(date '+%H:%M') $name"
   if ! python "$H/downstream.py" --repo "$REPO" --backbone "$backbone" --units "$units" --out "$D/$name" \
-      --memo "$D/memo" --jobs "$JOBS" --threads "$JOBS" "${overlay[@]}" "$@" > "$D/${name//\//_}.log" 2>&1; then
+      --memo "$D/memo" --jobs "$JOBS" --threads "$JOBS" ${overlay[@]+"${overlay[@]}"} "$@" > "$D/${name//\//_}.log" 2>&1; then
     echo "FAILED $name (log: $D/${name//\//_}.log)" >> "$D/failed.txt"
   fi
 }

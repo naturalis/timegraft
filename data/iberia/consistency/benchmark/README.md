@@ -19,6 +19,7 @@ Whether `consistency-layer` should become the default: the metrics and threshold
 | `run_posthoc.sh` | Two variants of the injection, added after the first results of #56 to explain them: not part of version 1, part of version 2, where `run_experiments.sh` builds them |
 | `run_injection.sh`, `evaluate_injection.py` | The injection part of the gate again, for [#69](https://github.com/naturalis/timegraft/issues/69): legacy, the default, and a control arm with `reanchor.check_ids: false`, each against its own clean build; metrics 1d, 1f and 1g, and why each other stem moves (`results/injection_69*.tsv`) |
 | `monitor.py` | Runs a command and records its wall time and peak memory: of the largest single process over its whole life, from the kernel, and of the whole process tree, sampled every 0.2 s |
+| `graft_pairs.py`, `graft_inputs.py` | For [#257](https://github.com/naturalis/timegraft/issues/257): which parts of a divided genus correspond between two runs, and the units of whole genera for legacy and of genera divided again after an injected error. The rule per metric is in the [Gate 1b declaration](../../../gates/gate-1b/GATE.md#the-release-gate-with-divided-genera-rule-3) |
 | `compare_backbones.py` | For [#84](https://github.com/naturalis/timegraft/issues/84): traces every stem age that differs by more than a factor between two backbones (format 5 `node_ages.tsv`) to its causes |
 | `results_84/` | The 175 changed stems of #56 traced with `compare_backbones.py`, and how they were obtained |
 | `results_70/` | The injection metrics (1a to 1m of version 2) after re-anchoring within the target family, [#70](https://github.com/naturalis/timegraft/issues/70), against #69 alone, and how they were obtained |
@@ -84,6 +85,7 @@ for w in main branch; do (
 ); done
 (cd $BENCH/branch && python -m pytest -q tests | tail -1 > $BENCH/tests.txt)
 ./run_experiments.sh $BENCH $BENCH/branch $BENCH/branch/resources/otol 2    # add "offline" to forbid any API request
+# an arm of Gate 1b: set ARM_OVERLAY to the configuration file of the full run of branch, here and for run_downstream.sh
 ./run_posthoc.sh $BENCH $BENCH/branch $BENCH/branch/resources/otol 2    # version 1 only: run_experiments.sh builds them now
 ./run_downstream.sh $BENCH $BENCH/branch 2                                # version 2: the downstream runs (#81)
 PYTHONPATH=$BENCH/branch/src python evaluate.py $BENCH results               # version 3; --version 2 for #74, --version 1 for #56
@@ -114,6 +116,7 @@ The two full runs must not overlap with each other or with anything else, or the
 | `runtime.tsv` | Seconds per workflow rule, wall time and peak memory of the two full runs |
 | `memory.tsv` | Peak memory of the backbone and screening steps on their own, measured with `monitor.py` around `backbone.py` and `screen.py`; made by hand, not by `evaluate.py` |
 | `stem_causes.tsv` | Version 2: each stem that differs by more than 10% between the clean backbones, its causes and the chain behind them (`compare_backbones.py`) |
+| `graft_unit_pairs.tsv`, `graft_unit_bins.tsv` | Only where the default arm divides genera (#151): every graft unit against the whole genus of legacy with both stem ages, and the BINs of each |
 | `downstream.tsv` | Version 2: per downstream run, how far crown ages move and the PD rank correlation per design, against the clean run of the same setting |
 | `decision.txt` | Version 2: the decision of the rule in `GATE.md`, and what it was reached without |
 | `end_to_end.tsv` | The two full runs side by side: genera, units set aside, rooting, crown ages, placement, tree length |

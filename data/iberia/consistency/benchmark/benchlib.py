@@ -89,12 +89,12 @@ class Backbone:
 
 
 def refuse_graft_units(names, what):
-    """Stop where a genus is divided into graft units (#151): these metrics pair genera by name, so they would compare
-    a part of the genus with the whole and leave the other parts out."""
+    """Stop where a genus is divided into graft units (#151): the analyses of single issues pair genera by name, so they
+    would compare a part of the genus with the whole and leave the other parts out. ``evaluate.py`` does not."""
     parts = sorted(n for n in names if "~" in n)
     if parts:
         raise SystemExit(f"{what} has {len(parts)} graft units of divided genera ({', '.join(parts[:3])}), which this "
-                         f"metric cannot compare yet (#257)")
+                         f"analysis cannot compare (#257)")
 
 
 def rows_by_node(tree, rows):

@@ -13,6 +13,9 @@
 # Every build starts from the benchmark cache (timetree_cache.json.gz: the TimeTree and ChecklistBank answers
 # of all earlier builds, #87) together with the cache of the full run. With "offline", no build may ask
 # TimeTree or ChecklistBank anything: a question the caches cannot answer makes the build fail.
+# ARM_OVERLAY=FILE is a configuration on top of the defaults for the default arm, that of the full default run: the
+# arms of Gate 1b (#257). If that run divided genera into graft units (units/graft_units.tsv), the legacy arm gets
+# whole genera, and the genera are divided again for each injected taxonomy (graft_inputs.py).
 set -euo pipefail
 BENCH=$1; REPO=$2; OTOL=$3; JOBS=${4:-2}; OFFLINE=${5:-}
 H=$(cd "$(dirname "$0")" && pwd)
@@ -22,6 +25,16 @@ SEEDS="1 2 3 4 5"
 mkdir -p "$E"
 rm -f "$E/failed.txt"  # failures of an earlier attempt are retried below
 export PYTHONPATH=$H:$REPO/src
+ARM=""
+if [ -n "${ARM_OVERLAY:-}" ]; then
+  [ -s "$ARM_OVERLAY" ] || { echo "ARM_OVERLAY $ARM_OVERLAY is missing or empty" >&2; exit 2; }
+  ARM="--overlay $(realpath "$ARM_OVERLAY")"
+fi
+W=$U  # the units of whole genera
+if [ -s "$U/graft_units.tsv" ]; then
+  W=$E/whole_units
+  python "$H/graft_inputs.py" whole "$U" "$W"
+fi
 CACHE=$E/start_cache.json
 # made again on every invocation, so that answers added to the benchmark cache since the last one are used.
 # BENCH_CACHE replaces the benchmark cache of this folder, e.g. by a cache rebuilt online for Gate 1 (#147)
@@ -49,15 +62,15 @@ bb() {  # bb NAME UNITS CACHE_SOURCE [backbone.py options]: build one backbone w
 export -f bb; export E H REPO OTOL U CACHE OFFLINE
 
 # 0. the screening with the layer off, and the two clean backbones
-[ -s "$E/legacy_units/screened.tsv" ] || python "$H/screen.py" --repo "$REPO" --units "$U" --out "$E/legacy_units" --overlay "$H/legacy.yaml"
-for f in representatives.tsv filtered.tsv; do ln -sf "$U/$f" "$E/legacy_units/$f"; done
+[ -s "$E/legacy_units/screened.tsv" ] || python "$H/screen.py" --repo "$REPO" --units "$W" --out "$E/legacy_units" --overlay "$H/legacy.yaml"
+for f in representatives.tsv filtered.tsv; do ln -sf "$W/$f" "$E/legacy_units/$f"; done
 # the default screening once more, for the reproducibility check
-[ -s "$E/default_units_again/screened.tsv" ] || python "$H/screen.py" --repo "$REPO" --units "$U" --out "$E/default_units_again"
+[ -s "$E/default_units_again/screened.tsv" ] || python "$H/screen.py" --repo "$REPO" --units "$U" --out "$E/default_units_again" $ARM
 bb legacy_clean "$E/legacy_units" "$CACHE" --overlay "$H/legacy.yaml" & p1=$!
-bb default_clean "$U" "$CACHE" & p2=$!
+bb default_clean "$U" "$CACHE" $ARM & p2=$!
 wait $p1 && wait $p2  # every later build depends on these two: stop here if either failed
 # ages of the default without re-queries, which change no age: the reference of the offline noise runs
-bb default_norequery "$U" "$E/default_clean/cache.json" --set backbone_build.ages.requery.mode=off
+bb default_norequery "$U" "$E/default_clean/cache.json" $ARM --set backbone_build.ages.requery.mode=off
 # every query either arm asks, for the offline runs
 python - "$E/legacy_clean/cache.json" "$E/default_clean/cache.json" "$E/union_cache.json" <<'PY'
 import json, sys
@@ -73,37 +86,49 @@ for s in $SEEDS; do
       "$E/inject/s$s/taxonomy.tsv" "$E/inject/s$s/manifest.tsv"
   [ -s "$E/noise/s$s/cache.json" ] || python "$H/perturb_cache.py" "$E/union_cache.json" "$s" "$E/noise/s$s/cache.json"
   [ -s "$E/sub/s$s/units/genera.txt" ] || python "$H/subsample.py" "$U" "$s" "$E/sub/s$s/units"
+  [ "$W" = "$U" ] || python "$H/graft_inputs.py" whole "$E/sub/s$s/units" "$E/sub/s$s/units_legacy"
   for mode in name own; do  # the two injection variants (metrics 1h to 1m of version 2)
     mkdir -p "$E/inject_$mode/s$s"
     [ -s "$E/inject_$mode/s$s/manifest.tsv" ] || python "$H/inject.py" "$OTOL/ott3.7.3/taxonomy.tsv" \
         "$OTOL/opentree16.1/labelled_supertree.tre" "$E/default_clean/genera.tsv" "$s" \
         "$E/inject_$mode/s$s/taxonomy.tsv" "$E/inject_$mode/s$s/manifest.tsv" 12 "$mode"
   done
+  [ "$W" = "$U" ] || for kind in inject inject_name inject_own; do
+    D=$E/$kind/s$s
+    if [ ! -s "$D/units/seconds.txt" ]; then
+      python "$H/graft_inputs.py" divide --repo "$REPO" --units "$W" --taxonomy "$D/taxonomy.tsv" --otol "$OTOL" \
+          --out "$D/units" --threads "$JOBS" $ARM
+      python "$H/screen.py" --repo "$REPO" --units "$D/units" --out "$D/units" --threads "$JOBS" $ARM
+    fi
+  done
 done
 
 # 2. the builds, JOBS at a time
 {
   for s in $SEEDS; do
+    I=$U SL=$E/sub/s$s/units
+    [ "$W" = "$U" ] || { I=$E/inject/s$s/units; SL=$E/sub/s$s/units_legacy; }
     echo "bb inject/s$s/legacy $E/legacy_units $CACHE --overlay $H/legacy.yaml --taxonomy $E/inject/s$s/taxonomy.tsv"
-    echo "bb inject/s$s/default $U $CACHE --taxonomy $E/inject/s$s/taxonomy.tsv"
+    echo "bb inject/s$s/default $I $CACHE --taxonomy $E/inject/s$s/taxonomy.tsv $ARM"
     echo "bb noise/s$s/legacy $E/legacy_units $E/noise/s$s/cache.json --overlay $H/legacy.yaml --offline"
-    echo "bb noise/s$s/default $U $E/noise/s$s/cache.json --set backbone_build.ages.requery.mode=off --offline"
-    echo "bb sub/s$s/legacy $E/sub/s$s/units $CACHE --overlay $H/legacy.yaml"
-    echo "bb sub/s$s/default $E/sub/s$s/units $CACHE"
+    echo "bb noise/s$s/default $U $E/noise/s$s/cache.json --set backbone_build.ages.requery.mode=off --offline $ARM"
+    echo "bb sub/s$s/legacy $SL $CACHE --overlay $H/legacy.yaml"
+    echo "bb sub/s$s/default $E/sub/s$s/units $CACHE $ARM"
     for mode in name own; do
-      echo "bb inject_$mode/s$s/default $U $CACHE --taxonomy $E/inject_$mode/s$s/taxonomy.tsv"
+      [ "$W" = "$U" ] || I=$E/inject_$mode/s$s/units
+      echo "bb inject_$mode/s$s/default $I $CACHE --taxonomy $E/inject_$mode/s$s/taxonomy.tsv $ARM"
       echo "bb inject_$mode/s$s/legacy $E/legacy_units $CACHE --overlay $H/legacy.yaml --taxonomy $E/inject_$mode/s$s/taxonomy.tsv"
     done
   done
   # one feature of the layer switched back at a time (report only)
-  echo "bb ablate/identifiers_from_ott $U $CACHE --set backbone_build.col.join=ott"
-  echo "bb ablate/no_reanchoring $U $CACHE --set backbone_build.reanchor.mode=report"
-  echo "bb ablate/mrca_anchoring $U $CACHE --set backbone_build.anchoring.rule=mrca --set backbone_build.anchoring.prefer_sampled=false"
-  echo "bb ablate/precedence_ages $U $CACHE --set backbone_build.ages.method=precedence"
-  echo "bb ablate/global_crowns $U $CACHE --set backbone_build.crown_query.basis=global"
+  echo "bb ablate/identifiers_from_ott $U $CACHE $ARM --set backbone_build.col.join=ott"
+  echo "bb ablate/no_reanchoring $U $CACHE $ARM --set backbone_build.reanchor.mode=report"
+  echo "bb ablate/mrca_anchoring $U $CACHE $ARM --set backbone_build.anchoring.rule=mrca --set backbone_build.anchoring.prefer_sampled=false"
+  echo "bb ablate/precedence_ages $U $CACHE $ARM --set backbone_build.ages.method=precedence"
+  echo "bb ablate/global_crowns $U $CACHE $ARM --set backbone_build.crown_query.basis=global"
   # reproducibility: the default again from the cache it left, with and without the network
-  echo "bb repro/again $U $E/default_clean/cache.json"
-  echo "bb repro/offline $U $E/default_clean/cache.json --offline"
+  echo "bb repro/again $U $E/default_clean/cache.json $ARM"
+  echo "bb repro/offline $U $E/default_clean/cache.json $ARM --offline"
 } | tr '\n' '\0' | xargs -0 -n 1 -P "$JOBS" bash -c 'eval "$1"' _ || true  # xargs runs every job; failures are collected below
 if [ -e "$E/failed.txt" ]; then
   echo "some builds failed; rerun this script to retry them:" >&2

@@ -20,7 +20,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from benchlib import PDTree, factor, quantile, read, write
+from benchlib import PDTree, factor, quantile, read, refuse_graft_units, write
 
 EXP, GENERA, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 D = EXP / "downstream"
@@ -40,6 +40,7 @@ def fmt(x, digits=3):
 
 
 clean = {arm: provenance(D / "clean" / arm) for arm in ARMS}
+refuse_graft_units(clean["default"], "the default arm")
 clean_crowns = {arm: crowns(clean[arm]) for arm in ARMS}
 clean_length = {arm: PDTree(D / "clean" / arm / "timegraft.tre").total for arm in ARMS}
 runs = []

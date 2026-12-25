@@ -19,11 +19,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from benchlib import Backbone, factor, read, rows_by_node, write
+from benchlib import Backbone, factor, read, refuse_graft_units, rows_by_node, write
 
 EXP, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
 SEEDS = [1, 2, 3, 4, 5]
+refuse_graft_units({r["genus"] for r in read(EXP / "default_clean/genera.tsv")}, "the default arm")
 klass = {r["genus"]: r["records_class"] for r in read(EXP / "default_clean/genera.tsv")}
 
 

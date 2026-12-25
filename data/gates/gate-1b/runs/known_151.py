@@ -18,13 +18,11 @@ import argparse
 import json
 import math
 import random
-import runpy
 import sys
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 from statistics import median
-from types import SimpleNamespace
 
 import dendropy
 import numpy as np
@@ -34,7 +32,8 @@ REPO = HERE.parents[3]
 sys.path[:0] = [str(REPO / "src"), str(REPO / "data/iberia/consistency/benchmark")]
 
 from backbone import settings_for  # noqa: E402
-from timegraft.graftunits import genus_name, rename, species_of_units  # noqa: E402
+from graft_inputs import divide  # noqa: E402
+from timegraft.graftunits import genus_name, species_of_units  # noqa: E402
 from timegraft.otol_static import SynthTree, Taxonomy, synthesis_support  # noqa: E402
 from timegraft.seqio import read_tsv, write_tsv  # noqa: E402
 
@@ -248,23 +247,10 @@ def make(args) -> int:
 
 
 def split(args) -> int:
-    synth, annotations, _, cfg = otol_files(args.otol)
     folder = args.work / f"seed_{args.seed:02d}"
-    out = folder / "split"
-    out.mkdir(exist_ok=True)
-    runpy.run_path(str(REPO / "workflow/scripts/split_genera.py"), init_globals={"snakemake": SimpleNamespace(
-        input=SimpleNamespace(records=str(folder / "merged/filtered.tsv"), synth=str(synth),
-                              taxonomy=str(folder / "taxonomy.tsv"), annotations=str(annotations)),
-        output=SimpleNamespace(records=str(out / "filtered.tsv"), units=str(out / "graft_units.tsv"),
-                               members=str(out / "graft_unit_members.tsv")),
-        params=SimpleNamespace(src=str(REPO / "src"), context=cfg["backbone_build"].get("context"),
-                               max_records=cfg["max_records_per_unit"], genus_agreement=cfg["genus_agreement"],
-                               rule=cfg["markers"][cfg["marker"]].get("representative", "medoid"),
-                               placement=cfg["markers"][cfg["marker"]]["placement"]),
-        log=[str(out / "split_genera.log")], threads=args.threads)})
-    reps = read_tsv(folder / "merged/representatives.tsv")
-    write_tsv(out / "representatives.tsv", rename(reps, read_tsv(out / "graft_unit_members.tsv")), list(reps[0]))
-    write_tsv(out / "screened.tsv", [], ["unit_id", "genus", "best_other_genus"])
+    divide(REPO, folder / "merged/filtered.tsv", folder / "merged/representatives.tsv", folder / "taxonomy.tsv",
+           args.otol, folder / "split", settings_for(str(REPO)), args.threads)
+    write_tsv(folder / "split/screened.tsv", [], ["unit_id", "genus", "best_other_genus"])
     return 0
 
 

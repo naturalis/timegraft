@@ -108,6 +108,37 @@ The targets are fixed before any arm is scored. They come from the six COI calib
 - Pass: the arm recovers at least as many calibration clades as A0. A clade is recovered when the common ancestor of its BINs holds none of the other shared BINs of that tree.
 - Reported: the number of targets, of changed targets, and of clades gained and lost, per tree.
 
+### The release gate with divided genera (rule 3)
+
+Added on 25 December 2026 after the review of [#260](https://github.com/naturalis/timegraft/pull/260), before any arm was built or scored. Only counts of divided genera on the Iberian records were known. The metrics and thresholds of the release gate stay as they are. This section fixes what a "genus" in them is when the default arm divides genera, since pairing by name would compare one part with the whole genus and leave the other parts out.
+
+**Three levels.** The *biological genus* is the name before any division. Its *graft units* are the parts it has in one run, and a genus that is not divided is one graft unit. The *BINs* of each graft unit are those in `units/representatives.tsv`. Graft units of two runs correspond where they share a BIN, and a whole genus corresponds to all graft units of that name. `evaluate.py` writes the correspondence to `graft_unit_pairs.tsv` and `graft_unit_bins.tsv`.
+
+**Two rules.** A metric that counts genera counts biological genera, and a divided genus is as its worst part. A metric over a distribution of ages takes every graft unit as one item, since each has a stem, a place and a crown of its own.
+
+| Metrics | With divided genera |
+| --- | --- |
+| 0 | Unchanged. The full run of legacy and the legacy arm have whole genera, and the evaluation refuses them otherwise |
+| 1a | The company of the genus is taken at the smallest clade with all its BINs and one of another genus. Other parts of the genus are no company |
+| 1b, 1c, 1h, 1k | An injected genus counts as flagged only if all its parts are, and as having two checks if any part has |
+| 1d, 1i, 1l | A genus is back in its own class only if every part is in the backbone, in company of that class only. Other parts of the genus are no company |
+| 1e | A genus counts once, if any of its parts is flagged |
+| 1f, 1j, 1m | The largest factor over all corresponding graft units of the run with and without the error. A part that only one of the two backbones has counts as outside every threshold |
+| 1g | A genus counts once, if the stem of any part moved. A part that only one backbone has counts as moved |
+| 1n | The largest factor over the parts, where both runs divide the genus in the same way. Otherwise the ages compared are those of the most recent common ancestor, in `grafted.tre` of each run, of all BINs of the genus in both trees, as for G2.3 below |
+| 2a to 2c, 4a, 4b | Unchanged: they are about nodes of one backbone at a time |
+| 3a to 3d, 8a, 8c | A genus counts once, if any of its parts has the property |
+| 5a to 5f | Unchanged: both backbones of a comparison have the same graft units, which the evaluation checks. Every graft unit is one item |
+| 6a, 1o, 6e, 6f | Samples are drawn by biological genus, so they are the samples drawn without the option |
+| 6b | Every part is compared with the whole genus of legacy and is a stem of its own. A clade with all parts of a genus matches one with the genus. A clade with only some of them matches none, and that is recorded as the cause `divided`. A part without a place in the backbone counts as a changed stem that is not traced |
+| 6c | Samples are of biological genera. In the default arm a genus stands for all its parts |
+| 7a to 7f | Unchanged |
+| 8b | Unchanged: it counts BINs |
+
+**The experiments.** The legacy arm gets the same BINs with the names of the whole genera, and their records have to equal `units/filtered_by_genus.tsv`. The genera with an injected error, and those that are dropped, are drawn by biological genus. A dropped genus loses all its parts. An injected error is one of the taxonomy, which the division reads too. So the genera are divided and screened again for each injected taxonomy, and the results are compared through the BINs.
+
+**Refused.** The evaluation stops if the tables of graft units, their members and the representatives disagree, if a backbone or a downstream run was not made from the units it is paired with, or if an injected run was not divided again.
+
 ## Outcomes
 
 | #199 | #151 | C | Candidate for release |
