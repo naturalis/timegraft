@@ -1,0 +1,2 @@
+# from the root of the repository, on srv-0002, in the conda environment timegraft
+python data/gates/gate-1/evidence/metric1/metric0_causes/metric0_causes.py ~/data/gate1/metric1_2 > data/gates/gate-1/evidence/metric1/metric0_causes/output.txt
