@@ -137,6 +137,7 @@ class Taxonomy:
         wanted = {m["ott_id"]: g for g, m in self.genus.items() if m["ott_id"] is not None}
         self.species: dict[str, list[tuple[int, int | None]]] = defaultdict(list)
         self.species_ncbi: dict[str, int | None] = {}  # species name to its NCBI id, for comparison with COL
+        self.shared_ncbi: dict[str, set[int]] = {}  # genus divided into graft units: ids that date none of them (#151)
         self.species_uid: dict[str, int] = {}  # species name to its OTT id, for the species sampled in a run (#51)
         self.species_name: dict[int, str] = {}
         # species named after one of the genera but outside the taxon matched for it: OTT id, name and NCBI id
