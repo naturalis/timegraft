@@ -34,4 +34,4 @@ bash data/cbma/dry_run.sh /tmp/cbma_dry_run
 
 goes through all four steps on made-up samples and the toy tree, with intervals over three replicates. It shows that the path works and says nothing about the case.
 
-The run of step 3 writes in its own `outdir`. Mapping samples onto a finished tree set without writing in its folder is not possible yet.
+To map samples onto a finished tree set without writing in its folder, use `timegraft.sample_pd` with `--asvs` and `--asv-table` ([#65](https://github.com/naturalis/timegraft/issues/65)).
