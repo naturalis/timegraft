@@ -29,7 +29,7 @@ BETTER, COMPATIBLE = 0.8, 0.9
 SEED_COLUMNS = ("mode", "seed", "collapsed", "affected_genera", "genera_new_parent", "error_off", "error_on", "better",
                 "created", "compatible", "contradicted", "created_elsewhere", "collapsed_taxa", "recovered")
 COLUMNS = ("mode", "seeds", "seeds_better", "created", "compatible", "share_compatible", "contradicted",
-           "created_elsewhere", "collapsed", "collapsed_taxa", "recovered", "passes")
+           "created_elsewhere", "collapsed", "collapsed_taxa", "recovered", "verdict")
 
 
 class Backbone:
@@ -119,16 +119,18 @@ def main() -> int:
             found.append({"mode": mode, "seed": seed, **row})
         total = {k: sum(r[k] for r in found) for k in ("better", "created", "compatible", "contradicted",
                                                        "created_elsewhere", "collapsed", "collapsed_taxa", "recovered")}
-        share = total["compatible"] / total["created"] if total["created"] else 0.0  # nothing created: no pass
-        passes = total["better"] >= math.ceil(BETTER * len(found)) and share >= COMPATIBLE
+        share = total["compatible"] / total["created"] if total["created"] else 0.0
+        # nothing created is nothing tested, which is no pass (review of #258)
+        verdict = "pass" if total["better"] >= math.ceil(BETTER * len(found)) and share >= COMPATIBLE else "fail"
+        verdict = verdict if total["created"] else "inconclusive"
         summary.append({**total, "mode": mode, "seeds": len(found), "seeds_better": total["better"],
-                        "share_compatible": f"{share:.4f}", "passes": "yes" if passes else "no"})
+                        "share_compatible": f"{share:.4f}", "verdict": verdict})
         per_seed += [{**r, "error_off": f"{r['error_off']:.4f}", "error_on": f"{r['error_on']:.4f}"} for r in found]
     write_tsv(args.work / "known_199_seeds.tsv", per_seed, SEED_COLUMNS)
     write_tsv(args.work / "known_199.tsv", summary, COLUMNS)
     for row in summary:
         print("  ".join(f"{k}={row[k]}" for k in COLUMNS))
-    return 0 if any(r["passes"] == "yes" for r in summary) else 1
+    return 0 if any(r["verdict"] == "pass" for r in summary) else 1
 
 
 if __name__ == "__main__":

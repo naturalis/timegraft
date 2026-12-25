@@ -310,16 +310,16 @@ def score_seed(folder: Path, true: dict[str, float], in_synthesis: set[str]) -> 
                 row[f"recovered{key}"] += unit in good
             errors["off"].append(abs(math.log(off[pair["name"]] / true[genus])))
             errors["on"].append(abs(math.log(on[units[unit]] / true[genus])) if unit in units else math.inf)
-    values = {k: median(v) for k, v in errors.items()}
+    values = {k: median(v) if v else math.nan for k, v in errors.items()}  # no pair at all: inconclusive
     return {**dict.fromkeys(SEED_COLUMNS, 0), **row, "pairs": row["pairs_family"] + row["pairs_order"],
             "controls": row["pairs_control"], "clades_divided": len(divided & in_synthesis),
-            "share_recovered": row["recovered"] / row["units"], "error_off": values["off"], "error_on": values["on"],
+            "share_recovered": row["recovered"] / max(row["units"], 1), "error_off": values["off"], "error_on": values["on"],
             "better": int(values["on"] < values["off"])}
 
 
 def judge(rows: list[dict]) -> dict:
     """The verdict of rule 5 over all seeds."""
-    share = sum(r["recovered"] for r in rows) / sum(r["units"] for r in rows)
+    share = sum(r["recovered"] for r in rows) / max(sum(r["units"] for r in rows), 1)
     checks = {"at least 95% of the BINs of the pairs recovered": share >= RECOVERED,
               "no control and no clade divided": not any(r["controls_divided"] or r["clades_divided"] for r in rows),
               "stem ages closer to the truth in every seed": all(r["better"] for r in rows)}

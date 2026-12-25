@@ -86,7 +86,7 @@ def test_the_option_passes_where_it_restores_the_families(work, monkeypatch, cap
     args = ("--backbone", folder / "A0", "--work", folder / "w", "--taxonomy", folder / "taxonomy.tsv", "--seeds", 2)
     assert main(known, monkeypatch, *args, "--modes", "family") == 0
     row, = read_tsv(folder / "w/known_199.tsv")
-    assert row["passes"] == "yes" and row["seeds_better"] == "2" and row["contradicted"] == "0"
+    assert row["verdict"] == "pass" and row["seeds_better"] == "2" and row["contradicted"] == "0"
     # both families come back; their genera had a stem of 300 and have 50 and 120 again
     assert (row["collapsed"], row["collapsed_taxa"], row["recovered"]) == ("4", "4", "4")
     first = read_tsv(folder / "w/known_199_seeds.tsv")[0]
@@ -95,6 +95,7 @@ def test_the_option_passes_where_it_restores_the_families(work, monkeypatch, cap
     for seed in ("seed_01", "seed_02"):
         (folder / "w" / seed / "all_ranks").symlink_to(folder / "w" / seed / "off")
     assert main(known, monkeypatch, *args, "--modes", "all_ranks") == 1
+    assert read_tsv(folder / "w/known_199.tsv")[0]["verdict"] == "inconclusive"
 
 
 def test_a_node_that_cuts_through_a_true_clade_is_counted():

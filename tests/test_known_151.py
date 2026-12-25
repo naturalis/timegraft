@@ -28,7 +28,8 @@ SPECIES = {f"{g} {s}": u * 10 + i for g, u in UID.items() for i, s in enumerate(
 @pytest.fixture
 def data(tmp_path):
     rows = [(1, "", "life", "no rank"), (2, 1, "Metazoa", "kingdom"), (3, 2, "Ordera", "order"),
-            (11, 3, "Xidae", "family"), (12, 3, "Yidae", "family"), *((u, 11 if FAMILY[g] == "X" else 12, g, "genus") for g, u in UID.items()),
+            (11, 3, "Xidae", "family"), (12, 3, "Yidae", "family"),
+            *((u, 11 if FAMILY[g] == "X" else 12, g, "genus") for g, u in UID.items()),
             *((i, i // 10, n, "species") for n, i in SPECIES.items())]
     otol = tmp_path / "otol"
     (otol / "opentree16.1").mkdir(parents=True)
