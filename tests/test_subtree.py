@@ -303,6 +303,21 @@ def test_pruning_first_gives_the_trees_of_pruning_last(tmp_path):
     assert fewer > 100      # and it did leave parts out
 
 
+def test_ages_from_terminal_edges_need_the_whole_replicate(run, caplog):
+    """With ``height: terminal`` (ITS) a unit joins halfway along the edge of its nearest unit, whose length depends
+    on every other unit that is there."""
+    caplog.set_level("INFO", logger="timegraft.subtree")
+    path = run / "config.yaml"
+    path.write_text(path.read_text().replace("height: rate", "height: terminal"))
+    for names in (["N1", "A1"], ["N1", "A3", "E1"], ["N2", "B1"]):
+        assert call(run, names, "--allow-missing", out="first") == 0
+        assert call(run, names, "--allow-missing", "--whole", out="last") == 0
+        for a, b in zip((run / "first/replicates.tre").read_text().splitlines(),
+                        (run / "last/replicates.tre").read_text().splitlines(), strict=True):
+            same(shape(read(a), set(names)), shape(read(b), set(names)))
+    assert "every replicate is assembled whole" in caplog.text
+
+
 def test_the_command_gives_the_same_files_either_way(run):
     for names in (["Aus"], ["N3", "D9"], ["A9", "N2", "E1"], ["Aus", "Bus", "Cus", "Dus", "Eus"]):
         assert call(run, names, out="first") == 0 and call(run, names, "--whole", out="last") == 0

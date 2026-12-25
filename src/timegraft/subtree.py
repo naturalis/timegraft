@@ -110,17 +110,20 @@ class Run:
                                     stem_fraction=self.placement.get("stem_fraction", 0.5))
             return tree
 
+        if wanted is not None and self.placement.get("height", "rate") != "rate":
+            log.info("every replicate is assembled whole, as units join at a fraction of a terminal edge, whose length "
+                     "depends on every other unit")
+            wanted = None
         if wanted is None:
             parts = partition_genus_tables(tables, folder, numbers)
             for r in numbers:
                 yield r, build(r, read_parts(parts[r]), singles, self.placements)
             return
-        rates = self.placement.get("height", "rate") == "rate"
-        bearing = Bearing({r["unit_id"]: r["genus"] for r in reps}, self.placements, rates)
+        bearing = Bearing({r["unit_id"]: r["genus"] for r in reps}, self.placements)
         found, genera = {}, {}
         for r in numbers:
             edges = Edges(paths[r].read_text(), lambda genus: self.prune_empty and genus not in bearing.filled)
-            scale = 2.0 * self.rate * rate_factor(self.settings, r)[0] if rates else 1.0
+            scale = 2.0 * self.rate * rate_factor(self.settings, r)[0]
             found[r] = units, whole, _ = bearing.units(wanted, edges, scale)
             genera[r] = {bearing.genus_of[u] for u in units if u not in bearing.placed} | whole
         parts, names = _partition(tables, folder, numbers, genera, found)
@@ -239,8 +242,8 @@ class Edges:
 class Bearing:
     """What bears on where some units stand in a replicate, found from its backbone alone.
 
-    ``genus_of`` gives the genus of the screened units and ``placements`` the rows of ``units_placed.tsv``; ``rates``
-    says whether a unit placed by similarity joins at an age from its identity, and not at a fraction of an edge.
+    ``genus_of`` gives the genus of the screened units and ``placements`` the rows of ``units_placed.tsv``,
+    of a run with ``height: rate``, where a unit placed by similarity joins at an age from its identity.
 
     - A unit of a genus subtree needs nothing else.
     - A unit placed by similarity joins the path from its nearest units to the root at an age that depends on
@@ -252,7 +255,7 @@ class Bearing:
       a genus if the edge is that of the genus.
     """
 
-    def __init__(self, genus_of: dict[str, str], placements: list[dict], rates: bool):
+    def __init__(self, genus_of: dict[str, str], placements: list[dict]):
         self.genus_of = genus_of
         self.nearest: dict[str, list[str]] = {}               # per unit placed by similarity
         self.distance: dict[str, float] = {}                  # 1 - identity; 0 where the age does not follow from it
@@ -263,7 +266,7 @@ class Bearing:
                 self.stem_genus[unit] = row["genus"]
             elif row["status"] in ("placed", "matched_ambiguous"):
                 self.nearest[unit] = [a for a in row["nearest_units"].split(";") if a]
-                by_age = rates and row["status"] == "placed"
+                by_age = row["status"] == "placed"
                 self.distance[unit] = 1.0 - float(row["identity"]) if by_age else 0.0
         self.placed = {row["unit_id"] for row in placements}
         self.filled = {g for u, g in genus_of.items() if u not in self.placed}
