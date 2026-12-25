@@ -29,7 +29,7 @@ from pathlib import Path
 
 from timegraft import agefit
 from timegraft import replicates as rp
-from timegraft.backbone import read_backbone
+from timegraft.backbone import names_in_table, read_backbone
 from timegraft.backbone_build import interpolate
 
 GRID = {"full": ((0.5, 0.75, 1.0, 1.5, 2.0), (0.2, 0.3, 0.39, 0.5, 0.65)), "defaults": ((1.0,), (0.39,)),
@@ -45,7 +45,7 @@ COLUMNS = ("split", "sigma_scale", "interpolation_sigma", "interval_sigma_factor
 folder = Path(sys.argv[1])
 TREE = read_backbone(folder / "backbone.tre")
 ROWS = {r["node"]: r for r in csv.DictReader(open(folder / "node_ages.tsv"), delimiter="\t")}
-NAMES = rp._node_names(TREE)
+NAMES = names_in_table(TREE, ROWS)
 DEPTH = {}
 for _node in TREE.preorder_node_iter():
     DEPTH[_node] = 0 if _node.parent_node is None else DEPTH[_node.parent_node] + 1
@@ -105,7 +105,7 @@ def run(job):
     ages = {k: [] for k in hidden}
     for r in settings.replicates():
         tree, _ = rp.replicate_backbone(settings, r, TREE, nodes, {})
-        names = rp._node_names(tree)
+        names = names_in_table(tree, ROWS)
         for x, a in rp._ages(tree).items():
             if names[x] in ages:
                 ages[names[x]].append(a)

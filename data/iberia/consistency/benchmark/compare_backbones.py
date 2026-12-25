@@ -41,6 +41,8 @@ from pathlib import Path
 
 import dendropy
 
+from timegraft.backbone import names_in_table
+
 csv.field_size_limit(sys.maxsize)
 SAME = 1.001  # ages within this factor count as unchanged
 MAX_DEPTH = 12
@@ -65,8 +67,7 @@ class Backbone:
         if missing:
             raise SystemExit(f"{folder}/node_ages.tsv lacks {sorted(missing)}: rebuild it with node_ages.tsv format 5")
         self.name, self.row, self.by_name, self.clade = {}, {}, {}, {}
-        for i, node in enumerate(self.tree.preorder_node_iter()):
-            name = f"n{i}"
+        for node, name in names_in_table(self.tree, rows).items():
             self.name[node], self.by_name[name] = name, node
             self.clade[node] = frozenset(leaf.taxon.label for leaf in node.leaf_iter())
             if not node.is_leaf():
