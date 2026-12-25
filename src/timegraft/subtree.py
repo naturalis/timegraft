@@ -18,7 +18,9 @@ record of that name, so a unit whose records name several species answers to eac
 Both ways of making a replicate assemble it with ``assemble_parts``, replay the point run's placements on it with
 ``treeset.place_replicate`` (the frozen implementation) and prune it. With ``--whole`` that is done on the whole
 replicate, which is the definition. By default only the parts that can bear on the taxa are put on the backbone
-(:class:`Bearing`), every other genus standing in as a single tip: the same trees, in far less time and memory.
+(:class:`Bearing`), every other genus standing in as a single tip: the same trees, in far less time and memory. The
+same means that ages and depths agree to the 6 decimals crown ages are stored with, and so does every clade whose stem
+is longer than that; the order of nodes nearer to each other than that is not in the data of either.
 
 Each pruned tree keeps the path from its own root to the root of the full tree, as the length of its root edge. Faith's
 PD, UniFrac and PhyloSor of a sample that spans less than the full tree need that path; MPD does not.
@@ -37,7 +39,7 @@ import logging
 import re
 import sys
 from collections import defaultdict
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Callable, Iterable, Iterator
@@ -56,11 +58,31 @@ from timegraft.seqio import read_tsv
 log = logging.getLogger(__name__)
 
 _TOKEN = re.compile(r"'(?:[^']|'')*'|[(),:;]|[^\s'(),:;]+")
-_COMMENT = re.compile(r"\[[^\]]*\]")
+_COMMENT = re.compile(r"('(?:[^']|'')*')|\[[^\[\]]*\]")   # a bracket in a quoted label is no comment
 STAND_IN = "timegraft stand-in for "   # the tip of a genus that is left out
 
 TAXA_COLUMNS = ("name", "matched_as", "unit_id", "status", "reason")
 TREE_COLUMNS = ("tree", "file", "line", "tips", "root_age", "root_edge", "settings")
+
+MOST = 0.25               # above this share of the units of a run, and FEW, a replicate is assembled whole
+FEW = 10_000
+HELD = 5_000_000          # units and genera remembered at a time, over the replicates that are read together
+
+
+class Unreadable(ValueError):
+    """Newick that the light reading here does not cover; dendropy may still read it."""
+
+
+def _tokens(newick: str) -> list[str]:
+    """The tokens of a Newick without its comments; labels keep their quotes."""
+    if newick.count("'") % 2:
+        raise Unreadable("a quote that is not closed")
+    if "[" not in newick and "]" not in newick:
+        return _TOKEN.findall(newick)
+    tokens = _TOKEN.findall(_COMMENT.sub(lambda m: m[1] or "", newick))
+    if any(token[0] != "'" and ("[" in token or "]" in token) for token in tokens):
+        raise Unreadable("a comment within a comment, or one that is not closed")
+    return tokens
 
 
 class Run:
@@ -155,49 +177,93 @@ class Run:
                 yield r, build(r, read_parts(parts[r]), singles, self.placements)
             return
         bearing = Bearing({r["unit_id"]: r["genus"] for r in reps}, self.placements)
-        found, genera = {}, {}
-        for r in numbers:
-            edges = Edges(paths[r].read_text(), lambda genus: self.prune_empty and genus not in bearing.filled)
-            scale = 2.0 * self.rate * rate_factor(self.settings, r)[0]
-            found[r] = units, whole, _ = bearing.units(wanted, edges, scale)
-            genera[r] = {bearing.genus_of[u] for u in units if u not in bearing.placed} | whole
-        parts, names = _partition(tables, folder, numbers, genera, found)
-        names |= singles.keys()
-        log.info("up to %d of %d genera bear on the taxa", max(map(len, genera.values())), len(names))
-        for r in numbers:
-            units, whole, on_stems = found[r]
-            # a genus that is left out still has a tip, so that the backbone nodes above it stay
-            own = {g: singles[g] if g in genera[r] else f"{STAND_IN}{g}"
-                   for g in names if g in singles or g not in genera[r]}
-            tree = build(r, read_parts(parts[r]), own, [row for row in self.placements if row["unit_id"] in units])
-            if bearing.undecided(tree, on_stems):
-                log.info("replicate %d is assembled whole, as rounding decides where a unit on a genus's stem goes", r)
-                tree = build(r, read_parts(partition_genus_tables(tables, folder, [r])[r]), singles, self.placements)
-            yield r, tree
+        most = max(FEW, MOST * len(bearing.genus_of.keys() | bearing.placed))
+        waiting = iter(numbers)
+        r = next(waiting, None)
+        while r is not None:
+            # as many replicates as may be held in memory are read from the tables in one pass
+            found: dict[int, tuple[set[str], set[str], set[str]] | None] = {}
+            genera: dict[int, set[str]] = {}
+            held = 0
+            while r is not None and held < HELD:
+                found[r] = self._bearing(bearing, wanted, r, paths[r])
+                if found[r] is not None and len(found[r][0]) > most:
+                    log.info("replicate %d is assembled whole, as %d units bear on the taxa", r, len(found[r][0]))
+                    found[r] = None
+                if found[r] is not None:
+                    units, whole, _ = found[r]
+                    genera[r] = {bearing.genus_of[u] for u in units
+                                 if u in bearing.genus_of and u not in bearing.placed} | whole
+                    held += len(units) + len(genera[r])
+                r = next(waiting, None)
+            parts, names = _partition(tables, folder, genera, found)
+            names |= singles.keys()
+            if genera:
+                log.info("up to %d of %d genera bear on the taxa", max(map(len, genera.values())), len(names))
+            for now, bears in found.items():
+                if bears is None:
+                    yield now, build(now, read_parts(parts[now]), singles, self.placements)
+                    continue
+                units, _, on_stems = bears
+                # a genus that is left out still has a tip, so that the backbone nodes above it stay
+                own = {g: singles[g] if g in genera[now] else f"{STAND_IN}{g}"
+                       for g in names if g in singles or g not in genera[now]}
+                tree = build(now, read_parts(parts[now]), own,
+                             [row for row in self.placements if row["unit_id"] in units])
+                if bearing.undecided(tree, on_stems):
+                    log.info("replicate %d is assembled whole, as rounding decides where a unit on a genus's stem goes",
+                             now)
+                    tree = build(now, read_parts(partition_genus_tables(tables, folder, [now])[now]), singles,
+                                 self.placements)
+                yield now, tree
+
+    def _bearing(self, bearing: Bearing, wanted: set[str], r: int, backbone: Path
+                 ) -> tuple[set[str], set[str], set[str]] | None:
+        """What bears on ``wanted`` in replicate ``r`` (:meth:`Bearing.units`), or None where only the whole
+        replicate can tell."""
+        try:
+            edges = Edges(backbone.read_text(), lambda genus: self.prune_empty and genus not in bearing.filled)
+        except Unreadable as err:
+            log.info("replicate %d is assembled whole, as its backbone holds %s", r, err)
+            return None
+        # a genus without units keeps its tip under its own name with prune_empty: false, and needs nothing else
+        strange = wanted - bearing.genus_of.keys() - bearing.placed - edges.tip.keys()
+        if strange:
+            log.info("replicate %d is assembled whole, as %s is no unit, placed unit or genus of the backbone", r,
+                     sorted(strange)[0])
+            return None
+        return bearing.units(wanted, edges, 2.0 * self.rate * rate_factor(self.settings, r)[0])
 
 
 def _stems(backbone: Path) -> dict[str, float]:
     return {tip.taxon.label: float(tip.edge.length) for tip in read_backbone(backbone).leaf_node_iter()}
 
 
-def _partition(tables: list[Path], folder: Path, numbers: list[int], genera: dict[int, set[str]],
-               found: dict[int, tuple]) -> tuple[dict[int, Path], set[str]]:
-    """``partition_genus_tables`` for the ``genera`` that each replicate needs, cut down to the units it needs
-    (``found``, of ``Bearing.units``), and the names of all genera in the tables."""
-    paths = {r: Path(folder) / f"{r}.tsv" for r in numbers}
-    lines = {r: ["\t".join(GENUS_COLUMNS) + "\n"] for r in numbers}
+def _partition(tables: list[Path], folder: Path, genera: dict[int, set[str]], found: dict[int, tuple | None],
+               ) -> tuple[dict[int, Path], set[str]]:
+    """``partition_genus_tables`` for the replicates in ``found``: the ``genera`` that each needs, cut down to the units
+    it needs (of ``Bearing.units``), or all of them where that is None. Also the names of all genera in the tables.
+    Memory holds one row at a time."""
+    folder.mkdir(parents=True, exist_ok=True)
+    paths = {r: folder / f"{r}.tsv" for r in found}
     names = set()
-    for table in tables:
-        for row in iter_rows(table):
-            names.add(row["genus"])
-            r = int(row["replicate"])
-            if row["genus"] in genera.get(r, ()):
-                units, whole, _ = found[r]
-                if row["genus"] not in whole:
-                    row["newick"] = cut(row["newick"], units)
-                lines[r].append("\t".join(row[c] for c in GENUS_COLUMNS) + "\n")
-    for r, path in paths.items():
-        path.write_text("".join(lines[r]))
+    with ExitStack() as stack:
+        handles = {r: stack.enter_context(open(path, "w", newline="")) for r, path in paths.items()}
+        for handle in handles.values():
+            handle.write("\t".join(GENUS_COLUMNS) + "\n")
+        for table in tables:
+            for row in iter_rows(table):
+                names.add(row["genus"])
+                r = int(row["replicate"])
+                if r not in found:
+                    continue
+                if found[r] is not None:
+                    if row["genus"] not in genera[r]:
+                        continue
+                    units, whole, _ = found[r]
+                    if row["genus"] not in whole:
+                        row["newick"] = cut(row["newick"], units)
+                handles[r].write("\t".join(row[c] for c in GENUS_COLUMNS) + "\n")
     return paths, names
 
 
@@ -216,7 +282,7 @@ class Edges:
         length: list[float] = []
         stack: list[int] = []
         current, is_length = -1, False
-        for token in _TOKEN.findall(_COMMENT.sub("", newick)):
+        for token in _tokens(newick):
             if token == "(" or (token not in ",):;" and not is_length and current < 0):
                 self.parent.append(stack[-1] if stack else -1)
                 length.append(0.0)
@@ -409,11 +475,15 @@ class Bearing:
 
 def cut(newick: str, keep: set[str]) -> str:
     """The Newick of a genus subtree without the tips outside ``keep``. The root stays, with one child if need be, so
-    that the crown keeps its age."""
+    that the crown keeps its age. A subtree that cannot be read here is returned as it is: units too many do no harm."""
+    try:
+        tokens = _tokens(newick)
+    except Unreadable:
+        return newick
     stack: list[list[tuple[str, float]]] = [[]]
     current, label = None, True               # current: [text, length] of the node just read, None if it is dropped
     is_length = False
-    for token in _TOKEN.findall(_COMMENT.sub("", newick)):
+    for token in tokens:
         if token == "(":
             stack.append([])
             label = True
