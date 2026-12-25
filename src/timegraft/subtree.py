@@ -44,6 +44,7 @@ import dendropy
 
 from timegraft import treeset
 from timegraft.backbone import read_backbone
+from timegraft.graftunits import genus_name
 from timegraft.placement import placement_rate
 from timegraft.quality import Incomplete, _sha256, read_manifest, rows
 from timegraft.replicates import (Settings, assemble_parts, derive_seed, iter_rows, newick, partition_genus_tables,
@@ -208,7 +209,8 @@ def resolve(names: Iterable[str], run: Run, in_tree: set[str], records: Path | N
     genus_of = {r["unit_id"]: r["genus"] for r in rows(run.out / "units/representatives.tsv", ("unit_id", "genus"))}
     of_genus = defaultdict(list)
     for unit, genus in genus_of.items():
-        of_genus[genus].append(unit)
+        for name in {genus, genus_name(genus)}:  # a divided genus stands for all its graft units (#151)
+            of_genus[name].append(unit)
     why = {r["unit_id"]: f"{r['status']}: {r['reason']}" for r in run.placements if r["unit_id"] not in in_tree}
     known = in_tree | set(genus_of) | set(why)
     names = list(dict.fromkeys(names))

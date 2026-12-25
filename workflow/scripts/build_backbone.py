@@ -11,7 +11,7 @@ logging.basicConfig(filename=snakemake.log[0], level=logging.INFO, format="%(mes
 
 import dendropy
 
-from timegraft import __version__, polytomies
+from timegraft import __version__, graftunits, polytomies
 from timegraft.backbone_build import (GENERA_COLUMNS, REPORT_COLUMNS, age_fit_summary, date_topology, genera_rows,
                                       join_ncbi,
                                       records_lineage, timetree_summary)
@@ -29,6 +29,10 @@ genera = sorted({r["genus"] for r in read_tsv(snakemake.input.reps)})
 crowns = []
 lineage_of = records_lineage(read_tsv(snakemake.input.records)) if snakemake.input.records else {}
 extra = [lineage_of]
+# parts of genera that are not one clade (#151); every other name is its own genus
+graft_units = read_tsv(snakemake.input.graft_units) if snakemake.input.get("graft_units") else []
+split = {r["graft_unit"] for r in graft_units}
+genus_names = sorted({graftunits.genus_name(g) for g in genera})
 synth_nodes, support = None, None
 tax_mode = polytomies.normalise_mode((settings.get("polytomies") or {}).get("taxonomy", "off"))  # (#199)
 tax_groups, node_names = {}, None
@@ -46,9 +50,12 @@ if col_cfg.get("enabled", True):
     clb = ChecklistBank(col_cfg.get("release", "3LXR"), cache)
     kingdom = KINGDOMS.get(settings.get("context") or "", settings.get("context"))
     try:
-        col_rows = resolve_genera(clb, genera, lineage_of, kingdom, workers=int(col_cfg.get("workers", 4)))
+        col_rows = resolve_genera(clb, genus_names, lineage_of, kingdom, workers=int(col_cfg.get("workers", 4)))
     finally:
         cache.save()
+    if split:  # looked up once per genus; the NCBI id of the genus stands for none of its parts
+        col_rows = {g: {**col_rows[graftunits.genus_name(g)], **({"col_ncbi_id": ""} if g in split else {})}
+                    for g in genera}
     extra.append(col_rows)
 
 try:
@@ -63,8 +70,9 @@ try:
                   if r.get("col_ott_id") and r.get("col_confidence") in ("high", "medium")}
         # species named after a genus outside its matched taxon, for re-anchoring within the target (#101)
         by_name = bool((settings.get("reanchor") or {}).get("species_by_name", True))
-        taxonomy = Taxonomy(snakemake.input.taxonomy, set(genera), context=settings.get("context"), prefer=prefer,
+        taxonomy = Taxonomy(snakemake.input.taxonomy, set(genus_names), context=settings.get("context"), prefer=prefer,
                             species_by_name=by_name)
+        graftunits.expand(taxonomy, graft_units)
         synth = SynthTree(snakemake.input.synth)
         # genera that are not a node of the synthesis: anchored on the majority clade of their species,
         # preferably of the species sampled in this run (#51)
@@ -74,6 +82,7 @@ try:
         for r in read_tsv(snakemake.input.records):
             if r.get("genus") and r.get("species"):
                 sampled[r["genus"]].add(r["species"].strip())
+        graftunits.own_species(sampled, graft_units)
         anchor_diagnostics = {}
         anchors, placed = genus_anchors(synth, taxonomy, genera, rule=an_cfg.get("rule", "majority"),
                                         sampled=sampled if an_cfg.get("prefer_sampled", True) else None, share=float(an_cfg.get("share", 0.5)),
@@ -282,7 +291,8 @@ try:
         # the rule declares the files as inputs, so replacing one rebuilds the backbone
         raw_path = snakemake.input.get("reference_raw") or ref_cfg["raw"]
         adjusted_path = snakemake.input.get("reference_adjusted") or ref_cfg.get("adjusted")
-        reference = Reference.from_files(genera, raw_path, adjusted_path)
+        # a genus divided into graft units (#151) is not one clade, so the reference cannot stand for its parts
+        reference = Reference.from_files([g for g in genera if g not in split], raw_path, adjusted_path)
     tree, report = date_topology(tree, ncbi, timetree, per_side=int(settings.get("per_side", 2)),
                                  root_age=settings.get("root_age"),
                                  per_genus=int(settings.get("species_per_genus", 3)), higher=higher,
@@ -381,6 +391,9 @@ if tax_mode != "off":  # only then, so that the outputs of a run without it stay
     metadata["polytomies"] = {"taxonomy": tax_mode, "nodes_added": len(tax_groups),
                               "nodes_by_rank": dict(Counter(group.rank for group in tax_groups.values())),
                               "genera_with_new_parent": sum(c.is_leaf() for n in tax_groups for c in n.child_nodes())}
+if split:
+    metadata["graft_units"] = {"genera_split": len({r["genus"] for r in graft_units}), "graft_units": len(split),
+                               "units": sum(int(r["n_units"]) for r in graft_units)}
 Path(snakemake.output.metadata).write_text(json.dumps(metadata, indent=1, sort_keys=True) + "\n")
 sources = {}
 for row in report:

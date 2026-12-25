@@ -276,6 +276,19 @@ A genus that is not a node of the synthetic tree (in Iberia, 149 of 1,218) is an
 
 The status of a genus anchored on a majority clade is `attached_at_majority`. For a re-anchored genus (#50) these columns describe its original anchoring.
 
+## Genera divided into graft units
+
+One tree is built per genus and grafted in one place, which is wrong for a genus that is not one clade. With `backbone_build.graft_units.mode: phylogeny` ([#151](https://github.com/naturalis/timegraft/issues/151); `off` by default) such a genus is divided into *graft units* before anything is built. Each has its own place in the backbone, stem, outgroups, crown age and subtree.
+
+- **When a genus is divided.** A node of the synthesis is evidence against a genus if at least one published phylogeny supports it (`supported_by` in the synthesis annotations) and it holds some sampled species of the genus, not all, together with a species of another genus of the run. Each species belongs to the smallest such node that holds it, and those in none of them stay together. A genus that is a node of the synthesis is never divided, and neither is one broken up only by nodes that rest on the taxonomy.
+- **Which BINs go where.** A BIN follows the commonest species name among its records. BINs whose species the synthesis does not hold join the unit of the nearest BIN of their genus that has one (VSEARCH, `placement.place_identity`), all BINs of one species together. Without a hit they join the largest unit.
+- **Names.** The largest unit keeps the name of the genus, and the others are `<genus>~2`, `<genus>~3` and so on. The names take the place of the genus in `units/filtered.tsv` and in every table after it. The records with their own genus names are in `units/filtered_by_genus.tsv`. `subtree.py` gives all units of a genus when asked for the genus.
+- **Record.** `units/graft_units.tsv` has a row per graft unit: the node that is the evidence and how many source trees support it, the BINs by how they were assigned, and the species. `units/graft_unit_members.tsv` has a row per BIN of a divided genus. `metadata.json` counts them (`graft_units`).
+- **Dating.** TimeTree is asked about the species of the unit only, never with the NCBI id of the genus. A crown age that the user's table gives for the genus as a whole is not used for its units. Rates and plausibility settings of the genus apply to all of them.
+- **Screening** still judges a BIN against its whole genus, so dividing a genus sets no BIN aside that was kept before. A graft unit never loses all its BINs.
+- **What it does not reach.** A genus that only its barcodes show to be mixed is not divided. A genus whose other clade holds no other genus of the run is not divided either, since it is one clade among the genera at hand. Where other genera are nested step by step within a genus, each step becomes a unit of its own, some of them of one BIN.
+- **Tree sets.** Backbone nodes are numbered in the order of the tree, so extra tips renumber those after them, and their draws are others than without the option.
+
 ## Unresolved nodes grouped by taxonomy
 
 Many nodes of the synthesis are unresolved, and a genus known only through an enclosing taxon hangs from the node of that taxon. The stems of all genera there have the age of that node, however old it is. With `backbone_build.polytomies.taxonomy` ([#199](https://github.com/naturalis/timegraft/issues/199); `off` by default) the children of a node with more than two of them are grouped by their taxa in OTT before the backbone is dated.

@@ -5,7 +5,7 @@ rule validate:
     input:
         reference=config.get("validation", {}).get("reference_tree") or [],
         reps=rules.representatives.output.reps,
-        records=rules.filter_records.output.kept,
+        records=KEPT,
     output:
         pairs=f"{OUT}/validation/pairs.tsv",
         summary=f"{OUT}/validation/summary.tsv",

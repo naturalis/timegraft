@@ -10,6 +10,7 @@ logging.basicConfig(filename=snakemake.log[0], level=logging.INFO, format="%(mes
 
 from timegraft.filters import USES_GENETIC_CODE
 from timegraft.geneticcode import GeneticCodes
+from timegraft.graftunits import genus_name
 from timegraft.screening import (
     CALIBRATION_COLUMNS, COLUMNS, apply_translation, assess_translation, calibrate, in_scope, not_coding,
     read_threshold_table, screen, search_units, set_aside,
@@ -35,7 +36,10 @@ thresholds.update(cfg.get("thresholds") or {})
 translation = {**(cfg.get("translation") or {})}
 
 if cfg.get("enabled", False) and reps:
-    genus_of = {r["unit_id"]: r["genus"] for r in reps}
+    # judged against the whole genus, also where it is divided into graft units (#151)
+    genus_of = {r["unit_id"]: genus_name(r["genus"]) for r in reps}
+    divided = {genus_name(r["genus"]) for r in reps if r["genus"] != genus_name(r["genus"])}
+    graft_unit_of = {r["unit_id"]: r["genus"] for r in reps if genus_name(r["genus"]) in divided}
     sequences = {r["unit_id"]: r["sequence"] for r in reps}
     # a wider reference: sequences from outside the run, within the scope of the run's taxa
     reference = cfg.get("reference") or {}
@@ -69,7 +73,7 @@ if cfg.get("enabled", False) and reps:
                         cfg.get("min_identity", 0.80))
     rows = screen(genus_of, hits, margin=cfg.get("margin", 0.02), min_identity=cfg.get("min_identity", 0.80),
                   external=external, class_of=class_of, thresholds=thresholds, reference_scope=scope,
-                  mutual_pairs=cfg.get("mutual_pairs", "both"))
+                  mutual_pairs=cfg.get("mutual_pairs", "both"), graft_unit_of=graft_unit_of)
     if coding:
         settings = snakemake.params.filter or {}
         codes = GeneticCodes(settings.get("genetic_code", 5), settings.get("genetic_codes") or {},

@@ -53,10 +53,40 @@ rule download_otol_annotations:
         """
 
 
+if GRAFT_UNITS:
+
+    if not (STATIC and SUPPORT):
+        raise ValueError("backbone_build.graft_units needs the static Open Tree files with the support of their nodes "
+                         "(source: static, synthesis_support: true)")
+
+    rule split_genera:
+        input:
+            records=rules.filter_records.output.kept,
+            synth=SYNTH,
+            taxonomy=TAXONOMY,
+            annotations=ANNOTATIONS,
+        output:
+            records=KEPT,
+            units=f"{OUT}/units/graft_units.tsv",
+            members=f"{OUT}/units/graft_unit_members.tsv",
+        params:
+            src=SRC,
+            context=BB.get("context"),
+            placement=MARKER_CFG["placement"],
+        threads: 4
+        log:
+            f"{OUT}/logs/split_genera.log",
+        conda:
+            "../envs/timegraft.yaml"
+        script:
+            "../scripts/split_genera.py"
+
+
 rule build_backbone:
     input:
+        graft_units=rules.split_genera.output.units if GRAFT_UNITS else [],
         reps=rules.representatives.output.reps,
-        records=rules.filter_records.output.kept,
+        records=KEPT,
         screened=rules.screen_units.output.screened,
         synth=SYNTH if STATIC else [],
         taxonomy=TAXONOMY if STATIC else [],
