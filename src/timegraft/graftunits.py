@@ -209,15 +209,17 @@ def own_species(sampled: dict[str, set[str]], units: Iterable[Mapping[str, str]]
     All BINs of one species are in one unit, so no species is in two. A name that is not the species of any BIN, only
     of some of its records, is left out: it says that the BIN or the record is misidentified, not where the species
     belongs. ``ncbi`` gives NCBI ids of species that ``taxonomy`` may not know, e.g. from COL. Two names, in two units,
-    can have one NCBI id. It stays with the unit whose clade in the synthesis holds it, or else with neither, so
-    TimeTree is never asked about one species for two units. ``taxonomy`` has the units (:func:`expand`).
+    can have one NCBI id. It stays with the unit whose clade in the synthesis holds it, and with neither if no clade
+    does or the clades of two units do, so TimeTree is never asked about one species for two units. ``taxonomy`` has
+    the units (:func:`expand`).
     """
     ids = {**taxonomy.species_ncbi, **{name: i for name, i in (ncbi or {}).items() if i}}
     by_genus: dict[str, list[str]] = defaultdict(list)
     for row in units:
         by_genus[row["genus"]].append(row["graft_unit"])
         sampled[row["graft_unit"]] = set(row["species"].split(";")) - {""}
-    for parts in by_genus.values():
+    for genus, parts in by_genus.items():
+        shared = taxonomy.shared_ncbi.get(genus, set())
         clade_of = {i: part for part in parts for _, i in taxonomy.species[part] if i}
         holders: dict[int, set[str]] = defaultdict(set)
         for part in parts:
@@ -225,8 +227,8 @@ def own_species(sampled: dict[str, set[str]], units: Iterable[Mapping[str, str]]
                 if ids.get(name):
                     holders[ids[name]].add(part)
         for part in parts:
-            sampled[part] = {name for name in sampled[part] if not ids.get(name)
-                             or clade_of.get(ids[name], part) == part
+            sampled[part] = {name for name in sampled[part] if not ids.get(name) or ids[name] not in shared
+                             and clade_of.get(ids[name], part) == part
                              and (len(holders[ids[name]]) == 1 or ids[name] in clade_of)}
 
 
@@ -243,7 +245,10 @@ def expand(taxonomy, units: Iterable[Mapping[str, str]]) -> set[str]:
     """Give ``taxonomy`` (:class:`timegraft.otol_static.Taxonomy`) every graft unit as if it were a genus.
 
     A unit has the lineage of its genus, but only its own species, and not the NCBI id of the genus: that stands for
-    all units together. Returns the names of the units.
+    all units together. Two OTT species in different units can have one NCBI id. Both keep their place in the synthesis,
+    but the id says nothing about which of the two TimeTree would date, so it is taken from both and listed in
+    ``taxonomy.shared_ncbi``: neither the stem nor the crown of any unit is then asked with it. Returns the names of the
+    units.
     """
     by_genus: dict[str, list] = defaultdict(list)
     for row in units:
@@ -252,12 +257,17 @@ def expand(taxonomy, units: Iterable[Mapping[str, str]]) -> set[str]:
     for genus, rows in by_genus.items():
         species, info = dict(taxonomy.species.get(genus, [])), taxonomy.match_info.get(genus, {})
         match = {**taxonomy.genus[genus], "ncbi_id": None}
+        held = Counter(i for row in rows
+                       for i in {species.get(int(u)) for u in row["ott_species"].split(";") if u} if i)
+        shared = {i for i, n in held.items() if n > 1}
+        if shared:
+            taxonomy.shared_ncbi[genus] = shared
         for row in rows:
             name = row["graft_unit"]
             names.add(name)
             taxonomy.genus[name], taxonomy.match_info[name] = dict(match), dict(info)
             uids = [int(u) for u in row["ott_species"].split(";") if u]
-            taxonomy.species[name] = [(u, species.get(u)) for u in uids]
+            taxonomy.species[name] = [(u, None if species.get(u) in shared else species.get(u)) for u in uids]
             taxonomy.species_named.pop(name, None)
     if names:
         logging.getLogger(__name__).info("%d genera split into %d graft units", len(by_genus), len(names))
