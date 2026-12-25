@@ -8,7 +8,7 @@ import pytest
 
 from timegraft import agefit
 from timegraft import replicates as rp
-from timegraft.backbone import is_ultrametric
+from timegraft.backbone import is_ultrametric, names_in_table
 from timegraft.backbone_build import interpolate, yule_height
 
 # A built backbone in miniature, nodes named as in node_ages.tsv (n<i> in preorder):
@@ -24,7 +24,7 @@ def _point(newick="(((A,B),C),(D,E,F,G));"):
     The nodes are found by their tips, so ``newick`` may order the clades differently (and so name them so).
     """
     tree = dendropy.Tree.get(data=newick, schema="newick", rooting="force-rooted")
-    names = rp._node_names(tree)
+    names = names_in_table(tree)
     by_tips = {"".join(sorted(leaf.taxon.label for leaf in node.leaf_nodes())): node
                for node in tree.preorder_node_iter() if not node.is_leaf()}
     root, n1, n2, n6 = by_tips["ABCDEFG"], by_tips["ABC"], by_tips["AB"], by_tips["DEFG"]
@@ -63,7 +63,7 @@ def _settings(**sources):
 
 
 def _ages_by_name(tree):
-    names = rp._node_names(tree)
+    names = names_in_table(tree)
     return {names[n]: a for n, a in rp._ages(tree).items()}
 
 

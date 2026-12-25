@@ -112,18 +112,20 @@ def node_names(tree: dendropy.Tree, before: dict[dendropy.Node, str]) -> dict[de
     return out
 
 
-def group_richness(synth, taxonomy, synth_index: dict[dendropy.Node, int], added: dict[dendropy.Node, Group]
-                   ) -> dict[dendropy.Node, int]:
-    """Genera in the full clade of each added node, for the pure-birth interpolation (#16).
+def group_genera(synth, taxonomy, synth_index: dict[dendropy.Node, int], added: dict[dendropy.Node, Group]
+                 ) -> dict[dendropy.Node, set[int]]:
+    """OTT ids of the genera in the full clade of each added node: what the whole-clade node check (#123) compares
+    with TimeTree's taxon, and what :func:`group_richness` counts.
 
     An added node has no node of the synthesis behind it: the most recent common ancestor of its genera there is the
-    unresolved node above it, whose size would place the new node at nearly the same age. Its size is that of what it
-    joins: the genera in the clades of its children, and those of its taxon that hang from the unresolved node
-    outside the clades of any other child. ``synth_index`` maps the nodes of the backbone to those of the synthesis
+    unresolved node above it, which holds far more. Its clade is what it joins: the genera in the clades of its
+    children, and those of its taxon that hang from the unresolved node outside the clades of any other child. ``synth_index`` maps the nodes of the backbone to those of the synthesis
     (:func:`timegraft.otol_static.synth_nodes`), taken on the tree before or after the grouping.
     """
+    if not added:
+        return {}
     genus_of, sizes = synth.tip_genera(taxonomy), synth.subtree_sizes()
-    out: dict[dendropy.Node, int] = {}
+    out: dict[dendropy.Node, set[int]] = {}
     by_polytomy: dict[dendropy.Node, list[dendropy.Node]] = defaultdict(list)
     for node in added:
         top = node.parent_node
@@ -169,5 +171,15 @@ def group_richness(synth, taxonomy, synth_index: dict[dendropy.Node, int], added
                     stack.extend(child.child_nodes())
                 else:
                     found |= inside.get(number[child], set())
-            out[node] = max(len(found), len(node.leaf_nodes()))
+            out[node] = found
     return out
+
+
+def group_richness(genera: dict[dendropy.Node, set[int]]) -> dict[dendropy.Node, int]:
+    """Number of genera in the full clade of each added node (:func:`group_genera`), for the pure-birth
+    interpolation (#16); at least the genera of the run below it, some of which the synthesis may not hold.
+
+    It depends on the run: a clade of the synthesis counts whole only where it is a child of the unresolved node in
+    the backbone, so where the run samples it.
+    """
+    return {node: max(len(found), len(node.leaf_nodes())) for node, found in genera.items()}

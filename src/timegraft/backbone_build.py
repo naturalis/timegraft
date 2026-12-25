@@ -1200,9 +1200,13 @@ def _valid_estimates(entry: dict) -> list[float]:
 
 
 def _sigma(entry: dict, node, higher_taxa: bool, synth_nodes, support, settings) -> float:
-    """Uncertainty of a TimeTree age (#52), with the configured settings and the node's synthesis support."""
+    """Uncertainty of a TimeTree age (#52), with the configured settings and the node's synthesis support.
+
+    A node added by taxonomy (#199) rests on taxonomy alone whether or not the annotations of the synthesis, which
+    give the support of the other nodes, are at hand."""
     label = (synth_nodes or {}).get(node, "")
-    taxonomy_only = bool(label) and support is not None and not (support.get(label) or {}).get("supported_by")
+    taxonomy_only = label.startswith("taxonomy_") or (
+        bool(label) and support is not None and not (support.get(label) or {}).get("supported_by"))
     return agefit.calibration_sigma(
         _valid_estimates(entry), entry.get("ci_low"), entry.get("ci_high"),
         higher_taxa=higher_taxa, taxonomy_only=taxonomy_only,

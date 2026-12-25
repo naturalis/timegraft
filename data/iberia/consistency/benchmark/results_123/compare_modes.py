@@ -59,14 +59,15 @@ def use_of(row):
 
 
 def node_genera(folder):
-    """Genera per internal node of node_ages.tsv, from backbone.tre: nodes are named by their place in the
-    preorder of the tree, leaves included (``backbone_build.date_topology``)."""
+    """Genera per internal node of node_ages.tsv, from backbone.tre."""
     import dendropy
+
+    from timegraft.backbone import names_in_table
     tree = dendropy.Tree.get(path=str(Path(folder) / "backbone.tre"), schema="newick", preserve_underscores=True)
     out = {}
-    for i, node in enumerate(tree.preorder_node_iter()):
+    for node, name in names_in_table(tree, {r["node"]: r for r in rows(folder)}).items():
         if not node.is_leaf():
-            out[f"n{i}"] = frozenset(l.taxon.label for l in node.leaf_iter())
+            out[name] = frozenset(l.taxon.label for l in node.leaf_iter())
     return out
 
 

@@ -52,6 +52,7 @@ import re
 import statistics
 import sys
 from collections import Counter
+from fractions import Fraction
 from pathlib import Path
 from typing import Iterator
 
@@ -65,7 +66,7 @@ NOT_PLACED = ("unplaced", "not_attempted")
 CENTRE = (0.95, 1.05)                          # Gate 1, metric 2c (iii)
 TOLERANCE = 1e-4                               # of the height, between the depths of tips: as read_backbone allows
 MIN_UNITS = 1000                               # G2.4: smaller classes are reported and not flagged
-FACTOR = 2.0                                   # G2.4: flagged above this many times the baseline
+FACTOR = 2                                     # G2.4: flagged above this many times the baseline
 OTHER_NODE = ("wider", "narrower", "overlap", "mismatch")  # TimeTree dated another node than the one asked about
 FLAGS = ("genera_flagged", "units_set_aside", "crowns_demoted", "timetree_flagged")
 NODE_AGES = ("timetree", "reference_tree", "higher_taxa", "configured", "interpolated")
@@ -563,6 +564,12 @@ def by_class(records: Path, out: Path, units: list[dict], backbone: Path | None)
     return table
 
 
+def _rates(row: dict, size: str) -> dict[str, Fraction]:
+    """The rates of a class as exact numbers, from its counts: a rate that was rounded to be written is no measure of
+    whether another is more than twice as high."""
+    return {f: Fraction(row[f], row[size]) for f in FLAGS}
+
+
 def judge(classes: list[dict], baseline: dict[str, dict] | None) -> None:
     """Flag classes by G2.4: a class of at least ``MIN_UNITS`` units is flagged for each rate above ``FACTOR`` times
     its rate in the reference run or, for a class that run lacks, times the median of the rate over all classes of this
@@ -571,33 +578,31 @@ def judge(classes: list[dict], baseline: dict[str, dict] | None) -> None:
     first rates are low whatever happened to the others."""
     real = [r for r in classes if r["class"] not in (NO_CLASS, SPANNING, ALL)]
     for suffix, size, flagged in RATES:
-        large = [r for r in real if r[size] >= MIN_UNITS]
+        large = [_rates(r, size) for r in real if r[size] >= MIN_UNITS]
         for row in real:
             if row[size] < MIN_UNITS:
                 row[flagged] = "not judged: small"
             elif baseline is None:
                 row[flagged] = "not judged: no baseline"
             else:
-                own = baseline.get(row["class"], {})
-                own = own if own.get(FLAGS[0] + suffix, "") != "" else None
+                own = baseline.get(row["class"])
+                own = _rates(own, size) if own and own[size] else None
                 row[f"baseline{suffix}"] = "reference run" if own else "median of classes"
-                limits = {f: own[f + suffix] if own else statistics.median(r[f + suffix] for r in large)
-                          for f in FLAGS}
-                row[flagged] = ";".join(f for f in FLAGS if row[f + suffix] > FACTOR * limits[f]) or "no"
+                limits = own or {f: statistics.median(rates[f] for rates in large) for f in FLAGS}
+                row[flagged] = ";".join(f for f, rate in _rates(row, size).items() if rate > FACTOR * limits[f]) or "no"
 
 
 def read_baseline(path: Path) -> dict[str, dict]:
-    """The rates of the classes of a reference run, those it has units of. Empty where it has none with a genus."""
+    """The counts of the classes of a reference run, those it has units of."""
     table = {}
-    for r in rows(path, ("class", *(size for _, size, _ in RATES), *(f + suffix for suffix, *_ in RATES
-                                                                    for f in FLAGS))):
+    columns = (*(size for _, size, _ in RATES), *FLAGS)
+    for r in rows(path, ("class", *columns)):
         if r["class"] in table:
             raise Incomplete(f"{path}: {r['class']} twice")
-        rates = {f + suffix: float(r[f + suffix]) if int(r[size]) else "" for suffix, size, _ in RATES for f in FLAGS}
-        if any(v != "" and not (math.isfinite(v) and v >= 0) for v in rates.values()):
-            raise Incomplete(f"{path}: a rate of {r['class']} is not a number of at least 0")
-        table[r["class"]] = rates
-    table = {name: rates for name, rates in table.items() if any(v != "" for v in rates.values())}
+        table[r["class"]] = {k: int(r[k]) for k in columns}
+        if min(table[r["class"]].values()) < 0:
+            raise Incomplete(f"{path}: a count of {r['class']} is below 0")
+    table = {name: counts for name, counts in table.items() if counts["units"]}
     if not table:
         raise Incomplete(f"{path}: no classes")
     return table

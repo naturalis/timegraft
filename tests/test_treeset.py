@@ -7,6 +7,7 @@ import pytest
 
 from timegraft import replicates as rp
 from timegraft import treeset
+from timegraft.backbone import names_in_table
 from timegraft.diversity import alpha, edge_table
 from timegraft.placement import attach_to_genus_stem, place_all
 
@@ -98,7 +99,7 @@ def test_stem_floors_keep_drawn_stems_above_the_crowns_lower_bounds():
     assert floors == {"A": pytest.approx(12.0)}
     backbone = dendropy.Tree.get(data="((A:5,(B:2,C:2):3):15,(D:4,E:4):16);", schema="newick",
                                  rooting="force-rooted")
-    names = rp._node_names(backbone)
+    names = names_in_table(backbone)
     by_name = {v: k for k, v in names.items()}
     assert by_name["n1"].leaf_nodes()[0].taxon.label == "A"
     # A's stem node (n1, at 5) is interpolated, the root (20) calibrated

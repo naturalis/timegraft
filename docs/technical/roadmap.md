@@ -145,7 +145,7 @@ Done: the epic closed on 25 December 2026, after Gate 1 passed for COI ([report]
 
 - The first BOLD build ([#152](https://github.com/naturalis/timegraft/issues/152)) finishes unchanged on the settings frozen at Gate 1 and is the reference.
 - Both issues are developed and evaluated separately from it, and their effects on topology, divergence times, placement and phylogenetic diversity are quantified.
-- Until then they are variants next to the frozen result. Revised defaults are adopted only through a revised methodological freeze, validated and documented.
+- Until then they are variants next to the frozen result. Revised defaults are adopted only through a revised methodological freeze, validated and documented: Gate 1b ([#257](https://github.com/naturalis/timegraft/issues/257), [declaration](../../data/gates/gate-1b/GATE.md)).
 
 [#201](https://github.com/naturalis/timegraft/issues/201) stays deferred with the UNITE build ([#155](https://github.com/naturalis/timegraft/issues/155)), which needs all three.
 

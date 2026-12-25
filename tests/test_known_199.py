@@ -33,7 +33,8 @@ def work(built, tmp_path, monkeypatch):  # noqa: F811
         {"nodes": {n: {"supported_by": {"study": "node"}} for n in ("ott10", "ott20", "ott3")}}))
 
     def build(name, mode, tree=synth):
-        return run_script(tmp_path, tmp_path / name, monkeypatch, mode, synth=tree, annotations=support, age=age)
+        return run_script(tmp_path, tmp_path / name, monkeypatch, mode, synth=tree, annotations=support,
+                          answer=lambda ids: {"precomputed_age": age(ids)})
 
     build("A0", "off")
     return tmp_path, build

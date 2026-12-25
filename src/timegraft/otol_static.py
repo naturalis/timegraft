@@ -886,8 +886,9 @@ class CladeCheck:
         values = np.unique(self.genus_of[m:m + int(self.sizes[m])])
         return values[values >= 0]
 
-    def shares(self, m: int, ncbi_id) -> dict | None:
-        """Compare the clade of synthesis node ``m`` with the NCBI taxon ``ncbi_id``: the genera of each, those
+    def shares(self, m, ncbi_id) -> dict | None:
+        """Compare the clade of synthesis node ``m`` (or, for a node added by taxonomy (#199), the set of OTT ids of
+        the genera it stands for: :func:`timegraft.polytomies.group_genera`) with the NCBI taxon ``ncbi_id``: the genera of each, those
         in both, and the shares ``missing`` (of the clade, not in the taxon) and ``outside`` (of the taxon, not
         in the clade). None where the taxon is not in OTT or either side has no genus."""
         try:
@@ -896,7 +897,7 @@ class CladeCheck:
             return None
         if x is None or x >= len(self.pre) or self.pre[x] < 0:
             return None
-        clade = self.clade(m)
+        clade = self.clade(m) if isinstance(m, (int, np.integer)) else np.array(sorted(m), dtype=np.int64)
         lo, hi = self.pre[x], self.pre[x] + self.size[x]
         both = int(((self.pre[clade] >= lo) & (self.pre[clade] < hi)).sum())
         in_taxon = int(np.searchsorted(self.synth_pre, hi) - np.searchsorted(self.synth_pre, lo))
