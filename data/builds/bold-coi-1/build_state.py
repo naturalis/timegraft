@@ -1,0 +1,158 @@
+"""The state of a build that outlives each attempt (#152; review of PR 244): its identity, its starting cache
+and the log of its attempts. Called by run_build.sh; every command exits 2 with a message on a mismatch.
+
+    python build_state.py check-cache CACHE [SHA256]          facts of a cache (JSON); exit 2 if it is not a
+                                                               JSON object, or if SHA256 is given and differs
+    python build_state.py identity STATE PACKAGE CACHE OTOL CONFIG...
+                                                               the identity of the build: write it to
+                                                               STATE/identity.json if it is not there, else
+                                                               compare and exit 2 on any difference
+    python build_state.py records STATE RECORDS                write the records' checksum (after a complete
+                                                               ingest), or check it on a resume
+    python build_state.py attempt STATE WORK start|end [EXIT]  append to STATE/attempts.jsonl: when, WORK, the
+                                                               cache at that moment, and at the end the exit
+                                                               status and WORK/run.json
+
+The identity holds the commit, the tag's commit, the package, the source cache, the OToL files (or the
+backbone file of the toy) and the overlays, each with its SHA-256. The starting cache is kept as
+STATE/cache_start.json.gz, so the answers the build started from can be recovered after the build has added
+to its copy.
+"""
+import gzip
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import yaml
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def die(message: str) -> None:
+    print(f"refusing: {message}", file=sys.stderr)
+    sys.exit(2)
+
+
+def cache_facts(path: Path, expected: str | None = None) -> dict:
+    if not path.is_file():
+        die(f"cache {path} not found")
+    try:
+        data = json.loads(path.read_bytes())
+    except (ValueError, UnicodeDecodeError) as e:
+        die(f"cache {path} is not valid JSON ({e})")
+    if not isinstance(data, dict):
+        die(f"cache {path} is not a JSON object")
+    digest = sha256(path)
+    if expected and digest != expected:
+        die(f"cache {path} has sha256 {digest}, expected {expected}")
+    return {"path": str(path), "sha256": digest, "entries": len(data), "bytes": path.stat().st_size}
+
+
+def merge(a: dict, b: dict) -> dict:
+    for k, v in b.items():
+        a[k] = merge(dict(a.get(k) or {}), v) if isinstance(v, dict) and isinstance(a.get(k), dict) else v
+    return a
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def identity(package: Path, cache: Path | None, otol: Path | None, configs: list[Path]) -> dict:
+    cfg: dict = {}
+    for c in configs:
+        cfg = merge(cfg, yaml.safe_load(c.read_text()) or {})
+    bb = cfg.get("backbone_build") or {}
+    if bb.get("enabled"):
+        names = [f"{bb.get('synthesis')}/labelled_supertree.tre", f"{bb.get('taxonomy')}/taxonomy.tsv",
+                 f"{bb.get('synthesis')}/annotations.json"]
+        for n in names:  # all three must be in place, so that no download changes them between attempts
+            if not otol or not (otol / n).is_file() or (otol / n).stat().st_size == 0:
+                die(f"OToL file {n} missing or empty in {otol}")
+        files = {n: sha256(otol / n) for n in names}
+        backbone = {"otol": {"synthesis": bb.get("synthesis"), "taxonomy": bb.get("taxonomy"), "files": files}}
+    else:
+        backbone = {"file": cfg.get("backbone"), "sha256": sha256(Path(cfg["backbone"]))}
+    return {
+        "commit": git("rev-parse", "HEAD"),
+        "tag_commit": git("rev-list", "-n", "1", "gate-1"),
+        "package": {"path": str(package), "sha256": sha256(package), "bytes": package.stat().st_size},
+        "cache_source": cache_facts(cache) if cache else None,
+        "backbone": backbone,
+        "overlays": [{"path": str(c), "sha256": sha256(c)} for c in configs],
+    }
+
+
+def main(argv: list[str]) -> None:
+    cmd, args = argv[0], argv[1:]
+    if cmd == "check-cache":
+        print(json.dumps(cache_facts(Path(args[0]), args[1] if len(args) > 1 and args[1] else None)))
+    elif cmd == "identity":
+        state, package, cache, otol, configs = Path(args[0]), Path(args[1]), args[2], args[3], args[4:]
+        now = identity(package, Path(cache) if cache else None, Path(otol) if otol else None,
+                       [Path(c) for c in configs])
+        target = state / "identity.json"
+        if not target.exists():
+            state.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(now, indent=2) + "\n")
+            if cache:
+                with open(cache, "rb") as src, gzip.open(state / "cache_start.json.gz", "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+            print(f"identity recorded in {target}")
+            return
+        before = json.loads(target.read_text())
+        diff = [k for k in now if now[k] != before.get(k)]
+        if diff:
+            for k in diff:
+                print(f"{k}: recorded {json.dumps(before.get(k))}\n{k}: now      {json.dumps(now[k])}", file=sys.stderr)
+            die(f"the build's identity changed since its first attempt ({', '.join(diff)})")
+        if cache:   # the snapshot of the starting cache, recreated from the source if an attempt broke it off
+            snap = state / "cache_start.json.gz"
+            try:
+                with gzip.open(snap, "rb") as fh:
+                    ok = hashlib.sha256(fh.read()).hexdigest() == before["cache_source"]["sha256"]
+            except (OSError, EOFError):
+                ok = False
+            if not ok:
+                with open(cache, "rb") as src, gzip.open(snap, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+                print(f"cache snapshot recreated from {cache}")
+        print("identity unchanged")
+    elif cmd == "records":
+        state, records = Path(args[0]), Path(args[1])
+        target = state / "records.json"
+        now = {"path": str(records), "sha256": sha256(records), "bytes": records.stat().st_size}
+        if not target.exists():
+            target.write_text(json.dumps(now, indent=2) + "\n")
+            print(f"records recorded in {target}")
+        elif json.loads(target.read_text()) != now:
+            die(f"{records} differs from the records of the first attempt ({target})")
+        else:
+            print("records unchanged")
+    elif cmd == "attempt":
+        state, work, phase = Path(args[0]), Path(args[1]), args[2]
+        cfg_cache = Path("resources/api_cache.json")
+        entry = {"phase": phase, "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "work": str(work),
+                 "cache": cache_facts(cfg_cache) if cfg_cache.exists() else None}
+        if phase == "end":
+            entry["exit"] = int(args[3])
+            run = work / "run.json"
+            entry["monitor"] = json.loads(run.read_text()) if run.is_file() else None
+        with open(state / "attempts.jsonl", "a") as fh:
+            fh.write(json.dumps(entry) + "\n")
+    else:
+        die(f"unknown command {cmd}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

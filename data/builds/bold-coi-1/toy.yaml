@@ -1,0 +1,16 @@
+# The toy run of run_build.sh: every step of the launcher on the toy data (tests/data/toy), with a BCDM table
+# made from its records, so the ingest, the run, the manifest and the genus report are all exercised.
+# On top of config/config.yaml only (the toy backbone is a file; no web service is asked).
+records: resources/bold_toy/records.tsv
+outdir: results/bold_coi_1_toy
+validation:
+  reference_tree:
+n_shards: 4
+replicates:
+  n: 5
+  seed: 1
+  sources:
+    genus_crowns: true
+    genus_roots: true
+    genus_rate: true
+    placement_stems: true

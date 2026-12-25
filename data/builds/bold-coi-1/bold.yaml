@@ -1,0 +1,25 @@
+# The first full BOLD COI build (#152): the research preview of milestone 1, at the frozen settings of the
+# tag gate-1 (data/gates/gate-1/GATE.md). On top of config/config.yaml and config/iberia.yaml, whose settings
+# are the ones Gate 1 judged; this file changes only the input, the output and the size of the run:
+#   snakemake --cores 96 --configfile config/config.yaml config/iberia.yaml data/builds/bold-coi-1/bold.yaml
+# Run it only through run_build.sh, which cuts the records from the package and writes the manifest.
+records: resources/bold/records.tsv   # cut from the BOLD package by run_build.sh (at most ten records per BIN)
+outdir: results/bold_coi_1
+samples:                              # no samples: the diversity of the tree set is #65's, not the build's
+n_shards: 96                          # one shard per core, as in the cost run of #150 (metric 5)
+replicates:
+  n: 100                              # R = 100, as frozen by Gate 1
+  seed: 1
+  sources:                            # every source of uncertainty on, as in the tree sets Gate 1 judged
+    backbone_timetree: true
+    backbone_interpolation: true
+    backbone_polytomies: true
+    genus_crowns: true
+    genus_roots: true
+    genus_rate: true
+    genus_topologies: true
+    placement_stems: true
+markers:
+  coi:
+    ml:
+      threads: 1                      # one thread per genus; genera run in parallel over the shards
