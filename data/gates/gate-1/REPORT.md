@@ -23,6 +23,17 @@ Judgement of the metrics declared in [`GATE.md`](GATE.md) ([#147](https://github
 
 The frozen commit is `2e98b4c` (head of `epic-130-sequence-handling` after #239). The runs used `7b24b81`, which differs from it only in `data/gates/gate-1/` (`git diff --name-only 2e98b4c 7b24b81`). The runs are set out in [`RUNBOOK.md`](RUNBOOK.md).
 
+## On passing (25 December 2026)
+
+The steps of `GATE.md`, "On passing", recorded after the tag; the tag was not moved to include this section.
+
+1. **Merged.** The epic branches of #129 and #130 reached `main` through #242, as merge commit `87b6a8d3398c110c658aa72b6cd356a06d902daa`. Its tree differs from the frozen commit `2e98b4c` only in `data/gates/gate-1/` (`git diff --name-only 2e98b4c 87b6a8d`: 87 files, all in that folder). CI passed on it.
+2. **Tagged.** The annotated tag `gate-1` (tag object `47f0a6fb41fac9e1bccb3d5fbe846244696f9d03`) points at `87b6a8d3398c110c658aa72b6cd356a06d902daa`. It was pushed from srv-0002 on 25 December 2026. The GitHub release of `gate-1` carries the frozen `config/config.yaml` and `docs/technical/constants.md`.
+3. **The test set**, as it stands: the 33 trees with set `test` in `data/validation/split.tsv`, as fixed by Gate 0 and its amendments, unchanged by this gate.
+4. **The metrics of Gate 2** are G2.1 to G2.4 in `GATE.md` ("The metrics of Gate 2"), unchanged by this gate, with the pre-declared variants listed there.
+
+Anything changed in the settings after the tag is reported as a post hoc variant next to the frozen result, never in its place.
+
 ## Metrics
 
 ### 1. The release gate of the consistency layer (23 to 25 December 2026)
