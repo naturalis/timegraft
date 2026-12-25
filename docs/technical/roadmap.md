@@ -113,12 +113,13 @@ What could change the plan comes first: whether independent test trees exist, wh
 
 ## Part 3: sequence handling that adapts to the data ([#130](https://github.com/naturalis/timegraft/issues/130))
 
+Done: the epic closed on 25 December 2026, after Gate 1 passed for COI ([report](../../data/gates/gate-1/REPORT.md)). Its open issues moved to part 2.
+
 | Issue | Topic |
 | --- | --- |
 | [#148](https://github.com/naturalis/timegraft/issues/148) | E2.1 A rule that chooses the tree-building method per genus |
 | [#149](https://github.com/naturalis/timegraft/issues/149) | E2.2 Maximum-likelihood genus trees with model selection and bootstrap trees |
 | [#150](https://github.com/naturalis/timegraft/issues/150) | E2.3 Cost per 10,000 BINs and a compute plan for the bare-metal nodes |
-| [#151](https://github.com/naturalis/timegraft/issues/151) | E2.4 Graft units for genera that are not natural groups |
 | [#113](https://github.com/naturalis/timegraft/issues/113) | E2.5 Fungal ITS: reference data, k-mer path and screening on the eDentity subset. It merged the earlier issues on extending to ITS and benchmarking a second data set ([#15](https://github.com/naturalis/timegraft/issues/15), [#82](https://github.com/naturalis/timegraft/issues/82)); generalisation is now tested on held-out taxa instead ([#132](https://github.com/naturalis/timegraft/issues/132)) |
 | [#210](https://github.com/naturalis/timegraft/issues/210) | E2.6 Barcode-compliant records, longest representatives, and alignments that overlap (before Gate 1) |
 
@@ -132,10 +133,15 @@ What could change the plan comes first: whether independent test trees exist, wh
 | [#152](https://github.com/naturalis/timegraft/issues/152) | E3.1 BOLD at scale: ingest, filtering and a sharded build on the bare-metal nodes |
 | [#153](https://github.com/naturalis/timegraft/issues/153) | E3.2 A quality report with every release, and feedback to the sources |
 | [#154](https://github.com/naturalis/timegraft/issues/154) | E3.3 Release packaging: versions, DOIs, stable identifiers, metadata |
+| [#199](https://github.com/naturalis/timegraft/issues/199) | Resolve backbone polytomies by taxonomy where the synthesis is unresolved (from part 3) |
+| [#151](https://github.com/naturalis/timegraft/issues/151) | E2.4 Graft units for genera that are not natural groups (from part 3) |
+| [#201](https://github.com/naturalis/timegraft/issues/201) | Fungal ITS, continued: coarse placement, screening calibration and long branches (from part 3) |
 | [#155](https://github.com/naturalis/timegraft/issues/155) | E3.4 UNITE at scale: an ITS backbone with honest intervals |
 | [#156](https://github.com/naturalis/timegraft/issues/156) | E3.5 Upkeep: a rebuild for every BOLD and UNITE release |
 
 [#83](https://github.com/naturalis/timegraft/issues/83), [#118](https://github.com/naturalis/timegraft/issues/118) and [#123](https://github.com/naturalis/timegraft/issues/123) change how trees are built and are settled before Gate 1.
+
+[#199](https://github.com/naturalis/timegraft/issues/199), [#151](https://github.com/naturalis/timegraft/issues/151) and [#201](https://github.com/naturalis/timegraft/issues/201), in that order, are preconditions of the UNITE build ([#155](https://github.com/naturalis/timegraft/issues/155)): they settle what to graft and where to attach it. They come after the Gate 1 freeze, so they are reported as variants next to the frozen result.
 
 ## Part 4: validation against fresh, independent trees ([#132](https://github.com/naturalis/timegraft/issues/132))
 
