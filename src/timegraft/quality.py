@@ -63,15 +63,19 @@ UNIT_COLUMNS = ("unit_id", "genus", "status", "reason")
 IN_TREE = ("placed", "genus_stem")             # statuses of units_placed.tsv that put a unit in timegraft.tre
 NOT_PLACED = ("unplaced", "not_attempted")
 CENTRE = (0.95, 1.05)                          # Gate 1, metric 2c (iii)
+TOLERANCE = 1e-4                               # of the height, between the depths of tips: as read_backbone allows
 MIN_UNITS = 1000                               # G2.4: smaller classes are reported and not flagged
 FACTOR = 2.0                                   # G2.4: flagged above this many times the baseline
 OTHER_NODE = ("wider", "narrower", "overlap", "mismatch")  # TimeTree dated another node than the one asked about
 FLAGS = ("genera_flagged", "units_set_aside", "crowns_demoted", "timetree_flagged")
-NODE_AGES = ("timetree", "reference_tree", "higher_taxa", "interpolated")
+NODE_AGES = ("timetree", "reference_tree", "higher_taxa", "configured", "interpolated")
 CROWNS = ("timetree", "midpoint", "barcode_cap", "other")
-CLASS_COLUMNS = ("class", "units", "units_with_genus", "genera", *FLAGS, *(f"{f}_rate" for f in FLAGS),
-                 *(f"{f}_rate_all_units" for f in FLAGS), "nodes", *(f"nodes_{k}" for k in NODE_AGES),
-                 "crowns", *(f"crowns_{k}" for k in CROWNS), "baseline", "flagged")
+# the rates that decide, per 1,000 units of the class, and those over its units with a genus, which do not
+RATES = (("_rate", "units", "flagged"), ("_rate_with_genus", "units_with_genus", "flagged_with_genus"))
+CLASS_COLUMNS = ("class", "units", "units_with_genus", "units_genus_conflict", "genera", *FLAGS,
+                 *(f + suffix for suffix, *_ in RATES for f in FLAGS),
+                 "nodes", *(f"nodes_{k}" for k in NODE_AGES), "crowns", *(f"crowns_{k}" for k in CROWNS),
+                 *(column for suffix, _, flagged in RATES for column in (f"baseline{suffix}", flagged)))
 NO_CLASS, SPANNING, ALL = "(no class)", "(above class)", "(all)"
 SHOWN = 5                                      # examples named in a check's detail
 
@@ -155,8 +159,9 @@ def clades(newick: str, group: dict[str, str] | None = None) -> list[tuple[int, 
     """The internal nodes of a tree in preorder: (key, number of tips, age, group).
 
     The key is the same for the same set of tips in any tree (128-bit digests of the labels, combined by XOR), so
-    clades of two trees are compared without holding their sets of tips. The age is the height above the youngest
-    tip. The group is that of every tip below the node (``group`` of its label), or ``SPANNING`` if they differ.
+    clades of two trees are compared without holding their sets of tips. The age is the height above the tips,
+    which must all be equally far from the root (``ValueError``): a branch cut short would show in no other age. The
+    group is that of every tip below the node (``group`` of its label), or ``SPANNING`` if they differ.
     """
     keys, sizes, groups, parent, length, is_tip = [], [], [], [], [], []
     stack: list[int] = []
@@ -199,6 +204,9 @@ def clades(newick: str, group: dict[str, str] | None = None) -> list[tuple[int, 
         sizes[up] += sizes[i]
         groups[up] = groups[i] if groups[up] in (None, groups[i]) else SPANNING
     top = max(d for d, tip in zip(depth, is_tip) if tip)
+    low = min(d for d, tip in zip(depth, is_tip) if tip)
+    if top - low > TOLERANCE * max(1.0, top):
+        raise ValueError(f"tips at different distances from the root of a dated tree, {low:.4f} to {top:.4f}")
     return [(keys[i], sizes[i], top - depth[i], groups[i]) for i in range(len(keys)) if not is_tip[i]]
 
 
@@ -393,7 +401,7 @@ def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha2
     checks.append(_check("the files of the tree set are those of its replicates and shards", bad,
                          f"{len(present)} backbones, {len(tables)} genus tables", "; ".join(bad)))
 
-    nodes = {key: age for key, _, age, _ in clades(backbone.read_text()) if age > 0}
+    nodes = {key: age for key, _, age, _ in clades(backbone.read_text())}
     ratios: dict[int, list[float]] = {key: [] for key in nodes}
     lost_clades = 0
     bad, n_bad = [], len(set(wanted) - present)
@@ -404,10 +412,10 @@ def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha2
                 _some(set(labels) ^ genera) or "a genus twice")
             ages = {key: age for key, _, age, _ in clades((folder / "backbone" / name).read_text())}
             for key, age in nodes.items():
-                if key in ages:
-                    ratios[key].append(ages[key] / age)
-                else:
+                if key not in ages:
                     lost_clades += 1
+                elif age > 0:
+                    ratios[key].append(ages[key] / age)
         except (Incomplete, ValueError) as err:
             wrong = str(err)
         if wrong:
@@ -459,8 +467,10 @@ def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha2
 
 def _node_age(source: str) -> str:
     """Where a backbone node's age comes from, by the ``source`` of ``node_ages.tsv``."""
-    if source == "timetree_tree":
+    if source.startswith("timetree_tree"):     # also timetree_tree_fit and timetree_tree_fit_outlier
         return "reference_tree"
+    if source == "configured":                 # the root, where no calibration dates it
+        return "configured"
     if source.startswith("timetree_higher_taxa"):
         return "higher_taxa"
     if source.startswith("timetree"):
@@ -485,8 +495,9 @@ def by_class(records: Path, out: Path, units: list[dict], backbone: Path | None)
     node's that of all genera below it. What G2.4 counts: genera with ``concordance_flag`` ``flag`` or re-anchored;
     units with a genus that a screen set aside; TimeTree crowns demoted to an upper bound (``implausible``); and
     TimeTree answers that date another node than intended, were not used as they are, or are outliers of the fit,
-    with crowns not used because they are too young. The rates are per 1,000 units with a genus, and also per 1,000
-    units of any kind: only units with a genus can be flagged, so units without one would dilute the rate.
+    with crowns not used because they are too young. The rates are per 1,000 units of the class, as G2.4 has it.
+    Next to them are the rates per 1,000 of its units with a genus, the only ones that can be flagged, and the number
+    of units set aside because their records name conflicting genera, which no screen did and G2.4 does not count.
     ``backbone`` is None for a run that was given its backbone, which has no table of nodes.
     """
     counts: dict[str, Counter] = {}
@@ -509,12 +520,14 @@ def by_class(records: Path, out: Path, units: list[dict], backbone: Path | None)
             add(name, "units_with_genus")
             if ": screen_" in u["reason"]:
                 add(name, "units_set_aside")
+        elif u["reason"].endswith(": genus_conflict"):
+            add(name, "units_genus_conflict")
 
     class_of = {r["genus"]: r["class"] for r in rows(out / "genera/taxonomy.tsv", ("genus", "class"))}
     for r in rows(out / "provenance.tsv", ("genus", "crown_source", "crown_plausibility")):
         name = class_of.get(r["genus"], "")
         add(name, "genera")
-        if r["crown_source"]:
+        if r["crown_source"] not in ("", "single_unit"):   # the screen left one unit of the genus: no crown (#210)
             add(name, "crowns")
             add(name, f"crowns_{_crown(r['crown_source'])}")
         if r["crown_plausibility"] == "implausible":
@@ -543,37 +556,48 @@ def by_class(records: Path, out: Path, units: list[dict], backbone: Path | None)
     table = []
     for name in sorted(counts, key=lambda k: (k == ALL, k == SPANNING, k == NO_CLASS, k)):
         c = counts[name]
-        row = {"class": name, **{k: c[k] for k in CLASS_COLUMNS[1:] if not k.endswith(("_rate", "_rate_all_units"))}}
-        for f in FLAGS:
-            for suffix, n in (("_rate", c["units_with_genus"]), ("_rate_all_units", c["units"])):
-                row[f + suffix] = 1000 * c[f] / n if n else ""
-        table.append(row | {"baseline": "", "flagged": ""})
+        row = dict.fromkeys(CLASS_COLUMNS, "") | {"class": name}
+        row.update((k, c[k]) for k in CLASS_COLUMNS[1:] if "_rate" not in k and not k.startswith("flagged"))
+        row.update((f + suffix, 1000 * c[f] / c[size]) for suffix, size, _ in RATES for f in FLAGS if c[size])
+        table.append(row)
     return table
 
 
 def judge(classes: list[dict], baseline: dict[str, dict] | None) -> None:
-    """Fill in ``baseline`` and ``flagged`` by G2.4: a class of at least ``MIN_UNITS`` units is flagged for each rate
-    above ``FACTOR`` times its rate in the reference run or, for a class that run lacks, times the median of the rate
-    over all classes of this build of that size. Units with a genus count, for the size and the rates."""
+    """Flag classes by G2.4: a class of at least ``MIN_UNITS`` units is flagged for each rate above ``FACTOR`` times
+    its rate in the reference run or, for a class that run lacks, times the median of the rate over all classes of this
+    build of that size. ``flagged`` is the rule as written, over the units of the class. ``flagged_with_genus`` is the
+    same rule over units with a genus, for the reader only: where most units of a class have none, as in BOLD, the
+    first rates are low whatever happened to the others."""
     real = [r for r in classes if r["class"] not in (NO_CLASS, SPANNING, ALL)]
-    large = [r for r in real if r["units_with_genus"] >= MIN_UNITS]
-    for row in real:
-        if row not in large:
-            row["flagged"] = "not judged: small"
-        elif baseline is None:
-            row["flagged"] = "not judged: no baseline"
-        else:
-            own = baseline.get(row["class"])
-            row["baseline"] = "reference run" if own else "median of classes"
-            limits = {f: float(own[f"{f}_rate"]) if own else statistics.median(r[f"{f}_rate"] for r in large)
-                      for f in FLAGS}
-            row["flagged"] = ";".join(f for f in FLAGS if row[f"{f}_rate"] > FACTOR * limits[f]) or "no"
+    for suffix, size, flagged in RATES:
+        large = [r for r in real if r[size] >= MIN_UNITS]
+        for row in real:
+            if row[size] < MIN_UNITS:
+                row[flagged] = "not judged: small"
+            elif baseline is None:
+                row[flagged] = "not judged: no baseline"
+            else:
+                own = baseline.get(row["class"], {})
+                own = own if own.get(FLAGS[0] + suffix, "") != "" else None
+                row[f"baseline{suffix}"] = "reference run" if own else "median of classes"
+                limits = {f: own[f + suffix] if own else statistics.median(r[f + suffix] for r in large)
+                          for f in FLAGS}
+                row[flagged] = ";".join(f for f in FLAGS if row[f + suffix] > FACTOR * limits[f]) or "no"
 
 
 def read_baseline(path: Path) -> dict[str, dict]:
-    """The classes of a reference run that have units with a genus, and so rates."""
-    table = {r["class"]: r for r in rows(path, ("class", "units_with_genus", *(f"{f}_rate" for f in FLAGS)))
-             if int(r["units_with_genus"])}
+    """The rates of the classes of a reference run, those it has units of. Empty where it has none with a genus."""
+    table = {}
+    for r in rows(path, ("class", *(size for _, size, _ in RATES), *(f + suffix for suffix, *_ in RATES
+                                                                    for f in FLAGS))):
+        if r["class"] in table:
+            raise Incomplete(f"{path}: {r['class']} twice")
+        rates = {f + suffix: float(r[f + suffix]) if int(r[size]) else "" for suffix, size, _ in RATES for f in FLAGS}
+        if any(v != "" and not (math.isfinite(v) and v >= 0) for v in rates.values()):
+            raise Incomplete(f"{path}: a rate of {r['class']} is not a number of at least 0")
+        table[r["class"]] = rates
+    table = {name: rates for name, rates in table.items() if any(v != "" for v in rates.values())}
     if not table:
         raise Incomplete(f"{path}: no classes")
     return table
@@ -611,11 +635,14 @@ def class_tables(classes: list[dict]) -> list[str]:
             *_table(("Class", "Crowns", *words(CROWNS)),
                     ((r["class"], *_share(r, "crowns", CROWNS)) for r in classes if r["crowns"])),
             "## Flag rates per class (Gate 2, G2.4)", "",
-            "Per 1,000 units with a genus, and in brackets per 1,000 units with or without one.", "",
-            *_table(("Class", "Units with a genus", "Units", *words(FLAGS), "Flagged"),
-                    ((r["class"], r["units_with_genus"], r["units"],
-                      *(f"{rate(r[f + '_rate'])} ({rate(r[f + '_rate_all_units'])})" for f in FLAGS),
-                      r["flagged"].replace("_", " ")) for r in classes if r["units"]))]
+            "Per 1,000 units of the class, which is what G2.4 judges. In brackets, for information, per 1,000 of its "
+            "units with a genus, the only ones that can be flagged. Units whose records name conflicting genera "
+            "are listed and count for no rate.", "",
+            *_table(("Class", "Units", "Units with a genus", "Genus conflicts", *words(FLAGS), "Flagged",
+                     "Flagged if only units with a genus counted"),
+                    ((r["class"], r["units"], r["units_with_genus"], r["units_genus_conflict"],
+                      *(f"{rate(r[f + '_rate'])} ({rate(r[f + '_rate_with_genus'])})" for f in FLAGS),
+                      *(r[flagged].replace("_", " ") for *_, flagged in RATES)) for r in classes if r["units"]))]
 
 
 def markdown(units: list[dict], checks: list[dict], kinds: Counter | None, notes: list[str],

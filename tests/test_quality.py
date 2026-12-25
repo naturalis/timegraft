@@ -10,7 +10,8 @@ import shutil
 import dendropy
 import pytest
 
-from timegraft.quality import CLASS_COLUMNS, FLAGS, clades, judge, main, tip_labels
+from timegraft.build import TooFewRetained, _single_unit
+from timegraft.quality import CLASS_COLUMNS, FLAGS, NODE_AGES, clades, judge, main, tip_labels
 
 U = {k: f"BOLD:{k}" for k in ("A1", "A2", "A3", "B1", "B2", "C1", "S1", "N1", "N2", "M1", "R1")}
 
@@ -46,7 +47,8 @@ def run(tmp_path):
           [("Alpha", "review", ""), ("Beta", "flag", "reanchored"), ("Gamma", "", "")])
     table(out / "backbone/node_ages.tsv", ("node", "n_genera", "age", "source", "timetree_node_check",
                                            "calibration_outlier"),
-          [("n0", 3, "3.0000", "timetree_higher_taxa_fit", "match", ""), ("n1", 2, "2.0000", "timetree_fit", "wider", "")])
+          [("n0", 3, "3.0000", "timetree_higher_taxa_fit", "match", ""),
+           ("n1", 2, "2.0000", "timetree_fit", "wider", "")])
     table(out / "units/representatives.tsv", ("unit_id", "genus"), [(U[u], g) for u, g in genus.items()])
     table(out / "units/unassigned.tsv", ("unit_id", "reason"), [(U["N1"], "no_genus"), (U["N2"], "no_genus")])
     table(out / "units/rejected.tsv", ("record_id", "unit_id", "reason"),
@@ -142,8 +144,10 @@ REJECTIONS = "every rejection is of a record that was read, once"
     # a clade of the point backbone lost, and a replicate far younger than the point tree
     ("replicates/backbone/002.tre", "(Gamma:3,(Beta:2.1,", "(Beta:3,(Gamma:2.1,",
      {"every replicate backbone holds the clades of the point backbone"}),
-    ("replicates/backbone/002.tre", "(Gamma:3,(Beta:2.1,Alpha:2.1):", "(Gamma:1,(Beta:0.5,Alpha:0.5):",
+    ("replicates/backbone/002.tre", "(Gamma:3,(Beta:2.1,Alpha:2.1):", "(Gamma:1.5,(Beta:0.6,Alpha:0.6):",
      {"point backbone ages at the centre of the replicates (Gate 1, 2c iii)"}),
+    # a tip that ends before the others, which changes no clade and not the height of any node
+    ("replicates/backbone/002.tre", "Alpha:2.1", "Alpha:0.1", {BACKBONES}),
     # a unit lost from the point trees (#213), or in the final tree without a placement
     ("timegraft.tre", f",'{U['S1']}':4", "", {ACCOUNTED}),
     ("timegraft.tre", f"'{U['A1']}':1.0,", "", {ACCOUNTED}),
@@ -377,8 +381,8 @@ def test_the_counts_per_class(run):
     # A2 is an insect by two records to one; N1 has a class and no genus; S1 is set aside
     assert (insects["units"], insects["units_with_genus"], insects["genera"]) == ("7", "6", "2")
     assert [insects[f] for f in FLAGS] == ["1", "1", "1", "1"]
-    assert float(insects["units_set_aside_rate"]) == pytest.approx(1000 / 6, abs=1e-5)
-    assert float(insects["units_set_aside_rate_all_units"]) == pytest.approx(1000 / 7, abs=1e-5)
+    assert float(insects["units_set_aside_rate"]) == pytest.approx(1000 / 7, abs=1e-5)
+    assert float(insects["units_set_aside_rate_with_genus"]) == pytest.approx(1000 / 6, abs=1e-5)
     assert (insects["nodes"], insects["nodes_timetree"], insects["crowns_timetree"], insects["crowns_midpoint"]) == (
         "1", "1", "1", "1")
     assert got["(above class)"]["nodes_higher_taxa"] == "1" and got["(above class)"]["units_set_aside_rate"] == ""
@@ -391,21 +395,58 @@ def test_node_ages_of_another_backbone_are_refused(run):
     assert report(run)[0] == 2
 
 
-def test_the_flag_rule_of_g24():
-    def row(name, n, *rates):
-        return dict.fromkeys(CLASS_COLUMNS, "") | {"class": name, "units_with_genus": n} | {
-            f"{f}_rate": v for f, v in zip(FLAGS, rates)}
+def test_a_genus_the_screen_left_with_one_unit_has_no_crown(run):
+    """As the shard builder writes it for such a genus."""
+    row = _single_unit("Gamma", TooFewRetained(U["C1"], {}, {}), 3.0, [])[1]
+    assert row["crown_source"]
+    edit(run / "run/provenance.tsv", "Gamma\t\t", f"Gamma\t{row['crown_source']}\t")
+    report(run)
+    got = class_rows(run)["Arachnida"]
+    assert (got["genera"], got["crowns"], got["crowns_other"]) == ("1", "0", "0")
 
-    classes = [row("Known", 1000, 1.0, 20.0, 0.0, 4.1), row("Edge", 5000, 1.0, 10.0, 0.0, 0.0),
-               row("New", 2000, 2.1, 41.0, 0.0, 0.0), row("Small", 999, 500.0, 500.0, 0.0, 0.0),
+
+@pytest.mark.parametrize("source,kind", [
+    ("timetree_fit", "timetree"), ("timetree_fit_outlier", "timetree"), ("timetree_attached", "timetree"),
+    ("timetree_higher_taxa_fit", "higher_taxa"), ("timetree_tree", "reference_tree"),
+    ("timetree_tree_fit", "reference_tree"), ("timetree_tree_fit_outlier", "reference_tree"),
+    ("configured", "configured"), ("interpolated_reference_unmatched", "interpolated")])
+def test_where_a_node_age_comes_from(run, source, kind):
+    edit(run / "run/backbone/node_ages.tsv", "\ttimetree_fit\t", f"\t{source}\t")
+    assert report(run)[0] == 0
+    got = class_rows(run)["Insecta"]
+    assert [k for k in NODE_AGES if got[f"nodes_{k}"] == "1"] == [kind]
+
+
+def test_units_with_conflicting_genera_are_counted_apart(run):
+    edit(run / "run/units_placed.tsv", f"{U['N1']}\tno_genus", f"{U['N1']}\tgenus_conflict")
+    report(run)
+    got = class_rows(run)["Insecta"]
+    assert (got["units_genus_conflict"], got["units_set_aside"]) == ("1", "1")
+
+
+def test_the_flag_rule_of_g24():
+    def row(name, n, *rates, named=0, named_rates=(0.0,) * 4):
+        return dict.fromkeys(CLASS_COLUMNS, "") | {"class": name, "units": n, "units_with_genus": named} | {
+            f"{f}_rate": v for f, v in zip(FLAGS, rates)} | {
+            f"{f}_rate_with_genus": v for f, v in zip(FLAGS, named_rates)}
+
+    # most units of Known have no genus: it is judged all the same, for all its units
+    classes = [row("Known", 1000, 1.0, 20.0, 0.0, 4.1, named=300), row("Edge", 5000, 1.0, 10.0, 0.0, 0.0, named=1000,
+                                                                       named_rates=(5.0, 50.0, 0.0, 0.0)),
+               row("New", 2000, 2.1, 41.0, 0.0, 0.0), row("Small", 999, 500.0, 500.0, 0.0, 0.0, named=999),
                row("(no class)", 5000, 900.0, 900.0, 900.0, 900.0)]
-    baseline = {name: {"genera_flagged_rate": "1.0", "units_set_aside_rate": "10.0", "crowns_demoted_rate": "0.0",
-                       "timetree_flagged_rate": "2.0"} for name in ("Known", "Edge")}
+    rates = dict(zip(FLAGS, (1.0, 10.0, 0.0, 2.0)))
+    baseline = {name: {f + suffix: v for f, v in rates.items() for suffix in ("_rate", "_rate_with_genus")}
+                for name in ("Known", "Edge")}
     judge(classes, baseline)
     # exactly twice is not more than twice; New is judged by the medians 1, 20, 0 and 0 of the three large classes
     assert {r["class"]: r["flagged"] for r in classes} == {
         "Known": "timetree_flagged", "Edge": "no", "New": "genera_flagged;units_set_aside",
         "Small": "not judged: small", "(no class)": ""}
+    assert classes[0]["baseline_rate"] == "reference run" and classes[2]["baseline_rate"] == "median of classes"
+    # what the rates over units with a genus would flag is given next to it, and decides nothing
+    assert [r["flagged_with_genus"] for r in classes[:4]] == [
+        "not judged: small", "genera_flagged;units_set_aside", "not judged: small", "not judged: small"]
     judge(classes, None)
     assert classes[0]["flagged"] == "not judged: no baseline"
 
@@ -416,20 +457,49 @@ def test_the_classes_table_of_one_run_is_the_baseline_of_the_next(run):
     shutil.copy(run / "quality/quality_classes.tsv", path)
     assert report(run, "--baseline", str(path))[0] == 0
     assert "No reference run" not in (run / "quality/quality_report.md").read_text()
+    good = path.read_text()
+    rate = next(line for line in good.splitlines() if line.startswith("Insecta")).split("\t")[
+        CLASS_COLUMNS.index("genera_flagged_rate")]
+    for bad in ("nan", "inf", "-1", "x", ""):
+        path.write_text(good.replace(rate, bad))
+        assert report(run, "--baseline", str(path))[0] == 2, bad
+    path.write_text(good + next(line for line in good.splitlines(True) if line.startswith("Insecta")))
+    assert report(run, "--baseline", str(path))[0] == 2
+
+
+def test_a_point_backbone_with_unequal_tips_is_an_error(run):
+    edit(run / "run/backbone/backbone.tre", "Alpha:2", "Alpha:1")
+    assert report(run)[0] == 2
+
+
+def test_a_clade_of_age_zero_is_compared_too(run):
+    """It has no ratio of ages, but it is a clade, and a replicate without it has another tree."""
+    def backbones(replicate_2):
+        (run / "run/backbone/backbone.tre").write_text("((Alpha:0,Beta:0)n2:3,Gamma:3)n1;")
+        (run / "run/replicates/backbone/001.tre").write_text("((Alpha:0,Beta:0):3,Gamma:3);")
+        (run / "run/replicates/backbone/002.tre").write_text(replicate_2)
+        return failed(report(run)[1])
+
+    edit(run / "run/backbone/node_ages.tsv", "2.0000", "0.0000")
+    assert not backbones("((Alpha:0.1,Beta:0.1):2.9,Gamma:3);")
+    assert backbones("((Alpha:0,Gamma:0):3,Beta:3);") == {
+        "every replicate backbone holds the clades of the point backbone"}
 
 
 def test_clades_agree_with_dendropy():
-    text = "[&R] (('A b':1.5,(B:1,C_c:1)0.9:0.5)n1:1,(D:2,E:1.5):0.5,F:2.5);"
+    text = "[&R] (('A b':1.5,(B:1,C_c:1)0.9:0.5)n1:1,(D:2,E:2):0.5,F:2.5);"
     found = clades(text, {"A b": "x", "B": "x", "C_c": "x", "D": "x", "E": "y", "F": "x"})
     tree = dendropy.Tree.get(data=text, schema="newick", preserve_underscores=True)
     nodes = [n for n in tree.preorder_node_iter() if not n.is_leaf()]
     assert [size for _, size, _, _ in found] == [len(n.leaf_nodes()) for n in nodes]
     assert [age for _, _, age, _ in found] == pytest.approx([2.5 - n.distance_from_root() for n in nodes])
     assert [group for *_, group in found] == ["(above class)", "x", "x", "(above class)"]
-    turned = "(F:1,(E:1,D:1):1,((C_c:1,B:1):1,'A b':1):1);"   # another order and other lengths, the same clades
+    turned = "(F:3,(E:1,D:1):2,((C_c:1,B:1):1,'A b':2):1);"   # another order and other lengths, the same clades
     assert {key for key, *_ in clades(turned)} == {key for key, *_ in found}
-    with pytest.raises(ValueError):
-        clades("((A:1,B:1),C:2);")   # an inner branch without a length
+    clades("((A:1,B:1):1,C:2.0001);")          # as far apart as rounding may put them
+    for bad in ("((A:1,B:1),C:2);", "((A:1,B:1):1,C:1);", "((A:1,B:1):1,C:3);", "((A:-1,B:-1):3,C:2);"):
+        with pytest.raises(ValueError):        # an inner branch without a length, unequal tips, a negative branch
+            clades(bad)
 
 
 @pytest.mark.parametrize("text", ["", ";", "A", "()", "();", "(A,B)", "(A,B;", "A,B);", "(A,B));", "((A,B);",
