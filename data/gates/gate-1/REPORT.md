@@ -11,13 +11,15 @@ Judgement of the metrics declared in [`GATE.md`](GATE.md) ([#147](https://github
 | 2b | The same, reproducible from seeds | byte-identical `replicates/` | 403 of 403 files byte-identical between the runs with the same seed | **passed** |
 | 2c | The same, point tree at the centre | (i) sources off: identical; (ii) crown sd 0.9 to 1.1, none beyond 4; (iii) backbone median ratio 0.95 to 1.05 | (i) all 100 trees equal the point tree, every interval collapses; (ii) sd of z 0.985, none beyond 4; (iii) median ratio 1.0136 over 784 nodes | **passed**, all three |
 | 2d, 2e | ITS stand-in | | | deferred to the UNITE build (amendment of 22 December 2026) |
-| 3 | Calibrated uncertainty | 85% to 98%, Iberian backbone and calibration groups pooled | Iberia 95.4%; groups pooled 91.3% | to be recorded (evidence merged in #233) |
-| 4 | Method rule and ML trees | merged and documented | | not judged yet |
+| 3 | Calibrated uncertainty | 85% to 98%, Iberian backbone and calibration groups pooled | Iberia 95.4%; groups pooled 91.3% | **passed**, with the limitations below |
+| 4 | Method rule and ML trees | merged and documented | #148 (PR #200) and #149 (PR #195) merged; rule, thresholds and the ML size limit (`route.ml_max_sequences` 100) in `configuration.md` and the constants register | **passed** |
 | 5 | Cost of one BOLD release on the node (#150) | at most 14 days on 1 node, after the fallbacks if needed | 0.4 days at the frozen settings (ML size limit 100, *R* = 100) | **passed**, no fallback applied |
-| 6 | Per-class calibration and backbone dating free of test trees (#83, #118, #123) | merged, with no tree of the test set in their inputs, scripts or evidence | | not judged yet. If it fails, the setting goes back to its value before the issue, which is reported as a post hoc variant |
+| 6 | Per-class calibration and backbone dating free of test trees (#83, #118, #123) | merged, with no tree of the test set in their inputs, scripts or evidence | #83 (PR #215), #118 (PR #205) and #123 (PR #204) merged; none of their 137 files names a test tree; #118 and #123 changed no default | **passed** |
 | 7 | Constants register | `tests/test_constants.py` passes at the frozen commit; no `next` names an open issue of #129 or #130 | the constants check passes at the frozen commit; the `next` pointers are #21, #152, #155 and #223, none of them a child of #129 or #130 | **passed**, to be confirmed at judgement |
 | 8 | Test suite | passes | 644 passed, 2 skipped (lsd2 and R `ape` not installed on srv-0002), 0 failed | **passed** |
-| 9 | Durations of the remaining phases | report | | not judged yet |
+| 9 | Durations of the remaining phases | report | reported below | recorded |
+
+**The gate, as it stands on 25 December 2026.** Every must metric of the COI decision passes: 1 (under the post hoc amendment of 25 December 2026; it failed as declared), 2a to 2c, 3, 4, 5, 6, 7 and 8. Metrics 2d and 2e are deferred, and metric 9 is recorded. Under the decision rule the gate is passed once this report is reviewed. Then `main` gets the two epic branches and the tag `gate-1` (`GATE.md`, "On passing").
 
 The frozen commit is `2e98b4c` (head of `epic-130-sequence-handling` after #239). The runs used `7b24b81`, which differs from it only in `data/gates/gate-1/` (`git diff --name-only 2e98b4c 7b24b81`). The runs are set out in [`RUNBOOK.md`](RUNBOOK.md).
 
@@ -114,6 +116,31 @@ Tools: MAFFT 7.526, VSEARCH 2.32.0, Snakemake 9.27.2 and IQ-TREE 3.1.4.
 - #21 and #223 belong to neither epic.
 - #152 (BOLD at scale) and #155 (UNITE at scale) are children of epic #131 (E3), the production builds that follow the gate. #130's body mentions them only as later work.
 - #155 holds ITS-only settings, which the amendment of 22 December 2026 leaves untested by this gate.
+
+### 4. Method rule and ML trees (#148, #149)
+
+**Passed.**
+- **Merged:** #149 (ML genus trees with model selection and bootstrap trees, PR #195) and #148 (the method rule `tree: auto`, PR #200).
+- **Documented:** `docs/technical/configuration.md` describes the rule, its thresholds (`route.max_gap_cells`, `route.max_frame_breaking`, `route.max_divergence`, `route.kmer_k`) and the size above which a genus gets no ML tree (`route.ml_max_sequences`, 100). The constants register (`docs/technical/constants.yaml`, `markers.coi.route.*`) holds the same values with their origin and basis.
+- **The consequence is not needed:** the BOLD build uses the method rule as declared, with ML trees up to 100 sequences.
+
+### 6. Per-class calibration and backbone dating free of test trees (#83, #118, #123)
+
+**Passed.** The test set is the 33 trees with set `test` in `data/validation/split.tsv` (Gate 0 and its amendments). No file of the three merged PRs names one of them, as checked at the frozen commit `2e98b4c` on 25 December 2026 by a word-bounded search for each id:
+- **#83, PR #215, 77 files:** the per-class settings (Insecta `saturation` 0.133 and `saturation_cap` 0.965) were chosen on the calibration groups cand02, cand10, cand17, cand43, cand46 and cand49 only. The checked thresholds were kept.
+- **#118, PR #205, 12 files:** it merged `backbone_build.reference.mode: off` as the default, so it chose no setting.
+- **#123, PR #204, 48 files:** the node check stays `report`, the default before the issue. The modes it tested are experimental and were scored on the Iberian reference run only (`results_204`), which the rule above does not count as a test tree.
+
+The consequence (revert a setting chosen with a test tree) is not needed.
+
+### 9. Durations of the remaining phases (roadmap)
+
+Recorded on 25 December 2026, against the plan agreed on 22 December 2026 (GitHub milestone for 15 January 2027):
+- **Gate 1:** judged at the end of December. The roadmap had it in mid-January.
+- **Phase 3, the BOLD build (#152) and its quality report (#153):** the first half of January. A research preview of the COI tree set, with subtree and PD tooling (#163, #65), is due by 15 January 2027, with the rest of January as contingency. Metric 5 puts the build at 0.4 days on the node, plus about a day of TimeTree and ChecklistBank queries with an empty cache. Its own cost is checked against the 14 days (metric 1, above).
+- **ITS:** the UNITE tree set (#155) and metrics 2d and 2e come after the first BOLD release (amendment of 22 December 2026).
+- **Later:** packaging, a public release and the validation of phase 4 come after April 2027.
+- **Metric 5 of Gate 0, the licences (#140):** still pending, until TimeTree answers or 31 January 2027. Nothing with TimeTree-derived ages is released before then.
 
 ### 5. Cost of a release (#150)
 
