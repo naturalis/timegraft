@@ -1,10 +1,9 @@
 """Known-answer test of #199, step 1: take the resolution away from a random fifth of the supported backbone nodes.
 
-    python collapse.py --backbone A0/backbone --synth labelled_supertree.tre --out WORK [--seeds 10] [--share 0.2]
-
-Writes ``WORK/seed_<s>/labelled_supertree.tre``, the synthesis without the nodes drawn, and ``collapsed.tsv``, the
-nodes drawn and the node each now falls to. The workflow's own script then builds the backbone from that synthesis,
-without the option and with each value (``run_known_199.sh``), so that everything after the synthesis is as in a run.
+``run_known.py 199 prepare`` calls :func:`make`, which writes ``seed_<s>/labelled_supertree.tre``, the synthesis
+without the nodes drawn, and ``collapsed.tsv``, the nodes drawn and the node each now falls to. The workflow's own
+script then builds the backbone from that synthesis, without the option and with each value, so that everything after
+the synthesis is as in a run.
 
 A backbone node stands for a node of the synthesis, and the clade of its genera would survive in the nodes between it
 and its parent in the backbone. These go with it. Eligible is every internal node below the root that at least one
@@ -13,7 +12,6 @@ published phylogeny supports, unless a genus of the run is itself a node to be r
 
 from __future__ import annotations
 
-import argparse
 import random
 import sys
 from pathlib import Path
@@ -75,22 +73,16 @@ def without(text: str, removed: set[int]) -> str:
     return "".join(out)
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--backbone", type=Path, required=True, help="folder backbone/ of A0")
-    ap.add_argument("--synth", type=Path, required=True)
-    ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--seeds", type=int, default=10)
-    ap.add_argument("--share", type=float, default=0.2)
-    args = ap.parse_args()
-    rows, synth = read_tsv(args.backbone / "node_ages.tsv"), SynthTree(args.synth)
+def make(backbone: Path, synth_path: Path, out: Path, seeds: int, share: float) -> dict[int, list[dict]]:
+    """Draw the nodes and write the syntheses without them; returns the rows of ``collapsed.tsv`` per seed."""
+    rows, synth = read_tsv(backbone / "node_ages.tsv"), SynthTree(synth_path)
     parent = {r["node"]: r for r in rows}
-    nodes = eligible(rows, read_tsv(args.backbone / "genera.tsv"), synth)
-    n = round(args.share * len(nodes))
+    nodes = eligible(rows, read_tsv(backbone / "genera.tsv"), synth)
+    n = round(share * len(nodes))
     if n < 1:
         raise SystemExit(f"only {len(nodes)} nodes can be collapsed")
-    text = args.synth.read_text().strip()
-    for seed in range(1, args.seeds + 1):
+    text, draws = synth_path.read_text().strip(), {}
+    for seed in range(1, seeds + 1):
         drawn = set(random.Random(seed).sample(sorted(nodes, key=lambda x: int(x[1:])), n))
         table = []
         for r in rows:
@@ -100,13 +92,11 @@ def main() -> None:
                     top = parent[top]["parent"]
                 table.append({"node": r["node"], "falls_to": top, "synth_node": r["synth_node"],
                               "supported_by": r["synth_supported_by"], "n_removed": len(nodes[r["node"]])})
-        folder = args.out / f"seed_{seed:02d}"
+        folder = out / f"seed_{seed:02d}"
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "labelled_supertree.tre").write_text(without(text, {m for d in drawn for m in nodes[d]}) + "\n")
         write_tsv(folder / "collapsed.tsv", table, COLUMNS)
+        draws[seed] = table
     print(f"{len(nodes)} of {len(rows) - 1} nodes below the root can be collapsed; {n} drawn with each of "
-          f"{args.seeds} seeds")
-
-
-if __name__ == "__main__":
-    main()
+          f"{seeds} seeds")
+    return draws
