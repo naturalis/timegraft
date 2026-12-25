@@ -32,7 +32,7 @@ from timegraft.seqio import read_tsv, write_tsv  # noqa: E402
 SEEDS, BETTER, COMPATIBLE = 10, 0.8, 0.9
 ARMS = MODES  # off first
 COUNTS = ("collapsed", "collapsed_taxa", "recovered", "recovered_taxa", "created", "compatible", "contradicted",
-          "created_away", "created_elsewhere", "off_mismatches")
+          "created_away", "created_elsewhere", "survived", "off_mismatches")
 SEED_COLUMNS = ("mode", "seed", "affected_genera", "genera_new_parent", "error_off", "error_on", "better", *COUNTS)
 COLUMNS = ("mode", "seeds", "seeds_better", "share_compatible", *COUNTS, "verdict")
 
@@ -76,9 +76,10 @@ def score(truth: Backbone, control: Backbone, off: Backbone, on: Backbone, colla
         raise SystemExit("a genus is missing from a backbone, or new in it")
     if truth.added or off.added or not truth.clades <= control.clades or not off.clades <= on.clades:
         raise SystemExit("the option is on in a backbone without it, or lost a clade")
-    lost = {truth.clade[r["node"]] for r in collapsed}
-    if lost & off.clades:
-        raise SystemExit(f"{len(lost & off.clades)} of the clades drawn are still in the collapsed backbone")
+    drawn = {truth.clade[r["node"]] for r in collapsed}
+    # a genus that the synthesis does not hold can move with the node it was attached to, and another node then has
+    # the genera of a drawn one: such a clade was not taken away and tests nothing
+    lost = drawn - off.clades
     affected = sorted(g for g, node in truth.above.items() if truth.clade[node] in lost)
 
     def error(arm: Backbone) -> float:
@@ -93,11 +94,12 @@ def score(truth: Backbone, control: Backbone, off: Backbone, on: Backbone, colla
     return {"collapsed": len(lost), "affected_genera": len(affected),
             "genera_new_parent": sum(on.clade[on.above[g]] != off.clade[off.above[g]] for g in affected),
             "error_off": off_error, "error_on": on_error, "better": int(on_error < off_error),
+            "survived": len(drawn & off.clades),
             "created": len(tested), "compatible": len(tested) - len(wrong), "contradicted": len(wrong),
             "created_away": sum(on.clade[on.unresolved(n)] not in fell_to for n in tested),
             "created_elsewhere": len(on.added) - len(tested), "collapsed_taxa": len(lost & taxa),
             "recovered": len(recovered), "recovered_taxa": len(recovered & taxa),
-            "off_mismatches": len((truth.clades - lost) ^ off.clades)}
+            "off_mismatches": len((truth.clades - drawn) ^ (off.clades - drawn))}
 
 
 def judge(rows: list[dict]) -> dict:

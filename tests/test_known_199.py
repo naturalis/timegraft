@@ -121,10 +121,13 @@ def test_a_group_with_part_of_a_collapsed_clade_is_tested_and_contradicted(work,
 
 
 def test_a_clade_that_is_still_there_was_not_collapsed(work, monkeypatch):
-    _, (truth, control, _, on) = scored(work, SYNTH.format(**TIPS), {"ott10"}, "family", monkeypatch)
+    row, (truth, control, _, _) = scored(work, SYNTH.format(**TIPS), {"ott10"}, "family", monkeypatch)
+    assert (row["collapsed"], row["survived"], row["affected_genera"]) == (1, 0, 2)
     rows = read_tsv(work[0] / "w/seed_01/collapsed.tsv")
-    with pytest.raises(SystemExit, match="still in the collapsed backbone"):
-        known.score(truth, control, truth, control, rows, set())
+    row = known.score(truth, control, truth, control, rows, set())
+    assert (row["collapsed"], row["survived"], row["affected_genera"], row["off_mismatches"]) == (0, 1, 0, 0)
+    with pytest.raises(SystemExit, match="lost a clade"):  # a backbone without a clade of the one it was made from
+        known.score(truth, truth, truth, known.Backbone(work[0] / "off"), rows, set())
 
 
 def test_seeds_without_an_affected_genus_or_missing_seeds_give_no_verdict(work, monkeypatch):

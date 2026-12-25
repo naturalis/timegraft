@@ -88,7 +88,7 @@ These carry metrics 2a to 2c of Gate 1 over to the arms.
 
 - A new node whose genera are also joined by the option in the control resolves a polytomy of the synthesis itself. It is not verifiable, also where a collapsed clade fell to that same polytomy.
 - Every other new node exists because something was collapsed, since that is the only difference from the control. It is tested against every clade of the uncollapsed backbone, also where it holds only part of a collapsed clade, or that and genera from elsewhere. How many of these hang from a node that no collapsed clade fell to is reported.
-- The test stops if a clade that was drawn is still in the collapsed backbone without the option. Other differences between that backbone and the uncollapsed one without the drawn clades are counted and reported.
+- A drawn clade that is still in the collapsed backbone without the option was not taken away. It is left out of the collapsed clades and its genera out of the affected ones, and its number is reported. This happens because a genus that the synthesis does not hold is attached to one of its nodes, and moves when that node is removed. Another node can then have the same genera. In the topologies of the ten draws on the archived Iberian data it is 0 to 2 of 113 clades per seed, and 1 to 9 other clades differ. These other differences are reported per seed as well.
 - The test is inconclusive with fewer than ten seeds, with a seed in which no genus has another stem to recover, or if no node is tested.
 
 **#151, two genera under one name.** Each of 50 pairs of genera is presented as one genus, with five seeds.
