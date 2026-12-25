@@ -1,0 +1,188 @@
+"""Diversity of samples by unit abundance on a finished run, with intervals over its tree set (#65).
+
+    python -m timegraft.sample_pd OUTDIR --table samples.tsv --configfile config/config.yaml ... --out FOLDER
+        [--replicates all|1,2,5-10] [--records records.tsv] [--whole]
+
+For samples that were not part of the run: the workflow measures its own in ``treeset_diversity``. The measures, the
+intervals and the rank stability are those of that step (``timegraft.treeset``, #146), on the subtrees of the samples'
+units (``timegraft.subtree``, #163) with the path to the root of the whole tree, so the values are those of the whole
+trees. Reads the output folder of the run and never writes to it, and asks no web service.
+
+``--table`` is tab-separated, in one of two forms: long, with the columns ``sample``, ``unit_id`` and, optionally,
+``abundance``; or wide, with ``unit_id`` as its first column and one column of abundances per sample. Without
+abundances every unit counts 1. A unit listed twice for a sample is summed.
+
+A unit that is not in the tree cannot count. The measures are of the units that are, and every sample's share of units
+and of abundance in the tree is reported next to them; ``missing.tsv`` lists the others with the reason.
+
+Writes ``diversity.tsv`` (per measure and sample or pair of samples: the value on the point tree, the median and the
+95% interval), ``pd_ranks.tsv``, ``coverage.tsv``, ``missing.tsv`` and ``replicates.tsv.gz`` (every value).
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import logging
+import math
+import sys
+from collections import defaultdict
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import dendropy
+
+from timegraft import treeset
+from timegraft.replicates import RowWriter, write_rows
+from timegraft.rooting_diagnostics import load_config
+from timegraft.subtree import Run, numbers_of, prune, resolve, tips
+
+log = logging.getLogger(__name__)
+
+COVERAGE_COLUMNS = ("sample", "units", "units_in_tree", "units_share", "abundance", "abundance_in_tree",
+                    "abundance_share")
+MISSING_COLUMNS = ("sample", "unit_id", "abundance", "abundance_share", "reason")
+VALUE_COLUMNS = ("metric", "sample", "sample_b", "replicate", "value")
+
+
+def read_table(path: Path) -> dict[str, dict[str, float]]:
+    """sample -> unit -> abundance, from a long or a wide table; abundances of 0 are left out."""
+    with (gzip.open if path.suffix == ".gz" else open)(path, "rt", newline="", encoding="utf-8-sig") as handle:
+        reader = csv.reader(handle, delimiter="\t")
+        header = [c.strip() for c in next(reader, [])]
+        rows = [(reader.line_num, [c.strip() for c in row]) for row in reader if any(c.strip() for c in row)]
+    if len(set(header)) != len(header) or "" in header:
+        raise ValueError(f"{path}: a column name is empty or occurs twice")
+    long = "sample" in header and "unit_id" in header
+    if not long and (header[:1] != ["unit_id"] or len(header) < 2):
+        raise ValueError(f"{path}: needs the columns sample and unit_id, or unit_id first and a column per sample")
+    samples: dict[str, dict[str, float]] = {} if long else {name: {} for name in header[1:]}
+
+    def add(line: int, sample: str, unit: str, text: str) -> None:
+        try:
+            value = float(text)
+        except ValueError:
+            value = math.nan
+        if not (math.isfinite(value) and value >= 0):
+            raise ValueError(f"{path}, line {line}: abundance {text!r} of {unit} in {sample} is not a number of at "
+                             "least 0")
+        if value:
+            samples[sample][unit] = samples[sample].get(unit, 0.0) + value
+
+    for line, row in rows:
+        if len(row) != len(header):
+            raise ValueError(f"{path}, line {line}: {len(row)} fields, the header has {len(header)}")
+        cells = dict(zip(header, row))
+        if not cells["unit_id"] or long and not cells["sample"]:
+            raise ValueError(f"{path}, line {line}: no unit or no sample")
+        if long:
+            samples.setdefault(cells["sample"], {})
+            add(line, cells["sample"], cells["unit_id"], cells.get("abundance", "1"))
+        else:
+            for sample in header[1:]:
+                add(line, sample, cells["unit_id"], cells[sample])
+    if not samples:
+        raise ValueError(f"{path}: no samples")
+    return samples
+
+
+def rooted(tree: dendropy.Tree) -> dendropy.Tree:
+    """``tree`` with its root edge as an edge like any other, under a new root, so that it counts in the measures."""
+    old = tree.seed_node
+    root = dendropy.Node()
+    tree.seed_node = root
+    root.add_child(old)
+    root.edge.length = 0.0
+    return tree
+
+
+def coverage(samples: dict[str, dict[str, float]], reasons: dict[str, str]) -> tuple[list[dict], list[dict]]:
+    """Per sample, the units and the abundance that are in the tree, and the units that are not (``reasons``)."""
+    covered, missing = [], []
+    for sample, units in sorted(samples.items()):
+        total = sum(units.values())
+        inside = {u: a for u, a in units.items() if u not in reasons}
+        covered.append({"sample": sample, "units": len(units), "units_in_tree": len(inside),
+                        "units_share": len(inside) / len(units) if units else "", "abundance": total,
+                        "abundance_in_tree": sum(inside.values()),
+                        "abundance_share": sum(inside.values()) / total if total else ""})
+        missing += [{"sample": sample, "unit_id": u, "abundance": a, "abundance_share": a / total,
+                     "reason": reasons[u]} for u, a in sorted(units.items()) if u in reasons]
+    return covered, missing
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Diversity of samples on a run's trees, with intervals (#65).")
+    parser.add_argument("outdir", type=Path, help="the output folder of the run; only read")
+    parser.add_argument("--table", type=Path, required=True, help="abundance of units per sample, long or wide")
+    parser.add_argument("--configfile", nargs="+", required=True, help="the configuration files of the run, in order")
+    parser.add_argument("--out", type=Path, required=True, help="folder for the results, outside outdir")
+    parser.add_argument("--replicates", default="all", help="all (default) or numbers such as 1,2,5-10")
+    parser.add_argument("--records", type=Path, help="the record table the run read, to tell units it rejected from "
+                                                     "units it never had")
+    parser.add_argument("--whole", action="store_true", help="assemble every replicate whole (see timegraft.subtree)")
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    if args.out.resolve() == args.outdir.resolve() or args.outdir.resolve() in args.out.resolve().parents:
+        parser.error("--out must be outside outdir, which is only read")
+    try:
+        samples = read_table(args.table)
+        run = Run(args.outdir, load_config(args.configfile))
+        numbers = numbers_of(args.replicates, run.settings.n)
+        if not numbers:
+            raise ValueError("no replicates: an interval needs a run with a tree set")
+        point_tree = run.point()
+        in_tree = tips(point_tree)
+        asked = {u for units in samples.values() for u in units}
+        reasons = {r["name"]: r["reason"] or r["status"] for r in resolve(sorted(asked), run, in_tree, args.records)
+                   if r["name"] not in in_tree and r["matched_as"] in ("unit", "")}
+        reasons = {u: reasons.get(u, "not a unit id") for u in asked - in_tree}
+        covered, missing = coverage(samples, reasons)
+        args.out.mkdir(parents=True, exist_ok=True)
+        write_rows(args.out / "coverage.tsv", covered, COVERAGE_COLUMNS)
+        write_rows(args.out / "missing.tsv", missing, MISSING_COLUMNS)
+        empty = [r["sample"] for r in covered if not r["units_in_tree"]]
+        if empty:
+            log.warning("%d samples have no unit in the tree and no result: %s", len(empty), ", ".join(empty[:5]))
+        samples = {s: {u: a for u, a in units.items() if u in in_tree} for s, units in samples.items()
+                   if s not in empty}
+        keep = {u for units in samples.values() for u in units}
+        if len(keep) < 2:
+            raise ValueError(f"the samples have {len(keep)} units in the tree; at least two are needed")
+        log.info("%d samples, %d units in the tree, %d not in it", len(samples), len(keep), len(reasons))
+
+        def measure(tree: dendropy.Tree) -> dict[str, dict[tuple, float]]:
+            a, b, _ = treeset.metrics(rooted(prune(tree, keep)), samples)
+            return {**{m: {(r["sample"],): r[m] for r in a} for m in treeset.ALPHA_METRICS},
+                    **{m: {(r["sample_a"], r["sample_b"]): r[m] for r in b} for m in treeset.BETA_METRICS}}
+
+        point = measure(point_tree)
+        values = {m: defaultdict(list) for m in point}
+        pd_by_sample: dict[str, dict[int, float]] = defaultdict(dict)
+        with TemporaryDirectory() as folder, RowWriter(args.out / "replicates.tsv.gz", VALUE_COLUMNS) as writer:
+            for r, tree in run.replicates(numbers, Path(folder), None if args.whole else keep):
+                lost = keep - tips(tree)
+                if lost:
+                    raise ValueError(f"replicate {r} lacks {len(lost)} units of the point tree: "
+                                     f"{', '.join(sorted(lost)[:5])}")
+                for metric, by_key in measure(tree).items():
+                    for key, value in by_key.items():
+                        values[metric][key].append(value)
+                        writer.write({"metric": metric, "sample": key[0], "sample_b": "".join(key[1:]),
+                                      "replicate": r, "value": value})
+                        if metric == "faith_pd":
+                            pd_by_sample[key[0]][r] = value
+        rows = []
+        for metric, by_key in values.items():
+            rows += treeset.summarise(metric, by_key, {k: v for k, v in point[metric].items() if not math.isnan(v)})
+        write_rows(args.out / "diversity.tsv", rows, treeset.INTERVAL_COLUMNS)
+        write_rows(args.out / "pd_ranks.tsv", treeset.rank_stability(pd_by_sample), treeset.RANK_COLUMNS)
+    except (ValueError, OSError) as err:
+        print(f"ERROR: {err}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

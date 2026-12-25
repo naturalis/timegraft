@@ -257,6 +257,29 @@ With samples (`samples`, or `asvs` and `asv_table`) and `replicates.n` > 0, the 
 
 and the stem positions drawn in `replicates/draws/placement.tsv`. The tables are in long format, one table per measure with a replicate column, so that tools reading a tree set's diversity (#133) need no other structure. With no source on, every replicate's value is the point value. How wide the intervals are on the Iberian reference run, and which source matters for which kind of sample: [results](../science/results/2026-12-tree-set-diversity.md).
 
+### Diversity of other samples
+
+`timegraft.sample_pd` ([#65](https://github.com/naturalis/timegraft/issues/65)) computes the same measures, with the same intervals, for samples that were not part of the run:
+
+```bash
+PYTHONPATH=src python -m timegraft.sample_pd results/iberia --table samples.tsv --out results/sample_pd \
+    --configfile config/config.yaml config/iberia.yaml --records data/iberia/records.tsv.gz
+```
+
+`samples.tsv` is tab-separated: long, with the columns `sample`, `unit_id` and optionally `abundance` (1 without it), or wide, with `unit_id` as its first column and one column of abundances per sample. The other options are those of `timegraft.subtree`, which provides the trees.
+
+| File | Content |
+| --- | --- |
+| `diversity.tsv` | Per measure and sample (or pair: `sample_b`): the `point` value, and the `median` and 95% interval (`lower`, `upper`) over the replicates |
+| `pd_ranks.tsv` | Per pair of samples, the share of replicates in which each has more PD than the other |
+| `coverage.tsv` | Per sample, how many of its units and how much of its abundance is in the tree |
+| `missing.tsv` | Every unit of every sample that is not in the tree, its share of the abundance, and why it is not |
+| `replicates.tsv.gz` | Every value on every replicate |
+
+The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample without any unit in the tree has no result. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
+
+VPD, Rao's quadratic entropy and Dnn are not computed here: established R packages have them, and `timegraft.subtree` writes the trees those packages read.
+
 ## Run times
 
 The full Iberian run (102,794 records, 24,882 units with a genus, 1,186 genera in the backbone; the largest genus has 1,035 units) takes about 47 minutes on 2 cores with a filled TimeTree cache, and at most 1.1 GB of memory: 1,072 MB for the whole process tree, 943 MB for the largest single process. These are the figures of the reference run of 26 November 2026 (`data/iberia/consistency/benchmark/results_108/gate/runtime.tsv`, time per rule summed over its jobs). Of that, the genus subtrees with MAFFT take 54 minutes of job time, about 27 minutes on two cores; placing units without a genus or set aside takes 14 minutes, screening 3, shard preparation half a minute, the backbone 23 seconds, the graft 18 and the representatives 10. Earlier runs, for comparison: the gate runs of #73 to #108 took 48 to 58 minutes and up to 1.3 GB ([benchmark](../../data/iberia/consistency/benchmark/REPORT.md)); the representatives took about 3 minutes until [#112](https://github.com/naturalis/timegraft/issues/112), with the same output; and the second screening search for one-sided hits ([#85](https://github.com/naturalis/timegraft/issues/85)) nearly tripled the screening time. A first run without a cache takes much longer: the node check of [#108](https://github.com/naturalis/timegraft/issues/108) asks ChecklistBank for NCBI lineages and TimeTree for probe queries, which take TimeTree several seconds each, and a default run started from a cache without those answers spent 2 h 22 min on the backbone step alone (#122). Start from `data/iberia/timetree_cache.json` where the run is the Iberian one. What a build of all of BOLD will cost on the bare-metal nodes, per 10,000 BINs and per release, is measured in [#150](https://github.com/naturalis/timegraft/issues/150): `bash data/compute/run_node.sh 96 BOLD_Public.<date>.parquet` runs the Iberian data at the defaults with 100 replicates and the diversity of Gate 1's samples on each, times the largest genera of BOLD, and predicts a release against the budget of Gate 1; see [`data/compute/README.md`](../../data/compute/README.md). The result, from the node run and a scaling slice of 176,150 BOLD units (18 December 2026): a release of BOLD (592,662 units in 62,938 genera) is predicted to take 0.4 days on one 96-core node, point tree and 100 replicates, with about 14 GB of storage. Memory: no process of the slice went above 3.6 GB; scaled linearly to a release, the largest single jobs are predicted at about 12 GiB (`treeset_diversity`) and 7 GiB (`place_units`, measured with the placement code before [#211](https://github.com/naturalis/timegraft/issues/211) and not again since, so an upper bound; `slice/scaling.tsv`). The longest step is the tree-set diversity, 4.1 h as one job; then the genus subtrees, 2.2 h, and screening, 1.1 h. Placement takes about 8 minutes since [#211](https://github.com/naturalis/timegraft/issues/211) replaced its scan of the tree per unit with an index of the leaves; before, it was 20.3 h of a 1.2-day release. Not included is the backbone's querying of TimeTree and ChecklistBank with an empty cache: 8.5 h for the slice's 21,796 genera, so roughly a day for a release, once per cache ([estimate](../../data/compute/results/slice/as-is/estimate.md); Gate 1's [report](../../data/gates/gate-1/REPORT.md), metric 5).
