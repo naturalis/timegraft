@@ -220,6 +220,30 @@ snakemake --cores 8 --use-conda --configfile config/config.yaml config/iberia.ya
 
 The first two read the calibrations and interpolated positions of the built backbone (`backbone/node_ages.tsv`), so they need `backbone_build.enabled`; with a given backbone only `backbone_polytomies` can be used. What each draws is in [provenance](provenance.md#tree-sets-draws-and-seeds). The genus sources of [#144](https://github.com/naturalis/timegraft/issues/144) are `genus_crowns` (crown ages between their bounds, or around TimeTree's), `genus_roots` (one of the other plausible roots of a genus) and `genus_rate` (one factor on the substitution rate per replicate). With `tree: ml`, `genus_topologies` ([#149](https://github.com/naturalis/timegraft/issues/149)) draws one of each genus's bootstrap trees. Genus crowns always follow the replicate's own stem, whichever sources are on. `placement_stems` (#146) draws where along its genus's stem a unit placed there after grafting branches off. By default (`replicates.stem_floor`) no backbone draw gives a genus a stem younger than its crown's lower bound allows, so the backbone draws wait for the genus step.
 
+### Subtrees for a list of taxa
+
+`timegraft.subtree` ([#163](https://github.com/naturalis/timegraft/issues/163)) writes the point tree and the replicates pruned to a list of taxa, with the units placed after grafting on every replicate:
+
+```bash
+PYTHONPATH=src python -m timegraft.subtree results/iberia --taxa taxa.txt --out results/subtree \
+    --configfile config/config.yaml config/iberia.yaml --records data/iberia/records.tsv.gz
+```
+
+`taxa.txt` holds one unit, genus or species per line; species need `--records`, the record table the run read. `--configfile` takes the files the run was built with, in the same order, because the placed units get their ages from its settings; a `replicates` block that does not fit the run's seeds and rate draws is refused. `--replicates` takes `all` (the default), `none` or numbers such as `1,2,5-10`. The output folder of the run is only read.
+
+| File | Content |
+| --- | --- |
+| `point.tre` | The pruned point tree (`timegraft.tre`) |
+| `replicates.tre` | The pruned replicates, one per line; with `--nexus` both files are written as `.nex` too |
+| `trees.tsv` | Per tree: its line, the number of tips, the age of its root and the length of its root edge |
+| `taxa.tsv` | One row per name and unit: what the name matched (`unit`, `genus`, `species`), whether the unit is in the tree, and if not, why |
+
+A name or unit that is not in the tree is an error; `--allow-missing` leaves it out instead, and `taxa.tsv` lists it either way. A placed unit that is in the point tree and cannot be placed on a replicate is always an error.
+
+**The root edge.** The taxa may meet well below the root of the whole tree. The length of the subtree's root edge is the distance between the two roots. Faith's PD, UniFrac and PhyloSor count the path to the root, so a tool that ignores the root edge gives other values on the subtree than on the whole tree; MPD does not depend on it.
+
+Every replicate is assembled whole before it is pruned: about a second per replicate for the 25,000 units of the Iberian run, so expect the time to follow the size of the run and not the length of the list.
+
 ### Diversity across a tree set
 
 With samples (`samples`, or `asvs` and `asv_table`) and `replicates.n` > 0, the rule `treeset_diversity` ([#146](https://github.com/naturalis/timegraft/issues/146)) assembles every replicate tree, places on it again everything the point run placed after grafting (units without a usable genus or set aside, then the ASVs), at the age each would get in that replicate (the replicate's own rate; a unit on its genus's stem halfway, or anywhere along it with `placement_stems`), and computes the measures of the point diversity step on it. It writes, in `replicates/diversity/`:
