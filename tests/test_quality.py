@@ -7,7 +7,7 @@ import shutil
 import dendropy
 import pytest
 
-from timegraft.quality import main, tip_labels
+from timegraft.quality import CLASS_COLUMNS, FLAGS, clades, judge, main, tip_labels
 
 U = {k: f"BOLD:{k}" for k in ("A1", "A2", "A3", "B1", "B2", "C1", "S1", "N1", "N2", "M1", "R1")}
 
@@ -31,8 +31,19 @@ def run(tmp_path):
     out = tmp_path / "run"
     genus = {"A1": "Alpha", "A2": "Alpha", "A3": "Alpha", "B1": "Beta", "B2": "Beta", "C1": "Gamma", "S1": "Beta",
              "M1": "Musa"}
-    table(tmp_path / "records.tsv", ("record_id", "unit_id", "genus"),
-          [(f"{u}_1", U[u], genus.get(u, "")) for u in U] + [("A2_2", U["A2"], "Alpha"), ("R1_2", U["R1"], "Rho")])
+    classes = {"Alpha": "Insecta", "Beta": "Insecta", "Gamma": "Arachnida", "Musa": "Liliopsida"}
+    table(tmp_path / "records.tsv", ("record_id", "unit_id", "genus", "class"),
+          [(f"{u}_1", U[u], genus.get(u, ""), classes.get(genus.get(u), "")) for u in U]
+          + [("A2_2", U["A2"], "Alpha", "Arachnida"), ("A2_3", U["A2"], "Alpha", "Insecta"),
+             ("R1_2", U["R1"], "Rho", ""), ("N1_2", U["N1"], "", "Insecta")])
+    table(out / "genera/taxonomy.tsv", ("genus", "class"), classes.items())
+    table(out / "provenance.tsv", ("genus", "crown_source", "crown_plausibility"),
+          [("Alpha", "timetree", "plausible"), ("Beta", "midpoint_timetree_demoted", "implausible"), ("Gamma", "", "")])
+    table(out / "backbone/genera.tsv", ("genus", "concordance_flag", "placement_action"),
+          [("Alpha", "review", ""), ("Beta", "flag", "reanchored"), ("Gamma", "", "")])
+    table(out / "backbone/node_ages.tsv", ("node", "n_genera", "age", "source", "timetree_node_check",
+                                           "calibration_outlier"),
+          [("n0", 3, "3.0000", "timetree_higher_taxa_fit", "match", ""), ("n1", 2, "2.0000", "timetree_fit", "wider", "")])
     table(out / "units/representatives.tsv", ("unit_id", "genus"), [(U[u], g) for u, g in genus.items()])
     table(out / "units/unassigned.tsv", ("unit_id", "reason"), [(U["N1"], "no_genus"), (U["N2"], "no_genus")])
     table(out / "units/rejected.tsv", ("record_id", "unit_id", "reason"),
@@ -46,16 +57,15 @@ def run(tmp_path):
     grafted = f"(({tree('A1', 'A2', 'A3')}n1:1,{tree('B1', 'B2')}:1)n2:1,'{U['C1']}':3);"
     (out / "grafted.tre").write_text(grafted)
     (out / "timegraft.tre").write_text(f"({grafted[:-1]}:1,'{U['S1']}':4,'{U['N1']}':4);")
-    (out / "backbone").mkdir()
     (out / "backbone/backbone.tre").write_text("((Alpha:2,Beta:2)n2:1,Gamma:3)n1;")
     table(out / "replicates/seeds.tsv", ("replicate", "seed"), [(1, 11), (2, 12)])
     (out / "replicates/backbone").mkdir()
-    for r in ("001", "002"):
-        (out / f"replicates/backbone/{r}.tre").write_text("[&R] ((Alpha:3,Beta:3)n2:1,Gamma:4)n1;")
+    for r, age in (("001", 1.9), ("002", 2.1)):
+        (out / f"replicates/backbone/{r}.tre").write_text(f"[&R] (Gamma:3,(Beta:{age},Alpha:{age}):{3 - age});")
     for i, g in enumerate(subtree):
-        table(out / f"subtrees/shard_{i}.tsv", ("genus", "newick"), [(g, subtree[g])])
-        table(out / f"replicates/genus/shard_{i}.tsv.gz", ("replicate", "genus", "newick"),
-              [(r, g, subtree[g]) for r in (1, 2)])
+        table(out / f"subtrees/shard_{i}.tsv", ("genus", "newick", "crown_age"), [(g, subtree[g], 1.0)])
+        table(out / f"replicates/genus/shard_{i}.tsv.gz", ("replicate", "genus", "newick", "crown_age"),
+              [(r, g, subtree[g], 1.0) for r in (1, 2)])
     return tmp_path
 
 
@@ -85,14 +95,14 @@ def edit(path, old, new):
 
 def test_every_outcome_is_accounted_for(run):
     code, checks, units = report(run)
-    assert code == 0 and not failed(checks) and len(checks) == 6
+    assert code == 0 and not failed(checks) and len(checks) == 8
     status = {u: units[U[u]]["status"] for u in U}
     assert status == {**dict.fromkeys(("A1", "A2", "A3", "B1", "B2", "C1"), "grafted"), "S1": "placed", "N1": "placed",
                       "N2": "not_placed", "M1": "not_in_backbone", "R1": "rejected"}
     assert units[U["S1"]]["reason"] == "genus_stem: screen_isolated"
     assert checks["every replicate holds the tips of every genus subtree"]["value"] == "4 of 4"
     text = (run / "quality/quality_report.md").read_text()
-    assert "All 6 checks passed" in text and "| placed | 2 |" in text
+    assert "All 8 checks passed" in text and "| placed | 2 |" in text
 
 
 def test_the_report_is_the_same_twice_and_leaves_the_run_alone(run):
@@ -117,7 +127,13 @@ REPLICATE = "every replicate holds the tips of every genus subtree"
     # a genus lost from one replicate; a genus of one replicate twice, the other replicate without it
     ("replicates/genus/shard_1.tsv.gz", "2\tBeta", "2\tDelta", {REPLICATE}),
     ("replicates/genus/shard_1.tsv.gz", "2\tBeta", "1\tBeta", {REPLICATE}),
-    ("replicates/backbone/002.tre", ",Gamma:4", "", {"every replicate backbone holds the genera of the point backbone"}),
+    ("replicates/backbone/002.tre", "Gamma:3,", "", {"every replicate backbone holds the genera of the point backbone",
+                                                    "every replicate backbone holds the clades of the point backbone"}),
+    # a clade of the point backbone lost, and a replicate far younger than the point tree
+    ("replicates/backbone/002.tre", "(Gamma:3,(Beta:2.1,", "(Beta:3,(Gamma:2.1,",
+     {"every replicate backbone holds the clades of the point backbone"}),
+    ("replicates/backbone/002.tre", "(Gamma:3,(Beta:2.1,Alpha:2.1):", "(Gamma:1,(Beta:0.5,Alpha:0.5):0.5);",
+     {"point backbone ages at the centre of the replicates (Gate 1, 2c iii)"}),
     # a unit lost from the point trees (#213), or in the final tree without a placement
     ("timegraft.tre", f",'{U['S1']}':4", "", {ACCOUNTED}),
     ("timegraft.tre", f"'{U['A1']}':1.0,", "", {ACCOUNTED}),
@@ -137,7 +153,8 @@ def test_a_planted_error_fails_its_check(run, path, old, new, expected):
 
 
 @pytest.mark.parametrize("path", ["units_placed.tsv", "grafted.tre", "replicates/genus/shard_1.tsv.gz",
-                                  "replicates/seeds.tsv", "genera/singles.tsv", "units/unassigned.tsv"])
+                                  "replicates/seeds.tsv", "genera/singles.tsv", "units/unassigned.tsv",
+                                  "backbone/node_ages.tsv", "provenance.tsv"])
 def test_missing_evidence_is_an_error_and_not_a_pass(run, path):
     (run / "run" / path).unlink()
     assert report(run)[0] == 2
@@ -186,3 +203,71 @@ def test_a_genus_the_screen_left_with_one_unit(run):
     code, checks, units = report(run)
     assert code == 0, failed(checks)
     assert units[U["B1"]]["status"] == "grafted" and units[U["B2"]]["status"] == "placed"
+
+
+def class_rows(run):
+    with open(run / "quality/quality_classes.tsv", newline="") as handle:
+        return {r["class"]: r for r in csv.DictReader(handle, delimiter="\t")}
+
+
+def test_the_counts_per_class(run):
+    report(run)
+    got = class_rows(run)
+    assert list(got) == ["Arachnida", "Insecta", "Liliopsida", "(no class)", "(above class)", "(all)"]
+    insects = got["Insecta"]
+    # A2 is an insect by two records to one; N1 has a class and no genus; S1 is set aside
+    assert (insects["units"], insects["units_with_genus"], insects["genera"]) == ("7", "6", "2")
+    assert [insects[f] for f in FLAGS] == ["1", "1", "1", "1"]
+    assert float(insects["units_set_aside_rate"]) == pytest.approx(1000 / 6, abs=1e-5)
+    assert float(insects["units_set_aside_rate_all_units"]) == pytest.approx(1000 / 7, abs=1e-5)
+    assert (insects["nodes"], insects["nodes_timetree"], insects["crowns_timetree"], insects["crowns_midpoint"]) == (
+        "1", "1", "1", "1")
+    assert got["(above class)"]["nodes_higher_taxa"] == "1" and got["(above class)"]["units_set_aside_rate"] == ""
+    assert (got["(all)"]["units"], got["(all)"]["nodes"], got["(all)"]["timetree_flagged"]) == ("11", "2", "1")
+    assert insects["flagged"] == "not judged: small"
+
+
+def test_node_ages_of_another_backbone_are_refused(run):
+    edit(run / "run/backbone/node_ages.tsv", "2.0000", "2.5000")
+    assert report(run)[0] == 2
+
+
+def test_the_flag_rule_of_g24():
+    def row(name, n, *rates):
+        return dict.fromkeys(CLASS_COLUMNS, "") | {"class": name, "units_with_genus": n} | {
+            f"{f}_rate": v for f, v in zip(FLAGS, rates)}
+
+    classes = [row("Known", 1000, 1.0, 20.0, 0.0, 4.1), row("Edge", 5000, 1.0, 10.0, 0.0, 0.0),
+               row("New", 2000, 2.1, 41.0, 0.0, 0.0), row("Small", 999, 500.0, 500.0, 0.0, 0.0),
+               row("(no class)", 5000, 900.0, 900.0, 900.0, 900.0)]
+    baseline = {name: {"genera_flagged_rate": "1.0", "units_set_aside_rate": "10.0", "crowns_demoted_rate": "0.0",
+                       "timetree_flagged_rate": "2.0"} for name in ("Known", "Edge")}
+    judge(classes, baseline)
+    # exactly twice is not more than twice; New is judged by the medians 1, 20, 0 and 0 of the three large classes
+    assert {r["class"]: r["flagged"] for r in classes} == {
+        "Known": "timetree_flagged", "Edge": "no", "New": "genera_flagged;units_set_aside",
+        "Small": "not judged: small", "(no class)": ""}
+    judge(classes, None)
+    assert classes[0]["flagged"] == "not judged: no baseline"
+
+
+def test_the_classes_table_of_one_run_is_the_baseline_of_the_next(run):
+    report(run)
+    path = run / "baseline.tsv"
+    shutil.copy(run / "quality/quality_classes.tsv", path)
+    assert report(run, "--baseline", str(path))[0] == 0
+    assert "No reference run" not in (run / "quality/quality_report.md").read_text()
+
+
+def test_clades_agree_with_dendropy():
+    text = "[&R] (('A b':1.5,(B:1,C_c:1)0.9:0.5)n1:1,(D:2,E:1.5):0.5,F:2.5);"
+    found = clades(text, {"A b": "x", "B": "x", "C_c": "x", "D": "x", "E": "y", "F": "x"})
+    tree = dendropy.Tree.get(data=text, schema="newick", preserve_underscores=True)
+    nodes = [n for n in tree.preorder_node_iter() if not n.is_leaf()]
+    assert [size for _, size, _, _ in found] == [len(n.leaf_nodes()) for n in nodes]
+    assert [age for _, _, age, _ in found] == pytest.approx([2.5 - n.distance_from_root() for n in nodes])
+    assert [group for *_, group in found] == ["(above class)", "x", "x", "(above class)"]
+    turned = "(F:1,(E:1,D:1):1,((C_c:1,B:1):1,'A b':1):1);"   # another order and other lengths, the same clades
+    assert {key for key, *_ in clades(turned)} == {key for key, *_ in found}
+    with pytest.raises(ValueError):
+        clades("((A:1,B:1),C:2);")   # an inner branch without a length
