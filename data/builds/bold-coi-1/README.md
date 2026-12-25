@@ -1,6 +1,6 @@
 # BOLD COI build 1 (#152)
 
-The first full BOLD COI build: the research preview of [milestone 1](https://github.com/naturalis/timegraft/milestone/1), built from the tag [`gate-1`](https://github.com/naturalis/timegraft/releases/tag/gate-1) at the settings Gate 1 froze. It gives the point tree, the placements and a tree set of 100 replicates with every source of uncertainty on, and two records next to them: every genus built or listed with the reason it was not (`genera.tsv`), and the provenance manifest (`manifest.json`).
+The first full BOLD COI build: the research preview of [milestone 1](https://github.com/naturalis/timegraft/milestone/1), built from the tag [`gate-1`](https://github.com/naturalis/timegraft/releases/tag/gate-1) at the settings Gate 1 froze. It gives the point tree, the placements and a tree set of 100 replicates with every source of uncertainty on (kept as its parts: replicate backbones and genus tables, from which any replicate tree is assembled on demand), and two records next to them: every genus built or listed with the reason it was not (`genera.tsv`), and the provenance manifest (`manifest.json`).
 
 ## What runs
 
@@ -16,13 +16,19 @@ The first full BOLD COI build: the research preview of [milestone 1](https://git
 
 | File | What it is |
 | --- | --- |
-| `run_build.sh` | the launcher, fail closed: `toy` (every step on the toy data) or `bold`; `DRYRUN=1` stops after `snakemake -n`; `RESUME=1` carries on an interrupted build |
+| `run_build.sh` | the launcher, fail closed: `toy` (every step on the toy data) or `bold`; `DRYRUN=1` stops after `snakemake -n`; `RESUME=1` carries on an interrupted build, after checking it is the same build |
 | `bold.yaml`, `toy.yaml` | the overlays of the two modes |
-| `genera_report.py` | every genus of the records, built or with the step that explains it (no unit, screened out, not in the backbone, or its status in `provenance.tsv`); exits 1 if any genus is unaccounted for |
-| `manifest.py` | the provenance manifest: commit and tag, input versions and checksums, calibration sources, the effective configuration and the seeds, run time and peak memory |
-| `test_build.py` | tests of the two scripts (`python -m pytest -q data/builds/bold-coi-1/test_build.py`) |
+| `build_state.py` | the state of a build across attempts: its identity, the records' checksum, the starting cache, the attempt log |
+| `genera_report.py` | every genus of the records, built or with the step whose evidence explains it (no unit, screened out, not in the backbone, or its status in `provenance.tsv`); exits 1 if any genus is unaccounted for, 2 if a table it needs is missing or malformed |
+| `manifest.py` | the provenance manifest: commit and tag, input versions and checksums, calibration sources (cache at start and end, with snapshots), the effective configuration and the seeds, every attempt with its run time and memory, the cost of assembling one replicate |
+| `test_build.py` | 13 tests of the three scripts: `python -m pytest -q data/builds/bold-coi-1/test_build.py` (not under `tests/`, so CI does not run them: they are part of the preflight below) |
+| `test_launcher.sh` | the launcher end to end on the toy data, in fresh worktrees: a complete build, an interrupted one resumed (two attempts in the manifest), resume refused after the package or the records changed or without a first attempt, an interrupted ingest redone, and the refusals of a fresh start |
 
-What `WORK` holds: `status.tsv` (exit status of every step), one log per step, `inputs.tsv`, `start_cache.json`, `tools.txt`, `conda_env.txt`, `run.json` (wall time and peak memory, from `monitor.py`), `genera.tsv`, `genera.txt` (counts per reason) and `manifest.json`. The last two are copied into the output folder.
+**The state folder**, `results/bold_coi_1.build/`, next to the output and kept across attempts: `identity.json` (commit, tag commit, package, source cache, OToL files and overlays, each with its SHA-256), `records.json` (the checksum of the complete record table, which is written to `records.tsv.partial` and renamed only once the ingest has finished), `cache_start.json.gz` (the cache the build started from), `attempts.jsonl` (each attempt's start and end, its `WORK`, the cache entries at each, its exit status, wall time and peak memory) and, at the end, `cache_end.json.gz`. A resume recomputes the identity and the records' checksum and refuses any difference.
+
+**`WORK`** (one per attempt) holds `status.tsv` (exit status of every step), one log per step, `tools.txt`, `conda_env.txt`, `run.json` (from `monitor.py`), `assemble_001.json`, `genera.tsv`, `genera.txt` and `manifest.json`; the last three are copied into the output folder.
+
+**Replicate trees are assembled on demand.** `assemble_replicate` reads every genus table of the tree set for each tree it makes, so asking for all 100 in the build would read the tree set 100 times, with up to 96 whole trees in memory at once; Gate 1's cost (metric 5) did not measure that. The build therefore keeps the tree set as its parts, assembles replicate 001 alone at the end and records its time and memory in the manifest. In the #150 slice (176,150 units, 20 replicates) one assembly took at most 10 s and 345 MB; scaled to this build, roughly 3 minutes and 1.1 GB per tree, not yet measured at this size. With replicate 001's figures in hand, the other trees are made as they are needed (#163), or in bounded batches (`snakemake --cores 8 ... results/bold_coi_1/replicates/trees/NNN.tre`).
 
 ## Running it on srv-0002
 
@@ -34,24 +40,27 @@ tmux new -s bold1            # or, if it exists: tmux attach -t bold1
 conda activate timegraft
 cd ~/timegraft
 git fetch origin bold-coi-1 && git fetch origin tag gate-1
-git worktree add ~/data/bold1/repo origin/bold-coi-1
-cd ~/data/bold1/repo
+git worktree add --detach ~/data/bold1/repo2 origin/bold-coi-1
+cd ~/data/bold1/repo2
 git log -1 --oneline         # the head of bold-coi-1
 
-# 1. tests of the two scripts, then the toy run (a minute)
+# 1. the tests of the scripts and of the launcher (a few minutes; SCRATCH must not exist)
 python -m pytest -q data/builds/bold-coi-1/test_build.py
-bash data/builds/bold-coi-1/run_build.sh toy ~/data/bold1/work_toy 8
+bash data/builds/bold-coi-1/test_launcher.sh ~/data/bold1/launcher_tests
 
-# 2. the preflight: the records cut from the package, the cache copied, the OToL files linked, and a dry run
-DRYRUN=1 bash data/builds/bold-coi-1/run_build.sh bold ~/data/bold1/work_pre 96 \
-    ~/data/BOLD_Public.30-Oct-2026.parquet ~/timegraft/resources/api_cache.json ~/timegraft/resources/otol
+# 2. the preflight: the identity recorded, the records cut from the package, the cache checked against its
+#    checksum and copied, the OToL files linked, and a dry run
+DRYRUN=1 bash data/builds/bold-coi-1/run_build.sh bold ~/data/bold1/work_pre2 96 \
+    ~/data/BOLD_Public.30-Oct-2026.parquet ~/timegraft/resources/api_cache.json ~/timegraft/resources/otol \
+    a5a045c2b061fc58ec26464706c56fa3a3acd3726ca5dd8d7f0132c43c35b556
 
-# 3. the build (RESUME=1 keeps the records and the cache of step 2; Snakemake starts from the beginning)
+# 3. the build: RESUME=1 checks the identity and records of step 2 and carries on from there
 RESUME=1 bash data/builds/bold-coi-1/run_build.sh bold ~/data/bold1/work_1 96 \
-    ~/data/BOLD_Public.30-Oct-2026.parquet ~/timegraft/resources/api_cache.json ~/timegraft/resources/otol
+    ~/data/BOLD_Public.30-Oct-2026.parquet ~/timegraft/resources/api_cache.json ~/timegraft/resources/otol \
+    a5a045c2b061fc58ec26464706c56fa3a3acd3726ca5dd8d7f0132c43c35b556
 ```
 
-Detach with Ctrl-b then d; re-attach with `tmux attach -t bold1`. If the build stops (an outage, say), start it again with `RESUME=1` and a new `WORK` (`~/data/bold1/work_2`, and so on); Snakemake carries on where it stopped. The outputs are in `~/data/bold1/repo/results/bold_coi_1/`.
+Detach with Ctrl-b then d; re-attach with `tmux attach -t bold1`. If the build stops (an outage, say), start it again with `RESUME=1` and a new `WORK` (`~/data/bold1/work_2`, and so on); Snakemake carries on where it stopped. The outputs are in `~/data/bold1/repo2/results/bold_coi_1/`, its state in `~/data/bold1/repo2/results/bold_coi_1.build/`.
 
 ## Expected cost
 
