@@ -88,14 +88,14 @@ def edit(path, old, new):
 
 def test_every_outcome_is_accounted_for(run):
     code, checks, units = report(run)
-    assert code == 0 and not failed(checks) and len(checks) == 9
+    assert code == 0 and not failed(checks) and len(checks) == 10
     status = {u: units[U[u]]["status"] for u in U}
     assert status == {**dict.fromkeys(("A1", "A2", "A3", "B1", "B2", "C1"), "grafted"), "S1": "placed", "N1": "placed",
                       "N2": "not_placed", "M1": "not_in_backbone", "R1": "rejected"}
     assert units[U["S1"]]["reason"] == "genus_stem: screen_isolated"
     assert checks["every replicate holds the tips of every genus subtree"]["value"] == "4 of 4"
     text = (run / "quality/quality_report.md").read_text()
-    assert "All 9 checks passed" in text and "| placed | 2 |" in text
+    assert "All 10 checks passed" in text and "| placed | 2 |" in text
 
 
 def test_the_report_is_the_same_twice_and_leaves_the_run_alone(run):
@@ -112,6 +112,9 @@ def test_the_report_is_the_same_twice_and_leaves_the_run_alone(run):
 ACCOUNTED = "units accounted for"
 REPLICATE = "every replicate holds the tips of every genus subtree"
 BACKBONES = "every replicate backbone holds the genera of the point backbone"
+PARTS = "grafted.tre holds the tips of its parts, each in one part"
+ABSENT = "no genus of missing_from_backbone.tsv is in the backbone"
+RECORDS = "the records are those of the manifest"
 FILES = "the files of the tree set are those of its replicates and shards"
 NUMBER = "the tree set has the replicates it should have"
 REJECTIONS = "every rejection is of a record that was read, once"
@@ -128,7 +131,7 @@ REJECTIONS = "every rejection is of a record that was read, once"
     # a unit lost from the point trees (#213), or in the final tree without a placement
     ("timegraft.tre", f",'{U['S1']}':4", "", {ACCOUNTED}),
     ("timegraft.tre", f"'{U['A1']}':1.0,", "", {ACCOUNTED}),
-    ("grafted.tre", f"'{U['A1']}':1.0,", "", {ACCOUNTED, "grafted.tre holds the tips of its parts"}),
+    ("grafted.tre", f"'{U['A1']}':1.0,", "", {ACCOUNTED, PARTS}),
     ("timegraft.tre", ");", f",'{U['N2']}':4);", {ACCOUNTED}),
     # a rejected record without a reason, so not every record of the unit is explained
     ("units/rejected.tsv", "stop_codon", "", {ACCOUNTED}),
@@ -211,7 +214,7 @@ def test_a_replicate_lost_from_every_table_is_noticed_if_the_number_is_known(run
     code, checks, _ = report(run, size=["--exploratory"])
     assert code == 0 and checks[NUMBER]["result"] == "not verified"
     text = (run / "quality/quality_report.md").read_text()
-    assert "not a release validation" in text and "8 checks passed and 1 could not be verified" in text
+    assert "not a release validation" in text and "9 checks passed and 1 could not be verified" in text
 
 
 def test_the_size_of_the_tree_set_has_to_be_given(run):
@@ -219,21 +222,72 @@ def test_the_size_of_the_tree_set_has_to_be_given(run):
         report(run, size=[])
 
 
-def test_the_manifest_of_the_build_gives_the_number_and_the_seeds(run):
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_the_manifest_of_the_build_gives_the_number_the_seeds_and_the_records(run):
     seeds, path = run / "run/replicates/seeds.tsv", run / "manifest.json"
 
-    def manifest(n=2, checksum=hashlib.sha256(seeds.read_bytes()).hexdigest()):
-        path.write_text(json.dumps({"configuration": {"effective": {"replicates": {"n": n}},
-                                                      "seeds": {"seeds_tsv_sha256": checksum}}}))
+    def manifest(n=2, seeds_sha=sha256(seeds), records_sha=sha256(run / "records.tsv")):
+        path.write_text(json.dumps({"inputs": {"records": {"sha256": records_sha}},
+                                    "configuration": {"effective": {"replicates": {"n": n}},
+                                                      "seeds": {"seeds_tsv_sha256": seeds_sha}}}))
         return report(run, size=["--manifest", str(path)])
 
     code, checks, _ = manifest()
     assert code == 0 and checks[NUMBER]["result"] == "pass" and checks[NUMBER]["value"] == "2 of 2"
+    assert checks[RECORDS]["result"] == "pass"
     assert NUMBER in failed(manifest(n=3)[1])
-    assert manifest(n=None)[0] == manifest(checksum=None)[0] == 2
+    assert manifest(n=None)[0] == manifest(seeds_sha=None)[0] == manifest(records_sha=None)[0] == 2
+    before = sha256(seeds), sha256(run / "records.tsv")
     edit(seeds, "12", "13")
-    code, checks, _ = manifest(checksum=hashlib.sha256(b"replicate\tseed\n1\t11\n2\t12\n").hexdigest())
+    checks = manifest(2, *before)[1]
     assert failed(checks) == {NUMBER} and "not the one of the manifest" in checks[NUMBER]["detail"]
+    edit(seeds, "13", "12")
+    # a unit lost from the records that is in no tree: nothing else in the run shows it
+    edit(run / "records.tsv", f"M1_1\t{U['M1']}\tMusa\n", "")
+    assert failed(manifest(2, *before)[1]) == {RECORDS}
+    assert report(run)[0] == 0
+
+
+def test_a_unit_in_the_subtrees_of_two_genera(run):
+    """The trees of the point run are right and every genus has the same tips in all replicates, which are assembled
+    with A1 twice."""
+    for path in ("subtrees/shard_1.tsv", "replicates/genus/shard_1.tsv.gz"):
+        edit(run / "run" / path, tree("B1", "B2"), tree("B1", "B2", "A1"))
+    edit(run / "run/replicates/genus/shard_1.tsv.gz", tree("B1", "B2") + ";", tree("B1", "B2", "A1") + ";")
+    checks = report(run)[1]
+    assert failed(checks) == {PARTS} and checks[PARTS]["detail"] == U["A1"]
+
+
+def test_a_unit_in_a_subtree_and_a_single(run):
+    edit(run / "run/genera/singles.tsv", U["C1"], U["A1"])
+    checks = report(run)[1]
+    assert failed(checks) == {PARTS} and checks[PARTS]["value"] == "2"    # C1 is lost and A1 is there twice
+
+
+def test_a_genus_twice_among_the_singles_is_an_error(run):
+    edit(run / "run/genera/singles.tsv", "Gamma", f"Gamma\t{U['C1']}\nGamma")
+    assert report(run)[0] == 2
+
+
+def test_a_genus_that_is_only_said_to_be_missing_from_the_backbone(run):
+    """A1 is lost from every tree, and its genus called missing, which would explain it."""
+    for path in ("grafted.tre", "timegraft.tre", "subtrees/shard_0.tsv"):
+        edit(run / "run" / path, f"'{U['A1']}':1.0,", "")
+    for _ in range(2):
+        edit(run / "run/replicates/genus/shard_0.tsv.gz", f"'{U['A1']}':1.0,", "")
+    edit(run / "run/genera/missing_from_backbone.tsv", "Musa", "Alpha\t1\nMusa")
+    code, checks, units = report(run)
+    assert code == 1 and failed(checks) == {ACCOUNTED, ABSENT}
+    assert units[U["A1"]]["status"] == "unaccounted" and units[U["M1"]]["status"] == "not_in_backbone"
+    # without the backbone it cannot be told, which the report says
+    shutil.rmtree(run / "run/replicates")
+    (run / "run/backbone/backbone.tre").rename(run / "given.tre")
+    code, checks, _ = report(run, size=["--point-only"])
+    assert code == 0 and checks[ABSENT]["result"] == "not verified"
+    assert failed(report(run, "--backbone", str(run / "given.tre"), size=["--point-only"])[1]) == {ACCOUNTED, ABSENT}
 
 
 def test_rows_are_counted_by_what_is_wrong_with_them(run):
@@ -257,7 +311,7 @@ def test_a_run_without_a_tree_set_needs_the_flag(run):
     shutil.rmtree(run / "run/replicates")
     assert report(run)[0] == 2
     code, checks, _ = report(run, size=["--point-only"])
-    assert code == 0 and len(checks) == 4
+    assert code == 0 and len(checks) == 5
     assert "no replicate was checked" in (run / "quality/quality_report.md").read_text()
 
 

@@ -15,15 +15,15 @@ Every unit of the records is therefore given one status:
 - ``grafted``: a tip of ``grafted.tre`` (and so of ``timegraft.tre`` and of every replicate);
 - ``placed``: a tip of ``timegraft.tre`` only, with the row of ``units_placed.tsv`` that put it there;
 - ``not_placed``: ``units_placed.tsv`` says it matched nothing well enough, or that placement was off;
-- ``not_in_backbone``: its genus is in ``genera/missing_from_backbone.tsv``;
+- ``not_in_backbone``: its genus is in ``genera/missing_from_backbone.tsv``, and indeed not in the backbone;
 - ``rejected``: every one of its records is in ``units/rejected.tsv``, by its own identifier;
 - ``unaccounted``: none of these, or the tables and the trees disagree about it. Any such unit fails the report.
 
 The replicates are checked from their stored parts (replicate backbones and genus tables), not from assembled trees. The
 files and rows checked are those that ``timegraft.replicates`` would assemble, read as it reads them, and every tree is
 checked to be well-formed Newick. How many replicates there should be cannot be told from the parts, so it has to be
-given: by the manifest of the build (#244), which also has the checksum of the seeds, or as a number. ``--exploratory``
-takes the number the run has, and the report then says that it validates no release.
+given: by the manifest of the build (#244), which also has the checksums of the records and seeds, or as a number.
+``--exploratory`` takes the number the run has, and the report then says that it validates no release.
 
 Which genera were built, and why others were not, is the genus report of the build (#152, #244): its table is read
 with ``--genera-report``, not worked out again here.
@@ -143,8 +143,9 @@ def _check(name: str, bad, value, detail: str = "") -> dict:
     return {"check": name, "result": "fail" if bad else "pass", "value": value, "detail": detail}
 
 
-def account(records: Path, out: Path) -> tuple[list[dict], list[dict]]:
-    """The status of every unit of ``records``, and the checks on them (see the module docstring)."""
+def account(records: Path, out: Path, backbone: Path | None) -> tuple[list[dict], list[dict]]:
+    """The status of every unit of ``records``, and the checks on them (see the module docstring). ``backbone`` is None
+    if it is not at hand, and then nothing shows whether a genus said to be missing from it is."""
     n_records: Counter = Counter()
     for row in rows(records, ("record_id", "unit_id")):
         n_records[row["unit_id"]] += 1
@@ -153,6 +154,7 @@ def account(records: Path, out: Path) -> tuple[list[dict], list[dict]]:
     genus = {r["unit_id"]: r["genus"] for r in rows(out / "units/representatives.tsv", ("unit_id", "genus"))}
     unassigned = {r["unit_id"] for r in rows(out / "units/unassigned.tsv", ("unit_id",))}
     absent = {r["genus"] for r in rows(out / "genera/missing_from_backbone.tsv", ("genus",))}
+    present = absent.intersection(read_tips(backbone)) if backbone else set()
     rejected: dict[str, dict[str, str]] = {}   # unit -> record -> reason
     twice = set()
     for r in rows(out / "units/rejected.tsv", ("record_id", "unit_id", "reason")):
@@ -193,6 +195,8 @@ def account(records: Path, out: Path) -> tuple[list[dict], list[dict]]:
             found = ("not_placed", f"{status}: {reason}")
         elif status:
             found = ("unaccounted", f"status {status!r} without a reason, or unknown")
+        elif genus.get(unit) in present:
+            found = ("unaccounted", "in no tree, and its genus is in the backbone")
         elif genus.get(unit) in absent:
             found = ("not_in_backbone", "genus not in the backbone")
         elif unit in rejected and unit not in kept and unit not in genus and unit not in unassigned:
@@ -210,20 +214,33 @@ def account(records: Path, out: Path) -> tuple[list[dict], list[dict]]:
         _check("no unit twice in a tree or in units_placed.tsv", doubled, len(doubled), _some(doubled)),
         _check("every rejection is of a record that was read, once", foreign or twice, len(foreign) + len(twice),
                _some({record for _, record in foreign} | twice)),
+        _check("no genus of missing_from_backbone.tsv is in the backbone", present, len(present), _some(present)),
     ]
+    if backbone is None:
+        checks[-1].update(result="not verified", value="", detail="the backbone was not given (--backbone)")
     return table, checks
 
 
-def read_manifest(path: Path) -> tuple[int, str]:
-    """The number of replicates a build was configured for, and the checksum of its ``replicates/seeds.tsv``."""
+def read_manifest(path: Path) -> tuple[int, str, str]:
+    """The number of replicates a build was configured for, and the checksums of its ``replicates/seeds.tsv`` and of
+    the record table it read."""
     try:
-        found = json.loads(path.read_text())["configuration"]
-        n, checksum = found["effective"]["replicates"]["n"], found["seeds"]["seeds_tsv_sha256"]
+        found = json.loads(path.read_text())
+        n = found["configuration"]["effective"]["replicates"]["n"]
+        seeds, records = found["configuration"]["seeds"]["seeds_tsv_sha256"], found["inputs"]["records"]["sha256"]
     except (OSError, ValueError, KeyError, TypeError) as err:
-        raise Incomplete(f"{path}: no replicates and seeds in it ({err!r})") from err
-    if not isinstance(n, int) or n < 1 or not checksum:
-        raise Incomplete(f"{path}: {n!r} replicates, seeds {checksum!r}")
-    return n, checksum
+        raise Incomplete(f"{path}: no replicates, seeds and records in it ({err!r})") from err
+    if not isinstance(n, int) or n < 1 or not seeds or not records:
+        raise Incomplete(f"{path}: {n!r} replicates, seeds {seeds!r}, records {records!r}")
+    return n, seeds, records
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        while block := handle.read(1 << 20):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def _wrong(row: dict, tips: frozenset[str]) -> str:
@@ -251,7 +268,7 @@ def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha2
     names = [str(r) for r in range(1, n + 1)]   # as assemble() compares them, so 01 is not 1
     bad = [f"replicates {_some(set(seeds) ^ set(names)) or 'twice'} in seeds.tsv"] if sorted(seeds) != sorted(names) \
         else []
-    if seeds_sha256 and hashlib.sha256((folder / "seeds.tsv").read_bytes()).hexdigest() != seeds_sha256:
+    if seeds_sha256 and _sha256(folder / "seeds.tsv") != seeds_sha256:
         bad.append("seeds.tsv is not the one of the manifest")
     checks = [_check("the tree set has the replicates it should have", bad, f"{len(seeds)} of {n}", "; ".join(bad))]
     if expected is None and not bad:
@@ -261,26 +278,34 @@ def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha2
     genera = set(point_genera)
     if len(genera) != len(point_genera):
         raise Incomplete(f"{backbone}: a genus twice")
-    singles = {r["genus"]: r["unit_id"] for r in rows(out / "genera/singles.tsv", ("genus", "unit_id"))}
+    singles: dict[str, str] = {}
+    for r in rows(out / "genera/singles.tsv", ("genus", "unit_id")):
+        if r["genus"] in singles:
+            raise Incomplete(f"{out / 'genera/singles.tsv'}: {r['genus']} twice")
+        singles[r["genus"]] = r["unit_id"]
     shards = sorted((out / "subtrees").glob("shard_*.tsv"))
     if not shards:
         raise Incomplete(f"{out / 'subtrees'}: no shard tables")
     shard_of, point = {}, {}
+    parts: Counter = Counter()                 # how often a tree assembled from the point parts holds each unit
     for path in shards:
         for r in rows(path, ("genus", "newick")):
             if r["genus"] in point:
                 raise Incomplete(f"{path}: {r['genus']} is in two shards")
             try:
-                point[r["genus"]] = frozenset(tip_labels(r["newick"], dated=True))
+                labels = tip_labels(r["newick"], dated=True)
             except ValueError as err:
                 raise Incomplete(f"{path}: {r['genus']}: {err}") from err
+            point[r["genus"]] = frozenset(labels)
             shard_of[r["genus"]] = path.stem
+            if r["genus"] in genera:           # as graft() does: no other genus, and a subtree before a single
+                parts.update(labels)
+    parts.update(unit for g, unit in singles.items() if g in genera and g not in point)
 
     # the point tree is its parts, so that comparing a replicate's parts with the point's is comparing the trees
-    parts = {unit for g in genera & point.keys() for unit in point[g]}
-    parts |= {unit for g, unit in singles.items() if g in genera and g not in point}
-    differ = parts ^ grafted
-    checks.append(_check("grafted.tre holds the tips of its parts", differ, len(differ), _some(differ)))
+    differ = (parts.keys() ^ grafted) | {unit for unit, count in parts.items() if count > 1}
+    checks.append(_check("grafted.tre holds the tips of its parts, each in one part", differ, len(differ),
+                         _some(differ)))
 
     # the files that the assembler would read, which are all that match, and not only those that should be there
     bad = []
@@ -387,7 +412,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--backbone", type=Path,
                         help="the point backbone (default: backbone/backbone.tre in outdir, if the run built it)")
     size = parser.add_mutually_exclusive_group(required=True)
-    size.add_argument("--manifest", type=Path, help="manifest.json of the build: its number and seeds of replicates")
+    size.add_argument("--manifest", type=Path,
+                      help="manifest.json of the build: its number of replicates, seeds and records")
     size.add_argument("--replicates", type=int, metavar="R", help="the number of replicates the run should have")
     size.add_argument("--exploratory", action="store_true",
                       help="take the number of replicates the run has; validates no release")
@@ -398,8 +424,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.replicates is not None and args.replicates < 1:
         parser.error("--replicates must be at least 1")
     kinds, notes = None, []
+    backbone = args.backbone or args.outdir / "backbone/backbone.tre"
     try:
-        units, checks = account(args.records, args.outdir)
+        expected, seeds, checksum = read_manifest(args.manifest) if args.manifest else (args.replicates, None, None)
+        units, checks = account(args.records, args.outdir, backbone if args.backbone or backbone.exists() else None)
+        if checksum:
+            other = _sha256(args.records) != checksum
+            checks.insert(0, _check("the records are those of the manifest", other, "",
+                                    f"{args.records} has another checksum" if other else ""))
         tree_set = args.outdir / "replicates"
         if args.point_only:
             if tree_set.exists():
@@ -408,9 +440,7 @@ def main(argv: list[str] | None = None) -> int:
         elif not tree_set.is_dir():
             raise Incomplete(f"{tree_set}: missing (use --point-only for a run without a tree set)")
         else:
-            expected, seeds = read_manifest(args.manifest) if args.manifest else (args.replicates, None)
-            checks += check_replicates(args.outdir, args.backbone or args.outdir / "backbone/backbone.tre", expected,
-                                       seeds)
+            checks += check_replicates(args.outdir, backbone, expected, seeds)
             if args.exploratory:
                 notes.append("**Exploratory, not a release validation.** How many replicates the run should have was "
                              "not given, so replicates that are missing altogether would not be noticed.")
