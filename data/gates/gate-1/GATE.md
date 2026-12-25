@@ -86,7 +86,9 @@ On 25 December 2026 metric 1 was amended **after it had been computed** (post ho
 - **0, "legacy settings reproduce main"**: `legacy.yaml` on the frozen code gives the same clades as `e20fdf6`, but 204 of 779 backbone node ages, 176 of 24,761 screening decisions and 4 of 312 TimeTree crown ages differ. Three causes were traced, and their shares were not measured:
   1. the record selection of [#210](https://github.com/naturalis/timegraft/issues/210): a 500 bp minimum and the longest representative, which gives 9,154 BINs another representative, drops 134 and adds 13;
   2. the backbone query redesign of [#208](https://github.com/naturalis/timegraft/issues/208) and #210: 457 nodes send TimeTree other ids;
-  3. changes in TimeTree's own answers: 33 of 972 questions in both caches answer differently.
+  3. changes in TimeTree's own answers: 33 of 972 questions in both caches answer differently, 7 of them with another age, and the 4 changed crowns come from these.
+
+  The counts are in `evidence/metric1/metric0_causes/`.
 
   `legacy.yaml` was written before these changes and undoes none of them. Metric 0 therefore no longer tests what it was declared to test: whether the layer, switched off, leaves the old pipeline as it was. The first two causes are deliberate improvements made since `results_108`, and the third is outside the pipeline.
 - **7a, wall time of the full run**: 207.3 min against 50.5 min for legacy, 4.1 times where 1.5 is allowed. The limit was set, and last passed (47.0 against 53.4 min), when every genus tree was built by distance. Since [#148](https://github.com/naturalis/timegraft/issues/148), the frozen default builds maximum-likelihood trees for genera of up to 100 sequences (`route.ml_max_sequences`). This is a deliberate choice, and the time goes to those trees.

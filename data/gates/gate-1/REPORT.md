@@ -45,11 +45,13 @@ Run with `runs/run_metric1.sh` at frozen commit `2e98b4c` (run commit `8883fd9`)
 | the other 39 must metrics, among them 1a to 1o, 4a and 4b, 5a to 5f, 6a to 6f, 7b to 7e, 8a and 8b | pass | pass | pass |
 
 **Why 0 fails.** `legacy.yaml` switches off the consistency layer only. Three later changes it does not undo:
-1. #210's record selection: 9,154 BINs have another representative, 134 drop out and 13 are new.
-2. The query redesign of #208 and #210: 457 of 779 nodes send TimeTree other ids.
-3. TimeTree's own answers: 33 of 972 shared questions now answer differently, for example the crown of *Physa*, from 64.0 to 78.4 Ma.
+1. #210's record selection: of the 24,748 BINs in both runs, 9,154 have another representative; 134 drop out and 13 are new.
+2. The query redesign of #208 and #210: 457 of 779 nodes send TimeTree other ids. The other 322 send none in either run.
+3. TimeTree's own answers: 33 of 972 shared questions now answer differently, 7 of them with another age (5 have an age in only one of the caches). The other 26 differ only in the ids TimeTree found. The 4 changed crowns (*Mercuria*, *Onchidella*, *Physa*, *Unio*) were matched by hand to four of the 7. For example, the crown of *Physa* went from 64.0 to 78.4 Ma.
 
-In the nodes inspected, an age changed because the node moved between TimeTree dating and interpolation. The shares of the three causes were not measured.
+Of the 204 changed node ages, 40 switch between TimeTree dating and interpolation (24 to interpolation, 16 to TimeTree), 158 are interpolated in both runs, and 6 are dated by TimeTree in both. For 134 nodes neither the ids sent nor the TimeTree age changed, so their ages move through their neighbours or the records. That was not traced further.
+
+These counts are from `evidence/metric1/metric0_causes/` (the script, its command and its output). The shares of the three causes were not measured: that would take runs with one change at a time.
 
 **Why 7a fails.** The ML genus trees of #148 take nearly all the time of the frozen run. Metric 5 measured their cost at the scale that matters: 0.4 days for a BOLD release, against 14 allowed.
 
