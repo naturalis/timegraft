@@ -97,7 +97,12 @@ def shape(tree, wanted):
     return pairs, {u: depth for u, (_, depth) in up.items()}, {frozenset(s) for s in below.values() if len(s) > 1}
 
 
-def same(a, b):
+def same(a, b, within=None):
+    """The ages of common ancestors, the depths and the clades agree; or the ages and depths ``within`` so many Myr,
+    which leaves the order of nodes that far apart open (units equally near the same unit join at the same age)."""
+    if within is not None:
+        assert a[0] == pytest.approx(b[0], abs=within) and a[1] == pytest.approx(b[1], abs=within)
+        return
     assert a[0] == pytest.approx(b[0], abs=1e-9)
     assert a[1] == pytest.approx(b[1], abs=1e-9)
     assert a[2] == b[2]
@@ -180,6 +185,8 @@ def test_a_placement_that_cannot_be_replayed_is_an_error(run, capsys):
     path = run / "run/units_placed.tsv"
     path.write_text(path.read_text().replace("C1;C2", "C8;C9"))
     assert call(run, ["Aus", "N3"]) == 1
+    assert "N3 is placed near a unit that is not in a genus subtree" in capsys.readouterr().err
+    assert call(run, ["Aus", "N3"], "--whole") == 1
     assert "replicate 1 lacks 1 units of the point tree: N3" in capsys.readouterr().err
 
 
@@ -211,3 +218,115 @@ def test_pd_on_the_subtrees_is_the_pd_of_the_workflow(tmp_path):
         for r, text in enumerate((tmp_path / sample / "replicates.tre").read_text().splitlines(), 1):
             pd = sum(node.edge.length for node in read(text).preorder_node_iter())
             assert pd == pytest.approx(expected[sample, r], abs=1e-4)
+
+
+def random_run(rng, folder):
+    """A run with every awkward placement there is, many times over: units near several genera, older than the stem of
+    the genus they are near, at identity 1, on stems, and genera with units placed in other genera."""
+    genera = [f"G{i}" for i in range(12)]
+
+    def clade(names, age):
+        if len(names) == 1:
+            return names[0], 0.0
+        cut = rng.randrange(1, len(names))
+        sides = []
+        for part in (names[:cut], names[cut:]):
+            text, own = clade(part, age * rng.uniform(0.4, 0.9))
+            sides.append(f"{text}:{age - own}")
+        return f"({','.join(sides)})", age
+
+    reps, shard, singles, rows = [], {}, [], []
+    out = folder / "run"
+    for g in genera[:-1]:                       # the last genus has no unit in a subtree and is pruned
+        units = [f"{g}u{i}" for i in range(rng.choice([1, 1, 2, 4]))]
+        reps += [(u, g) for u in units]
+        if len(units) == 1:
+            singles.append({"genus": g, "unit_id": units[0]})
+        else:
+            shard[g] = units
+    grafted = [u for u, _ in reps]
+    for i in range(40):
+        genus = rng.choice(genera)
+        of_genus = rng.random() < 0.6           # a unit set aside, which counts as one of its genus
+        unit = f"P{i}"
+        if of_genus:
+            reps.append((unit, genus))
+        if of_genus and rng.random() < 0.5:
+            rows.append({"unit_id": unit, "status": "genus_stem", "nearest_units": "", "genus": genus, "identity": ""})
+        else:
+            near = rng.sample(grafted, rng.choice([1, 1, 1, 2]))
+            rows.append({"unit_id": unit, "status": "placed", "nearest_units": ";".join(near), "genus": "",
+                         "identity": rng.choice(["1.0000", "0.9900", "0.9500", "0.9000", "0.6000", "0.2000"])})
+    for r in rows:
+        r["reason"] = "x"
+    write_rows(out / "units/screened_representatives.tsv", [{"unit_id": u, "genus": g} for u, g in reps],
+               ("unit_id", "genus"))
+    write_rows(out / "genera/singles.tsv", singles, ("genus", "unit_id"))
+    write_rows(out / "units_placed.tsv", rows, ("unit_id", "reason", "status", "nearest_units", "genus", "identity"))
+    settings = Settings.from_config(REPLICATES)
+    (folder / "backbone.tre").write_text(clade(genera, 60.0)[0] + ";")
+    (out / "replicates/backbone").mkdir(parents=True)
+    parts = []
+    for r in settings.replicates():
+        (out / f"replicates/backbone/{r:03d}.tre").write_text(clade(genera, 60.0)[0] + ";")
+        for g, units in shard.items():
+            text, age = clade(units, rng.uniform(0.5, 20))
+            parts.append({"replicate": r, "genus": g, "seed": 0, "crown_age": age, "newick": text + ";"})
+    write_rows(out / "replicates/genus/shard_0.tsv.gz", parts, ("replicate", "genus", "seed", "crown_age", "newick"))
+    write_rows(out / "replicates/seeds.tsv",
+               [{"replicate": r, "seed": derive_seed(7, r)} for r in settings.replicates()], ("replicate", "seed"))
+    write_rows(out / "replicates/draws/backbone.tsv",
+               [row for r in settings.replicates() for row in rate_factor(settings, r)[1]], DRAW_COLUMNS)
+    return Run(out, {"marker": "coi", "backbone": str(folder / "backbone.tre"), "prune_empty": True,
+                     "replicates": REPLICATES, "markers": {"coi": {
+                         "placement": {"height": "rate"}, "crown_age": {"rate": 0.0115}}}})
+
+
+def test_pruning_first_gives_the_trees_of_pruning_last(tmp_path):
+    rng = random.Random(163)
+    fewer = 0
+    for i in range(25):
+        run = random_run(rng, tmp_path / str(i))
+        whole = {r: t for r, t in run.replicates(range(1, 5), tmp_path)}
+        units = sorted(tips(whole[1]))
+        for k in (2, 2, 3, 3, 5, 12):
+            wanted = set(rng.sample(units, k))
+            for r, tree in run.replicates(range(1, 5), tmp_path, wanted):
+                fewer += len(tips(tree)) < len(units)
+                # crown ages are stored to 6 decimals, so the depths of tips differ by that much, and the age of a
+                # node by which of its tips it is read from
+                # A genus with units on both sides of the root has no stem, so a unit for it is not in the replicate.
+                there = wanted & tips(whole[r])
+                assert wanted & tips(tree) == there
+                if there:
+                    same(shape(prune(tree, there), there), shape(whole[r], there), within=5e-6)
+    assert fewer > 100      # and it did leave parts out
+
+
+def test_the_command_gives_the_same_files_either_way(run):
+    for names in (["Aus"], ["N3", "D9"], ["A9", "N2", "E1"], ["Aus", "Bus", "Cus", "Dus", "Eus"]):
+        assert call(run, names, out="first") == 0 and call(run, names, "--whole", out="last") == 0
+        wanted = {r["unit_id"] for r in iter_rows(run / "first/taxa.tsv")}
+        for a, b in zip((run / "first/replicates.tre").read_text().splitlines(),
+                        (run / "last/replicates.tre").read_text().splitlines(), strict=True):
+            same(shape(read(a), wanted), shape(read(b), wanted))
+
+
+def test_a_tie_that_rounding_decides_is_settled_on_the_whole_replicate(run, caplog):
+    """A unit of Aus joined the backbone at the same age as another unit, so which of them is above is rounding."""
+    caplog.set_level("INFO", logger="timegraft.subtree")
+    assert call(run, ["A9", "E1"], out="before") == 0
+    assert "assembled whole" not in caplog.text
+    for path, line in (("units_placed.tsv", "A8\tscreen_other_genus\tplaced\tC1\tCus\t0.2000\n"
+                                            "N8\tno_genus\tplaced\tC1\tCus\t0.2000\n"),
+                       ("units/screened_representatives.tsv", "A8\tAus\n")):
+        with open(run / "run" / path, "a") as handle:
+            handle.write(line)
+    assert call(run, ["A9", "E1"], out="after") == 0
+    # in replicate 3 the rate is so high that A8 joins the stem of Cus: the units of Aus then meet at a node of the
+    # backbone, whatever the order of A8 and N8
+    assert [r for r in range(1, 5) if f"replicate {r} is assembled whole" in caplog.text] == [1, 2, 4]
+    assert call(run, ["A9", "E1"], "--whole", out="whole") == 0
+    first, last = ((run / name / "replicates.tre").read_text().splitlines() for name in ("after", "whole"))
+    for a, b in zip(first, last, strict=True):
+        same(shape(read(a), {"A9", "E1"}), shape(read(b), {"A9", "E1"}))

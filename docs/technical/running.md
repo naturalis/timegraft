@@ -242,7 +242,7 @@ A name or unit that is not in the tree is an error; `--allow-missing` leaves it 
 
 **The root edge.** The taxa may meet well below the root of the whole tree. The length of the subtree's root edge is the distance between the two roots. Faith's PD, UniFrac and PhyloSor count the path to the root, so a tool that ignores the root edge gives other values on the subtree than on the whole tree; MPD does not depend on it.
 
-Every replicate is assembled whole before it is pruned: about a second per replicate for the 25,000 units of the Iberian run, so expect the time to follow the size of the run and not the length of the list.
+**What is assembled.** Only the units that decide where the listed ones stand are put on each replicate's backbone: their nearest units if they were placed, and for a unit on the stem of its genus also that genus and whatever was placed on the same edge. The trees are those of assembling every replicate whole and pruning it afterwards, which `--whole` does. Where a unit of such a genus joined at exactly the same age as another, rounding decides which is above, and that replicate is assembled whole (the log says so). On synthetic parts of the size of a BOLD release (1.3 million units, 300 taxa) a replicate takes about 5 seconds and 1.1 GB, against 95 seconds and 2.5 GB whole.
 
 ### Diversity across a tree set
 
