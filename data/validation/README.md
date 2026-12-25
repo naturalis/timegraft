@@ -220,7 +220,7 @@ PYTHONPATH=src python data/validation/scripts/score_trees.py OUTDIR --configfile
 | `summary.tsv` | Error factor, ratio and coverage by source, phylum, age class, tree and `pinned` (calibrated where TimeTree agrees), over the matching nodes and over all |
 | `verdict.tsv` | G2.1 to G2.3 against their criteria |
 
-How species, nodes and sources are matched is at the top of the script.
+**Decision (25 December 2026, Rutger Vos), before any dated tree was scored:** "the matching node" of G2.1 and G2.2 is a node with the same shared species in both trees. Only these nodes decide; the figures over all nodes are reported next to them. How species, nodes and sources are matched is at the top of the script.
 
 ## Tip mappings
 
