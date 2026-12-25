@@ -99,12 +99,21 @@ EOF
 fi
 step identity $BS identity "$STATE" "$PACKAGE" "$CACHE" "$OTOL" "${BASE[@]}"
 
-# 2. the records: written to a temporary file and published only when the ingest is complete
+# 2. the records: written to a temporary file, sorted, and published only when both are complete
 if [ "$RESUME" = 1 ] && [ -f "$STATE/records.json" ]; then
   step records $BS records "$STATE" "$RECORDS"
 else
-  rm -f "$RECORDS" "$RECORDS.partial"
-  step ingest env PYTHONPATH=src python -m timegraft.bcdm "$PACKAGE" "$RECORDS.partial" --marker COI-5P --max-per-unit 10
+  rm -f "$RECORDS" "$RECORDS.partial" "$RECORDS.unsorted"
+  step ingest env PYTHONPATH=src python -m timegraft.bcdm "$PACKAGE" "$RECORDS.unsorted" --marker COI-5P --max-per-unit 10
+  # the ingest writes the records in no fixed order (DuckDB on a parquet package), so the same package gives
+  # differently ordered tables from run to run; sorted by their fields (bytewise), the table is the same each
+  # time. The sort reads logical records, checks the header, the fields of each and their number against the
+  # ingest's kept count, and writes the sorted table only if all of that holds.
+  KEPT=$(grep -o 'kept=[0-9]*' "$WORK/ingest.txt" | head -n 1 | cut -d= -f2)
+  if [ -z "$KEPT" ]; then echo "STOP: no kept= count in $WORK/ingest.txt"; exit 1; fi
+  if [ "${BUILD_TEST_FAULT:-}" = sort ]; then printf 'broken\n' >> "$RECORDS.unsorted"; fi  # test_launcher.sh only
+  step sort $BS sort-records "$RECORDS.unsorted" "$RECORDS.partial" "$KEPT"
+  rm -f "$RECORDS.unsorted"
   mv "$RECORDS.partial" "$RECORDS"
   step records $BS records "$STATE" "$RECORDS"
 fi

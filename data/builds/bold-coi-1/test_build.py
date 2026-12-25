@@ -232,3 +232,33 @@ def test_identity_needs_the_otol_files_and_repairs_the_snapshot(tmp_path):
     assert r.returncode == 0 and "snapshot recreated" in r.stdout
     import gzip
     assert gzip.decompress((state / "cache_start.json.gz").read_bytes()) == cache.read_bytes()
+
+
+def test_sort_records_checks_and_sorts_logical_records(tmp_path):
+    import csv
+    head = load("build_state").RECORD_COLUMNS
+    unsorted = tmp_path / "u.tsv"
+    rows = [["r2", "U2", "G", "", "", "", "", 'two\nlines', "PT", "ACGT"],
+            ["r1", "U1", "G", "", "", "", "", "tab\there", "", "ACGT"],
+            ["r3", "U3", "G", "", "", "", "", "", "", "ACGT"]]
+    with open(unsorted, "w", newline="") as fh:
+        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        w.writerow(head)
+        w.writerows(rows)
+    target = tmp_path / "s.tsv"
+    r = run_state("sort-records", unsorted, target, 3)
+    assert r.returncode == 0, r.stderr
+    facts = json.loads(r.stdout)
+    assert facts["records"] == 3 and facts["multiline_records"] == 1
+    back = list(csv.reader(open(target, newline=""), delimiter="\t"))
+    assert back[0] == head and back[1:] == sorted(rows)
+    assert run_state("sort-records", unsorted, tmp_path / "t.tsv", 4).returncode == 2   # not the kept count
+    assert not (tmp_path / "t.tsv").exists()
+    with open(unsorted, "a") as fh:
+        fh.write("short\trow\n")
+    assert run_state("sort-records", unsorted, tmp_path / "t.tsv", 4).returncode == 2   # wrong number of fields
+    assert not (tmp_path / "t.tsv").exists()
+    assert run_state("sort-records", tmp_path / "none.tsv", tmp_path / "t.tsv", 1).returncode == 2
+    (tmp_path / "h.tsv").write_text("record_id\tunit_id\n")
+    assert run_state("sort-records", tmp_path / "h.tsv", tmp_path / "t.tsv", 0).returncode == 2  # not the header
+    assert not (tmp_path / "t.tsv").exists()
