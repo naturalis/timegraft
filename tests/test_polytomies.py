@@ -211,11 +211,11 @@ class Files(dict):
         raise AttributeError(name)
 
 
-def run_script(folder, out, monkeypatch, mode):
+def run_script(folder, out, monkeypatch, mode, synth=None, annotations=None, age=None):
     """build_backbone.py on the files of ``built``, with a stand-in for TimeTree."""
     def request(url, payload=None, **_):
         ids = {int(i) for i in url.split("/mrca/id/")[1].split("/")[0].split("+")}
-        return {"found_ids": sorted(ids), "precomputed_age": 50.0 if ids <= {101, 102, 1010, 1020} else 300.0}
+        return {"found_ids": sorted(ids), "precomputed_age": age(ids) if age else 50.0 if ids <= {101, 102, 1010, 1020} else 300.0}
 
     monkeypatch.setattr(TimeTree.__init__, "__defaults__", (None, request, False, None))
     out.mkdir()
@@ -231,7 +231,7 @@ def run_script(folder, out, monkeypatch, mode):
     snakemake = SimpleNamespace(
         params=SimpleNamespace(src=str(SCRIPT.parents[2] / "src"), settings=settings), log=[str(out / "log")],
         input=Files(reps=out / "reps.tsv", records=out / "records.tsv", taxonomy=folder / "taxonomy.tsv",
-                    synth=folder / "synth.tre", screened=[], annotations=[], overrides=[]),
+                    synth=synth or folder / "synth.tre", screened=[], annotations=annotations or [], overrides=[]),
         output=SimpleNamespace(**{k: str(out / v) for k, v in names.items()}))
     runpy.run_path(str(SCRIPT), init_globals={"snakemake": snakemake})
     return {v: (out / v).read_text() for v in names.values()}
