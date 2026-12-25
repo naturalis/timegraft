@@ -1,6 +1,7 @@
-"""The quality report of a finished run (#153): is every unit accounted for, and does every replicate hold the same tips?
+"""The quality report of a finished run (#153): is every unit accounted for, does every replicate hold them?
 
     python -m timegraft.quality RECORDS OUTDIR --out FOLDER [--genera-report genera.tsv] [--backbone FILE]
+        (--manifest manifest.json | --replicates R | --exploratory | --point-only)
 
 Reads the output folder of a run and never writes to it, asks no web service and runs no workflow, so it can be run
 on the outputs of a frozen build. Two trees of a run hold different tips, and the report keeps them apart:
@@ -15,10 +16,15 @@ Every unit of the records is therefore given one status:
 - ``placed``: a tip of ``timegraft.tre`` only, with the row of ``units_placed.tsv`` that put it there;
 - ``not_placed``: ``units_placed.tsv`` says it matched nothing well enough, or that placement was off;
 - ``not_in_backbone``: its genus is in ``genera/missing_from_backbone.tsv``;
-- ``rejected``: every one of its records is in ``units/rejected.tsv``;
+- ``rejected``: every one of its records is in ``units/rejected.tsv``, by its own identifier;
 - ``unaccounted``: none of these, or the tables and the trees disagree about it. Any such unit fails the report.
 
-The replicates are checked from their stored parts (replicate backbones and genus tables), without assembling a tree.
+The replicates are checked from their stored parts (replicate backbones and genus tables), not from assembled trees. The
+files and rows checked are those that ``timegraft.replicates`` would assemble, read as it reads them, and every tree is
+checked to be well-formed Newick. How many replicates there should be cannot be told from the parts, so it has to be
+given: by the manifest of the build (#244), which also has the checksum of the seeds, or as a number. ``--exploratory``
+takes the number the run has, and the report then says that it validates no release.
+
 Which genera were built, and why others were not, is the genus report of the build (#152, #244): its table is read
 with ``--genera-report``, not worked out again here.
 
@@ -31,6 +37,9 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import hashlib
+import json
+import math
 import re
 import sys
 from collections import Counter
@@ -38,6 +47,7 @@ from pathlib import Path
 from typing import Iterator
 
 from timegraft.replicates import RowWriter
+from timegraft.replicates import label as replicate_label
 
 CHECK_COLUMNS = ("check", "result", "value", "detail")
 UNIT_COLUMNS = ("unit_id", "genus", "status", "reason")
@@ -45,30 +55,61 @@ IN_TREE = ("placed", "genus_stem")             # statuses of units_placed.tsv th
 NOT_PLACED = ("unplaced", "not_attempted")
 SHOWN = 5                                      # examples named in a check's detail
 
-# a tip label follows "(" or "," or starts the text (a tree of one tip); an internal label follows ")"
-_TIP = re.compile(r"(?:^|[(,])\s*(?:'((?:[^']|'')*)'|([^\s'(),:;\[\]]+))")
-_COMMENT = re.compile(r"\[[^\]]*\]")
+_QUOTED = r"'(?:[^']|'')*'"
+_LABEL = rf"(?:{_QUOTED}|[^\s'(),:;\[\]]+)\s*"
+_LENGTH = r":\s*[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?\s*"
+# A Newick string is a series of these: the brackets that open before a tip, the tip, the brackets that close after it
+# (each with a label and a length, or without), and what separates it from the next tip. There is one way to match any
+# string, so that a malformed one of a million tips fails as fast as a good one passes.
+_TIP = re.compile(rf"((?:\(\s*)*)({_LABEL})({_LENGTH})?((?:\)\s*(?:{_LABEL})?(?:{_LENGTH})?)*)([,;])\s*")
+_COMMENT = re.compile(rf"({_QUOTED})|\[[^\[\]]*\]")
+_QUOTES = re.compile(_QUOTED)
 
 
 class Incomplete(Exception):
     """A file the report needs is missing, lacks a column, or is malformed."""
 
 
-def tip_labels(newick: str) -> list[str]:
-    """The tip labels of a Newick string, in order, without parsing the tree (a release has over a million tips)."""
-    if "[" in newick:
-        newick = _COMMENT.sub("", newick)
-    return [quoted.replace("''", "'") if quoted else plain for quoted, plain in _TIP.findall(newick.strip())]
+def tip_labels(newick: str, dated: bool = False) -> list[str]:
+    """The tip labels of a Newick string, in order. ``ValueError`` if it is not one whole, well-formed tree; with
+    ``dated`` also if an edge below the root has no length. Reads tip by tip and builds no tree, as a release has over a
+    million tips in each of its point trees and as many again in every few replicates."""
+    text = newick.strip()
+    if "[" in text:
+        text = _COMMENT.sub(lambda m: m[1] or "", text)
+    text = text.strip()
+    labels, depth, at, end = [], 0, 0, ""
+    while end != ";" and (m := _TIP.match(text, at)):
+        at = m.end()
+        opened, label, length, closing, end = m.groups()
+        label = label.rstrip()
+        depth += opened.count("(")
+        if dated and depth and length is None:
+            raise ValueError(f"tip {label} has no branch length")
+        if closing:
+            if "'" in closing:
+                closing = _QUOTES.sub("x", closing)
+            closed = closing.count(")")
+            # all but the root have a length: the last bracket of the tree closes the root
+            if dated and closing.count(":") < closed - (depth == closed):
+                raise ValueError(f"a node above {label} has no branch length")
+            depth -= closed
+        if depth < 0 or (depth == 0) != (end == ";"):
+            raise ValueError(f"unbalanced brackets at {label}")
+        labels.append(label[1:-1].replace("''", "'") if label[0] == "'" else label)
+    if end != ";" or at != len(text):
+        raise ValueError(f"not a Newick tree at character {at + 1}: {text[at:at + 30]!r}")
+    return labels
 
 
-def rows(path: Path, columns: tuple[str, ...]) -> Iterator[dict]:
+def rows(path: Path, columns: tuple[str, ...], quoting: int = csv.QUOTE_MINIMAL) -> Iterator[dict]:
     """The rows of a table (plain or gzipped), which must exist with ``columns`` and whole rows."""
     if not path.is_file():
         raise Incomplete(f"{path}: missing")
     csv.field_size_limit(sys.maxsize)
     try:
         with (gzip.open if path.suffix == ".gz" else open)(path, "rt", newline="") as handle:
-            reader = csv.DictReader(handle, delimiter="\t")
+            reader = csv.DictReader(handle, delimiter="\t", quoting=quoting)
             lacking = [c for c in columns if c not in (reader.fieldnames or ())]
             if lacking:
                 raise Incomplete(f"{path}: lacks column(s) {', '.join(lacking)}")
@@ -80,13 +121,13 @@ def rows(path: Path, columns: tuple[str, ...]) -> Iterator[dict]:
         raise Incomplete(f"{path}: {err}") from err
 
 
-def read_tips(path: Path) -> list[str]:
+def read_tips(path: Path, dated: bool = False) -> list[str]:
     if not path.is_file():
         raise Incomplete(f"{path}: missing")
-    text = path.read_text()
-    if not text.rstrip().endswith(";"):
-        raise Incomplete(f"{path}: does not end in ';' (truncated?)")
-    return tip_labels(text)
+    try:
+        return tip_labels(path.read_text(), dated)
+    except ValueError as err:
+        raise Incomplete(f"{path}: {err}") from err
 
 
 def _some(names) -> str:
@@ -112,10 +153,21 @@ def account(records: Path, out: Path) -> tuple[list[dict], list[dict]]:
     genus = {r["unit_id"]: r["genus"] for r in rows(out / "units/representatives.tsv", ("unit_id", "genus"))}
     unassigned = {r["unit_id"] for r in rows(out / "units/unassigned.tsv", ("unit_id",))}
     absent = {r["genus"] for r in rows(out / "genera/missing_from_backbone.tsv", ("genus",))}
-    rejected: dict[str, dict[str, str]] = {}   # only for units that no later table explains
+    rejected: dict[str, dict[str, str]] = {}   # unit -> record -> reason
+    twice = set()
     for r in rows(out / "units/rejected.tsv", ("record_id", "unit_id", "reason")):
-        if r["unit_id"] not in genus and r["unit_id"] not in unassigned and r["reason"]:
-            rejected.setdefault(r["unit_id"], {})[r["record_id"]] = r["reason"]
+        found = rejected.setdefault(r["unit_id"], {})
+        if r["record_id"] in found:
+            twice.add(r["record_id"])
+        found[r["record_id"]] = r["reason"]
+    # a second pass, for the records of the units that lost any: a count of them says nothing of which they are
+    foreign = {(unit, record) for unit, found in rejected.items() for record in found}
+    kept = set()                               # units with a record that was not rejected, or not with a reason
+    for r in rows(records, ("record_id", "unit_id")):
+        if r["unit_id"] in rejected:
+            foreign.discard((r["unit_id"], r["record_id"]))
+            if not rejected[r["unit_id"]].get(r["record_id"]):
+                kept.add(r["unit_id"])
     placement, repeated = {}, []
     for r in rows(out / "units_placed.tsv", ("unit_id", "reason", "status")):
         if r["unit_id"] in placement:
@@ -127,7 +179,6 @@ def account(records: Path, out: Path) -> tuple[list[dict], list[dict]]:
     table = []
     for unit in sorted(n_records):
         status, reason = placement.get(unit, ("", ""))
-        why = rejected.get(unit, {})
         if unit in grafted:
             if status:      # grafted and set aside at once
                 found = ("unaccounted", f"in grafted.tre, but {status} in units_placed.tsv")
@@ -144,8 +195,8 @@ def account(records: Path, out: Path) -> tuple[list[dict], list[dict]]:
             found = ("unaccounted", f"status {status!r} without a reason, or unknown")
         elif genus.get(unit) in absent:
             found = ("not_in_backbone", "genus not in the backbone")
-        elif why and len(why) == n_records[unit]:
-            found = ("rejected", "; ".join(sorted(set(why.values()))))
+        elif unit in rejected and unit not in kept and unit not in genus and unit not in unassigned:
+            found = ("rejected", "; ".join(sorted(set(rejected[unit].values()))))
         else:
             found = ("unaccounted", "in no tree, and no table says why")
         table.append({"unit_id": unit, "genus": genus.get(unit, ""), "status": found[0], "reason": found[1]})
@@ -157,18 +208,59 @@ def account(records: Path, out: Path) -> tuple[list[dict], list[dict]]:
         _check("units accounted for", lost, f"{len(table) - len(lost)} of {len(table)}", _some(lost)),
         _check("no tip or placement without records", unknown, len(unknown), _some(unknown)),
         _check("no unit twice in a tree or in units_placed.tsv", doubled, len(doubled), _some(doubled)),
+        _check("every rejection is of a record that was read, once", foreign or twice, len(foreign) + len(twice),
+               _some({record for _, record in foreign} | twice)),
     ]
     return table, checks
 
 
-def check_replicates(out: Path, backbone: Path) -> list[dict]:
-    """Whether every replicate, assembled from its parts, would hold exactly the tips of ``grafted.tre``."""
+def read_manifest(path: Path) -> tuple[int, str]:
+    """The number of replicates a build was configured for, and the checksum of its ``replicates/seeds.tsv``."""
+    try:
+        found = json.loads(path.read_text())["configuration"]
+        n, checksum = found["effective"]["replicates"]["n"], found["seeds"]["seeds_tsv_sha256"]
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        raise Incomplete(f"{path}: no replicates and seeds in it ({err!r})") from err
+    if not isinstance(n, int) or n < 1 or not checksum:
+        raise Incomplete(f"{path}: {n!r} replicates, seeds {checksum!r}")
+    return n, checksum
+
+
+def _wrong(row: dict, tips: frozenset[str]) -> str:
+    """What keeps a row of a genus table from giving a subtree with ``tips``; empty if nothing does."""
+    try:
+        crown = float(row["crown_age"])
+        labels = tip_labels(row["newick"], dated=True)
+    except ValueError as err:
+        return str(err)
+    if not (math.isfinite(crown) and crown >= 0):
+        return f"crown age {row['crown_age']}"
+    if len(labels) != len(tips) or set(labels) != tips:
+        return _some(set(labels) ^ tips) or "a tip twice"
+    return ""
+
+
+def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha256: str | None = None) -> list[dict]:
+    """Whether every replicate, assembled from its parts, would hold exactly the tips of ``grafted.tre``, and whether
+    replicates 1 to ``expected`` are there (None: as many as the run says it has, which verifies nothing)."""
     folder = out / "replicates"
-    seeds = [int(r["replicate"]) for r in rows(folder / "seeds.tsv", ("replicate", "seed"))]
-    if not seeds or len(set(seeds)) != len(seeds):
-        raise Incomplete(f"{folder / 'seeds.tsv'}: no replicates, or one twice")
+    seeds = [r["replicate"] for r in rows(folder / "seeds.tsv", ("replicate", "seed"))]
+    n = len(seeds) if expected is None else expected
+    if not n:
+        raise Incomplete(f"{folder / 'seeds.tsv'}: no replicates")
+    names = [str(r) for r in range(1, n + 1)]   # as assemble() compares them, so 01 is not 1
+    bad = [f"replicates {_some(set(seeds) ^ set(names)) or 'twice'} in seeds.tsv"] if sorted(seeds) != sorted(names) \
+        else []
+    if seeds_sha256 and hashlib.sha256((folder / "seeds.tsv").read_bytes()).hexdigest() != seeds_sha256:
+        bad.append("seeds.tsv is not the one of the manifest")
+    checks = [_check("the tree set has the replicates it should have", bad, f"{len(seeds)} of {n}", "; ".join(bad))]
+    if expected is None and not bad:
+        checks[0].update(result="not verified", detail="the expected number was not given")
     grafted = set(read_tips(out / "grafted.tre"))
-    genera = set(read_tips(backbone))
+    point_genera = read_tips(backbone, dated=True)
+    genera = set(point_genera)
+    if len(genera) != len(point_genera):
+        raise Incomplete(f"{backbone}: a genus twice")
     singles = {r["genus"]: r["unit_id"] for r in rows(out / "genera/singles.tsv", ("genus", "unit_id"))}
     shards = sorted((out / "subtrees").glob("shard_*.tsv"))
     if not shards:
@@ -178,9 +270,11 @@ def check_replicates(out: Path, backbone: Path) -> list[dict]:
         for r in rows(path, ("genus", "newick")):
             if r["genus"] in point:
                 raise Incomplete(f"{path}: {r['genus']} is in two shards")
-            point[r["genus"]] = frozenset(tip_labels(r["newick"]))
+            try:
+                point[r["genus"]] = frozenset(tip_labels(r["newick"], dated=True))
+            except ValueError as err:
+                raise Incomplete(f"{path}: {r['genus']}: {err}") from err
             shard_of[r["genus"]] = path.stem
-    checks = []
 
     # the point tree is its parts, so that comparing a replicate's parts with the point's is comparing the trees
     parts = {unit for g in genera & point.keys() for unit in point[g]}
@@ -188,41 +282,59 @@ def check_replicates(out: Path, backbone: Path) -> list[dict]:
     differ = parts ^ grafted
     checks.append(_check("grafted.tre holds the tips of its parts", differ, len(differ), _some(differ)))
 
+    # the files that the assembler would read, which are all that match, and not only those that should be there
     bad = []
-    present = {int(p.stem): p for p in (folder / "backbone").glob("*.tre")}
-    if set(present) != set(seeds):
-        bad.append(f"backbones of replicates {_some(str(r) for r in set(present) ^ set(seeds))}")
-    for r in sorted(set(present) & set(seeds)):
-        labels = read_tips(present[r])
-        if len(labels) != len(genera) or set(labels) != genera:
-            bad.append(f"replicate {r}: {_some(set(labels) ^ genera) or 'a genus twice'}")
-    checks.append(_check("every replicate backbone holds the genera of the point backbone", bad,
-                         f"{len(seeds)} replicates, {len(genera)} genera", "; ".join(bad[:SHOWN])))
+    present = {p.name for p in (folder / "backbone").glob("*.tre")}
+    wanted = {f"{replicate_label(r, n)}.tre": r for r in range(1, n + 1)}
+    tables = {p.name for p in (folder / "genus").glob("shard_*.tsv.gz")}
+    for kind, there, should in (("backbones", present, set(wanted)),
+                                ("genus tables", tables, {f"{path.stem}.tsv.gz" for path in shards})):
+        for what, odd in (("missing", should - there), ("not of this tree set", there - should)):
+            if odd:
+                bad.append(f"{kind} {what}: {_some(odd)}")
+    checks.append(_check("the files of the tree set are those of its replicates and shards", bad,
+                         f"{len(present)} backbones, {len(tables)} genus tables", "; ".join(bad)))
 
-    wanted = set(seeds)
-    bad, n_bad, n_rows = [], 0, 0
+    bad, n_bad = [], len(set(wanted) - present)
+    for name in sorted(present & set(wanted)):
+        try:
+            labels = read_tips(folder / "backbone" / name, dated=True)
+            wrong = "" if len(labels) == len(genera) and set(labels) == genera else (
+                _some(set(labels) ^ genera) or "a genus twice")
+        except Incomplete as err:
+            wrong = str(err)
+        if wrong:
+            n_bad += 1
+            bad.append(f"replicate {wanted[name]}: {wrong}")
+    checks.append(_check("every replicate backbone holds the genera of the point backbone", n_bad,
+                         f"{n - n_bad} of {n} replicates, {len(genera)} genera", "; ".join(bad[:SHOWN])))
+
+    # every genus once in every replicate, with the tips of the point tree, and no other row
+    known = set(names)
+    good = missing = repeated = invalid = 0
+    bad = []
     for path in shards:
         mine = {g for g, shard in shard_of.items() if shard == path.stem}
         seen: Counter = Counter()
-        for row in rows(folder / "genus" / f"{path.stem}.tsv.gz", ("replicate", "genus", "newick")):
-            n_rows += 1
-            r, g = int(row["replicate"]), row["genus"]
-            seen[r, g] += 1
-            labels = tip_labels(row["newick"])
-            if g not in mine or r not in wanted or len(labels) != len(point[g]) or set(labels) != point[g]:
-                n_bad += 1
+        valid = set()
+        for row in rows(folder / "genus" / f"{path.stem}.tsv.gz", ("replicate", "genus", "newick", "crown_age"),
+                        csv.QUOTE_NONE):
+            key = row["replicate"], row["genus"]
+            seen[key] += 1
+            wrong = "not of this tree set" if key[0] not in known or key[1] not in mine else _wrong(row, point[key[1]])
+            if wrong:
+                invalid += 1
                 if len(bad) < SHOWN:
-                    lost = _some(set(labels) ^ point.get(g, frozenset()))
-                    bad.append(f"replicate {r}, {g}: {lost or 'a tip twice, or not of this tree set'}")
-        # every genus once in every replicate: as many keys as there should be, each seen once, and none foreign
-        short = len(mine) * len(wanted) - sum(1 for (r, g) in seen if g in mine and r in wanted)
-        twice = sum(1 for n in seen.values() if n > 1)
-        if short or twice:
-            n_bad += short + twice
-            if len(bad) < SHOWN:
-                bad.append(f"{path.stem}: {short} genus replicates missing, {twice} repeated")
-    checks.append(_check("every replicate holds the tips of every genus subtree", n_bad,
-                         f"{n_rows - n_bad} of {len(point) * len(wanted)}", "; ".join(bad)))
+                    bad.append(f"replicate {key[0]}, {key[1]}: {wrong}")
+            else:
+                valid.add(key)
+        good += sum(1 for key in valid if seen[key] == 1)
+        repeated += sum(1 for count in seen.values() if count > 1)
+        missing += len(mine) * n - sum(1 for r, g in seen if g in mine and r in known)
+    counts = f"{missing} missing, {repeated} repeated, {invalid} rows invalid"
+    failed = missing or repeated or invalid
+    checks.append(_check("every replicate holds the tips of every genus subtree", failed,
+                         f"{good} of {len(point) * n}", "; ".join([counts, *bad]) if failed else ""))
     return checks
 
 
@@ -246,14 +358,16 @@ def markdown(units: list[dict], checks: list[dict], kinds: Counter | None, notes
     failed = [c for c in checks if c["result"] == "fail"]
     status = Counter(r["status"] for r in units)
     n = len(units)
-    lines = ["# Quality report", "",
-             f"{len(failed)} of {len(checks)} checks failed." if failed else f"All {len(checks)} checks passed.", "",
+    open_ = [c for c in checks if c["result"] == "not verified"]
+    passed = (f"{len(checks) - len(open_)} checks passed and {len(open_)} could not be verified." if open_ else
+              f"All {len(checks)} checks passed.")
+    lines = ["# Quality report", "", f"{len(failed)} of {len(checks)} checks failed." if failed else passed, "",
              *(line for note in notes for line in (note, "")), "## Checks", "",
              *_table(("Check", "Result", "Value", "Detail"),
                      ([c[k] for k in CHECK_COLUMNS] for c in checks)),
              "## Units", "",
-             "Replicate trees hold the `grafted` units only; `placed` units are in `timegraft.tre` and are replayed on a "
-             "replicate where one is needed.", "",
+             "Replicate trees hold the `grafted` units only; `placed` units are in `timegraft.tre` and are replayed on "
+             "a replicate where one is needed.", "",
              *_table(("Status", "Units", "Share"), ((k, v, f"{v / n:.1%}") for k, v in status.most_common()))]
     reasons = Counter((r["status"], r["reason"]) for r in units if r["status"] not in ("grafted", "unaccounted"))
     if reasons:
@@ -272,19 +386,34 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--genera-report", type=Path, help="genera.tsv of the build's genera_report.py (#152)")
     parser.add_argument("--backbone", type=Path,
                         help="the point backbone (default: backbone/backbone.tre in outdir, if the run built it)")
-    parser.add_argument("--point-only", action="store_true", help="accept a run without a tree set")
+    size = parser.add_mutually_exclusive_group(required=True)
+    size.add_argument("--manifest", type=Path, help="manifest.json of the build: its number and seeds of replicates")
+    size.add_argument("--replicates", type=int, metavar="R", help="the number of replicates the run should have")
+    size.add_argument("--exploratory", action="store_true",
+                      help="take the number of replicates the run has; validates no release")
+    size.add_argument("--point-only", action="store_true", help="a run without a tree set; validates no release")
     args = parser.parse_args(argv)
     if args.out.resolve() == args.outdir.resolve() or args.outdir.resolve() in args.out.resolve().parents:
         parser.error("--out must be outside outdir, which is only read")
+    if args.replicates is not None and args.replicates < 1:
+        parser.error("--replicates must be at least 1")
     kinds, notes = None, []
     try:
         units, checks = account(args.records, args.outdir)
-        if (args.outdir / "replicates").is_dir():
-            checks += check_replicates(args.outdir, args.backbone or args.outdir / "backbone/backbone.tre")
-        elif args.point_only:
-            notes.append("This run has no tree set, so no replicate was checked.")
+        tree_set = args.outdir / "replicates"
+        if args.point_only:
+            if tree_set.exists():
+                raise Incomplete(f"{tree_set}: this run has a tree set, so --point-only does not fit it")
+            notes.append("**Not a release validation.** This run has no tree set, so no replicate was checked.")
+        elif not tree_set.is_dir():
+            raise Incomplete(f"{tree_set}: missing (use --point-only for a run without a tree set)")
         else:
-            raise Incomplete(f"{args.outdir / 'replicates'}: missing (use --point-only for a run without a tree set)")
+            expected, seeds = read_manifest(args.manifest) if args.manifest else (args.replicates, None)
+            checks += check_replicates(args.outdir, args.backbone or args.outdir / "backbone/backbone.tre", expected,
+                                       seeds)
+            if args.exploratory:
+                notes.append("**Exploratory, not a release validation.** How many replicates the run should have was "
+                             "not given, so replicates that are missing altogether would not be noticed.")
         if args.genera_report:
             kinds, check = check_genera(args.genera_report)
             checks.append(check)

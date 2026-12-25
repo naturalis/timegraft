@@ -238,18 +238,27 @@ and the stem positions drawn in `replicates/draws/placement.tsv`. The tables are
 `timegraft.quality` ([#153](https://github.com/naturalis/timegraft/issues/153)) checks a finished run from its output folder. It only reads that folder, asks no web service and does not start the workflow, so it can be run on the outputs of a frozen build:
 
 ```bash
-PYTHONPATH=src python -m timegraft.quality data/iberia/records.tsv.gz results/iberia --out results/quality_iberia
+PYTHONPATH=src python -m timegraft.quality data/iberia/records.tsv.gz results/iberia --out results/quality_iberia --replicates 100
 ```
 
-The first argument is the record table the run read. `--backbone` names the backbone of a run that was given one instead of building it, `--genera-report` the `genera.tsv` of a build's `genera_report.py`, and `--point-only` accepts a run without a tree set. The exit status is 0 if every check passes, 1 if one fails, and 2 if a file is missing or malformed; in that last case nothing is written.
+The first argument is the record table the run read. `--backbone` names the backbone of a run that was given one instead of building it, `--genera-report` the `genera.tsv` of a build's `genera_report.py`. One of four options says how many replicates there should be, because a replicate that is missing from every table leaves no trace in the output folder:
+
+| Option | Use |
+| --- | --- |
+| `--manifest manifest.json` | A release: the number of replicates is the one the build was configured for, and `replicates/seeds.tsv` must have the checksum in the manifest |
+| `--replicates R` | A run without a manifest: replicates 1 to R must be there, and no others |
+| `--exploratory` | The number is taken from the run itself. The report says that it is not a release validation |
+| `--point-only` | A run without a tree set. The report says that no replicate was checked; a run that does have a tree set is refused |
+
+The exit status is 0 if every check passes, 1 if one fails, and 2 if a file is missing or malformed; in that last case nothing is written.
 
 | File | Content |
 | --- | --- |
 | `quality_report.md` | The checks, the number of units per status and the reasons, for reading |
-| `quality_report.tsv` | One row per check: `check`, `result` (`pass` or `fail`), `value`, `detail` (examples of what failed) |
+| `quality_report.tsv` | One row per check: `check`, `result` (`pass`, `fail` or, with `--exploratory`, `not verified`), `value`, `detail` (examples of what failed) |
 | `quality_units.tsv.gz` | One row per unit of the records: `unit_id`, `genus`, `status`, `reason` |
 
-`grafted.tre` and `timegraft.tre` hold different tips, and the report counts them apart. A unit is `grafted` (a tip of `grafted.tre`, and so of every replicate), `placed` (a tip of `timegraft.tre` only, put there after grafting; no replicate stores it), `not_placed` (the placement step found no place for it), `not_in_backbone` (its genus is not in the backbone), `rejected` (every one of its records was) or `unaccounted`. An `unaccounted` unit fails the report. The replicates are checked from their stored parts: each must hold every genus of the backbone, and every genus subtree with the same tips as in the point tree.
+`grafted.tre` and `timegraft.tre` hold different tips, and the report counts them apart. A unit is `grafted` (a tip of `grafted.tre`, and so of every replicate), `placed` (a tip of `timegraft.tre` only, put there after grafting; no replicate stores it), `not_placed` (the placement step found no place for it), `not_in_backbone` (its genus is not in the backbone), `rejected` (every one of its records was, by its identifier) or `unaccounted`. An `unaccounted` unit fails the report. The replicates are checked from their stored parts: each must hold every genus of the backbone, and every genus subtree with the same tips as in the point tree. The files in `replicates/` must be exactly those of the replicates and shards, since assembling a replicate reads any genus table it finds there; replicate numbers must be written as assembling compares them (`1`, not `01`); every tree must be well-formed Newick with branch lengths; and every crown age must be a number. Whether a stored crown age equals the depth of its subtree is not checked.
 
 ## Run times
 

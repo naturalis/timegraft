@@ -2,6 +2,9 @@
 
 import csv
 import gzip
+import hashlib
+import json
+import random
 import shutil
 
 import dendropy
@@ -54,13 +57,13 @@ def run(tmp_path):
         (out / f"replicates/backbone/{r}.tre").write_text("[&R] ((Alpha:3,Beta:3)n2:1,Gamma:4)n1;")
     for i, g in enumerate(subtree):
         table(out / f"subtrees/shard_{i}.tsv", ("genus", "newick"), [(g, subtree[g])])
-        table(out / f"replicates/genus/shard_{i}.tsv.gz", ("replicate", "genus", "newick"),
-              [(r, g, subtree[g]) for r in (1, 2)])
+        table(out / f"replicates/genus/shard_{i}.tsv.gz", ("replicate", "genus", "newick", "crown_age"),
+              [(r, g, subtree[g], 1.0) for r in (1, 2)])
     return tmp_path
 
 
-def report(run, *extra):
-    code = main([str(run / "records.tsv"), str(run / "run"), "--out", str(run / "quality"), *extra])
+def report(run, *extra, size=("--replicates", "2")):
+    code = main([str(run / "records.tsv"), str(run / "run"), "--out", str(run / "quality"), *size, *extra])
     if code == 2:
         return code, {}, {}
     with open(run / "quality/quality_report.tsv", newline="") as handle:
@@ -85,14 +88,14 @@ def edit(path, old, new):
 
 def test_every_outcome_is_accounted_for(run):
     code, checks, units = report(run)
-    assert code == 0 and not failed(checks) and len(checks) == 6
+    assert code == 0 and not failed(checks) and len(checks) == 9
     status = {u: units[U[u]]["status"] for u in U}
     assert status == {**dict.fromkeys(("A1", "A2", "A3", "B1", "B2", "C1"), "grafted"), "S1": "placed", "N1": "placed",
                       "N2": "not_placed", "M1": "not_in_backbone", "R1": "rejected"}
     assert units[U["S1"]]["reason"] == "genus_stem: screen_isolated"
     assert checks["every replicate holds the tips of every genus subtree"]["value"] == "4 of 4"
     text = (run / "quality/quality_report.md").read_text()
-    assert "All 6 checks passed" in text and "| placed | 2 |" in text
+    assert "All 9 checks passed" in text and "| placed | 2 |" in text
 
 
 def test_the_report_is_the_same_twice_and_leaves_the_run_alone(run):
@@ -103,11 +106,15 @@ def test_the_report_is_the_same_twice_and_leaves_the_run_alone(run):
     assert first == {p.name: p.read_bytes() for p in (run / "quality").iterdir()}
     assert before == {p: p.read_bytes() for p in (run / "run").rglob("*") if p.is_file()}
     with pytest.raises(SystemExit):
-        main([str(run / "records.tsv"), str(run / "run"), "--out", str(run / "run/quality")])
+        main([str(run / "records.tsv"), str(run / "run"), "--out", str(run / "run/quality"), "--replicates", "2"])
 
 
 ACCOUNTED = "units accounted for"
 REPLICATE = "every replicate holds the tips of every genus subtree"
+BACKBONES = "every replicate backbone holds the genera of the point backbone"
+FILES = "the files of the tree set are those of its replicates and shards"
+NUMBER = "the tree set has the replicates it should have"
+REJECTIONS = "every rejection is of a record that was read, once"
 
 
 @pytest.mark.parametrize("path, old, new, expected", [
@@ -117,7 +124,7 @@ REPLICATE = "every replicate holds the tips of every genus subtree"
     # a genus lost from one replicate; a genus of one replicate twice, the other replicate without it
     ("replicates/genus/shard_1.tsv.gz", "2\tBeta", "2\tDelta", {REPLICATE}),
     ("replicates/genus/shard_1.tsv.gz", "2\tBeta", "1\tBeta", {REPLICATE}),
-    ("replicates/backbone/002.tre", ",Gamma:4", "", {"every replicate backbone holds the genera of the point backbone"}),
+    ("replicates/backbone/002.tre", ",Gamma:4", "", {BACKBONES}),
     # a unit lost from the point trees (#213), or in the final tree without a placement
     ("timegraft.tre", f",'{U['S1']}':4", "", {ACCOUNTED}),
     ("timegraft.tre", f"'{U['A1']}':1.0,", "", {ACCOUNTED}),
@@ -129,6 +136,25 @@ REPLICATE = "every replicate holds the tips of every genus subtree"
     ("units_placed.tsv", "no_genus\tunplaced", "\tunplaced", {ACCOUNTED}),
     ("timegraft.tre", ");", f",'{U['C1']}':4);", {"no unit twice in a tree or in units_placed.tsv"}),
     ("timegraft.tre", ");", ",'BOLD:X9':4);", {"no tip or placement without records"}),
+    # a replicate number that the assembler, which compares text, would pass over
+    ("replicates/genus/shard_0.tsv.gz", "1\tAlpha", "01\tAlpha", {REPLICATE}),
+    ("replicates/seeds.tsv", "2\t12", "02\t12", {NUMBER}),
+    ("replicates/seeds.tsv", "2\t12", "3\t12", {NUMBER}),
+    ("replicates/seeds.tsv", "2\t12", "1\t12", {NUMBER}),
+    # a rejection of a record that is not in the input leaves the real one unexplained; so does one for another unit
+    ("units/rejected.tsv", "R1_2", "NOT_AN_INPUT_RECORD", {ACCOUNTED, REJECTIONS}),
+    ("units/rejected.tsv", "A2_2", "A2_9", {REJECTIONS}),
+    ("units/rejected.tsv", "R1_2", "R1_1", {ACCOUNTED, REJECTIONS}),
+    ("units/rejected.tsv", f"R1_2\t{U['R1']}", f"R1_2\t{U['A1']}", {ACCOUNTED, REJECTIONS}),
+    # rows that the assembler cannot read
+    ("replicates/genus/shard_0.tsv.gz", ")n1;", "n1;", {REPLICATE}),
+    ("replicates/genus/shard_0.tsv.gz", "('", "'", {REPLICATE}),
+    ("replicates/genus/shard_1.tsv.gz", "\t1.0\n", "\tNA\n", {REPLICATE}),
+    ("replicates/genus/shard_1.tsv.gz", "\t1.0\n", "\tnan\n", {REPLICATE}),
+    ("replicates/genus/shard_1.tsv.gz", "\t1.0\n", "\t-1\n", {REPLICATE}),
+    ("replicates/genus/shard_1.tsv.gz", "':1.0", "'", {REPLICATE}),
+    ("replicates/backbone/001.tre", ")n1;", "n1;", {BACKBONES}),
+    ("replicates/backbone/001.tre", ":4", "", {BACKBONES}),
 ])
 def test_a_planted_error_fails_its_check(run, path, old, new, expected):
     edit(run / "run" / path, old, new)
@@ -144,6 +170,82 @@ def test_missing_evidence_is_an_error_and_not_a_pass(run, path):
     assert not (run / "quality").exists()
 
 
+@pytest.mark.parametrize("path", ["grafted.tre", "timegraft.tre", "backbone/backbone.tre", "subtrees/shard_0.tsv"])
+def test_a_malformed_tree_of_the_point_run_is_an_error(run, path):
+    edit(run / "run" / path, ")", "")
+    assert report(run)[0] == 2
+
+
+def test_files_that_the_assembler_would_read_too(run):
+    """It takes every shard_*.tsv.gz, the later row winning, and the first backbone file with the number."""
+    extra = run / "run/replicates/genus/shard_99.tsv.gz"
+    table(extra, ("replicate", "genus", "newick", "crown_age"), [(1, "Alpha", tree("A1", "A3") + ";", 1.0)])
+    assert failed(report(run)[1]) == {FILES}
+    extra.unlink()
+    folder = run / "run/replicates/backbone"
+    shutil.copy(folder / "001.tre", folder / "1.tre")
+    assert failed(report(run)[1]) == {FILES}
+    (folder / "1.tre").unlink()
+    (folder / "002.tre").rename(folder / "2.tre")
+    assert failed(report(run)[1]) == {FILES, BACKBONES}
+
+
+def drop_replicate_2(run):
+    folder = run / "run/replicates"
+    edit(folder / "seeds.tsv", "2\t12\n", "")
+    (folder / "backbone/002.tre").unlink()
+    for path in (folder / "genus").iterdir():
+        with gzip.open(path, "rt") as handle:
+            lines = [line for line in handle if not line.startswith("2\t")]
+        with gzip.open(path, "wt") as handle:
+            handle.writelines(lines)
+
+
+def test_a_replicate_lost_from_every_table_is_noticed_if_the_number_is_known(run):
+    drop_replicate_2(run)
+    code, checks, _ = report(run)
+    assert code == 1 and failed(checks) == {NUMBER, FILES, BACKBONES, REPLICATE}
+    assert "2 missing, 0 repeated, 0 rows invalid" in checks[REPLICATE]["detail"]
+    assert checks[REPLICATE]["value"] == "2 of 4"
+    # without the number it cannot be, and the report says so
+    code, checks, _ = report(run, size=["--exploratory"])
+    assert code == 0 and checks[NUMBER]["result"] == "not verified"
+    text = (run / "quality/quality_report.md").read_text()
+    assert "not a release validation" in text and "8 checks passed and 1 could not be verified" in text
+
+
+def test_the_size_of_the_tree_set_has_to_be_given(run):
+    with pytest.raises(SystemExit):
+        report(run, size=[])
+
+
+def test_the_manifest_of_the_build_gives_the_number_and_the_seeds(run):
+    seeds, path = run / "run/replicates/seeds.tsv", run / "manifest.json"
+
+    def manifest(n=2, checksum=hashlib.sha256(seeds.read_bytes()).hexdigest()):
+        path.write_text(json.dumps({"configuration": {"effective": {"replicates": {"n": n}},
+                                                      "seeds": {"seeds_tsv_sha256": checksum}}}))
+        return report(run, size=["--manifest", str(path)])
+
+    code, checks, _ = manifest()
+    assert code == 0 and checks[NUMBER]["result"] == "pass" and checks[NUMBER]["value"] == "2 of 2"
+    assert NUMBER in failed(manifest(n=3)[1])
+    assert manifest(n=None)[0] == manifest(checksum=None)[0] == 2
+    edit(seeds, "12", "13")
+    code, checks, _ = manifest(checksum=hashlib.sha256(b"replicate\tseed\n1\t11\n2\t12\n").hexdigest())
+    assert failed(checks) == {NUMBER} and "not the one of the manifest" in checks[NUMBER]["detail"]
+
+
+def test_rows_are_counted_by_what_is_wrong_with_them(run):
+    """A row lost, one twice and one malformed: each genus and replicate that is right counts once."""
+    path = run / "run/replicates/genus/shard_1.tsv.gz"
+    edit(path, "1\tBeta", "2\tBeta")
+    edit(run / "run/replicates/genus/shard_0.tsv.gz", ")n1;", "n1;")
+    row = report(run)[1][REPLICATE]
+    assert row["value"] == "1 of 4"
+    assert row["detail"].startswith("1 missing, 1 repeated, 1 rows invalid; replicate 1, Alpha")
+
+
 def test_a_truncated_file_is_an_error(run):
     path = run / "run/replicates/genus/shard_0.tsv.gz"
     path.write_bytes(path.read_bytes()[:-12])
@@ -151,10 +253,11 @@ def test_a_truncated_file_is_an_error(run):
 
 
 def test_a_run_without_a_tree_set_needs_the_flag(run):
+    assert report(run, size=["--point-only"])[0] == 2     # it has one
     shutil.rmtree(run / "run/replicates")
     assert report(run)[0] == 2
-    code, checks, _ = report(run, "--point-only")
-    assert code == 0 and len(checks) == 3
+    code, checks, _ = report(run, size=["--point-only"])
+    assert code == 0 and len(checks) == 4
     assert "no replicate was checked" in (run / "quality/quality_report.md").read_text()
 
 
@@ -168,7 +271,9 @@ def test_the_genus_report_of_the_build_is_read(run):
     assert code == 1 and failed(checks) == {"genera accounted for"}
 
 
-@pytest.mark.parametrize("text", ["'BOLD:A1';", "A;", "(A:1,'B b':2)n1:3;", "[&R] ((A,B)0.9:1,('it''s':1,C_d:1e-05):2);"])
+@pytest.mark.parametrize("text", ["'BOLD:A1';", "A;", "(A:1,'B b':2)n1:3;",
+                                  "[&R] ((A,B)0.9:1,('it''s':1,C_d:1e-05):2);",
+                                  "( 'a(b' : 1 ,\n(c:.5,'d[x];,':1.)'n)1':+2E3 ) root ;", "((((A:1,B:1):1):1,C:3));"])
 def test_tip_labels_agree_with_dendropy(text):
     parsed = dendropy.Tree.get(data=text, schema="newick", preserve_underscores=True)
     assert tip_labels(text) == [leaf.taxon.label for leaf in parsed.leaf_node_iter()]
@@ -186,3 +291,41 @@ def test_a_genus_the_screen_left_with_one_unit(run):
     code, checks, units = report(run)
     assert code == 0, failed(checks)
     assert units[U["B1"]]["status"] == "grafted" and units[U["B2"]]["status"] == "placed"
+
+
+@pytest.mark.parametrize("text", ["", ";", "A", "()", "();", "(A,B)", "(A,B;", "A,B);", "(A,B));", "((A,B);",
+                                  "(A,,B);", "(A,);", "(,A);", "(A,B);C;", "(A,B),C;", "(A B);", "(A:,B:1);",
+                                  "(A:x,B:1);", "(A:1:2,B:1);",
+                                  "('A,B);", "(A,B)n m;", "(A,B)(C,D);", "[c (A,B);", "(A;B);", "(A:nan,B:1);",
+                                  "A(B,C);"])
+def test_what_is_not_a_tree(text):
+    with pytest.raises(ValueError):
+        tip_labels(text)
+
+
+def test_edges_without_a_length():
+    for text in ("A;", "(A:1,B:1);", "((A:1,B:1)x:1,C:2)root;", "((A:1,B:1):1,(C:1,D:1):1):5;", "((A:1,B:1):1);"):
+        assert tip_labels(text, dated=True) == tip_labels(text)
+    for text in ("(A,B:1);", "((A:1,B:1),C:2);", "((A:1,B:1)x,C:2):1;", "(C:2,(A:1,B:1));", "(C:2,(A:1,(B:1,D:1)):1);"):
+        assert tip_labels(text)
+        with pytest.raises(ValueError, match="no branch length"):
+            tip_labels(text, dated=True)
+
+
+def test_random_strings_are_trees_when_dendropy_says_so():
+    """Trees with one character lost, doubled or changed. What dendropy cannot read is never accepted."""
+    rng = random.Random(153)
+    accepted = 0
+    for _ in range(3000):
+        text = list("((A:1,'b c':2)n1:3,(D:1.5,E:2)0.9:1e-1,F:4)r;")
+        i = rng.randrange(len(text))
+        text[i:i + 1] = rng.choice(["", text[i] * 2, rng.choice("(),:;'1x")])
+        text = "".join(text)
+        try:
+            labels = tip_labels(text)
+        except ValueError:
+            continue
+        accepted += 1
+        parsed = dendropy.Tree.get(data=text, schema="newick", preserve_underscores=True)
+        assert labels == [leaf.taxon.label for leaf in parsed.leaf_node_iter()], text
+    assert accepted > 300
