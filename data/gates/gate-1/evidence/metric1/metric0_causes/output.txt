@@ -1,0 +1,58 @@
+# 1. record selection: units/representatives.tsv, main against legacy
+BINs in main	24882
+BINs in legacy	24761
+BINs in both	24748
+BINs in both with another representative (record_id)	9154
+BINs dropped (main only)	134
+BINs new (legacy only)	13
+
+# 2. node queries: backbone/node_ages.tsv, column query_ids, as sets
+nodes	779
+nodes that send other ids	457
+  ids in both runs, but others	422
+  ids in main only	25
+  ids in legacy only	10
+nodes with the same ids	0
+nodes without ids in either run	322
+
+# 3. TimeTree's answers: mrca questions in main's cache and in the fresh cache
+mrca questions in main's cache	2507
+mrca questions in both caches	972
+  another age or other ids found	33
+    another age, same ids found	7
+    same age, other ids found	26
+    another age and other ids found	0
+  an age in one cache only	5
+the questions with another age: age in main's cache, age in the fresh cache, NCBI ids asked
+  64.00294	78.4217	109671+175862+220644+283752+283760+459054+459215+459953+995733+1515726+2175565+2267550
+  12.39877	None	110848+179953+2420938+2420939+2420940+2420941+2420942
+  None	158.57350000000054	252580+268184+1826912
+  None	721.4530426325599	36933+244421+259645+262331+340425+358451+929602+999231+1130713+1130714+1263437+1263438
+  39.879525	165.67421	55837+143297+143298+271779+461120+561872+887478+887479+1223348+1347361+1347362+1678567
+  None	466.3507149606951	648669+1522360
+  None	75.42120276957685	6610+34529+153282+232430+273072+296136+348828+349059+515516+515520+1383541+1985989
+
+# 4. the changed node ages (more than 0.001 Ma)
+node ages that differ	204
+switch between TimeTree and interpolation	40
+  TimeTree in main, TimeTree in legacy	6
+  TimeTree in main, interpolated in legacy	24
+  interpolated in main, TimeTree in legacy	16
+  interpolated in main, interpolated in legacy	158
+all nodes that switch, whether or not the age differs	40
+changed ages, by whether the node's ids and its timetree_age differ
+  ids same, timetree_age same	134
+  ids differ, timetree_age same	31
+  ids differ, timetree_age differs	39
+the same, for the changed ages interpolated in both runs
+  ids same, timetree_age same	134
+  ids differ, timetree_age same	16
+  ids differ, timetree_age differs	8
+
+# inputs (sha256)
+B/main/results/iberia/units/representatives.tsv	fb22eb605914a66e698e247e2104a1842e35ccbced011f737a9c4043742d2ec3
+B/exp/legacy_units/representatives.tsv	b3c7e961bfd112a339e2dc0e1be4a6d2409dbcf5c8e40be4dd9728941341fe2d
+B/main/results/iberia/backbone/node_ages.tsv	4119f8faeea92e52aa10e6d8b4753d24ebe2fb7dbf255e684fecfbf1a37f8d1b
+B/exp/legacy_clean/node_ages.tsv	76a513bdc289a9043288c335697451f7aadd0b277c3b104b955975ab48a97f7d
+B/main/resources/api_cache.json	5fedf7cd663a9ea826d3968444c57d60ed0de16139c3424cdba691a22b911120
+fresh_cache.json.gz	99c7d0864cfe38d7a63bd4d8cfaeed4d5eefac7f7d7ebec3832a83c49a4110be
