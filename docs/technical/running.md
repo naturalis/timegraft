@@ -257,6 +257,47 @@ With samples (`samples`, or `asvs` and `asv_table`) and `replicates.n` > 0, the 
 
 and the stem positions drawn in `replicates/draws/placement.tsv`. The tables are in long format, one table per measure with a replicate column, so that tools reading a tree set's diversity (#133) need no other structure. With no source on, every replicate's value is the point value. How wide the intervals are on the Iberian reference run, and which source matters for which kind of sample: [results](../science/results/2026-12-tree-set-diversity.md).
 
+## Quality report
+
+`timegraft.quality` ([#153](https://github.com/naturalis/timegraft/issues/153)) checks a finished run from its output folder. It only reads that folder, asks no web service and does not start the workflow, so it can be run on the outputs of a frozen build:
+
+```bash
+PYTHONPATH=src python -m timegraft.quality data/iberia/records.tsv.gz results/iberia --out results/quality_iberia --replicates 100
+```
+
+The first argument is the record table the run read. `--backbone` names the backbone of a run that was given one instead of building it, `--genera-report` the `genera.tsv` of a build's `genera_report.py`, and `--baseline` names the `quality_classes.tsv` of the Iberian reference run, to judge the flag rates by. One of four options says how many replicates there should be, because a replicate that is missing from every table leaves no trace in the output folder:
+
+| Option | Use |
+| --- | --- |
+| `--manifest manifest.json` | A release: the number of replicates is the one the build was configured for, and `replicates/seeds.tsv` and the record table must have the checksums in the manifest |
+| `--replicates R` | A run without a manifest: replicates 1 to R must be there, and no others |
+| `--exploratory` | The number is taken from the run itself. The report says that it is not a release validation |
+| `--point-only` | A run without a tree set. The report says that no replicate was checked; a run that does have a tree set is refused |
+
+The exit status is 0 if every check passes, 1 if one fails, and 2 if a file is missing or malformed; in that last case nothing is written.
+
+| File | Content |
+| --- | --- |
+| `quality_report.md` | The checks, the number of units per status and the reasons, for reading |
+| `quality_report.tsv` | One row per check: `check`, `result` (`pass`, `fail` or, with `--exploratory`, `not verified`), `value`, `detail` (examples of what failed) |
+| `quality_classes.tsv` | One row per class, with rows for backbone nodes that span classes and for the whole run: units, where the ages of backbone nodes and genus crowns come from, the counts and rates of the flags, and `flagged` |
+| `quality_units.tsv.gz` | One row per unit of the records: `unit_id`, `genus`, `status`, `reason` |
+
+`grafted.tre` and `timegraft.tre` hold different tips, and the report counts them apart. A unit is `grafted` (a tip of `grafted.tre`, and so of every replicate), `placed` (a tip of `timegraft.tre` only, put there after grafting; no replicate stores it), `not_placed` (the placement step found no place for it), `not_in_backbone` (its genus is listed as missing from the backbone, and is), `rejected` (every one of its records was, by its identifier) or `unaccounted`. An `unaccounted` unit fails the report. The replicates are checked from their stored parts: no unit may be in the parts of two genera, and each must hold every genus of the backbone, and every genus subtree with the same tips as in the point tree. Each replicate backbone must also hold every clade of the point backbone, with all tips equally far from the root, and the median over the backbone's nodes of the median replicate age over the point age must lie between 0.95 and 1.05, as in metric 2c (iii) of [Gate 1](../../data/gates/gate-1/GATE.md). The same ratio for genus crowns is reported and not judged.
+
+The files in `replicates/` must be exactly those of the replicates and shards, since assembling a replicate reads any genus table it finds there; replicate numbers must be written as assembling compares them (`1`, not `01`); every tree must be well-formed Newick with branch lengths; and every crown age must be a number. Whether a stored crown age equals the depth of its subtree is not checked.
+
+The flag rates are those of metric G2.4 of Gate 2, fixed in the same file, counted per 1,000 units of a class:
+
+| Rate | Counts |
+| --- | --- |
+| `genera_flagged` | Genera whose placement was flagged (`concordance_flag` `flag`) or moved (`placement_action` `reanchored`) |
+| `units_set_aside` | Units with a genus that a screen set aside (reasons `screen_*`); not units whose records name conflicting genera |
+| `crowns_demoted` | TimeTree crowns demoted to an upper bound (`crown_plausibility` `implausible`) |
+| `timetree_flagged` | TimeTree answers for backbone nodes that date another node (`timetree_node_check` `wider`, `narrower`, `overlap` or `mismatch`), that the node check did not use as they were, or that are outliers of the fit; and crowns not used because they are too young (`implausible_young`) |
+
+As G2.4 is written, the rates (`_rate`) are per 1,000 units of the class, and classes with at least 1,000 units are judged (`flagged`). Only units with a genus can be flagged, and more than half of the BINs of BOLD have none, which lowers these rates against those of the Iberian run. The report therefore also gives the rates per 1,000 units with a genus (`_rate_with_genus`) and what the same rule would flag by them (`flagged_with_genus`). These are for information and decide nothing. Units whose records name conflicting genera were set aside by no screen; they are counted in `units_genus_conflict` and in no rate. A flagged class does not fail the report: G2.4 asks for its cause to be recorded.
+
 ## Run times
 
 The full Iberian run (102,794 records, 24,882 units with a genus, 1,186 genera in the backbone; the largest genus has 1,035 units) takes about 47 minutes on 2 cores with a filled TimeTree cache, and at most 1.1 GB of memory: 1,072 MB for the whole process tree, 943 MB for the largest single process. These are the figures of the reference run of 26 November 2026 (`data/iberia/consistency/benchmark/results_108/gate/runtime.tsv`, time per rule summed over its jobs). Of that, the genus subtrees with MAFFT take 54 minutes of job time, about 27 minutes on two cores; placing units without a genus or set aside takes 14 minutes, screening 3, shard preparation half a minute, the backbone 23 seconds, the graft 18 and the representatives 10. Earlier runs, for comparison: the gate runs of #73 to #108 took 48 to 58 minutes and up to 1.3 GB ([benchmark](../../data/iberia/consistency/benchmark/REPORT.md)); the representatives took about 3 minutes until [#112](https://github.com/naturalis/timegraft/issues/112), with the same output; and the second screening search for one-sided hits ([#85](https://github.com/naturalis/timegraft/issues/85)) nearly tripled the screening time. A first run without a cache takes much longer: the node check of [#108](https://github.com/naturalis/timegraft/issues/108) asks ChecklistBank for NCBI lineages and TimeTree for probe queries, which take TimeTree several seconds each, and a default run started from a cache without those answers spent 2 h 22 min on the backbone step alone (#122). Start from `data/iberia/timetree_cache.json` where the run is the Iberian one. What a build of all of BOLD will cost on the bare-metal nodes, per 10,000 BINs and per release, is measured in [#150](https://github.com/naturalis/timegraft/issues/150): `bash data/compute/run_node.sh 96 BOLD_Public.<date>.parquet` runs the Iberian data at the defaults with 100 replicates and the diversity of Gate 1's samples on each, times the largest genera of BOLD, and predicts a release against the budget of Gate 1; see [`data/compute/README.md`](../../data/compute/README.md). The result, from the node run and a scaling slice of 176,150 BOLD units (18 December 2026): a release of BOLD (592,662 units in 62,938 genera) is predicted to take 0.4 days on one 96-core node, point tree and 100 replicates, with about 14 GB of storage. Memory: no process of the slice went above 3.6 GB; scaled linearly to a release, the largest single jobs are predicted at about 12 GiB (`treeset_diversity`) and 7 GiB (`place_units`, measured with the placement code before [#211](https://github.com/naturalis/timegraft/issues/211) and not again since, so an upper bound; `slice/scaling.tsv`). The longest step is the tree-set diversity, 4.1 h as one job; then the genus subtrees, 2.2 h, and screening, 1.1 h. Placement takes about 8 minutes since [#211](https://github.com/naturalis/timegraft/issues/211) replaced its scan of the tree per unit with an index of the leaves; before, it was 20.3 h of a 1.2-day release. Not included is the backbone's querying of TimeTree and ChecklistBank with an empty cache: 8.5 h for the slice's 21,796 genera, so roughly a day for a release, once per cache ([estimate](../../data/compute/results/slice/as-is/estimate.md); Gate 1's [report](../../data/gates/gate-1/REPORT.md), metric 5).
