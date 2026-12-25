@@ -25,11 +25,19 @@ checked to be well-formed Newick. How many replicates there should be cannot be 
 given: by the manifest of the build (#244), which also has the checksums of the records and seeds, or as a number.
 ``--exploratory`` takes the number the run has, and the report then says that it validates no release.
 
+The point ages must lie at the centre of the replicates', by the measure of Gate 1's metric 2c (iii).
+
+Per class of the records the report gives where the backbone ages and genus crowns come from, and the flag rates of
+Gate 2's metric G2.4 (``data/gates/gate-1/GATE.md``). ``--baseline`` names the ``quality_classes.tsv`` of the Iberian
+reference run, which G2.4 compares with; without it the rates are reported and no class is judged. A flagged class is
+not an error: G2.4 asks for its cause to be recorded.
+
 Which genera were built, and why others were not, is the genus report of the build (#152, #244): its table is read
 with ``--genera-report``, not worked out again here.
 
-Writes ``quality_report.md``, ``quality_report.tsv`` (one row per check) and ``quality_units.tsv.gz`` (one row per
-unit). Exits 0 if every check passes, 1 if one fails, 2 if the evidence is missing or malformed.
+Writes ``quality_report.md``, ``quality_report.tsv`` (one row per check), ``quality_classes.tsv`` (one row per class)
+and ``quality_units.tsv.gz`` (one row per unit). Exits 0 if every check passes, 1 if one fails, 2 if the
+evidence is missing or malformed.
 """
 
 from __future__ import annotations
@@ -41,6 +49,7 @@ import hashlib
 import json
 import math
 import re
+import statistics
 import sys
 from collections import Counter
 from pathlib import Path
@@ -53,8 +62,24 @@ CHECK_COLUMNS = ("check", "result", "value", "detail")
 UNIT_COLUMNS = ("unit_id", "genus", "status", "reason")
 IN_TREE = ("placed", "genus_stem")             # statuses of units_placed.tsv that put a unit in timegraft.tre
 NOT_PLACED = ("unplaced", "not_attempted")
+CENTRE = (0.95, 1.05)                          # Gate 1, metric 2c (iii)
+TOLERANCE = 1e-4                               # of the height, between the depths of tips: as read_backbone allows
+MIN_UNITS = 1000                               # G2.4: smaller classes are reported and not flagged
+FACTOR = 2.0                                   # G2.4: flagged above this many times the baseline
+OTHER_NODE = ("wider", "narrower", "overlap", "mismatch")  # TimeTree dated another node than the one asked about
+FLAGS = ("genera_flagged", "units_set_aside", "crowns_demoted", "timetree_flagged")
+NODE_AGES = ("timetree", "reference_tree", "higher_taxa", "configured", "interpolated")
+CROWNS = ("timetree", "midpoint", "barcode_cap", "other")
+# the rates that decide, per 1,000 units of the class, and those over its units with a genus, which do not
+RATES = (("_rate", "units", "flagged"), ("_rate_with_genus", "units_with_genus", "flagged_with_genus"))
+CLASS_COLUMNS = ("class", "units", "units_with_genus", "units_genus_conflict", "genera", *FLAGS,
+                 *(f + suffix for suffix, *_ in RATES for f in FLAGS),
+                 "nodes", *(f"nodes_{k}" for k in NODE_AGES), "crowns", *(f"crowns_{k}" for k in CROWNS),
+                 *(column for suffix, _, flagged in RATES for column in (f"baseline{suffix}", flagged)))
+NO_CLASS, SPANNING, ALL = "(no class)", "(above class)", "(all)"
 SHOWN = 5                                      # examples named in a check's detail
 
+_TOKEN = re.compile(r"'(?:[^']|'')*'|[(),:;]|[^\s'(),:;]+")
 _QUOTED = r"'(?:[^']|'')*'"
 _LABEL = rf"(?:{_QUOTED}|[^\s'(),:;\[\]]+)\s*"
 _LENGTH = r":\s*[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?\s*"
@@ -130,6 +155,61 @@ def read_tips(path: Path, dated: bool = False) -> list[str]:
         raise Incomplete(f"{path}: {err}") from err
 
 
+def clades(newick: str, group: dict[str, str] | None = None) -> list[tuple[int, int, float, str]]:
+    """The internal nodes of a tree in preorder: (key, number of tips, age, group).
+
+    The key is the same for the same set of tips in any tree (128-bit digests of the labels, combined by XOR), so
+    clades of two trees are compared without holding their sets of tips. The age is the height above the tips,
+    which must all be equally far from the root (``ValueError``): a branch cut short would show in no other age. The
+    group is that of every tip below the node (``group`` of its label), or ``SPANNING`` if they differ.
+    """
+    keys, sizes, groups, parent, length, is_tip = [], [], [], [], [], []
+    stack: list[int] = []
+    current, expect_length = None, False
+
+    def new(key: int, size: int, name: str | None) -> int:
+        keys.append(key), sizes.append(size), groups.append(name)
+        parent.append(stack[-1] if stack else -1), length.append(None), is_tip.append(size == 1)
+        return len(keys) - 1
+
+    for token in _TOKEN.findall(_COMMENT.sub(lambda m: m[1] or "", newick) if "[" in newick else newick):
+        if token == "(":
+            stack.append(new(0, 0, None))
+            current = None
+        elif token == ",":
+            current = None
+        elif token == ")":
+            current = stack.pop()
+        elif token == ":":
+            expect_length = True
+        elif token == ";":
+            break
+        elif expect_length:
+            length[current], expect_length = float(token), False
+        elif current is None:
+            label = token[1:-1].replace("''", "'") if token[0] == "'" else token
+            digest = int.from_bytes(hashlib.blake2b(label.encode(), digest_size=16).digest(), "big")
+            current = new(digest, 1, (group or {}).get(label, NO_CLASS))
+        # else the label of an internal node, which is not needed
+    if stack:
+        raise ValueError("unbalanced brackets in a tree")
+    depth = []
+    for i, up in enumerate(parent):
+        if up >= 0 and (length[i] is None or not math.isfinite(length[i]) or length[i] < 0):
+            raise ValueError(f"branch length {length[i]!r} in a tree")
+        depth.append(depth[up] + length[i] if up >= 0 else 0.0)
+    for i in range(len(keys) - 1, 0, -1):   # children come after their parent, so each is complete here
+        up = parent[i]
+        keys[up] ^= keys[i]
+        sizes[up] += sizes[i]
+        groups[up] = groups[i] if groups[up] in (None, groups[i]) else SPANNING
+    top = max(d for d, tip in zip(depth, is_tip) if tip)
+    low = min(d for d, tip in zip(depth, is_tip) if tip)
+    if top - low > TOLERANCE * max(1.0, top):
+        raise ValueError(f"tips at different distances from the root of a dated tree, {low:.4f} to {top:.4f}")
+    return [(keys[i], sizes[i], top - depth[i], groups[i]) for i in range(len(keys)) if not is_tip[i]]
+
+
 def _some(names) -> str:
     names = sorted(names)
     return ", ".join(names[:SHOWN]) + (f" and {len(names) - SHOWN} more" if len(names) > SHOWN else "")
@@ -143,9 +223,8 @@ def _check(name: str, bad, value, detail: str = "") -> dict:
     return {"check": name, "result": "fail" if bad else "pass", "value": value, "detail": detail}
 
 
-def account(records: Path, out: Path, backbone: Path | None) -> tuple[list[dict], list[dict]]:
-    """The status of every unit of ``records``, and the checks on them (see the module docstring). ``backbone`` is None
-    if it is not at hand, and then nothing shows whether a genus said to be missing from it is."""
+def account(records: Path, out: Path, backbone: Path) -> tuple[list[dict], list[dict]]:
+    """The status of every unit of ``records``, and the checks on them (see the module docstring)."""
     n_records: Counter = Counter()
     for row in rows(records, ("record_id", "unit_id")):
         n_records[row["unit_id"]] += 1
@@ -154,7 +233,7 @@ def account(records: Path, out: Path, backbone: Path | None) -> tuple[list[dict]
     genus = {r["unit_id"]: r["genus"] for r in rows(out / "units/representatives.tsv", ("unit_id", "genus"))}
     unassigned = {r["unit_id"] for r in rows(out / "units/unassigned.tsv", ("unit_id",))}
     absent = {r["genus"] for r in rows(out / "genera/missing_from_backbone.tsv", ("genus",))}
-    present = absent.intersection(read_tips(backbone)) if backbone else set()
+    present = absent.intersection(read_tips(backbone))
     rejected: dict[str, dict[str, str]] = {}   # unit -> record -> reason
     twice = set()
     for r in rows(out / "units/rejected.tsv", ("record_id", "unit_id", "reason")):
@@ -216,8 +295,6 @@ def account(records: Path, out: Path, backbone: Path | None) -> tuple[list[dict]
                _some({record for _, record in foreign} | twice)),
         _check("no genus of missing_from_backbone.tsv is in the backbone", present, len(present), _some(present)),
     ]
-    if backbone is None:
-        checks[-1].update(result="not verified", value="", detail="the backbone was not given (--backbone)")
     return table, checks
 
 
@@ -257,9 +334,12 @@ def _wrong(row: dict, tips: frozenset[str]) -> str:
     return ""
 
 
-def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha256: str | None = None) -> list[dict]:
+def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha256: str | None = None
+                     ) -> tuple[list[dict], list[float]]:
     """Whether every replicate, assembled from its parts, would hold exactly the tips of ``grafted.tre``, and whether
-    replicates 1 to ``expected`` are there (None: as many as the run says it has, which verifies nothing)."""
+    replicates 1 to ``expected`` are there (None: as many as the run says it has, which verifies nothing).
+    Whether the point backbone's ages lie at the centre of the replicates' is checked too. Also returned, for the
+    report only: per genus subtree, the median crown age of the replicates over the point crown age."""
     folder = out / "replicates"
     seeds = [r["replicate"] for r in rows(folder / "seeds.tsv", ("replicate", "seed"))]
     n = len(seeds) if expected is None else expected
@@ -286,14 +366,15 @@ def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha2
     shards = sorted((out / "subtrees").glob("shard_*.tsv"))
     if not shards:
         raise Incomplete(f"{out / 'subtrees'}: no shard tables")
-    shard_of, point = {}, {}
+    shard_of, point, point_crown = {}, {}, {}
     parts: Counter = Counter()                 # how often a tree assembled from the point parts holds each unit
     for path in shards:
-        for r in rows(path, ("genus", "newick")):
+        for r in rows(path, ("genus", "newick", "crown_age")):
             if r["genus"] in point:
                 raise Incomplete(f"{path}: {r['genus']} is in two shards")
             try:
                 labels = tip_labels(r["newick"], dated=True)
+                point_crown[r["genus"]] = float(r["crown_age"])
             except ValueError as err:
                 raise Incomplete(f"{path}: {r['genus']}: {err}") from err
             point[r["genus"]] = frozenset(labels)
@@ -320,13 +401,22 @@ def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha2
     checks.append(_check("the files of the tree set are those of its replicates and shards", bad,
                          f"{len(present)} backbones, {len(tables)} genus tables", "; ".join(bad)))
 
+    nodes = {key: age for key, _, age, _ in clades(backbone.read_text())}
+    ratios: dict[int, list[float]] = {key: [] for key in nodes}
+    lost_clades = 0
     bad, n_bad = [], len(set(wanted) - present)
     for name in sorted(present & set(wanted)):
         try:
             labels = read_tips(folder / "backbone" / name, dated=True)
             wrong = "" if len(labels) == len(genera) and set(labels) == genera else (
                 _some(set(labels) ^ genera) or "a genus twice")
-        except Incomplete as err:
+            ages = {key: age for key, _, age, _ in clades((folder / "backbone" / name).read_text())}
+            for key, age in nodes.items():
+                if key not in ages:
+                    lost_clades += 1
+                elif age > 0:
+                    ratios[key].append(ages[key] / age)
+        except (Incomplete, ValueError) as err:
             wrong = str(err)
         if wrong:
             n_bad += 1
@@ -334,14 +424,24 @@ def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha2
     checks.append(_check("every replicate backbone holds the genera of the point backbone", n_bad,
                          f"{n - n_bad} of {n} replicates, {len(genera)} genera", "; ".join(bad[:SHOWN])))
 
+    checks.append(_check("every replicate backbone holds the clades of the point backbone", lost_clades,
+                         f"{len(nodes)} nodes, {lost_clades} times missing"))
+    medians = [statistics.median(v) for v in ratios.values() if v]
+    centre = statistics.median(medians) if medians else math.nan
+    checks.append(_check("point backbone ages at the centre of the replicates (Gate 1, 2c iii)",
+                         not CENTRE[0] <= centre <= CENTRE[1], f"{centre:.4f}",
+                         f"median over nodes of the median replicate age over the point age; pass {CENTRE[0]} to "
+                         f"{CENTRE[1]}"))
+
     # every genus once in every replicate, with the tips of the point tree, and no other row
     known = set(names)
     good = missing = repeated = invalid = 0
-    bad = []
+    bad, crown_ratios = [], []
     for path in shards:
         mine = {g for g, shard in shard_of.items() if shard == path.stem}
         seen: Counter = Counter()
         valid = set()
+        crowns: dict[str, list[float]] = {}
         for row in rows(folder / "genus" / f"{path.stem}.tsv.gz", ("replicate", "genus", "newick", "crown_age"),
                         csv.QUOTE_NONE):
             key = row["replicate"], row["genus"]
@@ -353,6 +453,8 @@ def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha2
                     bad.append(f"replicate {key[0]}, {key[1]}: {wrong}")
             else:
                 valid.add(key)
+                crowns.setdefault(key[1], []).append(float(row["crown_age"]))
+        crown_ratios += [statistics.median(v) / point_crown[g] for g, v in crowns.items() if point_crown[g] > 0]
         good += sum(1 for key in valid if seen[key] == 1)
         repeated += sum(1 for count in seen.values() if count > 1)
         missing += len(mine) * n - sum(1 for r, g in seen if g in mine and r in known)
@@ -360,7 +462,145 @@ def check_replicates(out: Path, backbone: Path, expected: int | None, seeds_sha2
     failed = missing or repeated or invalid
     checks.append(_check("every replicate holds the tips of every genus subtree", failed,
                          f"{good} of {len(point) * n}", "; ".join([counts, *bad]) if failed else ""))
-    return checks
+    return checks, crown_ratios
+
+
+def _node_age(source: str) -> str:
+    """Where a backbone node's age comes from, by the ``source`` of ``node_ages.tsv``."""
+    if source.startswith("timetree_tree"):     # also timetree_tree_fit and timetree_tree_fit_outlier
+        return "reference_tree"
+    if source == "configured":                 # the root, where no calibration dates it
+        return "configured"
+    if source.startswith("timetree_higher_taxa"):
+        return "higher_taxa"
+    if source.startswith("timetree"):
+        return "timetree"
+    if source.startswith(("interpolated", "dropped")):
+        return "interpolated"
+    raise Incomplete(f"unknown source {source!r} in node_ages.tsv")
+
+
+def _crown(source: str) -> str:
+    if source == "timetree":
+        return "timetree"
+    if source == "midpoint_barcode_max":
+        return "barcode_cap"
+    return "midpoint" if source.startswith("midpoint") else "other"
+
+
+def by_class(records: Path, out: Path, units: list[dict], backbone: Path | None) -> list[dict]:
+    """The counts and rates of every class, with a row for nodes that span classes and one for the whole run.
+
+    A unit's class is the one most of its records name, a genus's that of ``genera/taxonomy.tsv``, and a backbone
+    node's that of all genera below it. What G2.4 counts: genera with ``concordance_flag`` ``flag`` or re-anchored;
+    units with a genus that a screen set aside; TimeTree crowns demoted to an upper bound (``implausible``); and
+    TimeTree answers that date another node than intended, were not used as they are, or are outliers of the fit,
+    with crowns not used because they are too young. The rates are per 1,000 units of the class, as G2.4 has it.
+    Next to them are the rates per 1,000 of its units with a genus, the only ones that can be flagged, and the number
+    of units set aside because their records name conflicting genera, which no screen did and G2.4 does not count.
+    ``backbone`` is None for a run that was given its backbone, which has no table of nodes.
+    """
+    counts: dict[str, Counter] = {}
+    add = lambda name, column: counts.setdefault(name or NO_CLASS, Counter()).update((column,))
+
+    named: dict[str, str] = {}                 # the class of a unit whose records agree, as nearly all do
+    mixed: dict[str, Counter] = {}
+    for r in rows(records, ("unit_id", "class")):
+        if r["class"] and named.setdefault(r["unit_id"], sys.intern(r["class"])) != r["class"]:
+            mixed[r["unit_id"]] = Counter()
+    if mixed:                                  # few, so counted in a second pass rather than all in the first
+        for r in rows(records, ("unit_id", "class")):
+            if r["class"] and r["unit_id"] in mixed:
+                mixed[r["unit_id"]][r["class"]] += 1
+        named.update((u, min(c, key=lambda k: (-c[k], k))) for u, c in mixed.items())
+    for u in units:
+        name = named.get(u["unit_id"], "")
+        add(name, "units")
+        if u["genus"]:
+            add(name, "units_with_genus")
+            if ": screen_" in u["reason"]:
+                add(name, "units_set_aside")
+        elif u["reason"].endswith(": genus_conflict"):
+            add(name, "units_genus_conflict")
+
+    class_of = {r["genus"]: r["class"] for r in rows(out / "genera/taxonomy.tsv", ("genus", "class"))}
+    for r in rows(out / "provenance.tsv", ("genus", "crown_source", "crown_plausibility")):
+        name = class_of.get(r["genus"], "")
+        add(name, "genera")
+        if r["crown_source"] not in ("", "single_unit"):   # the screen left one unit of the genus: no crown (#210)
+            add(name, "crowns")
+            add(name, f"crowns_{_crown(r['crown_source'])}")
+        if r["crown_plausibility"] == "implausible":
+            add(name, "crowns_demoted")
+        elif r["crown_plausibility"] == "implausible_young":
+            add(name, "timetree_flagged")
+    if backbone is not None:
+        for r in rows(out / "backbone/genera.tsv", ("genus", "concordance_flag", "placement_action")):
+            if r["concordance_flag"] == "flag" or r["placement_action"] == "reanchored":
+                add(class_of.get(r["genus"], ""), "genera_flagged")
+        # the table lists the internal nodes in preorder and names none in the tree: matched by position, and checked
+        nodes = clades(backbone.read_text(), {g: c or NO_CLASS for g, c in class_of.items()})
+        table = list(rows(out / "backbone/node_ages.tsv", ("n_genera", "age", "source", "timetree_node_check",
+                                                           "calibration_outlier")))
+        if len(table) != len(nodes) or any(int(r["n_genera"]) != n or abs(float(r["age"]) - age) > 0.01
+                                           for r, (_, n, age, _) in zip(table, nodes)):
+            raise Incomplete(f"{out / 'backbone/node_ages.tsv'}: not the nodes of {backbone}")
+        for r, (_, _, _, name) in zip(table, nodes):
+            add(name, "nodes")
+            add(name, f"nodes_{_node_age(r['source'])}")
+            if (r["timetree_node_check"] in OTHER_NODE or r["calibration_outlier"] == "yes"
+                    or r.get("timetree_check_use")):
+                add(name, "timetree_flagged")
+
+    counts[ALL] = sum(counts.values(), Counter())
+    table = []
+    for name in sorted(counts, key=lambda k: (k == ALL, k == SPANNING, k == NO_CLASS, k)):
+        c = counts[name]
+        row = dict.fromkeys(CLASS_COLUMNS, "") | {"class": name}
+        row.update((k, c[k]) for k in CLASS_COLUMNS[1:] if "_rate" not in k and not k.startswith("flagged"))
+        row.update((f + suffix, 1000 * c[f] / c[size]) for suffix, size, _ in RATES for f in FLAGS if c[size])
+        table.append(row)
+    return table
+
+
+def judge(classes: list[dict], baseline: dict[str, dict] | None) -> None:
+    """Flag classes by G2.4: a class of at least ``MIN_UNITS`` units is flagged for each rate above ``FACTOR`` times
+    its rate in the reference run or, for a class that run lacks, times the median of the rate over all classes of this
+    build of that size. ``flagged`` is the rule as written, over the units of the class. ``flagged_with_genus`` is the
+    same rule over units with a genus, for the reader only: where most units of a class have none, as in BOLD, the
+    first rates are low whatever happened to the others."""
+    real = [r for r in classes if r["class"] not in (NO_CLASS, SPANNING, ALL)]
+    for suffix, size, flagged in RATES:
+        large = [r for r in real if r[size] >= MIN_UNITS]
+        for row in real:
+            if row[size] < MIN_UNITS:
+                row[flagged] = "not judged: small"
+            elif baseline is None:
+                row[flagged] = "not judged: no baseline"
+            else:
+                own = baseline.get(row["class"], {})
+                own = own if own.get(FLAGS[0] + suffix, "") != "" else None
+                row[f"baseline{suffix}"] = "reference run" if own else "median of classes"
+                limits = {f: own[f + suffix] if own else statistics.median(r[f + suffix] for r in large)
+                          for f in FLAGS}
+                row[flagged] = ";".join(f for f in FLAGS if row[f + suffix] > FACTOR * limits[f]) or "no"
+
+
+def read_baseline(path: Path) -> dict[str, dict]:
+    """The rates of the classes of a reference run, those it has units of. Empty where it has none with a genus."""
+    table = {}
+    for r in rows(path, ("class", *(size for _, size, _ in RATES), *(f + suffix for suffix, *_ in RATES
+                                                                    for f in FLAGS))):
+        if r["class"] in table:
+            raise Incomplete(f"{path}: {r['class']} twice")
+        rates = {f + suffix: float(r[f + suffix]) if int(r[size]) else "" for suffix, size, _ in RATES for f in FLAGS}
+        if any(v != "" and not (math.isfinite(v) and v >= 0) for v in rates.values()):
+            raise Incomplete(f"{path}: a rate of {r['class']} is not a number of at least 0")
+        table[r["class"]] = rates
+    table = {name: rates for name, rates in table.items() if any(v != "" for v in rates.values())}
+    if not table:
+        raise Incomplete(f"{path}: no classes")
+    return table
 
 
 def check_genera(path: Path) -> tuple[Counter, dict]:
@@ -379,7 +619,34 @@ def _table(header: tuple[str, ...], body) -> list[str]:
             *("| " + " | ".join(cell(v) for v in row) + " |" for row in body), ""]
 
 
-def markdown(units: list[dict], checks: list[dict], kinds: Counter | None, notes: list[str]) -> str:
+def _share(row: dict, prefix: str, kinds: tuple[str, ...]) -> list[str]:
+    n = row[prefix]
+    return [str(n), *(f"{row[f'{prefix}_{k}'] / n:.0%}" if n else "" for k in kinds)]
+
+
+def class_tables(classes: list[dict]) -> list[str]:
+    words = lambda names: tuple(n.replace("_", " ") for n in names)
+    rate = lambda v: f"{v:.2f}" if v != "" else ""
+    return ["## Where the ages come from", "",
+            f"Backbone nodes by the class of all genera below them; `{SPANNING}` are nodes that span classes.", "",
+            *_table(("Class", "Nodes", *words(NODE_AGES)),
+                    ((r["class"], *_share(r, "nodes", NODE_AGES)) for r in classes if r["nodes"])),
+            "Genus crowns, for genera with at least two units.", "",
+            *_table(("Class", "Crowns", *words(CROWNS)),
+                    ((r["class"], *_share(r, "crowns", CROWNS)) for r in classes if r["crowns"])),
+            "## Flag rates per class (Gate 2, G2.4)", "",
+            "Per 1,000 units of the class, which is what G2.4 judges. In brackets, for information, per 1,000 of its "
+            "units with a genus, the only ones that can be flagged. Units whose records name conflicting genera "
+            "are listed and count for no rate.", "",
+            *_table(("Class", "Units", "Units with a genus", "Genus conflicts", *words(FLAGS), "Flagged",
+                     "Flagged if only units with a genus counted"),
+                    ((r["class"], r["units"], r["units_with_genus"], r["units_genus_conflict"],
+                      *(f"{rate(r[f + '_rate'])} ({rate(r[f + '_rate_with_genus'])})" for f in FLAGS),
+                      *(r[flagged].replace("_", " ") for *_, flagged in RATES)) for r in classes if r["units"]))]
+
+
+def markdown(units: list[dict], checks: list[dict], kinds: Counter | None, notes: list[str],
+             classes: list[dict]) -> str:
     failed = [c for c in checks if c["result"] == "fail"]
     status = Counter(r["status"] for r in units)
     n = len(units)
@@ -400,6 +667,7 @@ def markdown(units: list[dict], checks: list[dict], kinds: Counter | None, notes
                   *_table(("Status", "Reason", "Units"), ((*k, v) for k, v in reasons.most_common()))]
     if kinds:
         lines += ["## Genera", "", *_table(("Outcome", "Genera"), kinds.most_common())]
+    lines += class_tables(classes)
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -411,6 +679,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--genera-report", type=Path, help="genera.tsv of the build's genera_report.py (#152)")
     parser.add_argument("--backbone", type=Path,
                         help="the point backbone (default: backbone/backbone.tre in outdir, if the run built it)")
+    parser.add_argument("--baseline", type=Path,
+                        help="quality_classes.tsv of the Iberian reference run, to judge the flag rates by (G2.4)")
     size = parser.add_mutually_exclusive_group(required=True)
     size.add_argument("--manifest", type=Path,
                       help="manifest.json of the build: its number of replicates, seeds and records")
@@ -424,10 +694,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.replicates is not None and args.replicates < 1:
         parser.error("--replicates must be at least 1")
     kinds, notes = None, []
-    backbone = args.backbone or args.outdir / "backbone/backbone.tre"
+    built = args.outdir / "backbone/backbone.tre"
+    backbone = args.backbone or built
     try:
         expected, seeds, checksum = read_manifest(args.manifest) if args.manifest else (args.replicates, None, None)
-        units, checks = account(args.records, args.outdir, backbone if args.backbone or backbone.exists() else None)
+        if not args.backbone and not built.is_file():
+            raise Incomplete(f"{built}: missing (use --backbone for a run that was given its backbone)")
+        units, checks = account(args.records, args.outdir, backbone)
         if checksum:
             other = _sha256(args.records) != checksum
             checks.insert(0, _check("the records are those of the manifest", other, "",
@@ -440,7 +713,12 @@ def main(argv: list[str] | None = None) -> int:
         elif not tree_set.is_dir():
             raise Incomplete(f"{tree_set}: missing (use --point-only for a run without a tree set)")
         else:
-            checks += check_replicates(args.outdir, backbone, expected, seeds)
+            more, crowns = check_replicates(args.outdir, backbone, expected, seeds)
+            checks += more
+            if crowns:
+                low, mid, high = statistics.quantiles(crowns, n=4) if len(crowns) > 1 else crowns * 3
+                notes.append(f"Median replicate crown age over the point crown age, over {len(crowns)} genera: median "
+                             f"{mid:.3f}, quartiles {low:.3f} and {high:.3f} (reported, not judged).")
             if args.exploratory:
                 notes.append("**Exploratory, not a release validation.** How many replicates the run should have was "
                              "not given, so replicates that are missing altogether would not be noticed.")
@@ -449,16 +727,27 @@ def main(argv: list[str] | None = None) -> int:
             checks.append(check)
         else:
             notes.append("No genus report was given, so the genera were not checked.")
+        if args.backbone:
+            notes.append("This run was given its backbone, so no source of its node ages is reported.")
+        classes = by_class(args.records, args.outdir, units, None if args.backbone else built)
+        judge(classes, read_baseline(args.baseline) if args.baseline else None)
+        flagged = [r["class"] for r in classes if r["flagged"] and not r["flagged"].startswith("n")]
+        if not args.baseline:
+            notes.append("No reference run was given, so no class was judged by its flag rates.")
+        elif flagged:
+            notes.append(f"{len(flagged)} classes are flagged by their rates, and G2.4 asks for the cause of each: "
+                         f"{', '.join(flagged)}.")
     except (Incomplete, ValueError) as err:
         print(f"ERROR: incomplete evidence: {err}", file=sys.stderr)
         return 2
     args.out.mkdir(parents=True, exist_ok=True)
     for name, columns, body in (("quality_report.tsv", CHECK_COLUMNS, checks),
+                                ("quality_classes.tsv", CLASS_COLUMNS, classes),
                                 ("quality_units.tsv.gz", UNIT_COLUMNS, units)):
         with RowWriter(args.out / name, columns) as writer:
             for row in body:
                 writer.write(row)
-    (args.out / "quality_report.md").write_text(markdown(units, checks, kinds, notes))
+    (args.out / "quality_report.md").write_text(markdown(units, checks, kinds, notes, classes))
     for c in checks:
         print(f"{c['result']}\t{c['check']}\t{c['value']}" + (f"\t{c['detail']}" if c["detail"] else ""))
     return 1 if any(c["result"] == "fail" for c in checks) else 0

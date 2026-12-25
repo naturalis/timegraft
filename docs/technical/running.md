@@ -241,7 +241,7 @@ and the stem positions drawn in `replicates/draws/placement.tsv`. The tables are
 PYTHONPATH=src python -m timegraft.quality data/iberia/records.tsv.gz results/iberia --out results/quality_iberia --replicates 100
 ```
 
-The first argument is the record table the run read. `--backbone` names the backbone of a run that was given one instead of building it, `--genera-report` the `genera.tsv` of a build's `genera_report.py`. One of four options says how many replicates there should be, because a replicate that is missing from every table leaves no trace in the output folder:
+The first argument is the record table the run read. `--backbone` names the backbone of a run that was given one instead of building it, `--genera-report` the `genera.tsv` of a build's `genera_report.py`, and `--baseline` names the `quality_classes.tsv` of the Iberian reference run, to judge the flag rates by. One of four options says how many replicates there should be, because a replicate that is missing from every table leaves no trace in the output folder:
 
 | Option | Use |
 | --- | --- |
@@ -255,10 +255,24 @@ The exit status is 0 if every check passes, 1 if one fails, and 2 if a file is m
 | File | Content |
 | --- | --- |
 | `quality_report.md` | The checks, the number of units per status and the reasons, for reading |
-| `quality_report.tsv` | One row per check: `check`, `result` (`pass`, `fail`, or `not verified` where the expected number of replicates or the backbone was not given), `value`, `detail` (examples of what failed) |
+| `quality_report.tsv` | One row per check: `check`, `result` (`pass`, `fail` or, with `--exploratory`, `not verified`), `value`, `detail` (examples of what failed) |
+| `quality_classes.tsv` | One row per class, with rows for backbone nodes that span classes and for the whole run: units, where the ages of backbone nodes and genus crowns come from, the counts and rates of the flags, and `flagged` |
 | `quality_units.tsv.gz` | One row per unit of the records: `unit_id`, `genus`, `status`, `reason` |
 
-`grafted.tre` and `timegraft.tre` hold different tips, and the report counts them apart. A unit is `grafted` (a tip of `grafted.tre`, and so of every replicate), `placed` (a tip of `timegraft.tre` only, put there after grafting; no replicate stores it), `not_placed` (the placement step found no place for it), `not_in_backbone` (its genus is listed as missing from the backbone, and is), `rejected` (every one of its records was, by its identifier) or `unaccounted`. An `unaccounted` unit fails the report. The replicates are checked from their stored parts: no unit may be in the parts of two genera, and each must hold every genus of the backbone, and every genus subtree with the same tips as in the point tree. The files in `replicates/` must be exactly those of the replicates and shards, since assembling a replicate reads any genus table it finds there; replicate numbers must be written as assembling compares them (`1`, not `01`); every tree must be well-formed Newick with branch lengths; and every crown age must be a number. Whether a stored crown age equals the depth of its subtree is not checked.
+`grafted.tre` and `timegraft.tre` hold different tips, and the report counts them apart. A unit is `grafted` (a tip of `grafted.tre`, and so of every replicate), `placed` (a tip of `timegraft.tre` only, put there after grafting; no replicate stores it), `not_placed` (the placement step found no place for it), `not_in_backbone` (its genus is listed as missing from the backbone, and is), `rejected` (every one of its records was, by its identifier) or `unaccounted`. An `unaccounted` unit fails the report. The replicates are checked from their stored parts: no unit may be in the parts of two genera, and each must hold every genus of the backbone, and every genus subtree with the same tips as in the point tree. Each replicate backbone must also hold every clade of the point backbone, with all tips equally far from the root, and the median over the backbone's nodes of the median replicate age over the point age must lie between 0.95 and 1.05, as in metric 2c (iii) of [Gate 1](../../data/gates/gate-1/GATE.md). The same ratio for genus crowns is reported and not judged.
+
+The files in `replicates/` must be exactly those of the replicates and shards, since assembling a replicate reads any genus table it finds there; replicate numbers must be written as assembling compares them (`1`, not `01`); every tree must be well-formed Newick with branch lengths; and every crown age must be a number. Whether a stored crown age equals the depth of its subtree is not checked.
+
+The flag rates are those of metric G2.4 of Gate 2, fixed in the same file, counted per 1,000 units of a class:
+
+| Rate | Counts |
+| --- | --- |
+| `genera_flagged` | Genera whose placement was flagged (`concordance_flag` `flag`) or moved (`placement_action` `reanchored`) |
+| `units_set_aside` | Units with a genus that a screen set aside (reasons `screen_*`); not units whose records name conflicting genera |
+| `crowns_demoted` | TimeTree crowns demoted to an upper bound (`crown_plausibility` `implausible`) |
+| `timetree_flagged` | TimeTree answers for backbone nodes that date another node (`timetree_node_check` `wider`, `narrower`, `overlap` or `mismatch`), that the node check did not use as they were, or that are outliers of the fit; and crowns not used because they are too young (`implausible_young`) |
+
+As G2.4 is written, the rates (`_rate`) are per 1,000 units of the class, and classes with at least 1,000 units are judged (`flagged`). Only units with a genus can be flagged, and more than half of the BINs of BOLD have none, which lowers these rates against those of the Iberian run. The report therefore also gives the rates per 1,000 units with a genus (`_rate_with_genus`) and what the same rule would flag by them (`flagged_with_genus`). These are for information and decide nothing. Units whose records name conflicting genera were set aside by no screen; they are counted in `units_genus_conflict` and in no rate. A flagged class does not fail the report: G2.4 asks for its cause to be recorded.
 
 ## Run times
 
