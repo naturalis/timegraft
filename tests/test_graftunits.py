@@ -14,7 +14,8 @@ import dendropy
 import pytest
 
 from timegraft import graftunits as gu
-from timegraft.otol_static import SynthTree, Taxonomy, genus_anchors, genus_topology_newick
+from timegraft.otol_static import (SynthTree, Taxonomy, crown_ages, genus_anchors, genus_topology_newick,
+                                   lookup_ids)
 from timegraft.screening import screen
 from timegraft.subtree import resolve
 from timegraft.timetree import TimeTree
@@ -134,13 +135,49 @@ def test_a_unit_is_dated_with_the_species_of_its_own_bins_and_no_other():
     # species one (id 1) is in the clade of the first unit and two (id 2) in that of the second; the names syn and
     # alias are synonyms of two and one, and the two twins one species that the synthesis does not hold
     taxonomy = SimpleNamespace(species={"Xa": [(10, 1)], "Xa~2": [(20, 2)]},
-                               species_ncbi={"Xa one": 1, "Xa two": 2, "Xa syn": 2, "Xa alias": 1, "Xa new": 3})
+                               shared_ncbi={}, species_ncbi={"Xa one": 1, "Xa two": 2, "Xa syn": 2, "Xa alias": 1, "Xa new": 3})
     # names of the records: a species of the other unit, one that no BIN is of, and those of another genus
     sampled = {"Xa": {"Xa one", "Xa two", "Xa stray"}, "Xa~2": {"Xa two", "Xa new"}, "Ya": {"Ya one"}}
     gu.own_species(sampled, units, taxonomy, {"Xa twin": 9, "Xa twin b": 9})
     assert sampled == {"Xa": {"Xa one", "Xa new"}, "Xa~2": {"Xa two"}, "Ya": {"Ya one"}}
     gu.own_species(sampled, units, taxonomy)  # without the ids of COL the twins cannot be told to be one species
     assert sampled["Xa"] == {"Xa one", "Xa new", "Xa twin"} and sampled["Xa~2"] == {"Xa two", "Xa twin b"}
+
+
+def test_an_ncbi_id_of_species_in_two_units_dates_neither(files):
+    # OTT gives species one, beside Ya, and three, beside Za, the same NCBI id
+    text = (files / "taxonomy.tsv").read_text()
+    for name in ("Xa one", "Xa three"):
+        text = text.replace(f"ncbi:{ID[name]}\t", "ncbi:77\t")
+    (files / "taxonomy.tsv").write_text(text)
+    units, _ = divide(files, names())
+    synth, taxonomy = load(files)
+    before = [lookup_ids(taxonomy, g) for g in ("Ya", "Va")]
+    gu.expand(taxonomy, units)
+    # both keep their place in the synthesis, so the units are anchored as they were
+    assert {u for u, _ in taxonomy.species["Xa"]} == {1002, 1003}
+    assert {u for u, _ in taxonomy.species["Xa~2"]} == {1000, 1001}
+    # the ids that can date the stems
+    assert lookup_ids(taxonomy, "Xa") == [0, 1003] and lookup_ids(taxonomy, "Xa~2") == [0, 1001]
+    assert [lookup_ids(taxonomy, g) for g in ("Ya", "Va")] == before
+    # the crowns, global and sampled; COL gives species six, in the first unit, the shared id as well, and species five,
+    # in the third, one of the first
+    col = {"Xa six": 77, "Xa five": 1003}
+    sampled = {"Va": {"Va one", "Va two"}}
+    gu.own_species(sampled, units, taxonomy, col)
+    assert sampled == {"Xa": {"Xa four"}, "Xa~2": {"Xa two"}, "Xa~3": set(), "Va": {"Va one", "Va two"}}
+    asked = []
+
+    def fetch(url, payload=None):
+        ids = [int(i) for i in url.split("/mrca/id/")[1].split("/")[0].split("+")]
+        asked.append(set(ids))
+        return {"found_ids": ids, "precomputed_age": 5.0}
+
+    for basis in ("global", "sampled"):
+        crown_ages(taxonomy, TimeTree(fetch=fetch), ["Xa", "Xa~2", "Xa~3", "Va"], sampled=sampled, basis=basis,
+                   min_sampled=1, single_species="global", species_ncbi=col)
+    assert {1030, 1031} in asked and not any(77 in ids for ids in asked)
+    assert not any(ids & {1000, 1001, 1002, 1003, 1004} and len(ids) > 1 for ids in asked)
 
 
 def test_a_table_of_another_run_is_refused():
