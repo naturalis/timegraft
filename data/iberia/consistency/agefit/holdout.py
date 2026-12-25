@@ -27,6 +27,7 @@ from pathlib import Path
 import dendropy
 
 from timegraft import agefit
+from timegraft.backbone import names_in_table
 from timegraft.backbone_build import _precedence, interpolate
 
 folder = Path(sys.argv[1])
@@ -35,7 +36,7 @@ out = sys.argv[3] if len(sys.argv) > 3 else None
 tree = dendropy.Tree.get(path=folder / "backbone.tre", schema="newick", rooting="force-rooted",
                          preserve_underscores=True)
 rows = {r["node"]: r for r in csv.DictReader(open(folder / "node_ages.tsv"), delimiter="\t")}
-names = {f"n{i}": n for i, n in enumerate(tree.preorder_node_iter())}
+names = {name: n for n, name in names_in_table(tree, rows).items()}
 node_of = {n: k for k, n in names.items()}
 root = tree.seed_node
 richness = {names[k]: int(r["clade_genera"]) for k, r in rows.items() if r["clade_genera"]}

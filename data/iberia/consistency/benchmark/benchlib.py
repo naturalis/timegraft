@@ -88,6 +88,33 @@ class Backbone:
             node = self.parent.get(node)
 
 
+def rows_by_node(tree, rows):
+    """The row of node_ages.tsv (a list, as :func:`read` gives it) of every internal node of its backbone."""
+    from timegraft.backbone import names_in_table  # only here: the other parts are used without timegraft installed
+
+    by_name = {r["node"]: r for r in rows}
+    out = {n: by_name[name] for n, name in names_in_table(tree, by_name).items() if not n.is_leaf()}
+    if len(out) != len(rows):
+        raise ValueError(f"node_ages.tsv has {len(rows)} nodes and the backbone {len(out)}")
+    return out
+
+
+def fit_departs(bb, row_of, genus):
+    """Whether the fit moved a dated node above ``genus`` from the age of the precedence rule by more than 1%:
+    on any node on the path to the root, and at the nearest one TimeTree dated (None without one)."""
+    fitted, nearest = False, None
+    for node in bb.path_to_root(genus):
+        row = row_of.get(node)
+        if not row or not row.get("precedence_age") or not row.get("age"):
+            continue
+        before = float(row["precedence_age"])
+        departs = factor(float(row["age"]), before) > 1.01 if before > 0 else False
+        if nearest is None and row.get("timetree_age"):
+            nearest = departs
+        fitted = fitted or departs
+    return fitted, nearest
+
+
 class PDTree:
     """Faith's PD (with the path to the root) of sets of tips, on a tree read once."""
 

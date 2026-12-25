@@ -2,7 +2,11 @@
 
 import csv
 import json
+import math
+import os
 import runpy
+import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -10,11 +14,12 @@ import dendropy
 import pytest
 
 from timegraft import replicates as rp
+from timegraft.backbone import names_in_table
 from timegraft.quality import clades as tree_clades
 from timegraft.backbone_build import date_topology
 from timegraft.otol_static import (SynthTree, Taxonomy, clade_richness, genus_anchors, genus_topology_newick, lineage,
                                    synth_nodes)
-from timegraft.polytomies import group_by_taxonomy, group_richness, node_names, normalise_mode
+from timegraft.polytomies import group_by_taxonomy, group_genera, group_richness, node_names, normalise_mode
 from timegraft.timetree import TimeTree
 
 # Insects with one resolved family (Aidae), a family the synthesis breaks up (Beidae, two tribes) and the rest
@@ -125,7 +130,7 @@ def test_the_size_of_a_new_node_counts_its_own_genera_only(built):
     richness = clade_richness(synth, anchors, tree, taxonomy)
     assert richness[tree.seed_node] == 9
     _, added, _, index = grouped(built, "all_ranks")
-    sizes = {t.name: v for t, v in ((added[n], v) for n, v in group_richness(synth, taxonomy, index, added).items())}
+    sizes = {t.name: v for t, v in ((added[n], v) for n, v in group_richness(group_genera(synth, taxonomy, index, added)).items())}
     # Be, a genus of Beidae that is not in the run, hangs loose and counts for the family and the order
     assert sizes == {"Bini": 2, "Beidae": 5, "Boptera": 7}
 
@@ -137,7 +142,7 @@ def dated(built, mode):
     index = synth_nodes(synth, anchors, tree)
     higher = {g: lineage(taxonomy, g) for g in GENERA}
     added = group_by_taxonomy(tree, higher, taxonomy.rank_name, mode)
-    richness.update(group_richness(synth, taxonomy, index, added))
+    richness.update(group_richness(group_genera(synth, taxonomy, index, added)))
 
     def fetch(url, payload=None):  # TimeTree dates Aidae, and everything else at the root
         ids = {int(i) for i in url.split("/mrca/id/")[1].split("/")[0].split("+")}
@@ -198,7 +203,7 @@ def test_a_node_table_in_another_order_is_refused(built):
     tree, nodes = dated(built, "family")
     shuffled = dict(reversed(nodes.items()))
     with pytest.raises(ValueError, match="preorder"):
-        rp._node_names(tree, shuffled)
+        names_in_table(tree, shuffled)
 
 
 SCRIPT = Path(__file__).parents[1] / "workflow/scripts/build_backbone.py"
@@ -211,11 +216,13 @@ class Files(dict):
         raise AttributeError(name)
 
 
-def run_script(folder, out, monkeypatch, mode):
-    """build_backbone.py on the files of ``built``, with a stand-in for TimeTree."""
+def run_script(folder, out, monkeypatch, mode, answer=None, annotations=None, **ages):
+    """build_backbone.py on the files of ``built``, with a stand-in for TimeTree: ``answer`` gives what it returns
+    for a set of ids, ``annotations`` the source trees per synthesis node, ``ages`` the settings of the dating."""
     def request(url, payload=None, **_):
         ids = {int(i) for i in url.split("/mrca/id/")[1].split("/")[0].split("+")}
-        return {"found_ids": sorted(ids), "precomputed_age": 50.0 if ids <= {101, 102, 1010, 1020} else 300.0}
+        given = answer(ids) if answer else {"precomputed_age": 50.0 if ids <= {101, 102, 1010, 1020} else 300.0}
+        return {"found_ids": sorted(ids), **given}
 
     monkeypatch.setattr(TimeTree.__init__, "__defaults__", (None, request, False, None))
     out.mkdir()
@@ -223,7 +230,8 @@ def run_script(folder, out, monkeypatch, mode):
     (out / "records.tsv").write_text("record_id\tunit_id\tgenus\tspecies\n"
                                      + "".join(f"r{g}\tu{g}\t{g}\t{g} one\n" for g in GENERA))
     settings = {"source": "static", "context": "Metazoa", "col": {"enabled": False}, "concordance": {"enabled": False},
-                "reanchor": {"mode": "off"}, "crown_ages_from_timetree": False, "polytomies": {"taxonomy": mode}}
+                "reanchor": {"mode": "off"}, "crown_ages_from_timetree": False, "polytomies": {"taxonomy": mode},
+                **({"ages": ages} if ages else {})}
     if mode is None:
         del settings["polytomies"]
     names = {"tree": "backbone.tre", "genera": "genera.tsv", "nodes": "node_ages.tsv", "crowns": "crown_ages.tsv",
@@ -231,7 +239,7 @@ def run_script(folder, out, monkeypatch, mode):
     snakemake = SimpleNamespace(
         params=SimpleNamespace(src=str(SCRIPT.parents[2] / "src"), settings=settings), log=[str(out / "log")],
         input=Files(reps=out / "reps.tsv", records=out / "records.tsv", taxonomy=folder / "taxonomy.tsv",
-                    synth=folder / "synth.tre", screened=[], annotations=[], overrides=[]),
+                    synth=folder / "synth.tre", screened=[], annotations=annotations or [], overrides=[]),
         output=SimpleNamespace(**{k: str(out / v) for k, v in names.items()}))
     runpy.run_path(str(SCRIPT), init_globals={"snakemake": snakemake})
     return {v: (out / v).read_text() for v in names.values()}
@@ -254,5 +262,164 @@ def test_the_script_writes_the_new_nodes_and_leaves_a_run_without_them_as_it_was
     listed = tree_clades(on["backbone.tre"], dict.fromkeys(GENERA, "x"))
     assert [int(r["n_genera"]) for r in rows["on"]] == [n for _, n, _, _ in listed]
     tree = dendropy.Tree.get(data=on["backbone.tre"], schema="newick", rooting="force-rooted")
-    assert list(rp._node_names(tree, {r["node"]: r for r in rows["on"]}).values())[:4] == [
+    assert list(names_in_table(tree, {r["node"]: r for r in rows["on"]}).values())[:4] == [
         r["node"] for r in rows["on"]][:4]
+
+
+BENCHMARK = Path(__file__).parents[1] / "data/iberia/consistency"
+
+
+def genus_ids(*genera):
+    """The ids the script may send for these genera: of the genus and of its species."""
+    uid = {name.split("|")[0].split()[-1]: int(name.split()[0]) for name in TAXA.splitlines()}
+    return {i for g in genera for i in (uid[g], uid[g] * 10)}
+
+
+def timetree(beidae=200.0, taxon=None):
+    """TimeTree with an age for Aidae (50), Ba and Bb (90) and, once it can be asked for, Beidae."""
+    def answer(ids):
+        for genera, age in ((("Aa", "Ab"), 50.0), (("Ba", "Bb"), 90.0), (("Ba", "Bb", "Bc", "Bd"), beidae)):
+            if ids <= genus_ids(*genera):
+                return {"precomputed_age": age, "precomputed_ci_low": age * 0.9, "precomputed_ci_high": age * 1.1,
+                        **({"taxon_id": taxon} if taxon and age == beidae else {})}
+        return {"precomputed_age": 300.0}
+
+    return answer
+
+
+def table(text):
+    return {r["node"]: r for r in csv.DictReader(text.splitlines(), delimiter="\t")}
+
+
+def genera_of(files):
+    """The genera below every row of node_ages.tsv, by its name."""
+    tree = dendropy.Tree.get(data=files["backbone.tre"], schema="newick", rooting="force-rooted")
+    names = names_in_table(tree, table(files["node_ages.tsv"]))
+    return {names[n]: "".join(sorted(l.taxon.label for l in n.leaf_iter())) for n in tree.internal_nodes()}
+
+
+@pytest.fixture
+def two_runs(built, tmp_path, monkeypatch):
+    """The same backbone without and with the families grouped; TimeTree dates the new node, and the clade of Ba and
+    Bb has moved in the preorder of the tree."""
+    runs = {mode: run_script(tmp_path, tmp_path / mode, monkeypatch, mode, timetree()) for mode in ("off", "family")}
+    tree = dendropy.Tree.get(data=runs["family"]["backbone.tre"], schema="newick", rooting="force-rooted")
+    by_place = {f"n{i}": "".join(sorted(l.taxon.label for l in n.leaf_iter()))
+                for i, n in enumerate(tree.preorder_node_iter())}
+    named = genera_of(runs["family"])
+    assert named["t1"] == "BaBbBcBd" and float(table(runs["family"]["node_ages.tsv"])["t1"]["calibration_age"]) == 200
+    moved = next(k for k, v in named.items() if v == "BaBb")
+    assert genera_of(runs["off"])[moved] == "BaBb" and by_place[moved] != "BaBb"
+    return tmp_path, runs
+
+
+def test_the_coverage_of_held_out_ages_reads_the_new_nodes(two_runs):
+    folder, runs = two_runs
+    env = {**os.environ, "PYTHONPATH": str(SCRIPT.parents[2] / "src")}
+    for mode, files in runs.items():
+        out = folder / f"{mode}.tsv"
+        subprocess.run([sys.executable, str(BENCHMARK / "calibration/backbone_coverage.py"), str(folder / mode), str(out),
+                        "8", "5", "1", "defaults"], check=True, env=env, capture_output=True)
+        genera, rows = genera_of(files), list(csv.DictReader(open(out), delimiter="\t"))
+        ages = {"AaAb": 50.0, "BaBb": 90.0, "BaBbBcBd": 200.0}
+        assert {genera[r["node"]] for r in rows} == set(ages) - (set() if mode == "family" else {"BaBbBcBd"})
+        depth = {"AaAb": 1, "BaBb": 2 if mode == "family" else 1, "BaBbBcBd": 1}
+        for r in rows:  # each held-out age is that of its own node, and so are its place and what was drawn for it
+            name = genera[r["node"]]
+            assert float(r["timetree_age"]) == ages[name] and int(r["depth"]) == depth[name]
+            assert 0 < float(r["point_age"]) < 300 and 0 < float(r["median_age"]) < 300
+        if mode == "family":  # where both nodes of Beidae are held out, the draws keep their order
+            by = {(r["split"], genera[r["node"]]): float(r["median_age"]) for r in rows}
+            both = [(by[s, "BaBb"], by[s, "BaBbBcBd"]) for s, g in by if g == "BaBb" and (s, "BaBbBcBd") in by]
+            assert all(inner < outer for inner, outer in both)
+
+
+def test_the_release_gate_reads_the_new_nodes(two_runs, monkeypatch):
+    folder, runs = two_runs
+    monkeypatch.syspath_prepend(str(BENCHMARK / "benchmark"))
+    import benchlib
+    import compare_backbones as cb
+
+    off, on = (cb.Backbone(folder / mode) for mode in ("off", "family"))
+    assert {on.name[n]: "".join(sorted(c)) for n, c in on.clade.items() if not n.is_leaf()} == genera_of(runs["family"])
+    for bb in (off, on):  # every row at its own node: the age in the table is that of the node in the tree
+        height = {n: n.distance_from_tip() for n in bb.tree.internal_nodes()}
+        assert all(bb.age(n) == pytest.approx(h, abs=1e-3) for n, h in height.items())
+    assert all(cb.explain(on, on, on.stem(g)) == ([], []) for g in GENERA)
+    changed = {r["genus"]: r for r in cb.compare(off, on)}
+    assert set(changed) == {"Bc", "Bd"} and all(r["traced"] == "yes" for r in changed.values())
+    assert "topology" in changed["Bc"]["causes"] and "t1 (4 genera: Ba;Bb;Bc;...)" in changed["Bc"]["chain"]
+
+    bb = benchlib.Backbone(folder / "family/backbone.tre")
+    rows = benchlib.read(folder / "family/node_ages.tsv")
+    row_of = benchlib.rows_by_node(bb.tree, rows)
+    assert all(int(r["n_genera"]) == len(n.leaf_nodes()) for n, r in row_of.items())
+    # a fitted age on the new node is seen from the genera below it, and from no other
+    next(r for r in rows if r["node"] == "t1")["precedence_age"] = "100"
+    row_of = benchlib.rows_by_node(bb.tree, rows)
+    assert {g: benchlib.fit_departs(bb, row_of, g)[0] for g in GENERA} == {g: g in ("Ba", "Bb", "Bc", "Bd")
+                                                                           for g in GENERA}
+    assert benchlib.fit_departs(bb, row_of, "Bc") == (True, True)
+    assert benchlib.fit_departs(bb, row_of, "Ba") == (True, False)  # its nearest dated node is that of Ba and Bb
+    with pytest.raises(ValueError, match="nodes"):
+        benchlib.rows_by_node(bb.tree, rows[:-1])
+
+
+@pytest.mark.parametrize("taxon, tolerance, outcome", [
+    (20, 0.1, "match;missing=0.000;outside=0.000"),  # Beidae itself
+    (5, 0.1, "wider;missing=0.000;outside=0.286"),  # its order, with Ca and Da
+    (5, 0.3, "match;missing=0.000;outside=0.286"),
+    (21, 0.1, "narrower;missing=0.400;outside=0.000")])  # one of its tribes
+def test_the_whole_clade_check_judges_a_new_node_by_the_genera_it_stands_for(built, tmp_path, monkeypatch, taxon,
+                                                                          tolerance, outcome):
+    from timegraft.col import ChecklistBank
+
+    parent = {line.split()[0]: line.split()[1] for line in TAXA.splitlines()}
+
+    def lineage(self, taxon):
+        path = [str(taxon)] if str(taxon) in parent else [str(taxon), str(taxon)[:-1]]
+        while parent[path[-1]] != "0":
+            path.append(parent[path[-1]])
+        return path[::-1]
+
+    monkeypatch.setattr(ChecklistBank, "ncbi_lineage", lineage)
+    rows = {}
+    for mode in ("report", "reject"):
+        files = run_script(tmp_path, tmp_path / mode, monkeypatch, "family", timetree(taxon=taxon),
+                           node_check={"mode": mode, "basis": "clade", "tolerance": tolerance})
+        rows[mode] = table(files["node_ages.tsv"])["t1"]
+        assert rows[mode]["timetree_clade_check"] == outcome
+    used = float(rows["report"]["age"])
+    assert used == pytest.approx(200, abs=0.1)
+    if outcome.startswith("match"):
+        assert float(rows["reject"]["age"]) == used and rows["reject"]["calibration_sigma"]
+    else:  # the answer dates another node, so it is not used
+        assert not rows["reject"]["calibration_sigma"] and rows["reject"]["age_source"] == "interpolated"
+
+
+def test_a_new_node_has_the_uncertainty_of_taxonomy_alone_with_and_without_annotations(built, tmp_path, monkeypatch):
+    path = tmp_path / "annotations.json"
+    path.write_text(json.dumps({"nodes": {"ott10": {"supported_by": {"study@tree": "node1"}}}}))
+    settings = rp.Settings.from_config({"n": 1, "seed": 1, "sources": {"backbone_timetree": True}})
+    sigma, drawn = {}, {}
+    for name, annotations in (("without", None), ("with", str(path))):
+        for factor in (1.0, 1.5):
+            out = tmp_path / f"{name}{factor}"
+            files = run_script(tmp_path, out, monkeypatch, "family", timetree(), annotations,
+                               fit={"taxonomy_only_factor": factor})
+            nodes, genera = table(files["node_ages.tsv"]), genera_of(files)
+            assert nodes["t1"]["synth_node"] == "taxonomy_family:ott20:Beidae"
+            assert float(nodes["t1"]["calibration_age"]) == 200
+            sigma[name, factor] = {genera[k]: float(r["calibration_sigma"]) for k, r in nodes.items()
+                                   if r["calibration_sigma"]}
+            tree = dendropy.Tree.get(data=files["backbone.tre"], schema="newick", rooting="force-rooted")
+            _, rows = rp.replicate_backbone(settings, 1, tree, nodes, {"method": "fit"})
+            drawn[name, factor] = {d["quantity"]: math.log(d["value"] / d["central"]) for d in rows}
+    ratio = {(name, g): sigma[name, 1.5][g] / sigma[name, 1.0][g] for name in ("without", "with")
+             for g in ("AaAb", "BaBb", "BaBbBcBd")}
+    # the new node always; a node of the synthesis only where the annotations say that no source tree supports it
+    assert ratio == pytest.approx({("without", "AaAb"): 1, ("without", "BaBb"): 1, ("without", "BaBbBcBd"): 1.5,
+                                   ("with", "AaAb"): 1, ("with", "BaBb"): 1.5, ("with", "BaBbBcBd"): 1.5}, rel=0.01)
+    for name in ("without", "with"):  # the same draw, spread as wide as the uncertainty
+        key = next(k for k in drawn[name, 1.0] if k.startswith("t1"))
+        assert drawn[name, 1.5][key] / drawn[name, 1.0][key] == pytest.approx(1.5, rel=0.01)
