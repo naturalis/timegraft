@@ -9,6 +9,12 @@ and the log of its attempts. Called by run_build.sh; every command exits 2 with 
                                                                compare and exit 2 on any difference
     python build_state.py records STATE RECORDS                write the records' checksum (after a complete
                                                                ingest), or check it on a resume
+    python build_state.py sort-records UNSORTED SORTED KEPT    the record table sorted, as logical records (a
+                                                               quoted field may hold a tab or a newline):
+                                                               the header must be the converter's, every
+                                                               record must have its ten fields, and there must
+                                                               be exactly KEPT records (the ingest's count);
+                                                               SORTED is written only if all of that holds
     python build_state.py attempt STATE WORK start|end [EXIT]  append to STATE/attempts.jsonl: when, WORK, the
                                                                cache at that moment, and at the end the exit
                                                                status and WORK/run.json
@@ -18,6 +24,7 @@ backbone file of the toy) and the overlays, each with its SHA-256. The starting 
 STATE/cache_start.json.gz, so the answers the build started from can be recovered after the build has added
 to its copy.
 """
+import csv
 import gzip
 import hashlib
 import json
@@ -56,6 +63,39 @@ def cache_facts(path: Path, expected: str | None = None) -> dict:
     if expected and digest != expected:
         die(f"cache {path} has sha256 {digest}, expected {expected}")
     return {"path": str(path), "sha256": digest, "entries": len(data), "bytes": path.stat().st_size}
+
+
+RECORD_COLUMNS = ["record_id", "unit_id", "genus", "family", "order", "class", "phylum", "species", "country",
+                  "sequence"]  # timegraft.bcdm.OUT_COLUMNS at gate-1
+
+
+def sort_records(unsorted: Path, target: Path, kept: int) -> dict:
+    """Sort the ingest's table by its records' fields (bytewise, UTF-8), checking it on the way; write it with
+    the converter's own dialect to a temporary file and rename it to ``target`` only at the end."""
+    csv.field_size_limit(sys.maxsize)
+    if not unsorted.is_file():
+        die(f"{unsorted} not found")
+    with open(unsorted, newline="", encoding="utf-8") as fh:
+        reader = csv.reader(fh, delimiter="\t")
+        header = next(reader, None)
+        if header != RECORD_COLUMNS:
+            die(f"{unsorted}: header {header} is not {RECORD_COLUMNS}")
+        records = []
+        for row in reader:
+            if len(row) != len(RECORD_COLUMNS):
+                die(f"{unsorted}, line {reader.line_num}: {len(row)} fields, not {len(RECORD_COLUMNS)}")
+            records.append(row)
+        physical = reader.line_num
+    if len(records) != kept:
+        die(f"{unsorted}: {len(records)} records, but the ingest reported kept={kept}")
+    records.sort(key=lambda row: [f.encode("utf-8") for f in row])
+    tmp = target.with_name(target.name + ".tmp")
+    with open(tmp, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        writer.writerow(RECORD_COLUMNS)
+        writer.writerows(records)
+    tmp.rename(target)
+    return {"records": len(records), "physical_lines": physical, "multiline_records": physical - 1 - len(records)}
 
 
 def merge(a: dict, b: dict) -> dict:
@@ -139,6 +179,8 @@ def main(argv: list[str]) -> None:
             die(f"{records} differs from the records of the first attempt ({target})")
         else:
             print("records unchanged")
+    elif cmd == "sort-records":
+        print(json.dumps(sort_records(Path(args[0]), Path(args[1]), int(args[2]))))
     elif cmd == "attempt":
         state, work, phase = Path(args[0]), Path(args[1]), args[2]
         cfg_cache = Path("resources/api_cache.json")

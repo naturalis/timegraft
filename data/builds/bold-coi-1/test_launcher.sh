@@ -39,8 +39,13 @@ M1=$(sha256sum $OUT.build/assemble_001.json | cut -d' ' -f1)
 expect "report-only retry after a complete build" 0 "^done:" env RESUME=1 bash $L toy "$SCRATCH/w_retry" 4 "$SCRATCH/cache.json"
 [ "$(sha256sum $OUT.build/assemble_001.json | cut -d' ' -f1)" = "$M1" ] && [ ! -e "$SCRATCH/w_retry/assemble_001.json" ] \
   && pass "assembly measurement kept on retry" || fail "assembly measurement kept on retry"
-python -c 'import sys; l = open(sys.argv[1], "rb").read().splitlines()[1:]; sys.exit(0 if l == sorted(l) and len(l) > 1 else 1)' \
-  resources/bold_toy/records.tsv && pass "records sorted bytewise" || fail "records sorted bytewise"
+python - resources/bold_toy/records.tsv "$SCRATCH/w_complete/ingest.txt" <<'PY' && pass "records sorted, all kept records present" || fail "records sorted, all kept records present"
+import csv, re, sys
+rows = list(csv.reader(open(sys.argv[1], newline=""), delimiter="\t"))
+kept = int(re.search(r"kept=(\d+)", open(sys.argv[2]).read()).group(1))
+body = rows[1:]
+sys.exit(0 if rows[0][0] == "record_id" and len(body) == kept and body == sorted(body, key=lambda r: [f.encode() for f in r]) else 1)
+PY
 expect "fresh start refused: WORK exists" 2 "exists" bash $L toy "$SCRATCH/w_complete" 4
 expect "fresh start refused: output exists" 2 "RESUME=1" bash $L toy "$SCRATCH/w_again" 4
 echo x >> README.md
@@ -71,6 +76,14 @@ echo "extra	line" >> resources/bold_toy/bcdm.tsv
 expect "resume refused: package changed" 2 "identity changed" env RESUME=1 bash $L toy "$SCRATCH/w_int5" 4 "$SCRATCH/cache.json"
 git checkout -q -- . 2>/dev/null
 
+# 2b. a sort that finds the ingest's table broken publishes nothing, and a resume ingests again
+fresh sortfault
+expect "broken ingest output refused by the sort" 2 "sort refused" env BUILD_TEST_FAULT=sort bash $L toy "$SCRATCH/w_sf1" 4 "$SCRATCH/cache.json"
+[ ! -e resources/bold_toy/records.tsv ] && [ ! -e resources/bold_toy/records.tsv.partial ] && [ ! -e $OUT.build/records.json ] \
+  && pass "nothing published after a failed sort" || fail "nothing published after a failed sort"
+expect "resume after a failed sort ingests again" 0 "^done:" env RESUME=1 bash $L toy "$SCRATCH/w_sf2" 4 "$SCRATCH/cache.json"
+[ -s "$SCRATCH/w_sf2/ingest.txt" ] && [ -s $OUT.build/records.json ] && pass "records published by the resumed ingest" || fail "records published by the resumed ingest"
+
 # 3. an interrupted ingest: identity recorded, records partial and not yet confirmed
 fresh ingest
 
@@ -81,5 +94,5 @@ expect "interrupted ingest redone on resume" 0 "^done:" env RESUME=1 bash $L toy
 [ "$(wc -l < resources/bold_toy/records.tsv)" -gt 2 ] && pass "records complete after redone ingest" || fail "records complete after redone ingest"
 
 cd "$REPO"
-for w in complete interrupted ingest; do git worktree remove --force "$SCRATCH/$w" 2>/dev/null; done
+for w in complete interrupted sortfault ingest; do git worktree remove --force "$SCRATCH/$w" 2>/dev/null; done
 exit $FAIL
