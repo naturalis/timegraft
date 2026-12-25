@@ -19,9 +19,9 @@ the point tree; the same figures over all nodes are given next to them, where a 
 age. ``pinned`` marks nodes whose calibration in the dated tree agrees with TimeTree, which are weaker evidence.
 
 Sources of an age: ``timetree`` and ``interpolated`` for nodes of the backbone, and for nodes in a genus tree that of
-the crown it is scaled to: ``timetree_crown`` or ``barcode_crown`` (and ``other_crown`` for the few crown ages set by hand
-in the literature table, which G2.2 does not name; they are in ``summary.tsv``). The error factor of a node is the larger of the two
-ages over the smaller.
+the crown it is scaled to: ``timetree_crown`` or ``barcode_crown`` (and ``other_crown`` for the few crown ages set by
+hand in the literature table, which G2.2 does not name; they are in ``summary.tsv``). The error factor of a node is
+the larger of the two ages over the smaller.
 
 Genera (G2.3). A quartet counts as different when the two trees do not have the same of its four states (three splits,
 or unresolved), so a star differs in every quartet the dated tree resolves. Edges of length 0 resolve nothing.
