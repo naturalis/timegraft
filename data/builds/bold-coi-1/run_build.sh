@@ -3,7 +3,7 @@
 # tag gate-1 plus only this folder), in the conda environment timegraft (see README.md):
 #
 #   bash data/builds/bold-coi-1/run_build.sh toy  WORK CORES
-#   bash data/builds/bold-coi-1/run_build.sh bold WORK CORES PACKAGE.parquet CACHE.json
+#   bash data/builds/bold-coi-1/run_build.sh bold WORK CORES PACKAGE.parquet CACHE.json OTOL_DIR
 #
 # toy:  every step below on the toy data (a BCDM table made from tests/data/toy/records.tsv, 5 replicates).
 # bold: the build: the records cut from the BOLD package (COI-5P, at most ten records per BIN, as the Iberian
@@ -14,11 +14,12 @@
 #
 # WORK must not exist: it gets the logs, the exit status of every step (status.tsv), inputs.tsv, tools.txt,
 # run.json, genera.tsv and manifest.json. CACHE is the TimeTree and ChecklistBank cache the build starts from;
-# it is copied to resources/api_cache.json (never written back) and its checksum and size recorded. The output
+# it is copied to resources/api_cache.json (never written back) and its checksum and size recorded. OTOL_DIR
+# holds the OToL release files already downloaded (opentree16.1, ott3.7.3); it is linked as resources/otol. The output
 # folder must not exist either, unless RESUME=1 is set: then the records and cache already in resources/ are
 # kept and Snakemake carries on where the earlier attempt stopped (a new WORK each time).
 set -euo pipefail
-MODE=${1:?toy or bold}; WORK=${2:?WORK}; CORES=${3:?CORES}; PACKAGE=${4:-}; CACHE=${5:-}
+MODE=${1:?toy or bold}; WORK=${2:?WORK}; CORES=${3:?CORES}; PACKAGE=${4:-}; CACHE=${5:-}; OTOL=${6:-}
 HERE=data/builds/bold-coi-1
 TAG=gate-1
 RESUME=${RESUME:-0}
@@ -27,7 +28,9 @@ case "$MODE" in
         PACKAGE=resources/bold_toy/bcdm.tsv ;;
   bold) BASE=(config/config.yaml config/iberia.yaml "$HERE/bold.yaml"); RECORDS=resources/bold/records.tsv
         if [ -z "$PACKAGE" ] || [ ! -s "$PACKAGE" ]; then echo "bold needs PACKAGE, the BOLD data package"; exit 2; fi
-        if [ -z "$CACHE" ] || [ ! -s "$CACHE" ]; then echo "bold needs CACHE, a non-empty cache file"; exit 2; fi ;;
+        if [ -z "$CACHE" ] || [ ! -s "$CACHE" ]; then echo "bold needs CACHE, a non-empty cache file"; exit 2; fi
+        if [ -z "$OTOL" ] || [ ! -d "$OTOL/opentree16.1" ] || [ ! -d "$OTOL/ott3.7.3" ]; then
+          echo "bold needs OTOL_DIR, holding opentree16.1/ and ott3.7.3/"; exit 2; fi ;;
   *) echo "MODE is toy or bold"; exit 2 ;;
 esac
 if [ ! -f "$HERE/run_build.sh" ]; then echo "run from the repository root"; exit 2; fi
@@ -77,8 +80,10 @@ else
   step ingest env PYTHONPATH=src python -m timegraft.bcdm "$PACKAGE" "$RECORDS" --marker COI-5P --max-per-unit 10
 fi
 
-# 2. the cache the build starts from
+# 2. the OToL files and the cache the build starts from
 if [ "$MODE" = bold ]; then
+  if [ ! -e resources/otol ]; then ln -s "$(cd "$OTOL" && pwd)" resources/otol; fi
+  if [ "$(cd resources/otol && pwd -P)" != "$(cd "$OTOL" && pwd -P)" ]; then echo "refusing: resources/otol is not $OTOL"; exit 2; fi
   if [ "$RESUME" = 1 ] && [ -s resources/api_cache.json ]; then
     echo "resume: keeping resources/api_cache.json"
   else

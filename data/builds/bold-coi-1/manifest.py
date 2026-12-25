@@ -101,7 +101,9 @@ def manifest(work: Path, out: Path, configs: list[Path]) -> dict:
         "inputs": {
             "bold_package": package,
             "records": inputs.get("records"),
-            "otol": {"synthesis": bb.get("synthesis"), "taxonomy": bb.get("taxonomy"), "files": otol_files},
+            "backbone": {"built": bool(bb.get("enabled")), "file": None if bb.get("enabled") else cfg.get("backbone")},
+            "otol": {"synthesis": bb.get("synthesis"), "taxonomy": bb.get("taxonomy"), "files": otol_files}
+            if bb.get("enabled") else None,
             "catalogue_of_life": {"checklistbank_dataset": (bb.get("col") or {}).get("release")},
         },
         "calibration": {
