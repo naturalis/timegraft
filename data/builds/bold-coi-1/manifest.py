@@ -1,10 +1,10 @@
 """The provenance manifest of a build (#152; milestone 1, comment of 22 December 2026).
 
-    python data/builds/bold-coi-1/manifest.py WORK OUTDIR CONFIG.yaml [CONFIG.yaml ...] > manifest.json
+    python data/builds/bold-coi-1/manifest.py WORK OUTDIR STATE CONFIG.yaml [CONFIG.yaml ...] > manifest.json
 
-Reads what run_build.sh left in WORK (``inputs.tsv``: role, path and SHA-256 of every input it recorded;
-``start_cache.json`` facts; ``run.json`` from monitor.py; ``genera.txt``) and the build's output folder, and
-writes one JSON document with:
+Reads the state folder of the build (STATE: ``identity.json``, ``records.json``, ``attempts.jsonl``, the
+starting and final cache snapshots; see build_state.py), what the last attempt left in WORK (``tools.txt``,
+``assemble_001.json``, ``genera.txt``) and the build's output folder, and writes one JSON document with:
 
 - ``code``: the commit the build ran from, the tag it descends from and the commit of that tag, whether
   tracked files were modified, and the files changed since the tag;
@@ -14,7 +14,9 @@ writes one JSON document with:
   the reference tree setting, and the table of crown ages;
 - ``configuration``: the overlays with their checksums, the effective configuration as Snakemake merges them,
   and the seeds (run seed, number of replicates, checksum of ``replicates/seeds.tsv``);
-- ``run``: wall time and peak memory, the host, the tool versions, and the genus counts of the report.
+- ``run``: every attempt in order (start, end, exit status, wall time, peak memory, cache entries before and
+  after), the build's wall time summed over attempts and the largest peak memory of any attempt, the cost of
+  assembling one replicate from the parts, the tool versions, and the genus counts of the report.
 """
 import hashlib
 import json
@@ -58,78 +60,99 @@ def cache_facts(path: Path) -> dict:
     return facts
 
 
-def read_tsv(path: Path) -> list[dict]:
-    if not path.is_file():
-        return []
-    lines = path.read_text().splitlines()
-    head = lines[0].split("\t")
-    return [dict(zip(head, line.split("\t"))) for line in lines[1:] if line]
+def attempts(state: Path) -> list[dict]:
+    """The attempts of the build in order, each from its start and end entries; an attempt without an end
+    entry was interrupted (the launcher itself was stopped)."""
+    runs: list[dict] = []
+    path = state / "attempts.jsonl"
+    for line in path.read_text().splitlines() if path.is_file() else []:
+        e = json.loads(line)
+        if e["phase"] == "start":
+            runs.append({"work": e["work"], "started": e["time"], "cache_before": e["cache"], "ended": None,
+                         "exit": None, "cache_after": None, "seconds": None, "peak_rss_mb": None})
+        elif runs and runs[-1]["work"] == e["work"] and runs[-1]["ended"] is None:
+            m = e.get("monitor") or {}
+            runs[-1].update(ended=e["time"], exit=e["exit"], cache_after=e["cache"], seconds=m.get("seconds"),
+                            peak_rss_mb=m.get("peak_rss_mb"))
+    for r in runs:
+        r["status"] = "interrupted" if r["ended"] is None else ("completed" if r["exit"] == 0 else "failed")
+    return runs
 
 
-def manifest(work: Path, out: Path, configs: list[Path]) -> dict:
+def snapshot(path: Path) -> dict | None:
+    return {"path": str(path), "sha256": sha256(path)} if path.is_file() else None
+
+
+def manifest(work: Path, out: Path, state: Path, configs: list[Path]) -> dict:
     cfg: dict = {}
     for c in configs:
         cfg = merge(cfg, yaml.safe_load(c.read_text()) or {})
-    inputs = {r["role"]: {"path": r["path"], "sha256": r["sha256"]} for r in read_tsv(work / "inputs.tsv")}
-    package = inputs.get("bold_package")
-    if package:
-        name = Path(package["path"]).name
-        date = re.search(r"\d{1,2}-[A-Za-z]{3}-\d{4}", name)
-        package.update(file=name, date=date.group(0) if date else None,
-                       bytes=Path(package["path"]).stat().st_size if Path(package["path"]).exists() else None)
+    identity = json.loads((state / "identity.json").read_text())
+    records = json.loads((state / "records.json").read_text()) if (state / "records.json").is_file() else None
+    package = dict(identity["package"])
+    name = Path(package["path"]).name
+    date = re.search(r"\d{1,2}-[A-Za-z]{3}-\d{4}", name)
+    package.update(file=name, date=date.group(0) if date else None)
     bb = cfg.get("backbone_build") or {}
-    otol_dir = Path(bb.get("otol_dir", "resources/otol"))
-    otol_files = {str(p): sha256(p) for p in sorted(otol_dir.rglob("*")) if p.is_file()} if otol_dir.exists() else {}
-    tag_commit = git("rev-list", "-n", "1", TAG)
     head = git("rev-parse", "HEAD")
     reps = cfg.get("replicates") or {}
-    run = json.loads((work / "run.json").read_text()) if (work / "run.json").is_file() else None
+    runs = attempts(state)
+    timed = [r for r in runs if r["seconds"] is not None]
     genera = {}
     for line in (work / "genera.txt").read_text().splitlines() if (work / "genera.txt").is_file() else []:
         key, _, value = line.partition("\t")
         genera[key] = int(value) if value.isdigit() else value
+    assemble = work / "assemble_001.json"
     return {
         "build": "bold-coi-1",
         "code": {
             "commit": head,
+            "commit_at_first_attempt": identity["commit"],
             "tag": TAG,
-            "tag_commit": tag_commit,
-            "descends_from_tag": subprocess.run(["git", "merge-base", "--is-ancestor", tag_commit, head]).returncode == 0,
-            "changed_since_tag": git("diff", "--name-only", tag_commit, head).splitlines(),
+            "tag_commit": identity["tag_commit"],
+            "descends_from_tag": subprocess.run(["git", "merge-base", "--is-ancestor", identity["tag_commit"], head]).returncode == 0,
+            "changed_since_tag": git("diff", "--name-only", identity["tag_commit"], head).splitlines(),
             "tracked_files_modified": bool(git("status", "--porcelain", "--untracked-files=no")),
         },
         "inputs": {
             "bold_package": package,
-            "records": inputs.get("records"),
-            "backbone": {"built": bool(bb.get("enabled")), "file": None if bb.get("enabled") else cfg.get("backbone")},
-            "otol": {"synthesis": bb.get("synthesis"), "taxonomy": bb.get("taxonomy"), "files": otol_files}
-            if bb.get("enabled") else None,
+            "records": records,
+            "backbone": identity["backbone"],
             "catalogue_of_life": {"checklistbank_dataset": (bb.get("col") or {}).get("release")},
         },
         "calibration": {
-            "cache_start": json.loads((work / "start_cache.json").read_text()) if (work / "start_cache.json").is_file() else None,
-            "cache_end": cache_facts(Path(bb.get("cache", "resources/api_cache.json"))),
+            "cache_source": identity["cache_source"],
+            "cache_start_snapshot": snapshot(state / "cache_start.json.gz"),
+            "cache_end": cache_facts(Path(bb.get("cache", "resources/api_cache.json"))) if bb.get("enabled") else None,
+            "cache_end_snapshot": snapshot(state / "cache_end.json.gz"),
             "reference_tree": (bb.get("reference") or {}).get("mode"),
             "crown_ages": {"path": cfg.get("crown_ages"),
                            "sha256": sha256(Path(cfg["crown_ages"])) if cfg.get("crown_ages") else None},
         },
         "configuration": {
-            "overlays": [{"path": str(c), "sha256": sha256(c)} for c in configs],
+            "overlays": identity["overlays"],
             "effective": cfg,
             "seeds": {"run_seed": reps.get("seed"), "replicates": reps.get("n"),
                       "seeds_tsv_sha256": sha256(out / "replicates" / "seeds.tsv")},
         },
-        "run": {"monitor": run, "host": inputs.get("host", {}).get("path"),
-                "tools": (work / "tools.txt").read_text().splitlines() if (work / "tools.txt").is_file() else [],
-                "genera": genera},
+        "run": {
+            "attempts": runs,
+            "build_seconds_summed": sum(r["seconds"] for r in timed) if timed else None,
+            "build_seconds_definition": "wall time of the Snakemake run, summed over the attempts that ended "
+                                        "(an interrupted attempt has no time recorded)",
+            "peak_rss_mb_max": max((r["peak_rss_mb"] for r in timed if r["peak_rss_mb"] is not None), default=None),
+            "assemble_one_replicate": json.loads(assemble.read_text()) if assemble.is_file() else None,
+            "tools": (work / "tools.txt").read_text().splitlines() if (work / "tools.txt").is_file() else [],
+            "genera": genera,
+        },
     }
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 3:
-        print("usage: manifest.py WORK OUTDIR CONFIG.yaml [CONFIG.yaml ...]", file=sys.stderr)
+    if len(argv) < 4:
+        print("usage: manifest.py WORK OUTDIR STATE CONFIG.yaml [CONFIG.yaml ...]", file=sys.stderr)
         return 2
-    doc = manifest(Path(argv[0]), Path(argv[1]), [Path(c) for c in argv[2:]])
+    doc = manifest(Path(argv[0]), Path(argv[1]), Path(argv[2]), [Path(c) for c in argv[3:]])
     json.dump(doc, sys.stdout, indent=2, sort_keys=False, default=str)
     print()
     return 0

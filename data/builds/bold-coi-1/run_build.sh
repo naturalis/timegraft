@@ -2,37 +2,44 @@
 # The first full BOLD COI build (#152), fail closed. From the root of a clean worktree at the build commit (the
 # tag gate-1 plus only this folder), in the conda environment timegraft (see README.md):
 #
-#   bash data/builds/bold-coi-1/run_build.sh toy  WORK CORES
-#   bash data/builds/bold-coi-1/run_build.sh bold WORK CORES PACKAGE.parquet CACHE.json OTOL_DIR
+#   bash data/builds/bold-coi-1/run_build.sh toy  WORK CORES [CACHE.json]
+#   bash data/builds/bold-coi-1/run_build.sh bold WORK CORES PACKAGE.parquet CACHE.json OTOL_DIR CACHE_SHA256
 #
 # toy:  every step below on the toy data (a BCDM table made from tests/data/toy/records.tsv, 5 replicates).
 # bold: the build: the records cut from the BOLD package (COI-5P, at most ten records per BIN, as the Iberian
 #       records Gate 1 judged), the point tree and the tree set of 100 replicates at the frozen settings
 #       (config/config.yaml, config/iberia.yaml, bold.yaml), timed as a whole (monitor.py) and per job.
-# Then, for both: the genus report (every genus built or listed with its reason; genera_report.py) and the
-# provenance manifest (manifest.py), in WORK and in the output folder.
+# The tree set is kept as its parts (replicate backbones and genus tables), from which any replicate is
+# assembled on demand; one replicate (001) is assembled at the end, alone and timed, to measure that cost.
+# Then: the genus report (every genus built or listed with its reason; genera_report.py) and the provenance
+# manifest (manifest.py), in WORK and in the output folder.
 #
-# WORK must not exist: it gets the logs, the exit status of every step (status.tsv), inputs.tsv, tools.txt,
-# run.json, genera.tsv and manifest.json. CACHE is the TimeTree and ChecklistBank cache the build starts from;
-# it is copied to resources/api_cache.json (never written back) and its checksum and size recorded. OTOL_DIR
-# holds the OToL release files already downloaded (opentree16.1, ott3.7.3); it is linked as resources/otol. The output
-# folder must not exist either, unless RESUME=1 is set: then the records and cache already in resources/ are
-# kept and Snakemake carries on where the earlier attempt stopped (a new WORK each time). With DRYRUN=1 the
-# script stops after a dry run of Snakemake (snakemake -n, in WORK/dryrun.txt): the preflight on the node.
+# A build has a state folder next to its output (OUT.build/) that outlives each attempt: identity.json (commit,
+# package, source cache, OToL files and overlays, with checksums), records.json (the checksum of the complete
+# record table), cache_start.json.gz (the cache the build started from), attempts.jsonl (every attempt: start
+# and end, its WORK, the cache at each moment, its exit status and run time and memory) and, once complete,
+# cache_end.json.gz. RESUME=1 carries on an interrupted build with a new WORK: it checks that the identity and
+# the records are those of the first attempt and refuses otherwise. DRYRUN=1 stops after `snakemake -n`.
+#
+# CACHE is the TimeTree and ChecklistBank cache the build starts from, copied to resources/api_cache.json and
+# never written back; for bold its full SHA-256 must be given and match. OTOL_DIR holds the OToL release files
+# (opentree16.1/, ott3.7.3/), linked as resources/otol. WORK must not exist.
 set -euo pipefail
-MODE=${1:?toy or bold}; WORK=${2:?WORK}; CORES=${3:?CORES}; PACKAGE=${4:-}; CACHE=${5:-}; OTOL=${6:-}
+MODE=${1:?toy or bold}; WORK=${2:?WORK}; CORES=${3:?CORES}
 HERE=data/builds/bold-coi-1
 TAG=gate-1
 RESUME=${RESUME:-0}
 DRYRUN=${DRYRUN:-0}
 case "$MODE" in
   toy)  BASE=(config/config.yaml "$HERE/toy.yaml"); RECORDS=resources/bold_toy/records.tsv
-        PACKAGE=resources/bold_toy/bcdm.tsv ;;
+        PACKAGE=resources/bold_toy/bcdm.tsv; CACHE=${4:-}; OTOL=; CACHE_SHA= ;;
   bold) BASE=(config/config.yaml config/iberia.yaml "$HERE/bold.yaml"); RECORDS=resources/bold/records.tsv
+        PACKAGE=${4:-}; CACHE=${5:-}; OTOL=${6:-}; CACHE_SHA=${7:-}
         if [ -z "$PACKAGE" ] || [ ! -s "$PACKAGE" ]; then echo "bold needs PACKAGE, the BOLD data package"; exit 2; fi
         if [ -z "$CACHE" ] || [ ! -s "$CACHE" ]; then echo "bold needs CACHE, a non-empty cache file"; exit 2; fi
         if [ -z "$OTOL" ] || [ ! -d "$OTOL/opentree16.1" ] || [ ! -d "$OTOL/ott3.7.3" ]; then
-          echo "bold needs OTOL_DIR, holding opentree16.1/ and ott3.7.3/"; exit 2; fi ;;
+          echo "bold needs OTOL_DIR, holding opentree16.1/ and ott3.7.3/"; exit 2; fi
+        if ! [[ "$CACHE_SHA" =~ ^[0-9a-f]{64}$ ]]; then echo "bold needs CACHE_SHA256, the full checksum of CACHE"; exit 2; fi ;;
   *) echo "MODE is toy or bold"; exit 2 ;;
 esac
 if [ ! -f "$HERE/run_build.sh" ]; then echo "run from the repository root"; exit 2; fi
@@ -43,9 +50,15 @@ if ! git merge-base --is-ancestor "$TAG_COMMIT" HEAD; then echo "refusing: HEAD 
 OTHER=$(git diff --name-only "$TAG_COMMIT" HEAD | grep -v "^$HERE/" || true)
 if [ -n "$OTHER" ]; then echo "refusing: files outside $HERE changed since $TAG:"; echo "$OTHER"; exit 2; fi
 OUT=$(python -c "import sys, yaml; print(yaml.safe_load(open(sys.argv[1]))['outdir'])" "${BASE[-1]}")
-if [ -e "$OUT" ] && [ "$RESUME" != 1 ]; then echo "refusing: $OUT exists (RESUME=1 to carry on with it)"; exit 2; fi
+STATE="$OUT.build"
+if [ "$RESUME" = 1 ]; then
+  if [ ! -f "$STATE/identity.json" ]; then echo "refusing: RESUME=1 but $STATE/identity.json is missing (no first attempt)"; exit 2; fi
+else
+  for d in "$OUT" "$STATE"; do if [ -e "$d" ]; then echo "refusing: $d exists (RESUME=1 to carry on with it)"; exit 2; fi; done
+fi
 for tool in snakemake mafft vsearch; do if ! command -v "$tool" > /dev/null; then echo "missing: $tool"; exit 2; fi; done
 command -v iqtree3 > /dev/null || command -v iqtree2 > /dev/null || { echo "missing: IQ-TREE"; exit 2; }
+BS="python $HERE/build_state.py"
 
 mkdir -p "$WORK"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
@@ -59,10 +72,15 @@ step() {  # step NAME CMD...: run CMD with output to WORK/NAME.txt, record its e
   if [ "$rc" -ne 0 ]; then echo "STOP: $name failed (exit $rc), see $WORK/$name.txt"; exit 1; fi
 }
 
-# 1. the records
+# 1. the identity of the build: recorded at the first attempt, checked at every later one
+if [ -n "$CACHE" ]; then step source_cache $BS check-cache "$CACHE" "$CACHE_SHA"; fi
+if [ "$MODE" = bold ]; then
+  if [ ! -e resources/otol ]; then mkdir -p resources; ln -s "$(cd "$OTOL" && pwd)" resources/otol; fi
+  if [ "$(cd resources/otol && pwd -P)" != "$(cd "$OTOL" && pwd -P)" ]; then echo "refusing: resources/otol is not $OTOL"; exit 2; fi
+fi
 mkdir -p "$(dirname "$RECORDS")"
 if [ "$MODE" = toy ] && [ ! -s "$PACKAGE" ]; then  # a BCDM table from the toy records, so the ingest is exercised
-  python - tests/data/toy/records.tsv "$PACKAGE" <<'EOF'
+  python - tests/data/toy/records.tsv "$PACKAGE.tmp" <<'EOF'
 import csv, sys
 src, dst = sys.argv[1:]
 head = ["processid", "bin_uri", "phylum", "class", "order", "family", "subfamily", "genus", "species",
@@ -75,74 +93,65 @@ with open(src, newline="") as fh, open(dst, "w", newline="") as out:
                     r.get("order") or "None", r.get("family") or "None", "None", r.get("genus") or "None",
                     "None", "None", "COI-5P", r["sequence"]])
 EOF
+  mv "$PACKAGE.tmp" "$PACKAGE"
 fi
-if [ "$RESUME" = 1 ] && [ -s "$RECORDS" ]; then
-  echo "resume: keeping $RECORDS" | tee "$WORK/ingest.txt"
+step identity $BS identity "$STATE" "$PACKAGE" "$CACHE" "$OTOL" "${BASE[@]}"
+
+# 2. the records: written to a temporary file and published only when the ingest is complete
+if [ "$RESUME" = 1 ] && [ -f "$STATE/records.json" ]; then
+  step records $BS records "$STATE" "$RECORDS"
 else
-  step ingest env PYTHONPATH=src python -m timegraft.bcdm "$PACKAGE" "$RECORDS" --marker COI-5P --max-per-unit 10
+  rm -f "$RECORDS" "$RECORDS.partial"
+  step ingest env PYTHONPATH=src python -m timegraft.bcdm "$PACKAGE" "$RECORDS.partial" --marker COI-5P --max-per-unit 10
+  mv "$RECORDS.partial" "$RECORDS"
+  step records $BS records "$STATE" "$RECORDS"
 fi
 
-# 2. the OToL files and the cache the build starts from
-if [ "$MODE" = bold ]; then
-  if [ ! -e resources/otol ]; then ln -s "$(cd "$OTOL" && pwd)" resources/otol; fi
-  if [ "$(cd resources/otol && pwd -P)" != "$(cd "$OTOL" && pwd -P)" ]; then echo "refusing: resources/otol is not $OTOL"; exit 2; fi
-  if [ "$RESUME" = 1 ] && [ -s resources/api_cache.json ]; then
-    echo "resume: keeping resources/api_cache.json"
+# 3. the cache: copied at the first attempt; at a later one, the build's own copy, which must still parse
+if [ -n "$CACHE" ]; then
+  if [ "$RESUME" = 1 ] && [ -f "$STATE/attempts.jsonl" ]; then
+    step cache_now $BS check-cache resources/api_cache.json
   else
-    if [ -e resources/api_cache.json ]; then echo "refusing: resources/api_cache.json exists (fresh worktree, or RESUME=1)"; exit 2; fi
+    if [ "$RESUME" != 1 ] && [ -e resources/api_cache.json ]; then echo "refusing: resources/api_cache.json exists (use a fresh worktree)"; exit 2; fi
     cp "$CACHE" resources/api_cache.json
+    step cache_now $BS check-cache resources/api_cache.json "$CACHE_SHA"
   fi
 fi
-python - "${CACHE:-}" resources/api_cache.json "$RESUME" > "$WORK/start_cache.json" <<'EOF'
-import hashlib, json, sys
-from pathlib import Path
-source, used, resume = sys.argv[1:]
-def facts(p):
-    p = Path(p)
-    if not p.is_file():
-        return {"path": str(p), "sha256": None, "entries": None}
-    data = p.read_bytes()
-    try:
-        entries = len(json.loads(data))
-    except ValueError:
-        entries = "unreadable"
-    return {"path": str(p), "sha256": hashlib.sha256(data).hexdigest(), "entries": entries}
-json.dump({"source": facts(source) if source else None, "used": facts(used), "resumed": resume == "1"},
-          sys.stdout, indent=2)
-EOF
-
-# 3. what the run reads and runs with
 {
-  printf 'role\tpath\tsha256\n'
-  printf 'host\t%s\t\n' "$(hostname)"
-  for pair in "bold_package:$PACKAGE" "records:$RECORDS"; do
-    f=${pair#*:}; printf '%s\t%s\t%s\n' "${pair%%:*}" "$f" "$(sha256sum "$f" | cut -d' ' -f1)"
-  done
-} > "$WORK/inputs.tsv"
-{
-  echo "date: $(date -Iseconds)"; echo "mode: $MODE"; echo "cores: $CORES"; echo "commit: $(git rev-parse HEAD)"
+  echo "date: $(date -Iseconds)"; echo "host: $(hostname)"; echo "mode: $MODE"; echo "cores: $CORES"; echo "commit: $(git rev-parse HEAD)"
   { mafft --version 2>&1 || true; } | head -1; { vsearch --version 2>&1 || true; } | head -1
   snakemake --version || echo "snakemake --version failed"
   (iqtree3 --version 2>/dev/null || iqtree2 --version 2>/dev/null || echo "no IQ-TREE") | head -1
 } > "$WORK/tools.txt"
 conda list --export > "$WORK/conda_env.txt" 2>/dev/null || pip freeze > "$WORK/conda_env.txt"
 
-# 4. the build: point tree, placements and every replicate tree
-R=$(python -c "import sys, yaml; print(yaml.safe_load(open(sys.argv[1]))['replicates']['n'])" "${BASE[-1]}")
-TREES=$(for r in $(seq 1 "$R"); do printf '%s/replicates/trees/%03d.tre ' "$OUT" "$r"; done)
 if [ "$DRYRUN" = 1 ]; then
-  step dryrun snakemake -n --cores "$CORES" --configfile "${BASE[@]}" -- all $TREES
+  step dryrun snakemake -n --cores "$CORES" --configfile "${BASE[@]}" -- all
   echo "dry run only: $WORK/dryrun.txt"; cat "$WORK/status.tsv"; exit 0
 fi
-step build python data/iberia/consistency/benchmark/monitor.py "$WORK/run.json" \
-    snakemake --cores "$CORES" --rerun-incomplete --configfile "${BASE[@]}" -- all $TREES
-missing=0
-for t in "$OUT/timegraft.tre" $TREES; do if [ ! -s "$t" ]; then echo "missing or empty: $t"; missing=1; fi; done
-if [ "$missing" -ne 0 ]; then echo "STOP: the build left trees missing"; exit 1; fi
 
-# 5. every genus built or listed with its reason, and the manifest
+# 4. the build: point tree, placements and the tree set's parts; each attempt is logged in the state folder
+$BS attempt "$STATE" "$WORK" start
+set +e
+python data/iberia/consistency/benchmark/monitor.py "$WORK/run.json" \
+    snakemake --cores "$CORES" --rerun-incomplete --configfile "${BASE[@]}" -- all > "$WORK/build.txt" 2>&1
+rc=$?
+set -e
+printf 'build\t%s\t\t%s\n' "$rc" "$(date -Iseconds)" >> "$WORK/status.tsv"
+$BS attempt "$STATE" "$WORK" end "$rc"
+tail -3 "$WORK/build.txt"
+if [ "$rc" -ne 0 ]; then echo "STOP: build failed (exit $rc), see $WORK/build.txt; carry on with RESUME=1 and a new WORK"; exit 1; fi
+if [ ! -s "$OUT/timegraft.tre" ]; then echo "STOP: $OUT/timegraft.tre missing or empty"; exit 1; fi
+
+# 5. one replicate assembled from the parts, alone, to measure what assembling on demand costs
+step assemble_001 python data/iberia/consistency/benchmark/monitor.py "$WORK/assemble_001.json" \
+    snakemake --cores 1 --configfile "${BASE[@]}" -- "$OUT/replicates/trees/001.tre"
+if [ ! -s "$OUT/replicates/trees/001.tre" ]; then echo "STOP: replicate 001 not assembled"; exit 1; fi
+
+# 6. every genus built or listed with its reason, the final cache, and the manifest
 step genera python "$HERE/genera_report.py" "$RECORDS" "$OUT" "$WORK/genera.tsv"
-step manifest_json sh -c "python '$HERE/manifest.py' '$WORK' '$OUT' ${BASE[*]} > '$WORK/manifest.json'"
-cp "$WORK/genera.tsv" "$WORK/manifest.json" "$OUT/"
+if [ -f resources/api_cache.json ]; then gzip -c resources/api_cache.json > "$STATE/cache_end.json.gz"; fi
+step manifest_json sh -c "python '$HERE/manifest.py' '$WORK' '$OUT' '$STATE' ${BASE[*]} > '$WORK/manifest.json'"
+cp "$WORK/genera.tsv" "$WORK/genera.txt" "$WORK/manifest.json" "$OUT/"
 echo "done: $OUT (manifest $OUT/manifest.json, genera $OUT/genera.tsv)"
 cat "$WORK/status.tsv"

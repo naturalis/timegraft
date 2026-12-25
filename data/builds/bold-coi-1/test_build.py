@@ -1,8 +1,14 @@
-"""Tests of the genus report and the manifest of build 1 (run with pytest from the repository root)."""
+"""Tests of build 1's genus report, state and manifest (run with pytest from the repository root).
+
+The launcher itself is tested end to end by test_launcher.sh (toy runs: a complete build, an interrupted and
+resumed one, and every refusal)."""
 import importlib.util
 import json
 import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 HERE = Path(__file__).parent
 
@@ -24,7 +30,7 @@ def build_outputs(tmp_path: Path) -> tuple[Path, Path]:
     write(records, ["record_id", "unit_id", "genus", "sequence"],
           [["r1", "U1", "Built", "A"], ["r2", "U2", "Rejected", "A"], ["r3", "U3", "Screened", "A"],
            ["r4", "U4", "Missing", "A"], ["r5", "U5", "Pruned", "A"], ["r6", "U6", "Lost", "A"],
-           ["r7", "U7", "Conflict", "A"]])
+           ["r7", "U7", "Conflict", "A"], ["r8", "U1", "Minority", "A"], ["r9", "U9", "Vanished", "A"]])
     out = tmp_path / "out"
     write(out / "units" / "representatives.tsv", ["unit_id", "genus"],
           [["U1", "Built"], ["U3", "Screened"], ["U4", "Missing"], ["U5", "Pruned"], ["U6", "Lost"]])
@@ -38,17 +44,19 @@ def build_outputs(tmp_path: Path) -> tuple[Path, Path]:
     return records, out
 
 
-def test_every_genus_gets_a_reason(tmp_path):
+def test_every_genus_gets_a_reason_from_evidence(tmp_path):
     records, out = build_outputs(tmp_path)
     table = {r["genus"]: (r["built"], r["reason"]) for r in load("genera_report").report(records, out)}
     assert table == {
         "Built": ("yes", "subtree"),
-        "Rejected": ("no", "no_unit: too_short (1)"),
+        "Rejected": ("no", "no_unit: rejected too_short (1)"),
         "Conflict": ("no", "no_unit: conflicting_genera (1)"),
+        "Minority": ("no", "no_unit: assigned to another genus by majority (1)"),
         "Screened": ("no", "screened_out: other_genus_closer (1)"),
         "Missing": ("no", "not_in_backbone"),
         "Pruned": ("no", "pruned"),
-        "Lost": ("no", "unaccounted"),
+        "Lost": ("no", "unaccounted"),      # past every step, but no status in provenance.tsv
+        "Vanished": ("no", "unaccounted"),  # its unit is in no table at all
     }
 
 
@@ -57,30 +65,120 @@ def test_unaccounted_genera_fail_the_report(tmp_path):
     report = load("genera_report")
     assert report.main([str(records), str(out), str(tmp_path / "g.tsv")]) == 1
     lines = (tmp_path / "g.tsv").read_text().splitlines()
-    assert lines[0] == "genus\tbuilt\treason\trecords\tunits" and len(lines) == 8
+    assert lines[0] == "genus\tbuilt\treason\trecords\tunits" and len(lines) == 10
     (out / "provenance.tsv").write_text("genus\tstatus\nBuilt\tsubtree\nPruned\tpruned\nLost\tsingle_unit\n")
+    (out / "units" / "unassigned.tsv").write_text("unit_id\treason\tgenera\nU7\tconflicting_genera\t\nU9\tno_genus\t\n")
     assert report.main([str(records), str(out), str(tmp_path / "g.tsv")]) == 0
 
 
-def test_manifest_records_code_inputs_and_seeds(tmp_path):
+def test_screened_out_needs_every_unit_in_the_screening_table(tmp_path):
     records, out = build_outputs(tmp_path)
-    work = tmp_path / "work"
+    (out / "units" / "screened_unassigned.tsv").write_text("unit_id\treason\tgenera\n")
+    table = {r["genus"]: r["reason"] for r in load("genera_report").report(records, out)}
+    assert table["Screened"] == "unaccounted"
+
+
+@pytest.mark.parametrize("damage", ["no_outdir", "no_records", "missing_table", "missing_column", "truncated",
+                                    "empty_table"])
+def test_incomplete_evidence_stops_the_report(tmp_path, damage, capsys):
+    records, out = build_outputs(tmp_path)
+    if damage == "no_outdir":
+        out = tmp_path / "nowhere"
+    elif damage == "no_records":
+        records = tmp_path / "none.tsv"
+    elif damage == "missing_table":
+        (out / "units" / "screened_representatives.tsv").unlink()
+    elif damage == "missing_column":
+        (out / "provenance.tsv").write_text("genus\nBuilt\n")
+    elif damage == "truncated":
+        with open(out / "units" / "representatives.tsv", "a") as fh:
+            fh.write("U8\n")
+    elif damage == "empty_table":
+        (out / "units" / "rejected.tsv").write_text("")
+    assert load("genera_report").main([str(records), str(out), str(tmp_path / "g.tsv")]) == 2
+    assert "incomplete evidence" in capsys.readouterr().err
+
+
+def test_a_records_table_without_genera_stops_the_report(tmp_path):
+    records, out = build_outputs(tmp_path)
+    records.write_text("record_id\tunit_id\tgenus\tsequence\n")
+    assert load("genera_report").main([str(records), str(out), str(tmp_path / "g.tsv")]) == 2
+
+
+def run_state(*args, cwd=None):
+    return subprocess.run([sys.executable, str(HERE.resolve() / "build_state.py"), *map(str, args)],
+                          capture_output=True, text=True, cwd=cwd)
+
+
+def test_cache_must_parse_and_match_its_checksum(tmp_path):
+    good = tmp_path / "c.json"
+    good.write_text('{"a": 1}')
+    facts = json.loads(run_state("check-cache", good).stdout)
+    assert facts["entries"] == 1
+    assert run_state("check-cache", good, facts["sha256"]).returncode == 0
+    assert run_state("check-cache", good, "0" * 64).returncode == 2
+    (tmp_path / "bad.json").write_text('{"a": 1')
+    assert run_state("check-cache", tmp_path / "bad.json").returncode == 2
+    (tmp_path / "list.json").write_text("[1]")
+    assert run_state("check-cache", tmp_path / "list.json").returncode == 2
+
+
+def test_identity_is_recorded_once_and_checked_after(tmp_path):
+    repo = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip())
+    package, cache, config = tmp_path / "p.tsv", tmp_path / "c.json", tmp_path / "c.yaml"
+    package.write_text("a\n")
+    cache.write_text('{"a": 1}')
+    config.write_text(f"backbone: {repo}/tests/data/toy/backbone.tre\n")
+    state = tmp_path / "state"
+    assert run_state("identity", state, package, cache, "", config, cwd=repo).returncode == 0
+    assert (state / "cache_start.json.gz").is_file()
+    assert run_state("identity", state, package, cache, "", config, cwd=repo).returncode == 0
+    package.write_text("b\n")   # another package on resume
+    r = run_state("identity", state, package, cache, "", config, cwd=repo)
+    assert r.returncode == 2 and "package" in r.stderr
+    package.write_text("a\n")
+    cache.write_text('{"a": 2}')  # another source cache on resume
+    r = run_state("identity", state, package, cache, "", config, cwd=repo)
+    assert r.returncode == 2 and "cache_source" in r.stderr
+    records = tmp_path / "records.tsv"
+    records.write_text("x\n")
+    assert run_state("records", state, records).returncode == 0
+    assert run_state("records", state, records).returncode == 0
+    records.write_text("x\ny\n")
+    assert run_state("records", state, records).returncode == 2
+
+
+def test_manifest_keeps_every_attempt(tmp_path):
+    records, out = build_outputs(tmp_path)
+    state, work = tmp_path / "state", tmp_path / "work2"
+    state.mkdir()
     work.mkdir()
-    (work / "inputs.tsv").write_text(f"role\tpath\tsha256\nhost\tnode\t\nbold_package\t{tmp_path}/BOLD_Public.30-Oct-2026.parquet\tabc\n"
-                                     f"records\t{records}\tdef\n")
-    (work / "genera.txt").write_text("genera\t7\nbuilt\t1\n")
-    (work / "start_cache.json").write_text(json.dumps({"used": {"entries": 3}}))
+    (state / "identity.json").write_text(json.dumps({
+        "commit": "c0", "tag_commit": subprocess.run(["git", "rev-list", "-n", "1", "gate-1"], capture_output=True,
+                                                      text=True).stdout.strip(),
+        "package": {"path": "/x/BOLD_Public.30-Oct-2026.parquet", "sha256": "p", "bytes": 1},
+        "cache_source": {"entries": 3, "sha256": "s"}, "backbone": {"file": "b"}, "overlays": []}))
+    (state / "records.json").write_text(json.dumps({"sha256": "r"}))
+    lines = [{"phase": "start", "time": "t1", "work": "w1", "cache": {"entries": 3}},
+             {"phase": "start", "time": "t2", "work": "w2", "cache": {"entries": 5}},
+             {"phase": "end", "time": "t3", "work": "w2", "cache": {"entries": 9}, "exit": 1,
+              "monitor": {"seconds": 100.0, "peak_rss_mb": 50}},
+             {"phase": "start", "time": "t4", "work": "w3", "cache": {"entries": 9}},
+             {"phase": "end", "time": "t5", "work": "w3", "cache": {"entries": 12}, "exit": 0,
+              "monitor": {"seconds": 20.0, "peak_rss_mb": 80}}]
+    (state / "attempts.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
+    (work / "genera.txt").write_text("genera\t9\nbuilt\t1\n")
     config = tmp_path / "c.yaml"
-    config.write_text("replicates: {n: 100, seed: 1}\nbackbone_build: {enabled: true, synthesis: opentree16.1, "
-                      f"otol_dir: {tmp_path}/otol, cache: {tmp_path}/cache.json, col: {{release: 316691}}}}\n")
+    config.write_text("replicates: {n: 100, seed: 1}\nbackbone_build: {enabled: true, col: {release: 316691}, "
+                      f"cache: {tmp_path}/cache.json}}\n")
     (tmp_path / "cache.json").write_text('{"a": 1, "b": 2}')
-    (out / "replicates").mkdir()
-    (out / "replicates" / "seeds.tsv").write_text("replicate\tseed\n")
-    doc = load("manifest").manifest(work, out, [config])
-    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    assert doc["code"]["commit"] == head and doc["code"]["tag"] == "gate-1"
-    assert doc["inputs"]["bold_package"]["date"] == "30-Oct-2026"
-    assert doc["inputs"]["catalogue_of_life"]["checklistbank_dataset"] == 316691
+    doc = load("manifest").manifest(work, out, state, [config])
+    runs = doc["run"]["attempts"]
+    assert [r["status"] for r in runs] == ["interrupted", "failed", "completed"]
+    assert [r["cache_before"]["entries"] for r in runs] == [3, 5, 9]
+    assert doc["run"]["build_seconds_summed"] == 120.0 and doc["run"]["peak_rss_mb_max"] == 80
+    assert doc["calibration"]["cache_source"]["entries"] == 3
     assert doc["calibration"]["cache_end"]["entries"] == 2
-    assert doc["configuration"]["seeds"]["replicates"] == 100 and doc["configuration"]["seeds"]["seeds_tsv_sha256"]
-    assert doc["run"]["genera"] == {"genera": 7, "built": 1}
+    assert doc["inputs"]["bold_package"]["date"] == "30-Oct-2026"
+    assert doc["code"]["commit_at_first_attempt"] == "c0"
+    assert doc["run"]["genera"] == {"genera": 9, "built": 1}

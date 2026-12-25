@@ -2,20 +2,26 @@
 
     python data/builds/bold-coi-1/genera_report.py RECORDS OUTDIR REPORT.tsv
 
-RECORDS is the record table the build read; OUTDIR its output folder. A genus of the records is accounted for
-at the first step that explains it, in the order of the workflow:
+RECORDS is the record table the build read; OUTDIR its output folder. Every table below is an output of the
+frozen COI workflow and must exist with its columns; a missing table, a missing column, or a row with the
+wrong number of fields stops the report (exit 2), so that absent evidence is never read as an explanation.
 
-- ``no_unit``: none of its units became a representative of the genus. The reason is that of its records'
-  rejections in ``units/rejected.tsv`` (the commonest, with counts), or, where its units were not rejected but
-  left without a genus (``units/unassigned.tsv``: no genus, conflicting genera), that reason;
-- ``screened_out``: its representatives were all set aside by screening (``units/screened_unassigned.tsv``);
+A genus of the records is accounted for at the first step that explains it, in the order of the workflow, and
+only by evidence in that step's table:
+
+- ``no_unit``: none of its units is a representative of the genus, and each of its units is explained: all its
+  records rejected by the filter (``units/rejected.tsv``; the reasons are counted per record), the unit left without a genus
+  (``units/unassigned.tsv``: no genus, conflicting genera), or the unit assigned to another genus by the
+  majority of its records (``units/representatives.tsv``);
+- ``screened_out``: its representatives are all set aside by screening, each listed in
+  ``units/screened_unassigned.tsv`` (the reasons counted);
 - ``not_in_backbone``: listed in ``genera/missing_from_backbone.tsv``;
 - the genus's ``status`` in ``provenance.tsv``: ``subtree`` and ``single_unit`` are built, any other status
   (such as ``pruned``) is the reason it was not;
-- ``unaccounted``: none of these, which the report counts as an error.
+- ``unaccounted``: anything else, including a step whose evidence does not explain all the genus's units.
 
 Writes one row per genus (genus, built, reason, records, units) and prints the counts per reason. Exits 1 if
-any genus is unaccounted, 0 otherwise.
+any genus is unaccounted, 2 if the evidence is incomplete, 0 otherwise.
 """
 import csv
 import sys
@@ -23,48 +29,87 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 BUILT = {"subtree", "single_unit"}
+TABLES = {  # path under OUTDIR: the columns the report reads
+    "units/rejected.tsv": ("unit_id", "genus", "reason"),
+    "units/unassigned.tsv": ("unit_id", "reason"),
+    "units/representatives.tsv": ("unit_id", "genus"),
+    "units/screened_representatives.tsv": ("unit_id", "genus"),
+    "units/screened_unassigned.tsv": ("unit_id", "reason"),
+    "genera/missing_from_backbone.tsv": ("genus",),
+    "provenance.tsv": ("genus", "status"),
+}
 csv.field_size_limit(sys.maxsize)
 
 
-def rows(path: Path):
-    if not path.exists():
-        return
+class Incomplete(Exception):
+    """A table the report needs is missing, lacks a column, or has a malformed row."""
+
+
+def rows(path: Path, columns: tuple[str, ...]):
+    if not path.is_file():
+        raise Incomplete(f"{path}: missing")
     with open(path, newline="") as fh:
-        yield from csv.DictReader(fh, delimiter="\t")
+        reader = csv.DictReader(fh, delimiter="\t")
+        if reader.fieldnames is None:
+            raise Incomplete(f"{path}: empty, no header")
+        lacking = [c for c in columns if c not in reader.fieldnames]
+        if lacking:
+            raise Incomplete(f"{path}: lacks column(s) {', '.join(lacking)}")
+        for row in reader:
+            if None in row or None in row.values():
+                raise Incomplete(f"{path}, line {reader.line_num}: wrong number of fields (truncated?)")
+            yield row
 
 
 def report(records: Path, out: Path) -> list[dict]:
+    t = {name: list(rows(out / name, cols)) for name, cols in TABLES.items()}
     n_records: Counter = Counter()
     units: dict[str, set] = defaultdict(set)
-    for r in rows(records):
-        if r.get("genus"):
+    for r in rows(records, ("unit_id", "genus")):
+        if r["genus"]:
             n_records[r["genus"]] += 1
             units[r["genus"]].add(r["unit_id"])
-    reps = {r["genus"] for r in rows(out / "units" / "representatives.tsv")}
-    screened = {r["genus"] for r in rows(out / "units" / "screened_representatives.tsv")}
-    rejected: dict[str, Counter] = defaultdict(Counter)
-    for r in rows(out / "units" / "rejected.tsv"):
-        rejected[r["genus"]][r["reason"]] += 1
-    unit_reason = {r["unit_id"]: r["reason"] for r in rows(out / "units" / "unassigned.tsv")}
-    screen_reason: dict[str, Counter] = defaultdict(Counter)
-    for r in rows(out / "units" / "screened_unassigned.tsv"):
-        for g in (r.get("genera") or "").split(","):
-            if g:
-                screen_reason[g][r["reason"]] += 1
-    missing = {r["genus"] for r in rows(out / "genera" / "missing_from_backbone.tsv")}
-    status = {r["genus"]: r["status"] for r in rows(out / "provenance.tsv")}
+    rep_genus = {r["unit_id"]: r["genus"] for r in t["units/representatives.tsv"]}
+    reps = set(rep_genus.values())
+    screened = {r["genus"] for r in t["units/screened_representatives.tsv"]}
+    screened_units = {r["unit_id"] for r in t["units/screened_representatives.tsv"]}
+    rejected: dict[str, Counter] = defaultdict(Counter)   # per unit: the reasons its records were rejected
+    for r in t["units/rejected.tsv"]:
+        rejected[r["unit_id"]][r["reason"]] += 1
+    unassigned = {r["unit_id"]: r["reason"] for r in t["units/unassigned.tsv"]}
+    screened_out = {r["unit_id"]: r["reason"] for r in t["units/screened_unassigned.tsv"]}
+    missing = {r["genus"] for r in t["genera/missing_from_backbone.tsv"]}
+    status = {r["genus"]: r["status"] for r in t["provenance.tsv"]}
 
     def counted(c: Counter) -> str:
         return "; ".join(f"{k} ({v})" for k, v in c.most_common())
 
     table = []
     for genus in sorted(n_records):
+        own = units[genus]
         if genus not in reps:
-            why = Counter(unit_reason[u] for u in units[genus] if u in unit_reason)
-            reason = "no_unit: " + (counted(rejected[genus]) or counted(why) or "no representative")
-            built = False
+            why: Counter = Counter()
+            for u in own:
+                if u in rep_genus:
+                    why["assigned to another genus by majority"] += 1
+                elif u in unassigned:
+                    why[unassigned[u]] += 1
+                elif u in rejected:
+                    for reason, n in rejected[u].items():
+                        why[f"rejected {reason}"] += n
+                else:
+                    why["unexplained"] += 1
+            if why["unexplained"]:
+                reason, built = "unaccounted", False
+            else:
+                reason, built = "no_unit: " + counted(why), False
         elif genus not in screened:
-            reason, built = "screened_out: " + (counted(screen_reason[genus]) or "set aside by screening"), False
+            mine = [u for u, g in rep_genus.items() if g == genus]
+            if mine and all(u in screened_out and u not in screened_units for u in mine):
+                reason = "screened_out: " + counted(Counter(screened_out[u] for u in mine))
+            else:
+                reason = "unaccounted"
+            built = False
         elif genus in missing:
             reason, built = "not_in_backbone", False
         elif genus in status:
@@ -73,16 +118,23 @@ def report(records: Path, out: Path) -> list[dict]:
         else:
             reason, built = "unaccounted", False
         table.append({"genus": genus, "built": "yes" if built else "no", "reason": reason,
-                      "records": n_records[genus], "units": len(units[genus])})
+                      "records": n_records[genus], "units": len(own)})
     return table
 
 
 def main(argv: list[str]) -> int:
     if len(argv) != 3:
-        print(__doc__.strip().splitlines()[2].strip(), file=sys.stderr)
+        print("usage: genera_report.py RECORDS OUTDIR REPORT.tsv", file=sys.stderr)
         return 2
     records, out, target = Path(argv[0]), Path(argv[1]), Path(argv[2])
-    table = report(records, out)
+    try:
+        table = report(records, out)
+    except Incomplete as e:
+        print(f"ERROR: incomplete evidence: {e}", file=sys.stderr)
+        return 2
+    if not table:
+        print(f"ERROR: no genus in {records}", file=sys.stderr)
+        return 2
     with open(target, "w", newline="") as fh:
         w = csv.DictWriter(fh, ["genus", "built", "reason", "records", "units"], delimiter="\t",
                            lineterminator="\n")
