@@ -1,0 +1,1 @@
+51 caches, 147569 answers (136365 col, 6184 mrca, 5020 taxon); /home/rutger.vos/data/gate1/metric1_2/fresh_cache.json.gz: 3.22 MB

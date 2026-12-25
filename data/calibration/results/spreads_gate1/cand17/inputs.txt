@@ -1,0 +1,8 @@
+package: /data/rutger.vos/BOLD_Public.30-Oct-2026.parquet
+package_bytes: 2453495498
+package_sha256: 552f65f7db35f038af74526a8b9b7d8bf92684242c05fadd473df1ad75f35a40
+max_per_unit: 50
+taxon: family=Alestidae
+records: results/calibration_gate1/inputs/cand17/records.tsv
+records_lines: 893
+records_sha256: d1914665f5bded7211c18a0fccdaee687ecfc3d8ba53d42d51677c3ab00badc9

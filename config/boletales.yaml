@@ -1,0 +1,31 @@
+# Boletales from UNITE, fungal ITS: the ITS stand-in of Gate 1 (data/gates/gate-1/GATE.md) and the first
+# real fungal run of #113. Use on top of the defaults:
+#   snakemake --cores 2 --use-conda --configfile config/config.yaml config/boletales.yaml
+#
+# The records are the dynamic species hypotheses of Boletales, singletons included, of the UNITE general
+# FASTA release for Fungi of 19 February 2025 (version 10.0), untrimmed file
+# sh_general_release_dynamic_s_19.02.2025_dev.fasta, placed in resources/unite/ (data/boletales/README.md).
+
+marker: its
+unite:
+  path: resources/unite/sh_general_release_dynamic_s_19.02.2025_dev.fasta
+  release: "10.0, 19.02.2025, dynamic SHs with singletons, untrimmed"
+  taxa:
+    order: [Boletales]
+outdir: results/boletales
+
+crown_ages: data/crown_ages/literature.tsv
+samples:
+asvs:
+asv_table:
+validation:
+  reference_tree:
+
+backbone_build:
+  enabled: true
+  source: static
+  synthesis: opentree16.1
+  taxonomy: ott3.7.3
+  context: Fungi
+
+n_shards: 4

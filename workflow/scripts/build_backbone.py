@@ -30,6 +30,8 @@ crowns = []
 lineage_of = records_lineage(read_tsv(snakemake.input.records)) if snakemake.input.records else {}
 extra = [lineage_of]
 synth_nodes, support = None, None
+node_check_info: dict = {}  # what the node check decided and how its bounds settled (#204 review)
+clade_check = None  # the node check on whole clades (#123), with the static Open Tree files
 concordance = []
 id_screen = None  # the NCBI ids re-anchored genera may be dated with (#69)
 
@@ -205,8 +207,17 @@ try:
         # and which synthesis node stands behind each backbone node
         extra += [taxonomy.match_info, {g: lineage_names(taxonomy, g) for g in genera},
                   genus_anchor_info(synth, taxonomy, anchors)]
-        synth_nodes = {n: synth.label[m] for n, m in synth_node_index(synth, anchors, tree).items()
-                       if not n.is_leaf() and synth.label[m]}
+        synth_index = synth_node_index(synth, anchors, tree)
+        synth_nodes = {n: synth.label[m] for n, m in synth_index.items() if not n.is_leaf() and synth.label[m]}
+        nc_cfg = (settings.get("ages") or {}).get("node_check") or {}
+        if nc_cfg.get("basis", "run") == "clade" and nc_cfg.get("mode", "off") not in ("off", False):
+            # which node TimeTree dated, judged on whole clades of the synthesis (#123)
+            from timegraft.otol_static import CladeCheck
+
+            whole = CladeCheck(synth, taxonomy, snakemake.input.taxonomy)
+
+            def clade_check(node, ncbi_id):
+                return whole.shares(synth_index[node], ncbi_id) if node in synth_index else None
         if snakemake.input.annotations:
             support = synthesis_support(snakemake.input.annotations, set(synth_nodes.values()))
         if settings.get("crown_ages_from_timetree", True):
@@ -251,16 +262,29 @@ try:
         from timegraft.col import ChecklistBank
 
         lineage = (clb or ChecklistBank(col_cfg.get("release", 316691), cache)).ncbi_lineage
+    # a dated reference tree to match nodes against (#118); its paths are relative to the working directory
+    ref_cfg = settings.get("reference") or {}
+    reference = None
+    if ref_cfg.get("mode", "off") not in ("off", False):
+        from timegraft.ttmatch import Reference
+
+        # the rule declares the files as inputs, so replacing one rebuilds the backbone
+        raw_path = snakemake.input.get("reference_raw") or ref_cfg["raw"]
+        adjusted_path = snakemake.input.get("reference_adjusted") or ref_cfg.get("adjusted")
+        reference = Reference.from_files(genera, raw_path, adjusted_path)
     tree, report = date_topology(tree, ncbi, timetree, per_side=int(settings.get("per_side", 2)),
                                  root_age=settings.get("root_age"),
                                  per_genus=int(settings.get("species_per_genus", 3)), higher=higher,
+                                 max_genera=int(settings.get("max_genera", 25)),
                                  interpolation=settings.get("interpolation", "pure_birth"), richness=richness,
                                  synth_nodes=synth_nodes, support=support,
                                  method=(settings.get("ages") or {}).get("method", "fit"),
                                  fit=(settings.get("ages") or {}).get("fit") or {},
                                  requery=(settings.get("ages") or {}).get("requery") or {},
                                  timetree_time=(settings.get("ages") or {}).get("timetree_time") or {},
-                                 node_check=node_check, lineage=lineage)
+                                 node_check=node_check, lineage=lineage, clade_check=clade_check,
+                                 reference=reference, reference_mode=ref_cfg.get("mode", "off"),
+                                 diagnostics=node_check_info)
 finally:
     cache.save()
 
@@ -275,7 +299,7 @@ write_tsv(snakemake.output.concordance, concordance, CONCORDANCE_COLUMNS)
 # what the backbone was built from, and in what format the outputs are (#47)
 entries = [v for k, v in cache.data.items() if k.startswith("mrca:") and isinstance(v, dict)]
 metadata = {
-    "output_format": {"genera.tsv": 8, "node_ages.tsv": 8, "crown_ages.tsv": 3, "concordance.tsv": 5,
+    "output_format": {"genera.tsv": 8, "node_ages.tsv": 10, "crown_ages.tsv": 3, "concordance.tsv": 5,
                       "timetree_cache": CACHE_VERSION},
     # which species the TimeTree crown ages are the crowns of (#54)
     "crowns": {"settings": settings.get("crown_query") or {},
@@ -291,10 +315,18 @@ metadata = {
         "genera_by_flag": dict(Counter(r["concordance_flag"] or "concordant" for r in concordance)),
         "flagged_by_rule": dict(Counter(r["flag_rule"] for r in concordance if r.get("flag_rule"))),
     },
+    # the reference tree nodes were matched against (#118)
+    "reference": None if reference is None else {
+        "settings": ref_cfg, "name": reference.name,
+        "genera_usable": len(reference.usable()), "genera_scattered": sorted(reference.scattered()),
+        "genera_misplaced": sorted(reference.misplaced()),
+        "nodes_by_outcome": dict(Counter(r["reference_match"] for r in report if r["reference_match"])),
+    },
     "ages": {
         "settings": settings.get("ages") or {},
         # conflict metrics over all calibrations: the final ages and those of the precedence rule (#52)
         **age_fit_summary(report),
+        "node_check": node_check_info,
         # re-queried conflicting nodes by class and confidence (#53)
         "requery": {
             "by_class": dict(Counter(r["conflict_class"] for r in report if r.get("conflict_class"))),

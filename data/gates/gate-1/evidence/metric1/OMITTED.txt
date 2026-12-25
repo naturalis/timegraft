@@ -1,0 +1,4 @@
+Left out: files over 1 MB, and the caches. They are on srv-0002.
+file	bytes	sha256
+/home/rutger.vos/data/gate1/metric1_2/fresh_cache.json.gz	3220874	99c7d0864cfe38d7a63bd4d8cfaeed4d5eefac7f7d7ebec3832a83c49a4110be
+/home/rutger.vos/data/gate1/metric1_2/empty_cache.json	50872294	88bebd2ff5e57050e2ac95d2c7d78dc07a51455a396a884765af4f7139b89edc

@@ -1,0 +1,8 @@
+date: 2026-12-23T06:23:53+00:00
+host: srv-0002
+commit: 62724f9b1537dda21527eca7057f2366c2f3675f (the code of this check and of the run that built the backbone)
+backbone: ~/data/parity226_final/workflow/backbone (the workflow run of the final parity check, #226; config/config.yaml config/iberia.yaml)
+backbone.tre_sha256: 7f7b4fc463db16cd8cc772af9a27a7233b8d7c684dce625892abd0b9ee4e05a9
+node_ages.tsv_sha256: b243a0198559e306e3835f9701638814c75144f4a3b590eca96e007b6354d88c
+command: OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 FACTORS="1.75,1" PYTHONPATH=src python data/iberia/consistency/calibration/backbone_coverage.py ~/data/parity226_final/workflow/backbone OUT.tsv 40 40 96 final
+settings: 40 random halves, 40 replicates, interpolation_sigma 0.39 (adopted) and 0.5, interval_sigma_factor 1.75, higher_taxa_sigma_factor 1, sigma_scale 1

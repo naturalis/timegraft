@@ -22,7 +22,7 @@ dev = ["pytest>=7", "snakemake>=8", "matplotlib>=3.7", "biopython>=1.80"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-timegraft = ["data/*.tsv"]
+timegraft = ["data/*.tsv", "data/*.fasta"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

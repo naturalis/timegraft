@@ -8,6 +8,7 @@ backed by precomputed embeddings) only needs to be registered here.
 from __future__ import annotations
 
 import math
+import warnings
 from typing import Callable, Sequence
 
 import numpy as np
@@ -23,7 +24,9 @@ DEFAULT_MAX_DISTANCE = 2.0
 def k2p(a: str, b: str, max_distance: float = DEFAULT_MAX_DISTANCE, **_) -> float:
     """Kimura two-parameter distance on aligned sequences, pairwise deletion.
 
-    Sites where either sequence has a gap or an ambiguity code are skipped.
+    Sites where either sequence has a gap or an ambiguity code are skipped. Two sequences without a single site in
+    common (fragments that cover different parts of the barcode) get ``max_distance``, as saturated pairs do: the
+    data say nothing about how close they are, and a large genus of BOLD can hold such a pair (#150).
     """
     if len(a) != len(b):
         raise ValueError("k2p needs aligned sequences of equal length")
@@ -39,7 +42,7 @@ def k2p(a: str, b: str, max_distance: float = DEFAULT_MAX_DISTANCE, **_) -> floa
         else:
             transversions += 1
     if sites == 0:
-        raise ValueError("no comparable sites between sequences")
+        return max_distance
     p = transitions / sites
     q = transversions / sites
     w1 = 1.0 - 2.0 * p - q
@@ -89,7 +92,8 @@ for _i, _b in enumerate(b"ACGT"):
 
 
 def k2p_matrix(seqs: Sequence[str], max_distance: float = DEFAULT_MAX_DISTANCE) -> np.ndarray:
-    """All pairwise K2P distances at once, vectorised; same result as ``k2p`` per pair."""
+    """All pairwise K2P distances at once, vectorised; same result as ``k2p`` per pair, including
+    ``max_distance`` for pairs without a site in common (counted in a warning)."""
     if len({len(s) for s in seqs}) > 1:
         raise ValueError("k2p needs aligned sequences of equal length")
     codes = np.stack([_CODE[np.frombuffer(s.encode(), dtype=np.uint8)] for s in seqs])
@@ -97,6 +101,7 @@ def k2p_matrix(seqs: Sequence[str], max_distance: float = DEFAULT_MAX_DISTANCE) 
     purine = (codes == 0) | (codes == 2)
     n = len(seqs)
     out = np.zeros((n, n))
+    disjoint = 0
     for i in range(n - 1):
         a, rest = codes[i], codes[i + 1 :]
         both = valid[i] & valid[i + 1 :]
@@ -104,16 +109,19 @@ def k2p_matrix(seqs: Sequence[str], max_distance: float = DEFAULT_MAX_DISTANCE) 
         diff = both & (rest != a)
         transitions = (diff & (purine[i + 1 :] == purine[i])).sum(axis=1)
         transversions = diff.sum(axis=1) - transitions
-        if (sites == 0).any():
-            raise ValueError("no comparable sites between sequences")
-        p = transitions / sites
-        q = transversions / sites
-        w1, w2 = 1.0 - 2.0 * p - q, 1.0 - 2.0 * q
+        none = sites == 0
+        disjoint += int(none.sum())
         with np.errstate(divide="ignore", invalid="ignore"):
+            p = transitions / sites
+            q = transversions / sites
+            w1, w2 = 1.0 - 2.0 * p - q, 1.0 - 2.0 * q
             d = -0.5 * np.log(w1) - 0.25 * np.log(w2)
-        d = np.where((w1 <= 0) | (w2 <= 0), max_distance, np.minimum(d, max_distance))
+        d = np.where(none | (w1 <= 0) | (w2 <= 0), max_distance, np.minimum(d, max_distance))
         out[i, i + 1 :] = d
         out[i + 1 :, i] = d
+    if disjoint:
+        warnings.warn(f"k2p: {disjoint} of {n * (n - 1) // 2} pairs of sequences have no site in common; "
+                      f"set to the maximum distance {max_distance}", stacklevel=2)
     return out
 
 

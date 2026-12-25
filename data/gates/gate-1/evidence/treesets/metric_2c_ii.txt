@@ -1,0 +1,4 @@
+log_uniform genera drawn 1032 of 1036 | |z| > 3: 3 | |z| > 4: 0 | sd of z 0.984 | worst (-3.1939004367700625, 'Eluma', 'midpoint', 0.4748, 0.0)
+exponential genera drawn 1032 of 1036 | |z| > 3: 3 | |z| > 4: 0 | sd of z 0.985 | worst (-3.22552321337175, 'Eluma', 'midpoint', 0.4745, 0.0003)
+ok    exponential: 1032 genera drawn, sd of z 0.985 (0.9 to 1.1), 0 beyond 4 (none allowed)
+verdict: pass

@@ -149,9 +149,10 @@ def test_node_queries_never_carry_the_other_animal(taxonomy):
                                   per_genus=12, higher=higher, method="precedence")
         return queries, report
 
-    # without the check, OTT's ids put the sand dollar into the gastropod node: the age of their split
+    # without the check, OTT's ids offer the sand dollar as a stand-in for the gastropod (since #210 each
+    # candidate is asked on its own before one per genus is sent with the node's query)
     queries, _ = run(lookup_ids(taxonomy, "Onchidella"))
-    assert any(SAND_DOLLAR & q and {3000, 3001, 3002} & q for q in queries)  # gastropod node, sand dollar ids
+    assert any(SAND_DOLLAR & q for q in queries)
     screen = screen_for(taxonomy, Classify(CLASSIFICATIONS))
     ids = screen.screen("Onchidella", lookup_ids(taxonomy, "Onchidella"),
                         lambda keep: lookup_ids(taxonomy, "Onchidella", keep=keep)[1:])

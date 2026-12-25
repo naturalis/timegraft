@@ -1,0 +1,1356 @@
+unit_id	reason	status	nearest_units	genus	identity	attach_age
+BOLD:AAA6239	genus_conflict	placed	BOLD:ADZ3784	Aporrectodea	0.9680	1.3913
+BOLD:AAB2345	genus_conflict	placed	BOLD:AAB2347	Aporrectodea	0.8920	4.6957
+BOLD:AAB2348	genus_conflict	placed	BOLD:AEO6700	Scherotheca	0.9090	3.9565
+BOLD:AAB3743	genus_conflict	placed	BOLD:AAY3891;BOLD:AGL8371	Gammarus	0.8110	32.9468
+BOLD:AAB6434	genus_conflict	placed	BOLD:AHL9255	Physa	0.9310	3.0000
+BOLD:AAB7391	genus_conflict	placed	BOLD:ACW0265	Xantho	0.9730	1.1739
+BOLD:AAC1817	genus_conflict	placed	BOLD:AEW1154	Bimastos	0.8510	6.4783
+BOLD:AAC2030	genus_conflict	placed	BOLD:ADR6704	Sphoeroides	0.9100	3.9130
+BOLD:AAE3113	genus_conflict	placed	BOLD:AEG6654	Ponentina	0.9790	0.9130
+BOLD:AAE3214	genus_conflict	placed	BOLD:AAE3215	Trinchesia	0.9700	1.3043
+BOLD:AAE4821	genus_conflict	placed	BOLD:AHC4880	Physa	0.8430	6.8261
+BOLD:AAF1056	genus_conflict	placed	BOLD:AHD5655	Eubranchus	0.8740	5.4783
+BOLD:AAF5550	genus_conflict	placed	BOLD:AAY3502	Eunice	0.9040	4.1739
+BOLD:AAF6001	genus_conflict	placed	BOLD:AAE2440	Oculina	0.8030	8.5652
+BOLD:AAF6240	genus_conflict	placed	BOLD:AER5613	Pagodula	0.9460	2.3478
+BOLD:AAF6588	genus_conflict	placed	BOLD:AAJ1872	Aeolidiella	0.9570	1.8696
+BOLD:AAF8024	genus_conflict	placed	BOLD:ACD2344	Penaeopsis	0.8360	7.1304
+BOLD:AAG1584	genus_conflict	placed	BOLD:AEC8772	Galba	0.9570	1.8696
+BOLD:AAG4995	genus_conflict	placed	BOLD:ADR9069	Laonice	0.8510	6.4783
+BOLD:AAG4996	genus_conflict	placed	BOLD:AAV0397	Laonice	0.9280	3.1304
+BOLD:AAG7114	genus_conflict	placed	BOLD:AAG7131	Aoroides	0.8120	8.1739
+BOLD:AAG7222	genus_conflict	placed	BOLD:AAE9749	Monocorophium	0.8390	7.0000
+BOLD:AAH0062	genus_conflict	placed	BOLD:AEV1377	Aphelochaeta	0.8130	8.1304
+BOLD:AAH0967	genus_conflict	placed	BOLD:AHT3639	Notomastus	0.8330	7.2609
+BOLD:AAH9014	genus_conflict	placed	BOLD:AAB6440	Lipophrys	0.8620	6.0000
+BOLD:AAI8592	genus_conflict	placed	BOLD:ADJ7203	Aporrectodea	0.9370	2.7391
+BOLD:AAI8973	genus_conflict	placed	BOLD:AAI8904	Echinolittorina	0.9080	4.0000
+BOLD:AAJ2754	genus_conflict	placed	BOLD:ACF5140	Galba	0.9590	1.7826
+BOLD:AAK3629	genus_conflict	placed	BOLD:ACA1407	Knoutsodonta	0.9060	4.0870
+BOLD:AAN0130	genus_conflict	placed	BOLD:AAN0128	Symphodus	0.9220	3.3913
+BOLD:AAN0133	genus_conflict	placed	BOLD:AAN0132	Symphodus	0.8760	5.3913
+BOLD:AAN5607	genus_conflict	placed	BOLD:AAY0666	Glycera	0.8810	5.1739
+BOLD:AAO2228	genus_conflict	placed	BOLD:ABV4857	Gibbula	0.8950	4.5652
+BOLD:AAU1183	genus_conflict	placed	BOLD:AAU0723	Fridericia	0.9500	2.1739
+BOLD:AAU1279	genus_conflict	placed	BOLD:AAT8909	Fridericia	0.8300	7.3913
+BOLD:AAW3052	genus_conflict	placed	BOLD:AGK2132	Tethya	0.8720	5.5652
+BOLD:AAX5275	genus_conflict	unplaced				
+BOLD:AAX6320	genus_conflict	placed	BOLD:ADZ4762	Eteone	0.8660	5.8261
+BOLD:AAX7942	genus_conflict	placed	BOLD:AAJ2007	Lucicutia	0.9690	1.3478
+BOLD:AAX7947	genus_conflict	placed	BOLD:ADK2262	Euchaeta	0.9470	2.3043
+BOLD:AAY3185	genus_conflict	placed	BOLD:AAU0469	Pontinus	0.9680	1.3913
+BOLD:AAY3542	genus_conflict	placed	BOLD:AAY3525	Eunice	0.8140	8.0870
+BOLD:AAY7535	genus_conflict	unplaced				
+BOLD:AAY8485	genus_conflict	placed	BOLD:AAC2077	Merluccius	0.9770	1.0000
+BOLD:AAZ0386	genus_conflict	placed	BOLD:AHN0677	Ambigolimax	0.9730	1.1739
+BOLD:AAZ0387	genus_conflict	placed	BOLD:ACB6921	Cornu	0.9150	3.6957
+BOLD:AAZ2187	genus_conflict	placed	BOLD:ADX4622	Tedania	0.9350	2.8261
+BOLD:ABW0161	genus_conflict	placed	BOLD:AAO6104	Munida	0.8500	6.5217
+BOLD:ABW0191	genus_conflict	placed	BOLD:ADX0845	Nepinnotheres	0.9650	1.5217
+BOLD:ABY0206	genus_conflict	placed	BOLD:AHK5718	Eulalia	0.8650	5.8696
+BOLD:ACA3941	genus_conflict	placed	BOLD:AEW7893	Veretillum	0.9800	0.8696
+BOLD:ACB4156	genus_conflict	placed	BOLD:AAC9108	Bathynectes	0.8090	8.3043
+BOLD:ACB5523	genus_conflict	placed	BOLD:ACB4771	Etmopterus	0.9370	2.7391
+BOLD:ACB6738	genus_conflict	placed	BOLD:AEK7901	Scherotheca	0.9010	4.3043
+BOLD:ACB6756	genus_conflict	placed	BOLD:ACB6755	Aporrectodea	0.9590	1.7826
+BOLD:ACB6760	genus_conflict	placed	BOLD:ADP3836	Aporrectodea	0.9620	1.6522
+BOLD:ACB7034	genus_conflict	placed	BOLD:AAV6600	Prionospio	0.8300	7.3913
+BOLD:ACB7703	genus_conflict	placed	BOLD:AAD5750	Todarodes	0.8750	5.4348
+BOLD:ACB8649	genus_conflict	placed	BOLD:ACW9066;BOLD:AHI8686	Tenellia	0.8550	51.2619
+BOLD:ACD2692	genus_conflict	placed	BOLD:AHW2283	Radix	0.8620	6.0000
+BOLD:ACF2112	genus_conflict	placed	BOLD:ACF3023	Limnodrilus	0.9800	0.8696
+BOLD:ACG0717	genus_conflict	placed	BOLD:ADB1642	Euclymene	0.8450	6.7391
+BOLD:ACG4732	genus_conflict	placed	BOLD:ACG5017	Parablennius	0.9080	4.0000
+BOLD:ACG6666	genus_conflict	placed	BOLD:AHL9255	Physa	0.8890	4.8261
+BOLD:ACH2473	genus_conflict	placed	BOLD:AHU3621	Ercolania	0.9670	1.4348
+BOLD:ACH2993	genus_conflict	placed	BOLD:AEG1828	Caryophyllia	0.9870	0.5652
+BOLD:ACH5724	genus_conflict	placed	BOLD:ACI2337	Paraflabellina	0.8740	5.4783
+BOLD:ACH6025	genus_conflict	placed	BOLD:AHS9929	Flabellina	0.9490	2.2174
+BOLD:ACH6330	genus_conflict	placed	BOLD:ADW3750	Eisenia	0.8620	6.0000
+BOLD:ACH9304	genus_conflict	placed	BOLD:ACH9300	Laona	0.8940	4.6087
+BOLD:ACH9505	genus_conflict	placed	BOLD:ADK0448	Tenellia	0.8600	6.0870
+BOLD:ACI0769	genus_conflict	placed	BOLD:AAD8630;BOLD:ACH5179	Dicata;Doto	0.8330	136.7190
+BOLD:ACM2819	genus_conflict	placed	BOLD:AAY3502	Eunice	0.9390	2.6522
+BOLD:ACP2273	genus_conflict	placed	BOLD:ADW6815	Aphelochaeta	0.8800	5.2174
+BOLD:ACP2274	genus_conflict	unplaced				
+BOLD:ACP6563	genus_conflict	unplaced				
+BOLD:ACQ0055	genus_conflict	placed	BOLD:AFE8597	Euglesa	0.9760	1.0435
+BOLD:ACQ3721	genus_conflict	placed	BOLD:AEU7325	Globulidrilus	0.8940	4.6087
+BOLD:ACQ6127	genus_conflict	placed	BOLD:ACQ6126	Mesocyclops	0.9670	1.4348
+BOLD:ACQ6861	genus_conflict	placed	BOLD:AFX9126	Learchis	0.9700	1.3043
+BOLD:ACQ7011	genus_conflict	placed	BOLD:AAG0350;BOLD:AEB7951;BOLD:AEF3323	Euglesa	0.9820	5.8061
+BOLD:ACQ7829	genus_conflict	placed	BOLD:ADU8691	Monocorophium	0.9760	1.0435
+BOLD:ACQ8385	genus_conflict	placed	BOLD:AHT3334	Okenia	0.8620	6.0000
+BOLD:ACS5524	genus_conflict	placed	BOLD:AFY5332	Hermaea	0.8420	6.8696
+BOLD:ACT4101	genus_conflict	placed	BOLD:AGD0301	Tharyx	0.8480	6.6087
+BOLD:ACT6239	genus_conflict	placed	BOLD:ACQ0092;BOLD:AEN6037	Lymnaea	0.9690	1.3478
+BOLD:ACT6462	genus_conflict	placed	BOLD:ADJ8892	Pyramidula	0.8130	8.1304
+BOLD:ACV7160	genus_conflict	placed	BOLD:AAA7664	Bimastos	0.9710	1.2609
+BOLD:ACV7759	genus_conflict	placed	BOLD:AGQ1995	Knoutsodonta	0.8600	6.0870
+BOLD:ACV8457	genus_conflict	placed	BOLD:ADR8612	Radix	0.8980	4.4348
+BOLD:ACX6918	genus_conflict	placed	BOLD:AHE1381	Gargamella	0.8480	6.6087
+BOLD:ADD0155	genus_conflict	placed	BOLD:AGD3013	Pagurus	0.9450	2.3913
+BOLD:ADD3539	genus_conflict	placed	BOLD:ADR9107	Gammarus	0.9390	2.6522
+BOLD:ADD4973	genus_conflict	placed	BOLD:ADZ8360	Pectenogammarus	0.8730	5.5217
+BOLD:ADD6459	genus_conflict	placed	BOLD:ADD6773	Eucyclops	0.9730	1.1739
+BOLD:ADD6763	genus_conflict	placed	BOLD:ACQ3412	Pectenogammarus	0.9330	2.9130
+BOLD:ADF7486	genus_conflict	placed	BOLD:AFY8277	Discodoris	0.8650	5.8696
+BOLD:ADH1931	genus_conflict	placed	BOLD:ADK1522	Pseudosuccinea	0.9840	0.6957
+BOLD:ADH9602	genus_conflict	placed	BOLD:ADH8955	Platynereis	0.8840	5.0435
+BOLD:ADI8147	genus_conflict	placed	BOLD:AEN0057	Okenia	0.8370	7.0870
+BOLD:ADJ7140	genus_conflict	placed	BOLD:ACB6890	Trypanosyllis	0.8700	5.6522
+BOLD:ADJ7519	genus_conflict	placed	BOLD:ACK0167	Tritia	0.9420	2.5217
+BOLD:ADJ8621	genus_conflict	placed	BOLD:ACB6921	Cornu	0.9850	0.6522
+BOLD:ADJ8754	genus_conflict	placed	BOLD:ACB7732	Geitodoris	0.8940	4.6087
+BOLD:ADK0826	genus_conflict	placed	BOLD:ACV7267	Hormogaster	0.8940	4.6087
+BOLD:ADK1340	genus_conflict	placed	BOLD:ADX5968	Tenellia	0.8830	5.0870
+BOLD:ADK1991	genus_conflict	placed	BOLD:ACV4883	Zelentia	0.9750	1.0870
+BOLD:ADK3593	genus_conflict	placed	BOLD:ADL7964	Neomerinthe	0.9440	2.4348
+BOLD:ADK5666	genus_conflict	placed	BOLD:ADA9850	Stagnicola	0.9770	1.0000
+BOLD:ADL1272	genus_conflict	placed	BOLD:AAW0541	Branchiura	0.8660	5.8261
+BOLD:ADM0019	genus_conflict	placed	BOLD:AAW7349	Bugulina	0.8360	7.1304
+BOLD:ADM5102	genus_conflict	placed	BOLD:ACF6962	Euclymene	0.8340	7.2174
+BOLD:ADM7550	genus_conflict	placed	BOLD:AEA2088;BOLD:AER2711	Euglesa	0.9610	1.6957
+BOLD:ADQ1456	genus_conflict	unplaced				
+BOLD:ADQ3334	genus_conflict	placed	BOLD:AGQ1043	Myrianida	0.8470	6.6522
+BOLD:ADR2510	genus_conflict	placed	BOLD:ACB8642	Zelentia	0.8890	4.8261
+BOLD:ADR2921	genus_conflict	placed	BOLD:ADC5701	Aplysia	0.8090	8.3043
+BOLD:ADR3164	genus_conflict	unplaced				
+BOLD:ADR6252	genus_conflict	placed	BOLD:AEG4192	Stylocheilus	0.8580	6.1739
+BOLD:ADR7103	genus_conflict	placed	BOLD:AHV4163	Ashfordia	0.9680	1.3913
+BOLD:ADR7481	genus_conflict	placed	BOLD:AHM0854	Dendrobaena	0.8930	4.6522
+BOLD:ADR9037	genus_conflict	placed	BOLD:ACI2542	Anteaeolidiella	0.8720	5.5652
+BOLD:ADR9361	genus_conflict	placed	BOLD:AEU3347	Xerosecta	0.8660	5.8261
+BOLD:ADS9434	genus_conflict	placed	BOLD:AGD3219	Odontosyllis	0.8390	7.0000
+BOLD:ADT5270	genus_conflict	placed	BOLD:AEM6883	Elasmopus	0.9530	2.0435
+BOLD:ADW1464	genus_conflict	placed	BOLD:ADK0908	Syllis	0.8090	8.3043
+BOLD:ADW2726	genus_conflict	placed	BOLD:AHJ2862	Doto	0.8230	7.6957
+BOLD:ADW3113	genus_conflict	placed	BOLD:AHJ8934	Tayuva	0.8650	5.8696
+BOLD:ADW5876	genus_conflict	placed	BOLD:AFS7396	Nereis	0.8980	4.4348
+BOLD:ADW7487	genus_conflict	placed	BOLD:ADK5649	Solenocera	0.8650	5.8696
+BOLD:ADW9125	genus_conflict	placed	BOLD:AGQ5405	Elysia	0.8720	5.5652
+BOLD:ADW9198	genus_conflict	placed	BOLD:ADG1806	Harmothoe	0.8080	8.3478
+BOLD:ADX3827	genus_conflict	placed	BOLD:AEE5127	Protodrilus	0.8160	8.0000
+BOLD:ADX4688	genus_conflict	placed	BOLD:ACQ0975;BOLD:ADX3824	Protodrilus	0.8110	138.7340
+BOLD:ADZ3327	genus_conflict	placed	BOLD:AHK5395	Eumida	0.8470	6.6522
+BOLD:ADZ8926	genus_conflict	placed	BOLD:ACQ7432	Eumida	0.8620	6.0000
+BOLD:AEA1637	genus_conflict	placed	BOLD:AAO3967	Odontosyllis	0.8180	7.9130
+BOLD:AEA1722	genus_conflict	placed	BOLD:ADE1906	Pectenogammarus	0.9000	4.3478
+BOLD:AEA3709	genus_conflict	placed	BOLD:AHE4260	Xerotricha	0.9910	0.3913
+BOLD:AEB2212	genus_conflict	placed	BOLD:AEM9605	Taringa	0.9360	2.7826
+BOLD:AEB3385	genus_conflict	placed	BOLD:AHS9585	Plesionika	0.8130	8.1304
+BOLD:AEB4818	genus_conflict	placed	BOLD:ACT3939	Octodrilus	0.9410	2.5652
+BOLD:AEC5415	genus_conflict	placed	BOLD:AAO6187	Pagurus	0.9120	3.8261
+BOLD:AED1037	genus_conflict	placed	BOLD:AHV3353	Berthella	0.8360	7.1304
+BOLD:AED5591	genus_conflict	placed	BOLD:ACV0759	Eisenia	0.9850	0.6522
+BOLD:AED5720	genus_conflict	placed	BOLD:AFX9126	Learchis	0.8370	7.0870
+BOLD:AED8249	genus_conflict	placed	BOLD:AHM0991	Mengoana	0.9120	3.8261
+BOLD:AEE5499	genus_conflict	placed	BOLD:AAB9241	Ceriodaphnia	0.9800	0.8696
+BOLD:AEE6136	genus_conflict	placed	BOLD:AEE5127	Protodrilus	0.8130	8.1304
+BOLD:AEF0179	genus_conflict	placed	BOLD:AAW6553	Theodoxus	0.8200	7.8261
+BOLD:AEF7292	genus_conflict	placed	BOLD:AAX2799	Myrianida	0.8250	7.6087
+BOLD:AEG0283	genus_conflict	placed	BOLD:ACQ6649	Ambigolimax	0.9800	0.8696
+BOLD:AEG0284	genus_conflict	placed	BOLD:AHN0677	Ambigolimax	0.9730	1.1739
+BOLD:AEG0531	genus_conflict	placed	BOLD:ACB7190	Sepia	0.9090	3.9565
+BOLD:AEG5209	genus_conflict	placed	BOLD:AAZ8600	Hygromia	0.9620	1.6522
+BOLD:AEG6998	genus_conflict	placed	BOLD:ACI6906	Rhyacodrilus	0.8700	5.6522
+BOLD:AEG9319	genus_conflict	placed	BOLD:AHU1027	Helix	0.9370	2.7391
+BOLD:AEH8746	genus_conflict	placed	BOLD:ABA4986	Grapsus	0.9300	3.0435
+BOLD:AEH9553	genus_conflict	placed	BOLD:AAN7499	Philine	0.8200	7.8261
+BOLD:AEI0081	genus_conflict	placed	BOLD:ADP5815;BOLD:ADZ9274	Nereiphylla	0.8750	10.5798
+BOLD:AEI2189	genus_conflict	placed	BOLD:ACB7417	Ensis	0.8770	5.3478
+BOLD:AEI2792	genus_conflict	placed	BOLD:AHV7949	Amathia	0.8160	8.0000
+BOLD:AEI7350	genus_conflict	placed	BOLD:AAL3853	Goniada	0.8410	6.9130
+BOLD:AEK0948	genus_conflict	placed	BOLD:AFY8277	Discodoris	0.8590	6.1304
+BOLD:AET0556	genus_conflict	placed	BOLD:AHV4918	Aporrectodea	0.8660	5.8261
+BOLD:AET8358	genus_conflict	placed	BOLD:ADR5421	Berthellina	0.9540	2.0000
+BOLD:AEW0268	genus_conflict	placed	BOLD:ADW6815	Aphelochaeta	0.8330	7.2609
+BOLD:AEW3206	genus_conflict	placed	BOLD:ADW6815	Aphelochaeta	0.8400	6.9565
+BOLD:AEW9651	genus_conflict	placed	BOLD:ADF3167	Corophium	0.9830	0.7391
+BOLD:AFA0126	genus_conflict	placed	BOLD:AHE9599	Scherotheca	0.9520	2.0870
+BOLD:AFA0765	genus_conflict	placed	BOLD:AFA1235	Lumbricus	0.9480	2.2609
+BOLD:AFA0767	genus_conflict	placed	BOLD:AFA0459	Allolobophora	0.9820	0.7826
+BOLD:AFA1234	genus_conflict	placed	BOLD:ADP1293	Aporrectodea	0.9710	1.2609
+BOLD:AFA1708	genus_conflict	placed	BOLD:AFA0127	Octodrilus	0.9030	4.2174
+BOLD:AFE2206	genus_conflict	placed	BOLD:AAY7442;BOLD:AFE2209	Parasmittina	0.8330	32.7373
+BOLD:AFH7240	genus_conflict	placed	BOLD:AHA6138	Caprella	0.9770	1.0000
+BOLD:AFR9206	genus_conflict	placed	BOLD:AHK2017	Nereis	0.9910	0.3913
+BOLD:AFT3553	genus_conflict	placed	BOLD:ABW2047	Bathyporeia	0.8360	7.1304
+BOLD:AFT4090	genus_conflict	placed	BOLD:AHU2770	Facelina	0.9060	4.0870
+BOLD:AFX4197	genus_conflict	placed	BOLD:AEG4789	Taringa	0.9290	3.0870
+BOLD:AFX6294	genus_conflict	placed	BOLD:AHK1527	Petalifera	0.8770	5.3478
+BOLD:AFY8178	genus_conflict	placed	BOLD:AGL9629	Doris	0.8970	4.4783
+BOLD:AGC9750	genus_conflict	placed	BOLD:AAM1341	Xerocrassa	0.8330	7.2609
+BOLD:AGD8395	genus_conflict	placed	BOLD:ADW8621	Hymeniacidon	0.9100	3.9130
+BOLD:AGN5689	genus_conflict	placed	BOLD:ADR9325	Tenellia	0.8530	6.3913
+BOLD:AGP9377	genus_conflict	placed	BOLD:AGP9374	Tenellia	0.8900	4.7826
+BOLD:AGQ5110	genus_conflict	placed	BOLD:ACM2453	Eunice	0.8460	6.6957
+BOLD:AGZ6574	genus_conflict	placed	BOLD:ACI8365	Eunice	0.8380	7.0435
+BOLD:AGZ8189	genus_conflict	placed	BOLD:ABA9346	Goniada	0.8750	5.4348
+BOLD:AHA5754	genus_conflict	placed	BOLD:AHK5717	Eulalia	0.8440	6.7826
+BOLD:AHD0439	genus_conflict	placed	BOLD:AHD0433	Philine	0.8330	7.2609
+BOLD:AHD5389	genus_conflict	placed	BOLD:ACM2626	Eunice	0.8590	6.1304
+BOLD:AHD6170	genus_conflict	placed	BOLD:AHE1381	Gargamella	0.8730	5.5217
+BOLD:AHI9271	genus_conflict	placed	BOLD:ADX5968	Tenellia	0.8700	5.6522
+BOLD:AHK1207	genus_conflict	placed	BOLD:AEH2030	Eumida	0.8560	6.2609
+BOLD:AHK1559	genus_conflict	placed	BOLD:ADR4216	Discodoris	0.9060	4.0870
+BOLD:AHQ2345	genus_conflict	placed	BOLD:AGX8476	Doto	0.8340	7.2174
+BOLD:AHQ9336	genus_conflict	placed	BOLD:AAH9446	Platynereis	0.8190	7.8696
+BOLD:AHS3812	genus_conflict	placed	BOLD:AAX4509;BOLD:ACK9507	Hippolyte;Munida	0.8220	370.4332
+BOLD:AHS7487	genus_conflict	placed	BOLD:AEA1570	Celleporaria	0.8320	7.3043
+BOLD:AHS7545	genus_conflict	placed	BOLD:AHT4249	Neogammarus	0.9690	1.3478
+BOLD:AHT3951	genus_conflict	placed	BOLD:AAX5906;BOLD:AHE9584	Lumbrineris	0.8360	26.9674
+BOLD:AHU1034	genus_conflict	placed	BOLD:ACB6921	Cornu	0.9170	3.6087
+BOLD:AHW5877	genus_conflict	placed	BOLD:ADD2729	Niphargus	0.8260	7.5652
+BOLD:AHY8256	genus_conflict	placed	BOLD:AAB2351	Aporrectodea	0.9890	0.4783
+BOLD:AAA0001	screen_other_genus	placed	BOLD:AAE7968;BOLD:ADC4095	Lepidotrigla;Micropterus	0.8100	84.7534
+BOLD:AAA3078	screen_isolated	placed	BOLD:AAW6330	Cerastoderma	0.8070	8.3913
+BOLD:AAA3922	screen_isolated	genus_stem		Ruditapes		132.5054
+BOLD:AAA4501	screen_other_genus	placed	BOLD:AAA7115	Neoraja	0.9190	3.5217
+BOLD:AAA5332	screen_other_genus	placed	BOLD:AAC0080	Trachinus	0.8430	6.8261
+BOLD:AAA8672	screen_other_genus	placed	BOLD:AAA5610	Bathytoshia	0.8610	6.0435
+BOLD:AAA8883	screen_other_genus	placed	BOLD:ABZ7812	Lepidion	0.9440	2.4348
+BOLD:AAA9262	screen_other_genus	placed	BOLD:AEI8047	Conopea	0.8800	5.2174
+BOLD:AAB0207	screen_other_genus	placed	BOLD:AEF5415	Achaeta	0.8420	6.8696
+BOLD:AAB0838	screen_other_genus	placed	BOLD:ABW1942	Chaetozone	0.9000	4.3478
+BOLD:AAB0900	screen_other_genus	placed	BOLD:AAD5275	Lampanyctus	0.8550	6.3043
+BOLD:AAB2675	screen_other_genus	placed	BOLD:AAE5913	Neomerinthe	0.8440	6.7826
+BOLD:AAB2939	screen_other_genus	placed	BOLD:AAD6391	Trachurus	0.8270	7.5217
+BOLD:AAB3744	screen_other_genus	genus_stem		Marinogammarus		50.4373
+BOLD:AAB4800	screen_isolated	genus_stem		Gammarus		50.4373
+BOLD:AAB6433	screen_other_genus	placed	BOLD:AHL9255	Physa	0.9620	1.6522
+BOLD:AAB7425	screen_isolated	genus_stem		Pristina		80.6104
+BOLD:AAB7496	screen_isolated	genus_stem		Anodonta		47.4334
+BOLD:AAB7723	screen_isolated	genus_stem		Calanus		35.0824
+BOLD:AAB9175	screen_other_genus	placed	BOLD:ACT9499	Plagusia	0.8300	7.3913
+BOLD:AAB9271	screen_other_genus	placed	BOLD:AAC9240	Eualus	0.8560	6.2609
+BOLD:AAC0084	screen_other_genus	placed	BOLD:AAD8495	Euraphia	0.8790	5.2609
+BOLD:AAC0459	screen_other_genus	placed	BOLD:AES4950	Lampanyctus	0.8580	6.1739
+BOLD:AAC1816	screen_other_genus	placed	BOLD:AAI8593	Bimastos	0.8530	6.3913
+BOLD:AAC1977	screen_other_genus	placed	BOLD:AAJ1325	Lepidotrigla	0.9610	1.6957
+BOLD:AAC2805	screen_other_genus	placed	BOLD:AGK1789	Todarodes	0.9310	3.0000
+BOLD:AAC3132	screen_other_genus	placed	BOLD:AAC7799	Lobianchia	0.8670	5.7826
+BOLD:AAC3142	screen_other_genus	placed	BOLD:AAB1976;BOLD:ABA2570	Lepomis;Scorpaena	0.8270	84.7534
+BOLD:AAC3611	screen_other_genus	placed	BOLD:AAK4567	Pagellus	0.9050	4.1304
+BOLD:AAC3998	screen_other_genus	placed	BOLD:ACB7383	Plicopurpura	0.8360	7.1304
+BOLD:AAC4093	screen_other_genus	placed	BOLD:AAC3476	Leuciscus	0.8610	6.0435
+BOLD:AAC4344	screen_other_genus	placed	BOLD:AAD8346	Squalius	0.9190	3.5217
+BOLD:AAC4788	screen_other_genus	placed	BOLD:AAY9288	Epinephelus	0.8130	8.1304
+BOLD:AAC5020	screen_other_genus	placed	BOLD:ACC5690	Apogon	0.8470	6.6522
+BOLD:AAC5123	screen_other_genus	placed	BOLD:AAC5738	Lampanyctus	0.8670	5.7826
+BOLD:AAC8208	screen_other_genus	placed	BOLD:AAC5869	Trigla	0.8070	8.3913
+BOLD:AAC8407	screen_isolated	genus_stem		Iphimedia		89.0018
+BOLD:AAD0596	screen_other_genus	placed	BOLD:AAF1001	Bathysolea	0.9000	4.3478
+BOLD:AAD3580	screen_other_genus	placed	BOLD:AEP5371	Edmundsella	0.9080	4.0000
+BOLD:AAD4217	screen_isolated	genus_stem		Athanas		72.7782
+BOLD:AAD4917	screen_other_genus	placed	BOLD:ACE7363	Rajella	0.9310	3.0000
+BOLD:AAD7344	screen_other_genus	placed	BOLD:AAR9809	Chromis	0.8090	8.3043
+BOLD:AAD7555	screen_other_genus	placed	BOLD:AAD1351	Solea	0.8820	5.1304
+BOLD:AAD7820	screen_other_genus	placed	BOLD:ACB6811	Xana	0.8310	7.3478
+BOLD:AAD7933	screen_isolated	genus_stem		Eisenia		102.4966
+BOLD:AAD8092	screen_other_genus	placed	BOLD:AHL9037	Pleuroxus	0.8680	5.7391
+BOLD:AAD8264	screen_other_genus	placed	BOLD:ACC6782	Nucella	0.8470	6.6522
+BOLD:AAD9552	screen_other_genus	placed	BOLD:ADL7121	Metapenaeopsis	0.8670	5.7826
+BOLD:AAE0196	screen_other_genus	placed	BOLD:ACZ3769	Pagurus	0.8280	7.4783
+BOLD:AAE0792	screen_other_genus	placed	BOLD:AAO3977	Doris	0.8530	6.3913
+BOLD:AAE1846	screen_other_genus	placed	BOLD:ACG5551	Ophichthus	0.8570	6.2174
+BOLD:AAE1881	screen_other_genus	placed	BOLD:AAI1187	Ophichthus	0.9120	3.8261
+BOLD:AAE2467	screen_other_genus	placed	BOLD:AEZ9866	Lumbricus	0.8760	5.3913
+BOLD:AAE2592	screen_other_genus	placed	BOLD:ACK3584	Dentex	0.9060	4.0870
+BOLD:AAE2859	screen_other_genus	placed	BOLD:AHL7154	Periclimenes	0.8030	8.5652
+BOLD:AAE3571	screen_other_genus	placed	BOLD:AET6431	Polycera	0.8560	6.2609
+BOLD:AAE3587	screen_other_genus	placed	BOLD:AAN8732	Pilumnus	0.8480	6.6087
+BOLD:AAE7608	screen_other_genus	placed	BOLD:AAC7799	Lobianchia	0.8660	5.8261
+BOLD:AAE7680	screen_other_genus	placed	BOLD:ACW0504	Felimare	0.8460	6.6957
+BOLD:AAE9105	screen_isolated	genus_stem		Spisula		226.1070
+BOLD:AAF0933	screen_isolated	genus_stem		Echinogammarus		50.4373
+BOLD:AAF1537	screen_other_genus	placed	BOLD:AHW0120	Planes	0.8620	6.0000
+BOLD:AAF1538	screen_other_genus	placed	BOLD:AEH3690	Pilumnus	0.8100	8.2609
+BOLD:AAF2385	screen_isolated	genus_stem		Crepidula		54.9902
+BOLD:AAF2657	screen_other_genus	placed	BOLD:AAY3000	Euraphia	0.8720	5.5652
+BOLD:AAF3908	screen_other_genus	placed	BOLD:AEB4948	Hymenopenaeus	0.8880	4.8696
+BOLD:AAF5549	screen_other_genus	placed	BOLD:AAC7969	Eunice	0.8420	6.8696
+BOLD:AAF7802	screen_other_genus	genus_stem		Aegaeon		68.7887
+BOLD:AAF7919	screen_isolated	genus_stem		Paramysis		50.2595
+BOLD:AAF8184	screen_isolated	genus_stem		Apohyale		51.2315
+BOLD:AAG0452	screen_other_genus	placed	BOLD:AAX3139	Munida	0.9240	3.3043
+BOLD:AAG1193	screen_other_genus	placed	BOLD:AEB1358	Aricidea	0.8650	5.8696
+BOLD:AAG2622	screen_other_genus	placed	BOLD:AAD0507	Dentex	0.8150	8.0435
+BOLD:AAG3171	screen_other_genus	placed	BOLD:AHT6464	Marphysa	0.8110	8.2174
+BOLD:AAG3649	screen_other_genus	placed	BOLD:ACQ2530	Calocalanus	0.8450	6.7391
+BOLD:AAG3654	screen_other_genus	placed	BOLD:AAH3196	Simocephalus	0.8150	8.0435
+BOLD:AAG7137	screen_other_genus	placed	BOLD:ADW4856	Niphargus	0.8210	7.7826
+BOLD:AAG7227	screen_isolated	genus_stem		Dexamine		69.7865
+BOLD:AAH3040	screen_other_genus	placed	BOLD:ADX6615	Pagurus	0.8310	7.3478
+BOLD:AAH3891	screen_isolated	genus_stem		Mytilus		192.9109
+BOLD:AAH7773	screen_other_genus	placed	BOLD:ACH7142	Amphibalanus	0.8470	6.6522
+BOLD:AAH9570	screen_other_genus	placed	BOLD:AEI0973	Milax	0.9080	4.0000
+BOLD:AAI0077	screen_isolated	genus_stem		Stenula		71.5889
+BOLD:AAI0221	screen_other_genus	placed	BOLD:AEA9875	Eusyllis	0.8950	4.5652
+BOLD:AAI0893	screen_isolated	placed	BOLD:ACY9906	Thracia	0.8020	8.6087
+BOLD:AAI0894	screen_isolated	genus_stem		Thracia		238.0340
+BOLD:AAI1255	screen_isolated	genus_stem		Laonice		173.1603
+BOLD:AAI1660	screen_other_genus	placed	BOLD:ACX0695	Simocephalus	0.8310	7.3478
+BOLD:AAI2026	screen_isolated	genus_stem		Harpinia		82.5274
+BOLD:AAI3310	screen_isolated	genus_stem		Natatolana		107.9448
+BOLD:AAI3311	screen_isolated	genus_stem		Natatolana		88.0224
+BOLD:AAI3691	screen_other_genus	placed	BOLD:ACU6977	Penaeus	0.8780	5.3043
+BOLD:AAI4494	screen_isolated	genus_stem		Ampithoe		43.8648
+BOLD:AAI4880	screen_other_genus	placed	BOLD:ACJ1658	Coris	0.8270	7.5217
+BOLD:AAI5566	screen_isolated	genus_stem		Eurydice		98.9338
+BOLD:AAI6313	screen_other_genus	placed	BOLD:AAC5547	Pandalus	0.8550	6.3043
+BOLD:AAI6766	screen_other_genus	placed	BOLD:AAC8283	Paracalanus	0.8560	6.2609
+BOLD:AAI7589	screen_other_genus	placed	BOLD:AAM4802	Apogon	0.8070	8.3913
+BOLD:AAI7707	screen_other_genus	placed	BOLD:ACV8090	Conopea	0.8920	4.6957
+BOLD:AAI8951	screen_other_genus	placed	BOLD:AAC5764	Munida	0.8110	8.2174
+BOLD:AAI9917	screen_other_genus	placed	BOLD:AEA9719	Eubranchus	0.8750	5.4348
+BOLD:AAJ0256	screen_other_genus	placed	BOLD:AGK2132	Tethya	0.8550	6.3043
+BOLD:AAJ0538	screen_isolated	genus_stem		Eurydice		74.5059
+BOLD:AAJ3147	screen_isolated	genus_stem		Acartia		171.6242
+BOLD:AAJ4232	screen_other_genus	placed	BOLD:AAH3196;BOLD:AAL9892	Ceriodaphnia;Simocephalus	0.8470	61.7242
+BOLD:AAJ4244	screen_other_genus	placed	BOLD:AHE5832	Melita	0.8910	4.7391
+BOLD:AAJ6471	screen_other_genus	placed	BOLD:AAE6885	Paramysis	0.8230	7.6957
+BOLD:AAJ7595	screen_other_genus	placed	BOLD:ABX2566	Sepiola	0.9300	3.0435
+BOLD:AAK0746	screen_other_genus	placed	BOLD:ADR8687	Actinia	0.9880	0.5217
+BOLD:AAK1194	screen_isolated	genus_stem		Syllis		216.8356
+BOLD:AAK1898	screen_other_genus	placed	BOLD:AAC3456;BOLD:AAS2450	Kyphosus;Neomerinthe	0.8400	84.7534
+BOLD:AAK4511	screen_other_genus	placed	BOLD:AET9338	Helix	0.8260	7.5652
+BOLD:AAK8758	screen_other_genus	placed	BOLD:ACR7998	Tedania	0.9120	3.8261
+BOLD:AAL6904	screen_other_genus	placed	BOLD:AET9500	Platynereis	0.8320	7.3043
+BOLD:AAL7121	screen_other_genus	placed	BOLD:ADW5229	Eunice	0.8290	7.4348
+BOLD:AAL8043	screen_other_genus	placed	BOLD:ADK1473	Calocalanus	0.8040	8.5217
+BOLD:AAL8088	screen_other_genus	genus_stem		Mesocyclops		25.5591
+BOLD:AAL8091	screen_isolated	genus_stem		Eucyclops		37.4150
+BOLD:AAL9330	screen_isolated	genus_stem		Syllis		170.2196
+BOLD:AAM1326	screen_isolated	genus_stem		Limnoria		179.2975
+BOLD:AAM2419	screen_isolated	genus_stem		Limnoria		133.5637
+BOLD:AAM2563	screen_other_genus	placed	BOLD:AAA7352	Thunnus	0.8480	6.6087
+BOLD:AAM3099	screen_isolated	genus_stem		Limnoria		110.6967
+BOLD:AAM3343	screen_isolated	genus_stem		Cavolinia		50.9557
+BOLD:AAM3736	screen_other_genus	placed	BOLD:AAY3534	Leodice	0.8160	8.0000
+BOLD:AAM3907	screen_other_genus	placed	BOLD:ADR3539	Eisenia	0.8450	6.7391
+BOLD:AAM4750	screen_isolated	genus_stem		Lysidice		148.9017
+BOLD:AAM7923	screen_isolated	genus_stem		Limnoria		99.2633
+BOLD:AAN4115	screen_other_genus	placed	BOLD:AHW0120	Planes	0.8670	5.7826
+BOLD:AAN5048	screen_other_genus	placed	BOLD:AHV6081	Aldisa	0.8600	6.0870
+BOLD:AAN5049	screen_other_genus	placed	BOLD:AHD6110	Doto	0.8240	7.6522
+BOLD:AAN7517	screen_other_genus	placed	BOLD:ADJ7952;BOLD:AEW0843	Limnodrilus;Lophochaeta	0.8290	121.2126
+BOLD:AAN9811	screen_other_genus	placed	BOLD:AAF1001	Bathysolea	0.8890	4.8261
+BOLD:AAN9910	screen_other_genus	placed	BOLD:ADK6717	Oxychilus	0.9720	1.2174
+BOLD:AAO2067	screen_isolated	genus_stem		Syllides		199.3481
+BOLD:AAO2227	screen_other_genus	placed	BOLD:AGK5667	Phorcus	0.9160	3.6522
+BOLD:AAO2762	screen_isolated	genus_stem		Temora		80.4668
+BOLD:AAO4233	screen_other_genus	placed	BOLD:AAA8516	Lepidion	0.8500	6.5217
+BOLD:AAO6836	screen_other_genus	placed	BOLD:ADK7322	Metapenaeopsis	0.9500	2.1739
+BOLD:AAO6891	screen_isolated	genus_stem		Munida		108.8530
+BOLD:AAO6928	screen_isolated	genus_stem		Calliostoma		115.4225
+BOLD:AAO6929	screen_isolated	genus_stem		Calliostoma		90.0882
+BOLD:AAO7211	screen_other_genus	placed	BOLD:ABV4857	Gibbula	0.8620	6.0000
+BOLD:AAO7473	screen_other_genus	placed	BOLD:AFX5300	Runcina	0.8220	7.7391
+BOLD:AAO8133	screen_other_genus	placed	BOLD:ADW6743	Halichondria	0.9860	0.6087
+BOLD:AAO8247	screen_other_genus	placed	BOLD:ACW0657	Doriopsilla	0.8330	7.2609
+BOLD:AAP2659	screen_other_genus	placed	BOLD:AAP2658	Eualus	0.8220	7.7391
+BOLD:AAR9327	screen_other_genus	placed	BOLD:AAA3987;BOLD:AGN3049	Chthamalus	0.8780	21.0786
+BOLD:AAS0538	screen_other_genus	placed	BOLD:AAD8630	Doto	0.8060	8.4348
+BOLD:AAT8878	screen_other_genus	placed	BOLD:AAA7664	Bimastos	0.8340	7.2174
+BOLD:AAT9061	screen_isolated	genus_stem		Rissoella		290.8579
+BOLD:AAU0567	screen_other_genus	placed	BOLD:AAD2980	Munida	0.8300	7.3913
+BOLD:AAU0607	screen_isolated	genus_stem		Siphonaria		252.5954
+BOLD:AAU1273	screen_isolated	placed	BOLD:ACG9079	Gammarus	0.8010	8.6522
+BOLD:AAU2521	screen_other_genus	placed	BOLD:ADP7301	Harmothoe	0.8370	7.0870
+BOLD:AAU2831	screen_other_genus	placed	BOLD:AAB5302	Stomias	0.8590	6.1304
+BOLD:AAU3049	screen_isolated	genus_stem		Athanas		36.3891
+BOLD:AAU3416	screen_isolated	genus_stem		Hippolyte		92.9345
+BOLD:AAU3583	screen_isolated	genus_stem		Periclimenes		139.5275
+BOLD:AAU3584	screen_other_genus	placed	BOLD:AGD3013	Pagurus	0.8220	7.7391
+BOLD:AAU3888	screen_other_genus	placed	BOLD:ACM3732	Aoroides	0.8280	7.4783
+BOLD:AAU4643	screen_isolated	genus_stem		Athanas		18.1946
+BOLD:AAU4644	screen_isolated	genus_stem		Athanas		9.0973
+BOLD:AAU5001	screen_other_genus	placed	BOLD:ACQ6791	Eiseniona	0.8590	6.1304
+BOLD:AAU5142	screen_isolated	genus_stem		Ophiothrix		196.9012
+BOLD:AAU6296	screen_isolated	genus_stem		Celleporaria		127.5249
+BOLD:AAV0575	screen_isolated	genus_stem		Neanthes		173.4249
+BOLD:AAV7746	screen_other_genus	placed	BOLD:AEF5629	Enchytraeus	0.8850	5.0000
+BOLD:AAV7747	screen_other_genus	placed	BOLD:AEV0466	Fridericia	0.8480	6.6087
+BOLD:AAV8854	screen_isolated	genus_stem		Monocorophium		55.0266
+BOLD:AAV8927	screen_isolated	genus_stem		Scalibregma		269.5421
+BOLD:AAW1153	screen_isolated	genus_stem		Syllis		146.9116
+BOLD:AAW5925	screen_other_genus	placed	BOLD:AED0872	Gammaropsis	0.8570	6.2174
+BOLD:AAW5931	screen_other_genus	placed	BOLD:AAH7075	Ampithoe	0.8140	8.0870
+BOLD:AAW6990	screen_other_genus	placed	BOLD:ACV5376	Amphibalanus	0.8780	5.3043
+BOLD:AAW8041	screen_other_genus	placed	BOLD:AAJ6748	Simnia	0.8400	6.9565
+BOLD:AAW8370	screen_other_genus	placed	BOLD:AAC8283	Paracalanus	0.8280	7.4783
+BOLD:AAW8562	screen_other_genus	placed	BOLD:AAC8283	Paracalanus	0.8970	4.4783
+BOLD:AAW8649	screen_other_genus	placed	BOLD:ADX2275	Pseudosyllis	0.8450	6.7391
+BOLD:AAW8927	screen_other_genus	placed	BOLD:ACJ0139	Inachus	0.9220	3.3913
+BOLD:AAW9247	screen_isolated	genus_stem		Ophryotrocha		57.7015
+BOLD:AAW9249	screen_isolated	genus_stem		Ophryotrocha		55.7716
+BOLD:AAW9250	screen_isolated	genus_stem		Ophryotrocha		54.8066
+BOLD:AAW9264	screen_isolated	genus_stem		Ophryotrocha		54.3242
+BOLD:AAW9271	screen_isolated	genus_stem		Ophryotrocha		54.0829
+BOLD:AAX0543	screen_isolated	genus_stem		Laevicardium		61.3356
+BOLD:AAX1074	screen_other_genus	placed	BOLD:AEC4061	Gammarus	0.8050	8.4783
+BOLD:AAX2498	screen_other_genus	placed	BOLD:ACS4627	Gammarus	0.8160	8.0000
+BOLD:AAX2971	screen_other_genus	placed	BOLD:AAY3507	Eunice	0.8290	7.4348
+BOLD:AAX3685	screen_other_genus	placed	BOLD:ADX6956	Haliclona	0.8890	4.8261
+BOLD:AAX3715	screen_isolated	genus_stem		Malacocephalus		24.4478
+BOLD:AAX5483	screen_isolated	genus_stem		Caligus		121.9065
+BOLD:AAX6205	screen_isolated	genus_stem		Lysidice		111.5360
+BOLD:AAX6206	screen_isolated	genus_stem		Lysidice		92.8531
+BOLD:AAX6319	screen_other_genus	placed	BOLD:AES6805	Perinereis	0.8030	8.5652
+BOLD:AAX6591	screen_isolated	genus_stem		Lucicutia		101.5739
+BOLD:AAX6621	screen_other_genus	placed	BOLD:AET2941	Nephtys	0.8400	6.9565
+BOLD:AAX7214	screen_other_genus	placed	BOLD:AFG7746	Pisa	0.8480	6.6087
+BOLD:AAX7851	screen_other_genus	placed	BOLD:ADK5484	Panopeus	0.8430	6.8261
+BOLD:AAX7941	screen_other_genus	placed	BOLD:AER5401	Calanus	0.8070	8.3913
+BOLD:AAX8065	screen_other_genus	placed	BOLD:AHJ9408	Praxillella	0.8110	8.2174
+BOLD:AAY0659	screen_isolated	genus_stem		Glycymeris		156.0761
+BOLD:AAY0660	screen_isolated	genus_stem		Glycymeris		103.6872
+BOLD:AAY1307	screen_isolated	genus_stem		Gammarus		49.1100
+BOLD:AAY2869	screen_other_genus	placed	BOLD:AAE4654	Lophozozymus	0.8600	6.0870
+BOLD:AAY3097	screen_other_genus	placed	BOLD:ACB6087	Characella	0.9250	3.2609
+BOLD:AAY3162	screen_other_genus	genus_stem		Pontophilus		92.1258
+BOLD:AAY3368	screen_other_genus	placed	BOLD:AAY3453	Eunice	0.8540	6.3478
+BOLD:AAY3509	screen_other_genus	placed	BOLD:AAY3500	Eunice	0.8330	7.2609
+BOLD:AAY3537	screen_other_genus	placed	BOLD:AGD4428	Marphysa	0.8160	8.0000
+BOLD:AAY5175	screen_isolated	genus_stem		Ophelina		182.6092
+BOLD:AAY5341	screen_other_genus	genus_stem		Apherusa		88.8696
+BOLD:AAY5438	screen_other_genus	placed	BOLD:ADM1115	Aoroides	0.8560	6.2609
+BOLD:AAY5475	screen_isolated	genus_stem		Melita		73.5487
+BOLD:AAY5588	screen_other_genus	placed	BOLD:ADR2543;BOLD:AHG6412	Jujubinus	0.8940	4.6087
+BOLD:AAY5837	screen_isolated	genus_stem		Margaretta		208.5252
+BOLD:AAY7734	screen_isolated	genus_stem		Cyathura		75.0288
+BOLD:AAY8094	screen_other_genus	placed	BOLD:ADK3587	Lepidochitona	0.8990	4.3913
+BOLD:AAY9177	screen_isolated	genus_stem		Heterocypris		158.6253
+BOLD:AAY9886	screen_other_genus	placed	BOLD:ACW0079	Doto	0.8540	6.3478
+BOLD:AAZ0896	screen_isolated	genus_stem		Sthenelais		153.0988
+BOLD:AAZ2372	screen_isolated	genus_stem		Creseis		33.2474
+BOLD:AAZ3024	screen_isolated	genus_stem		Harpinia		72.7574
+BOLD:AAZ3071	screen_other_genus	placed	BOLD:ADD3243	Ampithoe	0.8660	5.8261
+BOLD:AAZ5821	screen_other_genus	placed	BOLD:ACB7787	Janolus	0.8220	7.7391
+BOLD:AAZ6401	screen_isolated	genus_stem		Eucyclops		35.4862
+BOLD:AAZ6498	screen_isolated	genus_stem		Eucyclops		34.5217
+BOLD:AAZ8296	screen_isolated	genus_stem		Ophryotrocha		53.9623
+BOLD:AAZ9070	screen_other_genus	placed	BOLD:AAC3108	Moina	0.8190	7.8696
+BOLD:ABA1203	screen_other_genus	placed	BOLD:ABU8100	Paracyclops	0.8010	8.6522
+BOLD:ABA3308	screen_other_genus	placed	BOLD:ADR5909	Tenellia	0.8420	6.8696
+BOLD:ABA3740	screen_other_genus	placed	BOLD:AAE4759	Plagusia	0.8250	7.6087
+BOLD:ABA3809	screen_isolated	genus_stem		Melita		64.7409
+BOLD:ABA3917	screen_other_genus	placed	BOLD:AEF2420	Euconulus	0.8690	5.6957
+BOLD:ABA4007	screen_isolated	genus_stem		Glycymeris		77.4927
+BOLD:ABA4009	screen_other_genus	genus_stem		Bugula		64.9346
+BOLD:ABA4013	screen_other_genus	placed	BOLD:ABW9034	Ceriodaphnia	0.8110	8.2174
+BOLD:ABA8464	screen_isolated	genus_stem		Heterocypris		116.1603
+BOLD:ABA8709	screen_other_genus	placed	BOLD:ADJ1058	Amathia	0.8430	6.8261
+BOLD:ABU5771	screen_other_genus	placed	BOLD:AAO3977	Doris	0.8480	6.6087
+BOLD:ABU6273	screen_other_genus	placed	BOLD:ABU8152	Pyramidula	0.8030	8.5652
+BOLD:ABU7210	screen_other_genus	placed	BOLD:ACC0894	Mugil	0.9300	3.0435
+BOLD:ABU8199	screen_other_genus	placed	BOLD:AAO7212	Gibbula	0.8660	5.8261
+BOLD:ABU8260	screen_other_genus	placed	BOLD:ACA1592	Gibbula	0.9210	3.4348
+BOLD:ABU8508	screen_isolated	genus_stem		Magelona		100.7501
+BOLD:ABU8625	screen_other_genus	placed	BOLD:ABV4857	Gibbula	0.8780	5.3043
+BOLD:ABV3915	screen_other_genus	placed	BOLD:AGM9269	Diogenes	0.8010	8.6522
+BOLD:ABW1126	screen_other_genus	placed	BOLD:AAE4887;BOLD:AEA9719	Eubranchus	0.8660	5.8261
+BOLD:ABW1362	screen_other_genus	genus_stem		Calliostoma		77.4211
+BOLD:ABW2369	screen_other_genus	placed	BOLD:ACR2147	Pista	0.8040	8.5217
+BOLD:ABW5480	screen_other_genus	placed	BOLD:AHU3399	Eucyclops	0.8010	8.6522
+BOLD:ABW9134	screen_other_genus	placed	BOLD:AHU7183	Crepidula	0.9350	2.8261
+BOLD:ABX1852	screen_other_genus	placed	BOLD:ADR8112	Dolabrifera	0.8540	6.3478
+BOLD:ABX2301	screen_other_genus	placed	BOLD:ACH7727	Liocarcinus	0.8550	6.3043
+BOLD:ABX3769	screen_isolated	genus_stem		Clausilia		54.4331
+BOLD:ABX4215	screen_other_genus	placed	BOLD:ACQ3387	Hemimysis	0.8050	8.4783
+BOLD:ABX4454	screen_isolated	genus_stem		Harpinia		67.8724
+BOLD:ABX5231	screen_other_genus	placed	BOLD:ACF8922	Tropocyclops	0.8420	6.8696
+BOLD:ABX6248	screen_other_genus	placed	BOLD:ABU8100	Paracyclops	0.8110	8.2174
+BOLD:ABY0817	screen_other_genus	placed	BOLD:AHU1035	Helix	0.8270	7.5217
+BOLD:ABZ9635	screen_other_genus	placed	BOLD:AFG7746	Pisa	0.8780	5.3043
+BOLD:ACA1591	screen_other_genus	placed	BOLD:ACA1592	Gibbula	0.9150	3.6957
+BOLD:ACA1977	screen_other_genus	placed	BOLD:AAE5747	Alona	0.8270	7.5217
+BOLD:ACA2105	screen_isolated	genus_stem		Eucyclops		34.0395
+BOLD:ACB3221	screen_other_genus	placed	BOLD:ADG4352;BOLD:ADK8226	Fusinus;Littorina	0.8260	218.9504
+BOLD:ACB3437	screen_isolated	genus_stem		Chondrochelia		149.4091
+BOLD:ACB3981	screen_isolated	genus_stem		Acartia		137.8141
+BOLD:ACB6451	screen_other_genus	placed	BOLD:AEA3445	Myrianida	0.8010	8.6522
+BOLD:ACB6547	screen_other_genus	placed	BOLD:AGD0648	Syllis	0.9070	4.0435
+BOLD:ACB6557	screen_isolated	genus_stem		Membranipora		244.2399
+BOLD:ACB6570	screen_other_genus	placed	BOLD:ACP6721	Hediste	0.8650	5.8696
+BOLD:ACB6737	screen_other_genus	placed	BOLD:AFA0127	Octodrilus	0.9240	3.3043
+BOLD:ACB6758	screen_isolated	genus_stem		Myrianida		209.7858
+BOLD:ACB6794	screen_isolated	genus_stem		Myrianida		159.6448
+BOLD:ACB6812	screen_isolated	genus_stem		Ophryotrocha		53.9020
+BOLD:ACB6832	screen_isolated	genus_stem		Ophryotrocha		53.8718
+BOLD:ACB6965	screen_other_genus	placed	BOLD:ACB7911	Suboestophora	0.9680	1.3913
+BOLD:ACB6977	screen_isolated	genus_stem		Mimachlamys		188.2381
+BOLD:ACB7131	screen_other_genus	placed	BOLD:ACQ4124;BOLD:ADR2898	Elysia	0.8590	21.9634
+BOLD:ACB7400	screen_other_genus	placed	BOLD:ACB8583	Aglaophamus	0.8650	5.8696
+BOLD:ACB7778	screen_other_genus	placed	BOLD:ACE5612	Zospeum	0.8150	8.0435
+BOLD:ACB7952	screen_other_genus	placed	BOLD:AEB4260	Doriopsilla	0.8560	6.2609
+BOLD:ACB8128	screen_isolated	genus_stem		Pontohedyle		69.7868
+BOLD:ACB8378	screen_other_genus	placed	BOLD:ACB7269	Hatumia	0.8630	5.9565
+BOLD:ACB8604	screen_other_genus	placed	BOLD:ACL7679	Luciobarbus	0.9680	1.3913
+BOLD:ACC4331	screen_other_genus	placed	BOLD:AAF5580	Aporrectodea	0.9560	1.9130
+BOLD:ACC5138	screen_other_genus	placed	BOLD:AHL9255	Physa	0.9120	3.8261
+BOLD:ACC8460	screen_other_genus	placed	BOLD:AAK1207;BOLD:AAO3966	Syllis	0.8240	21.5331
+BOLD:ACE1490	screen_isolated	genus_stem		Aglaophamus		86.2213
+BOLD:ACF4221	screen_other_genus	placed	BOLD:AAI8593	Bimastos	0.8620	6.0000
+BOLD:ACF7409	screen_isolated	genus_stem		Harpinia		65.4299
+BOLD:ACF7511	screen_other_genus	placed	BOLD:AAJ1733	Megabalanus	0.8720	5.5652
+BOLD:ACF8549	screen_isolated	genus_stem		Eucyclops		33.7984
+BOLD:ACF9171	screen_other_genus	genus_stem		Harpinia		64.2086
+BOLD:ACF9424	screen_isolated	genus_stem		Euclymene		78.1160
+BOLD:ACF9662	screen_isolated	genus_stem		Parapleustes		59.1047
+BOLD:ACF9830	screen_other_genus	placed	BOLD:ACF8661	Heteroclymene	0.8590	6.1304
+BOLD:ACG0681	screen_other_genus	placed	BOLD:ACF6962	Euclymene	0.8390	7.0000
+BOLD:ACG0776	screen_other_genus	placed	BOLD:ACJ0926	Praxillella	0.9050	4.1304
+BOLD:ACG3905	screen_other_genus	genus_stem		Lernaea		91.0019
+BOLD:ACG4978	screen_other_genus	placed	BOLD:ADM1115	Aoroides	0.8530	6.3913
+BOLD:ACG6625	screen_other_genus	placed	BOLD:ABA2794	Gaidropsarus	0.8050	8.4783
+BOLD:ACG6912	screen_isolated	genus_stem		Praxillella		128.7785
+BOLD:ACH0997	screen_other_genus	placed	BOLD:ADM7659	Aphelochaeta	0.8500	6.5217
+BOLD:ACH1036	screen_other_genus	placed	BOLD:ACH1047	Aphelochaeta	0.8070	8.3913
+BOLD:ACH1037	screen_other_genus	placed	BOLD:ACH1047	Aphelochaeta	0.8100	8.2609
+BOLD:ACH1048	screen_other_genus	placed	BOLD:AHD9522	Chaetozone	0.8400	6.9565
+BOLD:ACH1143	screen_other_genus	placed	BOLD:ACH1056	Praxillella	0.8570	6.2174
+BOLD:ACH3042	screen_other_genus	placed	BOLD:ACQ6305	Cyerce	0.8530	6.3913
+BOLD:ACH3438	screen_other_genus	placed	BOLD:ACH2802	Ecrobia	0.9700	1.3043
+BOLD:ACH4978	screen_other_genus	placed	BOLD:AGN3049	Chthamalus	0.8920	4.6957
+BOLD:ACH6268	screen_other_genus	placed	BOLD:ABA3798	Cochlicopa	0.8170	7.9565
+BOLD:ACH7044	screen_other_genus	placed	BOLD:AGD2019	Proasellus	0.8680	5.7391
+BOLD:ACH7328	screen_other_genus	placed	BOLD:AET3534	Oxychilus	0.8340	7.2174
+BOLD:ACH7514	screen_isolated	genus_stem		Proasellus		116.6938
+BOLD:ACH7731	screen_other_genus	placed	BOLD:ACB7236	Doto	0.8120	8.1739
+BOLD:ACH7833	screen_isolated	genus_stem		Amphiduros		159.4633
+BOLD:ACH9303	screen_other_genus	placed	BOLD:AHD0433	Philine	0.8470	6.6522
+BOLD:ACI0326	screen_other_genus	placed	BOLD:ACZ2619	Donax	0.8370	7.0870
+BOLD:ACI0501	screen_other_genus	placed	BOLD:AAX9842	Ampullaceana	0.9300	3.0435
+BOLD:ACI0567	screen_isolated	genus_stem		Ophryotrocha		53.8568
+BOLD:ACI0593	screen_isolated	placed	BOLD:AEA3587	Dysponetus	0.8000	8.6957
+BOLD:ACI1308	screen_isolated	genus_stem		Ophryotrocha		53.8492
+BOLD:ACI1310	screen_isolated	genus_stem		Ophryotrocha		53.8455
+BOLD:ACI1509	screen_other_genus	placed	BOLD:ACB2585	Carychium	0.8270	7.5217
+BOLD:ACI1792	screen_other_genus	placed	BOLD:AHS5342	Spurilla	0.9190	3.5217
+BOLD:ACI2303	screen_other_genus	placed	BOLD:AHU4322	Eisenia	0.9120	3.8261
+BOLD:ACI2351	screen_isolated	genus_stem		Procambarus		100.6056
+BOLD:ACI3052	screen_other_genus	placed	BOLD:ADM3975	Spiochaetopterus	0.8160	8.0000
+BOLD:ACI3599	screen_other_genus	placed	BOLD:AAV9723	Aphelochaeta	0.8670	5.7826
+BOLD:ACI7945	screen_isolated	genus_stem		Scalibregma		204.6336
+BOLD:ACI9750	screen_other_genus	placed	BOLD:AHJ8529	Upogebia	0.8560	6.2609
+BOLD:ACJ0623	screen_isolated	genus_stem		Psolus		170.3067
+BOLD:ACJ0760	screen_isolated	genus_stem		Ophelina		146.3926
+BOLD:ACJ3076	screen_other_genus	placed	BOLD:ACN2667	Idotea	0.8040	8.5217
+BOLD:ACJ4543	screen_isolated	genus_stem		Paradoneis		97.8653
+BOLD:ACJ5629	screen_other_genus	placed	BOLD:ACI3148	Aricidea	0.8230	7.6957
+BOLD:ACJ9454	screen_isolated	genus_stem		Athanas		4.5486
+BOLD:ACJ9655	screen_isolated	genus_stem		Gallardoneris		173.0459
+BOLD:ACJ9734	screen_other_genus	placed	BOLD:AAX5076;BOLD:ABU8243	Polybius	0.9370	10.7484
+BOLD:ACJ9744	screen_other_genus	placed	BOLD:ACA2061	Scapholeberis	0.9440	2.4348
+BOLD:ACJ9941	screen_other_genus	placed	BOLD:AGZ6095	Lumbrineris	0.8050	8.4783
+BOLD:ACJ9964	screen_other_genus	placed	BOLD:ADL7121	Metapenaeopsis	0.8220	7.7391
+BOLD:ACK0034	screen_other_genus	placed	BOLD:ACJ9470	Nassarius	0.9400	2.6087
+BOLD:ACK0273	screen_isolated	genus_stem		Eunice		157.6437
+BOLD:ACK1254	screen_other_genus	genus_stem		Mesochaetopterus		71.7276
+BOLD:ACK9550	screen_other_genus	genus_stem		Caprella		39.3259
+BOLD:ACM0974	screen_isolated	genus_stem		Chaetozone		128.7882
+BOLD:ACM1089	screen_other_genus	placed	BOLD:ACI2280	Harmothoe	0.8250	7.6087
+BOLD:ACM1288	screen_isolated	genus_stem		Harpinia		63.5980
+BOLD:ACM1704	screen_other_genus	placed	BOLD:ADR5547	Jujubinus	0.8550	6.3043
+BOLD:ACM2025	screen_isolated	genus_stem		Spisula		151.9848
+BOLD:ACM2393	screen_other_genus	placed	BOLD:AAJ7468	Aglaja	0.8410	6.9130
+BOLD:ACM2713	screen_other_genus	genus_stem		Namanereis		162.6955
+BOLD:ACM3483	screen_isolated	genus_stem		Harpinia		63.2927
+BOLD:ACM3573	screen_isolated	genus_stem		Eurydice		62.2920
+BOLD:ACM4522	screen_isolated	genus_stem		Scalibregma		172.1793
+BOLD:ACM5134	screen_other_genus	placed	BOLD:AAJ0258	Eumida	0.8240	7.6522
+BOLD:ACN1990	screen_other_genus	placed	BOLD:AGX8886	Diaphorodoris	0.8550	6.3043
+BOLD:ACN9700	screen_other_genus	placed	BOLD:AHT3937;BOLD:AHV9803	Niphargus	0.8190	7.8696
+BOLD:ACO2400	screen_isolated	genus_stem		Apohyale		48.6450
+BOLD:ACO5092	screen_other_genus	placed	BOLD:AGF0035	Notomastus	0.9540	2.0000
+BOLD:ACP2560	screen_isolated	genus_stem		Levinsenia		92.8307
+BOLD:ACP3047	screen_other_genus	placed	BOLD:AFX4113	Tharyx	0.8150	8.0435
+BOLD:ACP3349	screen_other_genus	placed	BOLD:ACP1996	Polycirrus	0.8060	8.4348
+BOLD:ACP4224	screen_other_genus	placed	BOLD:AGF0035	Notomastus	0.9270	3.1739
+BOLD:ACP9105	screen_other_genus	placed	BOLD:ACJ9470	Nassarius	0.9440	2.4348
+BOLD:ACQ0298	screen_other_genus	placed	BOLD:ACQ6036	Philinopsis	0.8300	7.3913
+BOLD:ACQ0299	screen_other_genus	placed	BOLD:AAO5385	Philine	0.8270	7.5217
+BOLD:ACQ0397	screen_other_genus	genus_stem		Lepas		88.1172
+BOLD:ACQ0762	screen_other_genus	placed	BOLD:AAX3139	Munida	0.8850	5.0000
+BOLD:ACQ0973	screen_isolated	genus_stem		Protodrilus		352.8227
+BOLD:ACQ1158	screen_other_genus	placed	BOLD:ACT9783	Pagurus	0.8330	7.2609
+BOLD:ACQ2347	screen_isolated	genus_stem		Siphonaria		145.7177
+BOLD:ACQ2407	screen_other_genus	placed	BOLD:ADR3539	Eisenia	0.8580	6.1739
+BOLD:ACQ2644	screen_other_genus	placed	BOLD:AEF0096	Perinereis	0.8320	7.3043
+BOLD:ACQ2673	screen_isolated	placed	BOLD:ACH6757	Xenostrobus	0.8040	8.5217
+BOLD:ACQ2851	screen_isolated	genus_stem		Tylos		124.3610
+BOLD:ACQ3269	screen_isolated	genus_stem		Glaucus		79.3709
+BOLD:ACQ4089	screen_isolated	genus_stem		Gammarus		48.4463
+BOLD:ACQ4216	screen_isolated	genus_stem		Peracle		51.2499
+BOLD:ACQ4241	screen_other_genus	placed	BOLD:AAC8283	Paracalanus	0.8460	6.6957
+BOLD:ACQ4347	screen_other_genus	placed	BOLD:AAT9459;BOLD:AAT9462;BOLD:AEV9977	Enchytronia	0.8140	47.5512
+BOLD:ACQ4859	screen_isolated	genus_stem		Gammarus		48.1145
+BOLD:ACQ5053	screen_isolated	genus_stem		Glaucus		63.5066
+BOLD:ACQ5617	screen_isolated	genus_stem		Siphonaria		92.2788
+BOLD:ACQ5860	screen_other_genus	placed	BOLD:AHT2292	Paracalanus	0.8120	8.1739
+BOLD:ACQ6109	screen_other_genus	placed	BOLD:ACQ1336	Thuridilla	0.8790	5.2609
+BOLD:ACQ6262	screen_other_genus	placed	BOLD:ADN6747	Alvania	0.8670	5.7826
+BOLD:ACQ6264	screen_isolated	genus_stem		Alvania		90.3223
+BOLD:ACQ6270	screen_isolated	genus_stem		Oncaea		193.0101
+BOLD:ACQ6359	screen_isolated	genus_stem		Gammarus		47.9486
+BOLD:ACQ6508	screen_isolated	genus_stem		Oncaea		106.5050
+BOLD:ACQ6666	screen_other_genus	placed	BOLD:ACI1740	Paracalanus	0.8360	7.1304
+BOLD:ACQ7138	screen_other_genus	placed	BOLD:ABU8440	Fridericia	0.8470	6.6522
+BOLD:ACQ8381	screen_other_genus	placed	BOLD:ADR2374	Elysia	0.8500	6.5217
+BOLD:ACR3416	screen_isolated	genus_stem		Iphinoe		153.7231
+BOLD:ACR3426	screen_isolated	genus_stem		Levinsenia		74.8884
+BOLD:ACR4219	screen_other_genus	placed	BOLD:AAM2815	Limax	0.8120	8.1739
+BOLD:ACR4868	screen_other_genus	placed	BOLD:AGK5873	Trachysalambria	0.8500	6.5217
+BOLD:ACS2416	screen_isolated	genus_stem		Ampharete		49.6922
+BOLD:ACS3473	screen_isolated	genus_stem		Gammarus		47.8656
+BOLD:ACS3476	screen_isolated	genus_stem		Gammarus		47.8242
+BOLD:ACS3747	screen_other_genus	placed	BOLD:AAG9792	Mesocyclops	0.8690	5.6957
+BOLD:ACS3821	screen_isolated	placed	BOLD:ACS3474	Gammarus	0.8010	8.6522
+BOLD:ACS5177	screen_other_genus	placed	BOLD:AHE3808	Acartia	0.8190	7.8696
+BOLD:ACS6082	screen_isolated	genus_stem		Gammarus		47.8034
+BOLD:ACT3079	screen_other_genus	placed	BOLD:ACG4981	Radix	0.9620	1.6522
+BOLD:ACT7316	screen_isolated	genus_stem		Vallonia		53.9536
+BOLD:ACT8095	screen_other_genus	placed	BOLD:ADR8891	Ashfordia	0.8500	6.5217
+BOLD:ACU1896	screen_isolated	genus_stem		Laevicardium		44.9523
+BOLD:ACU4664	screen_other_genus	placed	BOLD:AEH5695	Epigonus	0.8210	7.7826
+BOLD:ACV0007	screen_other_genus	placed	BOLD:AAX7675	Elysia	0.8490	6.5652
+BOLD:ACV0008	screen_other_genus	placed	BOLD:AFY5332	Hermaea	0.8400	6.9565
+BOLD:ACV0146	screen_isolated	genus_stem		Branchiomma		175.5916
+BOLD:ACV1101	screen_other_genus	placed	BOLD:AFX4386	Streptosyllis	0.8240	7.6522
+BOLD:ACV1502	screen_isolated	genus_stem		Harpinia		63.1400
+BOLD:ACV1546	screen_isolated	genus_stem		Euchone		184.8254
+BOLD:ACV2811	screen_other_genus	placed	BOLD:ADM3975	Spiochaetopterus	0.8020	8.6087
+BOLD:ACV3085	screen_isolated	genus_stem		Paradoneis		82.4402
+BOLD:ACV5879	screen_other_genus	placed	BOLD:ADZ5910	Tharyx	0.8050	8.4783
+BOLD:ACV6922	screen_other_genus	placed	BOLD:AHJ3673	Deroceras	0.8300	7.3913
+BOLD:ACV7931	screen_other_genus	placed	BOLD:ADW4599	Pseudorasbora	0.8050	8.4783
+BOLD:ACV8023	screen_isolated	genus_stem		Iphimedia		82.4690
+BOLD:ACV8390	screen_isolated	genus_stem		Apseudes		134.3851
+BOLD:ACV9565	screen_isolated	genus_stem		Abludomelita		53.9920
+BOLD:ACW2177	screen_other_genus	placed	BOLD:ADZ6441	Halichondria	0.9390	2.6522
+BOLD:ACW5318	screen_isolated	genus_stem		Eucyclops		33.6778
+BOLD:ACX0276	screen_isolated	genus_stem		Lysidice		83.5117
+BOLD:ACX0413	screen_other_genus	placed	BOLD:ADK6991	Gesiella	0.8060	8.4348
+BOLD:ACX1252	screen_other_genus	placed	BOLD:ADW5229	Eunice	0.8300	7.3913
+BOLD:ACX1750	screen_isolated	placed	BOLD:AAK5208	Harmothoe	0.8020	8.6087
+BOLD:ACX1958	screen_other_genus	placed	BOLD:AAJ6533	Coralliophila	0.9440	2.4348
+BOLD:ACX2507	screen_isolated	genus_stem		Coralliophila		36.0109
+BOLD:ACX8346	screen_other_genus	placed	BOLD:AAL3226	Grapsus	0.8510	6.4783
+BOLD:ACY7329	screen_isolated	genus_stem		Donax		275.9475
+BOLD:ACY7955	screen_other_genus	placed	BOLD:AED3887	Cancer	0.8160	8.0000
+BOLD:ACZ1562	screen_isolated	genus_stem		Peracle		45.4496
+BOLD:ACZ3462	screen_isolated	genus_stem		Podarkeopsis		176.1735
+BOLD:ADA6413	screen_isolated	genus_stem		Magelona		86.7675
+BOLD:ADA8977	screen_isolated	genus_stem		Magelona		79.7762
+BOLD:ADA9661	screen_other_genus	genus_stem		Campecopea		123.3618
+BOLD:ADB0109	screen_isolated	genus_stem		Zeuxo		83.8738
+BOLD:ADB2302	screen_other_genus	placed	BOLD:AEA1796	Nereis	0.8500	6.5217
+BOLD:ADB4939	screen_other_genus	placed	BOLD:ACG8246	Gammarus	0.8010	8.6522
+BOLD:ADB7321	screen_other_genus	placed	BOLD:ADL7121	Metapenaeopsis	0.8730	5.5217
+BOLD:ADC7022	screen_isolated	genus_stem		Siphonaria		65.5594
+BOLD:ADC7583	screen_isolated	genus_stem		Cinetorhynchus		189.9329
+BOLD:ADC8670	screen_isolated	genus_stem		Mesocalanus		152.4096
+BOLD:ADC9717	screen_isolated	genus_stem		Iphimedia		79.2025
+BOLD:ADD0145	screen_other_genus	genus_stem		Apolochus		51.0338
+BOLD:ADD0645	screen_other_genus	placed	BOLD:ADB8026	Gammarus	0.8080	8.3478
+BOLD:ADD1995	screen_other_genus	placed	BOLD:AHI6811;BOLD:AHI6819	Ampithoe	0.9020	4.2609
+BOLD:ADD3157	screen_isolated	genus_stem		Leucothoe		82.6737
+BOLD:ADD6048	screen_other_genus	placed	BOLD:ACB8583	Aglaophamus	0.8560	6.2609
+BOLD:ADD6052	screen_other_genus	placed	BOLD:AEA1723	Echinogammarus	0.8460	6.6957
+BOLD:ADD6837	screen_other_genus	placed	BOLD:AEP5371	Edmundsella	0.8540	6.3478
+BOLD:ADD7709	screen_other_genus	placed	BOLD:AEA1947	Echinogammarus	0.8800	5.2174
+BOLD:ADE2194	screen_isolated	genus_stem		Mesochaetopterus		59.6530
+BOLD:ADF2915	screen_other_genus	placed	BOLD:AAI6151;BOLD:ADX2323	Parablennius	0.9530	3.1311
+BOLD:ADF4482	screen_other_genus	placed	BOLD:AAK6724	Molva	0.8210	7.7826
+BOLD:ADF6170	screen_other_genus	placed	BOLD:ACI2337	Paraflabellina	0.8620	6.0000
+BOLD:ADF6408	screen_other_genus	placed	BOLD:AAN0127	Symphodus	0.8150	8.0435
+BOLD:ADF8745	screen_isolated	genus_stem		Apherusa		74.4369
+BOLD:ADG1012	screen_other_genus	placed	BOLD:AAA4445;BOLD:AAZ4580;BOLD:ABA3756	Nucella	0.9000	7.0732
+BOLD:ADG3056	screen_isolated	genus_stem		Symphurus		40.1729
+BOLD:ADG3740	screen_other_genus	placed	BOLD:ADR6502	Limnodriloides	0.8340	7.2174
+BOLD:ADG3897	screen_other_genus	placed	BOLD:ACQ7431	Eumida	0.8520	6.4348
+BOLD:ADG4531	screen_isolated	genus_stem		Megasyllis		199.2775
+BOLD:ADG8300	screen_other_genus	placed	BOLD:ACM7621	Alvania	0.8810	5.1739
+BOLD:ADG9831	screen_other_genus	placed	BOLD:ADH1172	Pectenogammarus	0.8680	5.7391
+BOLD:ADH0264	screen_other_genus	placed	BOLD:AEA1724	Echinogammarus	0.8630	5.9565
+BOLD:ADH1074	screen_other_genus	placed	BOLD:ADK9208	Pectenogammarus	0.8630	5.9565
+BOLD:ADH8866	screen_isolated	genus_stem		Ophelina		128.2843
+BOLD:ADI2034	screen_isolated	genus_stem		Janira		167.1987
+BOLD:ADI3950	screen_other_genus	placed	BOLD:ACQ6649	Ambigolimax	0.9670	1.4348
+BOLD:ADI9731	screen_isolated	genus_stem		Syllis		135.2576
+BOLD:ADJ3788	screen_isolated	genus_stem		Amathia		169.4673
+BOLD:ADJ4773	screen_other_genus	placed	BOLD:ACJ0139	Inachus	0.9220	3.3913
+BOLD:ADJ7612	screen_isolated	genus_stem		Scolelepis		170.1778
+BOLD:ADK0732	screen_other_genus	placed	BOLD:AAN0451	Acartia	0.8200	7.8261
+BOLD:ADK0743	screen_other_genus	placed	BOLD:AAM1494	Aporrectodea	0.9370	2.7391
+BOLD:ADK5699	screen_other_genus	placed	BOLD:AAC8283;BOLD:ACH6743	Calocalanus;Paracalanus	0.8390	230.5702
+BOLD:ADK5833	screen_other_genus	placed	BOLD:AAY5332	Syllis	0.9150	3.6957
+BOLD:ADK6553	screen_other_genus	placed	BOLD:ADR4246	Elysia	0.8180	7.9130
+BOLD:ADK7898	screen_other_genus	placed	BOLD:AAJ2984	Acanthonyx	0.9770	1.0000
+BOLD:ADK8727	screen_isolated	genus_stem		Mytilus		132.7559
+BOLD:ADK9112	screen_other_genus	placed	BOLD:AEA1721	Echinogammarus	0.8420	6.8696
+BOLD:ADK9116	screen_other_genus	placed	BOLD:AEA1721	Echinogammarus	0.8440	6.7826
+BOLD:ADK9643	screen_other_genus	placed	BOLD:AHJ0280	Paracalanus	0.8010	8.6522
+BOLD:ADL1281	screen_isolated	genus_stem		Crepidula		45.8469
+BOLD:ADL2326	screen_isolated	genus_stem		Rissoella		203.1114
+BOLD:ADL3308	screen_other_genus	placed	BOLD:AEA9561	Haminoea	0.8290	7.4348
+BOLD:ADL4733	screen_other_genus	placed	BOLD:AHK5131	Galathea	0.8370	7.0870
+BOLD:ADL5228	screen_other_genus	placed	BOLD:AAJ1325	Lepidotrigla	0.9620	1.6522
+BOLD:ADL5488	screen_other_genus	placed	BOLD:ADM7061	Munida	0.9040	4.1739
+BOLD:ADL8716	screen_other_genus	placed	BOLD:AHL9255	Physa	0.9480	2.2609
+BOLD:ADL9643	screen_isolated	genus_stem		Leucothoe		72.9768
+BOLD:ADL9788	screen_other_genus	placed	BOLD:AHI8543	Trapania	0.8690	5.6957
+BOLD:ADL9935	screen_isolated	genus_stem		Zeuxo		63.8543
+BOLD:ADM1200	screen_other_genus	placed	BOLD:AFE4573	Onychocella	0.8180	7.9130
+BOLD:ADM1362	screen_other_genus	placed	BOLD:AEA0480	Parasmittina	0.8240	7.6522
+BOLD:ADM1469	screen_other_genus	placed	BOLD:AEI8155	Armadillidium	0.8040	8.5217
+BOLD:ADM1842	screen_other_genus	placed	BOLD:ABW8526	Ocinebrina	0.9440	2.4348
+BOLD:ADM2005	screen_other_genus	placed	BOLD:AAW7349	Bugulina	0.8270	7.5217
+BOLD:ADM2378	screen_isolated	genus_stem		Bugula		57.3079
+BOLD:ADM2419	screen_isolated	genus_stem		Euchone		150.6299
+BOLD:ADN5062	screen_other_genus	placed	BOLD:ADM8249	Homola	0.8500	6.5217
+BOLD:ADN6196	screen_isolated	genus_stem		Chaetozone		101.2961
+BOLD:ADO0383	screen_other_genus	placed	BOLD:AAD8665	Conger	0.8590	6.1304
+BOLD:ADO7391	screen_other_genus	placed	BOLD:ACV7276	Eisenia	0.8240	7.6522
+BOLD:ADO8228	screen_other_genus	placed	BOLD:ACI1265	Niphargus	0.8120	8.1739
+BOLD:ADO8564	screen_isolated	genus_stem		Cochlodina		41.9008
+BOLD:ADO9936	screen_other_genus	placed	BOLD:ABZ7334	Fridericia	0.8560	6.2609
+BOLD:ADP0603	screen_isolated	genus_stem		Zeuxo		53.8445
+BOLD:ADP1035	screen_other_genus	placed	BOLD:AGX2137	Aora	0.8210	7.7826
+BOLD:ADP9908	screen_other_genus	placed	BOLD:ACH7142	Amphibalanus	0.8700	5.6522
+BOLD:ADQ1062	screen_other_genus	placed	BOLD:ADM5194	Scolelepis	0.8240	7.6522
+BOLD:ADQ2487	screen_isolated	genus_stem		Membranipora		161.4473
+BOLD:ADQ4713	screen_other_genus	placed	BOLD:AHX1367	Hyale	0.9670	1.4348
+BOLD:ADR2249	screen_other_genus	placed	BOLD:AAM5560	Xerocrassa	0.8350	7.1739
+BOLD:ADR2264	screen_other_genus	placed	BOLD:ADR2943	Tenellia	0.9180	3.5652
+BOLD:ADR2382	screen_isolated	genus_stem		Ancistrosyllis		337.3106
+BOLD:ADR2698	screen_other_genus	placed	BOLD:AAM3924	Xerocrassa	0.8580	6.1739
+BOLD:ADR2823	screen_other_genus	genus_stem		Neanthes		134.7390
+BOLD:ADR2904	screen_isolated	genus_stem		Gastropteron		31.7421
+BOLD:ADR3093	screen_other_genus	placed	BOLD:AHU4189	Elysia	0.9730	1.1739
+BOLD:ADR3115	screen_other_genus	placed	BOLD:AHJ4502	Cernuella	0.8770	5.3478
+BOLD:ADR3657	screen_other_genus	placed	BOLD:ACI0075	Elysia	0.8510	6.4783
+BOLD:ADR3665	screen_isolated	genus_stem		Spondylus		163.9836
+BOLD:ADR3710	screen_other_genus	placed	BOLD:ACW9065;BOLD:AGE8180	Tenellia	0.8450	6.7391
+BOLD:ADR3950	screen_other_genus	placed	BOLD:AAB5302	Stomias	0.8430	6.8261
+BOLD:ADR4845	screen_other_genus	placed	BOLD:AAZ0052	Phyllodoce	0.8710	5.6087
+BOLD:ADR4935	screen_other_genus	placed	BOLD:ADR9824	Backeljaia	0.8550	6.3043
+BOLD:ADR4975	screen_other_genus	placed	BOLD:AGX6877	Thuridilla	0.9270	3.1739
+BOLD:ADR5048	screen_other_genus	placed	BOLD:ADR7654	Hystricella	0.8870	4.9130
+BOLD:ADR5339	screen_other_genus	placed	BOLD:AFR9433;BOLD:AHV9507	Gyraulus	0.9360	8.8329
+BOLD:ADR5344	screen_other_genus	placed	BOLD:AHK1930	Caloria	0.8370	7.0870
+BOLD:ADR5428	screen_other_genus	placed	BOLD:AHS3507	Trapania	0.8680	5.7391
+BOLD:ADR5920	screen_other_genus	placed	BOLD:ABW2103;BOLD:ACI0607	Eobania	0.8990	10.9652
+BOLD:ADR5996	screen_other_genus	placed	BOLD:AAB8140	Dosidicus	0.8530	6.3913
+BOLD:ADR6015	screen_isolated	placed	BOLD:ACB6505	Limnodrilus	0.8030	8.5652
+BOLD:ADR6409	screen_other_genus	placed	BOLD:AEB1328	Thuridilla	0.8520	6.4348
+BOLD:ADR6444	screen_other_genus	placed	BOLD:AAD5055	Alona	0.8520	6.4348
+BOLD:ADR6673	screen_other_genus	placed	BOLD:AHS3771	Thuridilla	0.8180	7.9130
+BOLD:ADR6840	screen_other_genus	placed	BOLD:AGE5745	Armina	0.8290	7.4348
+BOLD:ADR7360	screen_other_genus	placed	BOLD:ACS5050	Buchholzia	0.8630	5.9565
+BOLD:ADR7596	screen_other_genus	placed	BOLD:AAV6905	Fridericia	0.8390	7.0000
+BOLD:ADR7652	screen_other_genus	placed	BOLD:AHJ4502	Cernuella	0.8200	7.8261
+BOLD:ADR7722	screen_isolated	genus_stem		Laonice		129.4466
+BOLD:ADR7892	screen_other_genus	placed	BOLD:ADR9325	Tenellia	0.8710	5.6087
+BOLD:ADR7969	screen_other_genus	placed	BOLD:AGD9380	Doto	0.8260	7.5652
+BOLD:ADR8051	screen_other_genus	placed	BOLD:ADR7255	Tenellia	0.8470	6.6522
+BOLD:ADR8054	screen_other_genus	placed	BOLD:AAO5203	Nassarius	0.9010	4.3043
+BOLD:ADR8180	screen_other_genus	placed	BOLD:AFX6225	Platydoris	0.8390	7.0000
+BOLD:ADR8333	screen_isolated	genus_stem		Glycymeris		64.3954
+BOLD:ADR8567	screen_other_genus	placed	BOLD:AGK1308	Trinchesia	0.9070	4.0435
+BOLD:ADR8614	screen_other_genus	placed	BOLD:ADJ6441	Xerocrassa	0.8550	6.3043
+BOLD:ADR8805	screen_other_genus	placed	BOLD:ACI2337	Paraflabellina	0.8740	5.4783
+BOLD:ADR9027	screen_other_genus	placed	BOLD:ACW9066	Tenellia	0.8600	6.0870
+BOLD:ADR9273	screen_isolated	genus_stem		Setia		65.1628
+BOLD:ADR9664	screen_isolated	genus_stem		Spisula		114.9237
+BOLD:ADS6429	screen_other_genus	placed	BOLD:ACM7621	Alvania	0.8970	4.4783
+BOLD:ADT2394	screen_other_genus	placed	BOLD:ABZ4673	Alona	0.8470	6.6522
+BOLD:ADT2395	screen_other_genus	placed	BOLD:ABU5617	Alona	0.8720	5.5652
+BOLD:ADV4127	screen_isolated	genus_stem		Thracia		168.0035
+BOLD:ADV9614	screen_other_genus	placed	BOLD:ACH5934	Bragasellus	0.8190	7.8696
+BOLD:ADW0447	screen_isolated	placed	BOLD:AAB9073	Pasiphaea	0.8040	8.5217
+BOLD:ADW0633	screen_isolated	genus_stem		Aglaophamus		75.7737
+BOLD:ADW1279	screen_isolated	genus_stem		Quadrimaera		72.6333
+BOLD:ADW1540	screen_other_genus	placed	BOLD:AAX0408	Ophelina	0.8260	7.5652
+BOLD:ADW1712	screen_isolated	genus_stem		Syllis		129.4306
+BOLD:ADW1966	screen_other_genus	placed	BOLD:ADW6743	Halichondria	0.9000	4.3478
+BOLD:ADW2041	screen_isolated	genus_stem		Leucothoe		68.1284
+BOLD:ADW3033	screen_other_genus	placed	BOLD:ACH9615	Blackfordia	0.8990	4.3913
+BOLD:ADW3240	screen_isolated	genus_stem		Tropocyclops		68.5909
+BOLD:ADW3695	screen_other_genus	placed	BOLD:ADJ8945	Fusinus	0.8240	7.6522
+BOLD:ADW3937	screen_isolated	genus_stem		Typhlatya		131.2968
+BOLD:ADW4957	screen_isolated	genus_stem		Protodrilus		257.0250
+BOLD:ADW4958	screen_other_genus	placed	BOLD:AEE8128	Megadrilus	0.8390	7.0000
+BOLD:ADW4960	screen_isolated	genus_stem		Protodrilus		209.1261
+BOLD:ADW5457	screen_other_genus	placed	BOLD:ACQ7919	Felimida	0.8460	6.6957
+BOLD:ADW5462	screen_other_genus	placed	BOLD:ACB5716	Orchestia	0.8180	7.9130
+BOLD:ADW5564	screen_other_genus	placed	BOLD:ACZ5170	Goniada	0.8520	6.4348
+BOLD:ADW5947	screen_other_genus	genus_stem		Nereis		35.0899
+BOLD:ADW6123	screen_other_genus	placed	BOLD:ACS5368;BOLD:ADW7972	Pilumnus	0.8560	31.7123
+BOLD:ADW6125	screen_other_genus	placed	BOLD:AGD2744	Periclimenes	0.8100	8.2609
+BOLD:ADW6650	screen_other_genus	placed	BOLD:AGP9721	Syllis	0.8270	7.5217
+BOLD:ADW6817	screen_isolated	genus_stem		Aphelochaeta		130.4555
+BOLD:ADW7481	screen_other_genus	placed	BOLD:AHQ1567	Caliphylla	0.8430	6.8261
+BOLD:ADW7488	screen_other_genus	placed	BOLD:ADB7764	Solenocera	0.9050	4.1304
+BOLD:ADW8051	screen_other_genus	placed	BOLD:ACH1056	Praxillella	0.8630	5.9565
+BOLD:ADW8506	screen_other_genus	placed	BOLD:ADJ6027	Niphargus	0.8020	8.6087
+BOLD:ADW9002	screen_other_genus	placed	BOLD:AEB4948	Hymenopenaeus	0.8810	5.1739
+BOLD:ADW9573	screen_isolated	genus_stem		Mycale		276.1935
+BOLD:ADW9601	screen_other_genus	placed	BOLD:ADH3976	Harmothoe	0.8370	7.0870
+BOLD:ADX0207	screen_other_genus	genus_stem		Heterocypris		94.9278
+BOLD:ADX0326	screen_other_genus	placed	BOLD:AAE6694	Mugil	0.9320	2.9565
+BOLD:ADX0464	screen_other_genus	placed	BOLD:ADZ6441	Halichondria	0.9550	1.9565
+BOLD:ADX0668	screen_isolated	genus_stem		Thermocyclops		25.5591
+BOLD:ADX0863	screen_isolated	genus_stem		Protodrilus		185.1767
+BOLD:ADX1544	screen_other_genus	placed	BOLD:ACS3459	Synchiropus	0.8200	7.8261
+BOLD:ADX2199	screen_other_genus	placed	BOLD:AAO4105	Maldane	0.8090	8.3043
+BOLD:ADX2521	screen_other_genus	placed	BOLD:AEU9716	Diplodus	0.9630	1.6087
+BOLD:ADX2618	screen_other_genus	placed	BOLD:ADW9038	Paracalanus	0.8400	6.9565
+BOLD:ADX3093	screen_isolated	genus_stem		Lysidice		78.8410
+BOLD:ADX3575	screen_other_genus	placed	BOLD:ACX0493	Porcellio	0.8080	8.3478
+BOLD:ADX3825	screen_isolated	genus_stem		Mesonerilla		143.0010
+BOLD:ADX3828	screen_isolated	genus_stem		Protodrilus		173.2020
+BOLD:ADX3830	screen_isolated	genus_stem		Protodrilus		167.2146
+BOLD:ADX3831	screen_isolated	genus_stem		Protodrilus		164.2209
+BOLD:ADX3903	screen_other_genus	genus_stem		Nereis		34.1665
+BOLD:ADX4262	screen_other_genus	placed	BOLD:AGD1986	Proasellus	0.8670	5.7826
+BOLD:ADX4273	screen_other_genus	genus_stem		Leiochone		125.3623
+BOLD:ADX4306	screen_isolated	genus_stem		Trypanosyllis		216.9548
+BOLD:ADX4372	screen_other_genus	placed	BOLD:ADW6081;BOLD:ADW6595	Solenocera	0.8870	8.1507
+BOLD:ADX5155	screen_other_genus	placed	BOLD:AET2941	Nephtys	0.8120	8.1739
+BOLD:ADX5403	screen_other_genus	placed	BOLD:ADJ7715	Niphargus	0.8170	7.9565
+BOLD:ADX5431	screen_isolated	genus_stem		Levinsenia		65.9172
+BOLD:ADX5609	screen_isolated	genus_stem		Syllis		126.5171
+BOLD:ADX5673	screen_other_genus	placed	BOLD:AEC8108	Chaetozone	0.8200	7.8261
+BOLD:ADX6060	screen_isolated	genus_stem		Euterpina		132.7011
+BOLD:ADX6298	screen_isolated	genus_stem		Oncaea		63.2525
+BOLD:ADX6505	screen_other_genus	placed	BOLD:ACV1657	Aricidea	0.8140	8.0870
+BOLD:ADX7820	screen_isolated	genus_stem		Tricolia		173.5436
+BOLD:ADX9613	screen_isolated	genus_stem		Leucothoe		65.7042
+BOLD:ADY5722	screen_isolated	genus_stem		Caprella		35.5895
+BOLD:ADY9385	screen_other_genus	placed	BOLD:ACH8521	Gammarus	0.8290	7.4348
+BOLD:ADZ1544	screen_other_genus	placed	BOLD:ACL8829	Alvania	0.8960	4.5217
+BOLD:ADZ3127	screen_isolated	genus_stem		Levinsenia		61.4316
+BOLD:ADZ3328	screen_other_genus	placed	BOLD:ACQ6102	Eumida	0.8470	6.6522
+BOLD:ADZ5083	screen_other_genus	placed	BOLD:ACN2667	Idotea	0.8060	8.4348
+BOLD:ADZ5170	screen_other_genus	placed	BOLD:AEI5246	Lucasius	0.8500	6.5217
+BOLD:ADZ5577	screen_other_genus	placed	BOLD:AEX7844	Trapania	0.8400	6.9565
+BOLD:ADZ6881	screen_isolated	genus_stem		Euchone		133.5321
+BOLD:AEA0042	screen_other_genus	placed	BOLD:ACD1627	Macrochaeta	0.8060	8.4348
+BOLD:AEA0255	screen_other_genus	placed	BOLD:ADL7121	Metapenaeopsis	0.8440	6.7826
+BOLD:AEA1297	screen_other_genus	placed	BOLD:AEA1724	Echinogammarus	0.8700	5.6522
+BOLD:AEA1698	screen_other_genus	placed	BOLD:AEA1947	Echinogammarus	0.8760	5.3913
+BOLD:AEA2572	screen_other_genus	placed	BOLD:ADE2419	Pectenogammarus	0.8050	8.4783
+BOLD:AEA4597	screen_other_genus	placed	BOLD:ACQ0766	Pterotrachea	0.8150	8.0435
+BOLD:AEA6873	screen_isolated	genus_stem		Odostomia		375.5453
+BOLD:AEA7696	screen_isolated	genus_stem		Cochlodina		29.7020
+BOLD:AEA8691	screen_other_genus	placed	BOLD:AAB0291	Octolasion	0.8220	7.7391
+BOLD:AEA8720	screen_isolated	genus_stem		Levinsenia		59.1888
+BOLD:AEA8874	screen_other_genus	placed	BOLD:AAW3566	Biuve	0.8570	6.2174
+BOLD:AEA9473	screen_isolated	genus_stem		Harpinia		63.0637
+BOLD:AEA9687	screen_isolated	genus_stem		Tanais		90.0078
+BOLD:AEA9776	screen_isolated	genus_stem		Paradoneis		74.7277
+BOLD:AEB0468	screen_other_genus	placed	BOLD:ABA5342	Plumularia	0.8620	6.0000
+BOLD:AEB1166	screen_other_genus	placed	BOLD:AAZ8505	Mesocyclops	0.8660	5.8261
+BOLD:AEB1423	screen_other_genus	placed	BOLD:AEU7325	Globulidrilus	0.9080	4.0000
+BOLD:AEB1501	screen_isolated	genus_stem		Odostomia		330.1427
+BOLD:AEB2340	screen_other_genus	placed	BOLD:ADK0845	Elysia	0.8620	6.0000
+BOLD:AEB2965	screen_other_genus	placed	BOLD:AHV9508	Gyraulus	0.9380	2.6957
+BOLD:AEB3118	screen_isolated	genus_stem		Antennella		50.7831
+BOLD:AEB3255	screen_isolated	genus_stem		Unio		51.9977
+BOLD:AEB3480	screen_isolated	genus_stem		Clibanarius		65.5691
+BOLD:AEB3795	screen_isolated	genus_stem		Odostomia		307.4413
+BOLD:AEB4134	screen_isolated	genus_stem		Zeuxo		48.8396
+BOLD:AEB4303	screen_isolated	placed	BOLD:AAG3749	Eusyllis	0.8010	8.6522
+BOLD:AEB6119	screen_isolated	genus_stem		Rissoella		159.2382
+BOLD:AEB6413	screen_isolated	genus_stem		Margaritifera		130.0152
+BOLD:AEB6685	screen_isolated	genus_stem		Notomastus		174.6694
+BOLD:AEB7575	screen_other_genus	placed	BOLD:AAN2716	Stagnicola	0.8040	8.5217
+BOLD:AEC2861	screen_isolated	genus_stem		Syllis		125.0603
+BOLD:AEC3949	screen_isolated	genus_stem		Bosmina		129.1109
+BOLD:AEC4445	screen_isolated	genus_stem		Prionospio		180.8123
+BOLD:AEC6685	screen_other_genus	placed	BOLD:AHT6096;BOLD:AHT6097	Melita	0.8140	8.0870
+BOLD:AEC7719	screen_other_genus	placed	BOLD:AAF5663	Ophlitaspongia	0.9530	2.0435
+BOLD:AEC8709	screen_isolated	genus_stem		Dodecaceria		123.7986
+BOLD:AEC8844	screen_isolated	genus_stem		Aoroides		79.4083
+BOLD:AEC8913	screen_other_genus	placed	BOLD:AEB4973	Jorunna	0.8530	6.3913
+BOLD:AEC9702	screen_other_genus	placed	BOLD:ADL2362	Haliclona	0.8420	6.8696
+BOLD:AEC9911	screen_isolated	genus_stem		Henlea		102.5026
+BOLD:AED4241	screen_isolated	genus_stem		Pectenogammarus		46.0982
+BOLD:AED6134	screen_other_genus	placed	BOLD:AEA1947	Echinogammarus	0.8010	8.6522
+BOLD:AED6144	screen_other_genus	placed	BOLD:ADW4601	Barbatula	0.9940	0.2609
+BOLD:AED6373	screen_isolated	genus_stem		Protohyale		53.0170
+BOLD:AED7213	screen_other_genus	placed	BOLD:ADJ7439	Caloria	0.8310	7.3478
+BOLD:AEE2155	screen_other_genus	placed	BOLD:AAY1070	Hermania	0.8080	8.3478
+BOLD:AEE3051	screen_isolated	genus_stem		Echinogammarus		49.1100
+BOLD:AEE3288	screen_other_genus	placed	BOLD:AEA0444	Parasmittina	0.8840	5.0435
+BOLD:AEE3875	screen_isolated	genus_stem		Embletonia		99.4551
+BOLD:AEE4035	screen_other_genus	placed	BOLD:AHK2682	Lumbrineris	0.8090	8.3043
+BOLD:AEE4379	screen_other_genus	placed	BOLD:AAI0111	Synchiropus	0.8640	5.9130
+BOLD:AEE8099	screen_other_genus	placed	BOLD:ADX0130	Niphargus	0.8280	7.4783
+BOLD:AEE8166	screen_isolated	genus_stem		Halichondria		72.0307
+BOLD:AEE9062	screen_isolated	genus_stem		Gammaropsis		74.9819
+BOLD:AEE9517	screen_isolated	genus_stem		Magelona		76.2806
+BOLD:AEE9826	screen_isolated	genus_stem		Microhedyle		70.5510
+BOLD:AEF3043	screen_other_genus	placed	BOLD:AEU5889	Marionina	0.8190	7.8696
+BOLD:AEF3707	screen_isolated	genus_stem		Achaeta		139.6644
+BOLD:AEF4413	screen_other_genus	placed	BOLD:AAU3089;BOLD:ACS5050	Buchholzia	0.8540	15.0113
+BOLD:AEF4514	screen_other_genus	placed	BOLD:AEN6255	Cernosvitoviella	0.8180	7.9130
+BOLD:AEF4907	screen_other_genus	placed	BOLD:AEL8572	Hormogaster	0.8090	8.3043
+BOLD:AEF5817	screen_other_genus	placed	BOLD:AGD0301	Tharyx	0.8400	6.9565
+BOLD:AEF7149	screen_isolated	genus_stem		Apolochus		25.5169
+BOLD:AEG0657	screen_other_genus	placed	BOLD:AAX0408	Ophelina	0.8270	7.5217
+BOLD:AEG3244	screen_other_genus	placed	BOLD:ACQ0195	Philine	0.8850	5.0000
+BOLD:AEG4078	screen_other_genus	placed	BOLD:ADH7190	Phorbas	0.9000	4.3478
+BOLD:AEG4971	screen_other_genus	placed	BOLD:ADK5484	Panopeus	0.8850	5.0000
+BOLD:AEG8444	screen_other_genus	placed	BOLD:AHD4631	Helicella	0.8820	5.1304
+BOLD:AEG9536	screen_other_genus	placed	BOLD:ACQ7892	Eumida	0.8650	5.8696
+BOLD:AEH0876	screen_isolated	genus_stem		Chaetozone		87.5501
+BOLD:AEH4129	screen_isolated	genus_stem		Odostomia		296.0907
+BOLD:AEH5575	screen_other_genus	placed	BOLD:ADR8560	Backeljaia	0.8370	7.0870
+BOLD:AEH9292	screen_other_genus	placed	BOLD:ADI8811	Celleporaria	0.8150	8.0435
+BOLD:AEI0314	screen_other_genus	placed	BOLD:ACX9475	Rostanga	0.8630	5.9565
+BOLD:AEI1934	screen_isolated	placed	BOLD:AEE3434	Platynereis	0.8020	8.6087
+BOLD:AEI2250	screen_other_genus	placed	BOLD:AAJ0258	Eumida	0.8500	6.5217
+BOLD:AEI2326	screen_other_genus	placed	BOLD:AFE6592	Figularia	0.8190	7.8696
+BOLD:AEI3167	screen_isolated	placed	BOLD:ACZ6110	Syllidia	0.8100	8.2609
+BOLD:AEI3368	screen_isolated	genus_stem		Ruditapes		71.9945
+BOLD:AEI7019	screen_isolated	genus_stem		Asterina		223.4734
+BOLD:AEJ0403	screen_other_genus	placed	BOLD:AFE4573	Onychocella	0.8310	7.3478
+BOLD:AEJ6319	screen_isolated	genus_stem		Galathowenia		81.5122
+BOLD:AEJ9236	screen_isolated	genus_stem		Aphelochaeta		103.7972
+BOLD:AEK3809	screen_isolated	genus_stem		Cochlodina		23.6027
+BOLD:AEK7090	screen_other_genus	placed	BOLD:AAO6188	Pagurus	0.8240	7.6522
+BOLD:AEK9315	screen_other_genus	placed	BOLD:ACQ1635	Trochulus	0.8330	7.2609
+BOLD:AEL4441	screen_other_genus	placed	BOLD:AHS9052	Prionospio	0.8190	7.8696
+BOLD:AEL7219	screen_isolated	genus_stem		Lysidice		76.5056
+BOLD:AEM4238	screen_other_genus	placed	BOLD:ABY3216	Aporrectodea	0.9130	3.7826
+BOLD:AEN1908	screen_other_genus	placed	BOLD:ADR9324	Tenellia	0.8830	5.0870
+BOLD:AEN3978	screen_other_genus	placed	BOLD:AAT9646	Aporrectodea	0.8540	6.3478
+BOLD:AEN5992	screen_other_genus	genus_stem		Cepaea		25.5725
+BOLD:AEO0868	screen_isolated	genus_stem		Psolus		122.3729
+BOLD:AEO7222	screen_other_genus	placed	BOLD:ACJ0619	Euclymene	0.8310	7.3478
+BOLD:AEP3784	screen_other_genus	placed	BOLD:ADE1906	Pectenogammarus	0.8360	7.1304
+BOLD:AEP5229	screen_other_genus	placed	BOLD:AEO6692	Scherotheca	0.8680	5.7391
+BOLD:AER0402	screen_other_genus	placed	BOLD:ADJ8932	Hormogaster	0.9080	4.0000
+BOLD:AES0199	screen_isolated	genus_stem		Microporella		168.0941
+BOLD:AES6442	screen_other_genus	placed	BOLD:AAT8930	Enchytraeus	0.8750	5.4348
+BOLD:AET5462	screen_isolated	genus_stem		Physa		53.1988
+BOLD:AEU1933	screen_isolated	genus_stem		Schizoporella		164.3481
+BOLD:AEU5433	screen_isolated	genus_stem		Celleporella		139.4800
+BOLD:AEU8700	screen_other_genus	placed	BOLD:ACK3584	Dentex	0.9150	3.6957
+BOLD:AEV2329	screen_isolated	genus_stem		Aphelochaeta		90.4680
+BOLD:AEV2546	screen_isolated	genus_stem		Chaetozone		80.6771
+BOLD:AEV4961	screen_other_genus	placed	BOLD:AEF0903	Enchytraeus	0.8590	6.1304
+BOLD:AEV7055	screen_isolated	genus_stem		Stylodrilus		142.0858
+BOLD:AEW1208	screen_isolated	genus_stem		Aphelochaeta		83.8034
+BOLD:AEW1209	screen_isolated	genus_stem		Aphelochaeta		80.4711
+BOLD:AEW1212	screen_isolated	genus_stem		Aphelochaeta		78.8050
+BOLD:AEW2612	screen_other_genus	placed	BOLD:AEU5979	Aporrectodea	0.9830	0.7391
+BOLD:AEW3207	screen_isolated	genus_stem		Chaetozone		77.2406
+BOLD:AEY3759	screen_isolated	genus_stem		Branchiomma		136.7792
+BOLD:AFA0812	screen_other_genus	placed	BOLD:AEK9332	Octodrilus	0.8760	5.3913
+BOLD:AFA1074	screen_isolated	genus_stem		Clausilia		48.5005
+BOLD:AFA8838	screen_other_genus	placed	BOLD:AFA0127	Octodrilus	0.9250	3.2609
+BOLD:AFB6454	screen_other_genus	placed	BOLD:AHX2547	Gammarella	0.8280	7.4783
+BOLD:AFE1683	screen_isolated	genus_stem		Parasmittina		157.7330
+BOLD:AFE2124	screen_isolated	genus_stem		Microporella		128.9056
+BOLD:AFE2210	screen_other_genus	genus_stem		Parasmittina		119.5186
+BOLD:AFE4229	screen_isolated	genus_stem		Microporella		109.3113
+BOLD:AFE4230	screen_isolated	genus_stem		Microporella		99.5142
+BOLD:AFE4232	screen_isolated	genus_stem		Microporella		94.6156
+BOLD:AFE6394	screen_isolated	genus_stem		Mollia		23.6258
+BOLD:AFE7795	screen_isolated	genus_stem		Parasmittina		100.4114
+BOLD:AFE7796	screen_other_genus	placed	BOLD:ABU5749	Parasmittina	0.8860	4.9565
+BOLD:AFE9494	screen_other_genus	placed	BOLD:AFE4573	Onychocella	0.8190	7.8696
+BOLD:AFF1305	screen_other_genus	placed	BOLD:AFE2205	Parasmittina	0.8040	8.5217
+BOLD:AFF1306	screen_isolated	genus_stem		Turbicellepora		118.4878
+BOLD:AFF2003	screen_isolated	genus_stem		Schizoporella		100.8559
+BOLD:AFF2004	screen_isolated	genus_stem		Schizoporella		69.1097
+BOLD:AFH3230	screen_other_genus	genus_stem		Chondrochelia		111.6375
+BOLD:AFH7731	screen_other_genus	placed	BOLD:AAW7623;BOLD:AFT4563;BOLD:AHE6403;BOLD:AHV7826	Watersipora	0.8020	31.7610
+BOLD:AFI3762	screen_other_genus	genus_stem		Vallonia		40.2208
+BOLD:AFI8091	screen_other_genus	placed	BOLD:AGH8834	Podocerus	0.8150	8.0435
+BOLD:AFI9311	screen_other_genus	placed	BOLD:AHE5256	Amathia	0.8260	7.5652
+BOLD:AFL7535	screen_isolated	placed	BOLD:ACH1123	Prionospio	0.8070	8.3913
+BOLD:AFL8844	screen_isolated	genus_stem		Calanus		34.1591
+BOLD:AFQ4488	screen_other_genus	placed	BOLD:AAL7831	Platynereis	0.8550	6.3043
+BOLD:AFQ7838	screen_other_genus	placed	BOLD:AEV3421	Bimastos	0.9890	0.4783
+BOLD:AFR9879	screen_isolated	genus_stem		Abida		58.3428
+BOLD:AFS2610	screen_other_genus	placed	BOLD:AEZ9354	Allolobophora	0.8210	7.7826
+BOLD:AFS5682	screen_isolated	genus_stem		Leucothoe		64.4921
+BOLD:AFS6836	screen_isolated	genus_stem		Gammarus		47.7930
+BOLD:AFS8417	screen_other_genus	placed	BOLD:ADK0179	Tenellia	0.8500	6.5217
+BOLD:AFS9252	screen_isolated	genus_stem		Chondrochelia		92.7516
+BOLD:AFS9902	screen_isolated	genus_stem		Spiophanes		169.3315
+BOLD:AFT3500	screen_other_genus	placed	BOLD:ACP6721	Hediste	0.8200	7.8261
+BOLD:AFT7217	screen_other_genus	placed	BOLD:ADW2710	Niphargus	0.8320	7.3043
+BOLD:AFT8448	screen_isolated	genus_stem		Gammarus		47.7879
+BOLD:AFX3551	screen_other_genus	placed	BOLD:AGE8180	Tenellia	0.8650	5.8696
+BOLD:AFX6720	screen_other_genus	placed	BOLD:ACR2032	Aricidea	0.8090	8.3043
+BOLD:AFX7247	screen_isolated	genus_stem		Myxicola		160.2566
+BOLD:AFX7276	screen_isolated	genus_stem		Myosotella		289.2483
+BOLD:AFX7723	screen_isolated	genus_stem		Stenula		56.3495
+BOLD:AFX9470	screen_other_genus	placed	BOLD:AAW9451	Felimare	0.8960	4.5217
+BOLD:AFY7240	screen_other_genus	placed	BOLD:AEP5371	Edmundsella	0.9010	4.3043
+BOLD:AGA4429	screen_other_genus	placed	BOLD:ADK6104	Tenellia	0.8570	6.2174
+BOLD:AGB7322	screen_other_genus	placed	BOLD:AEA1932	Jassa	0.8210	7.7826
+BOLD:AGC0093	screen_other_genus	placed	BOLD:ADL4411	Calocalanus	0.8550	6.3043
+BOLD:AGC9751	screen_other_genus	placed	BOLD:ACB7792	Theba	0.8300	7.3913
+BOLD:AGC9862	screen_other_genus	placed	BOLD:AET9338	Helix	0.8200	7.8261
+BOLD:AGD0650	screen_isolated	genus_stem		Syllis		124.3320
+BOLD:AGD0653	screen_isolated	genus_stem		Syllis		123.9678
+BOLD:AGD0935	screen_other_genus	placed	BOLD:ADK3834	Niphargus	0.8050	8.4783
+BOLD:AGD2111	screen_other_genus	placed	BOLD:AHU1027	Helix	0.8320	7.3043
+BOLD:AGD3220	screen_other_genus	placed	BOLD:AAB9022	Syllis	0.8310	7.3478
+BOLD:AGD3881	screen_isolated	genus_stem		Mycale		155.0403
+BOLD:AGD4371	screen_isolated	genus_stem		Megasyllis		143.8825
+BOLD:AGD4552	screen_other_genus	placed	BOLD:ABW6659	Eisenia	0.9740	1.1304
+BOLD:AGD7649	screen_other_genus	placed	BOLD:ADH7190	Phorbas	0.9140	3.7391
+BOLD:AGD7650	screen_other_genus	genus_stem		Hymeniacidon		66.7695
+BOLD:AGD8476	screen_other_genus	placed	BOLD:AEA9914	Okenia	0.8680	5.7391
+BOLD:AGE3313	screen_other_genus	placed	BOLD:AEV1379	Aphelochaeta	0.8140	8.0870
+BOLD:AGE6487	screen_other_genus	placed	BOLD:AGJ4664	Ampithoe	0.8280	7.4783
+BOLD:AGF0088	screen_other_genus	placed	BOLD:ABA3790	Macrogastra	0.8140	8.0870
+BOLD:AGG1336	screen_isolated	genus_stem		Clausilia		45.5342
+BOLD:AGH8498	screen_isolated	genus_stem		Quadrimaera		55.7450
+BOLD:AGH9433	screen_isolated	genus_stem		Prionospio		140.9247
+BOLD:AGI0874	screen_isolated	genus_stem		Iphimedia		77.5693
+BOLD:AGI0875	screen_isolated	genus_stem		Iphimedia		76.7527
+BOLD:AGI4814	screen_isolated	genus_stem		Hippolyte		77.8039
+BOLD:AGI6397	screen_other_genus	placed	BOLD:AEA0444	Parasmittina	0.8100	8.2609
+BOLD:AGJ7133	screen_other_genus	placed	BOLD:AHV0466	Celleporaria	0.8370	7.0870
+BOLD:AGK1720	screen_other_genus	placed	BOLD:AEP5371	Edmundsella	0.8810	5.1739
+BOLD:AGK2085	screen_other_genus	placed	BOLD:AEV1379	Aphelochaeta	0.8160	8.0000
+BOLD:AGK2867	screen_other_genus	genus_stem		Sphaeroma		120.7926
+BOLD:AGK2982	screen_other_genus	placed	BOLD:AHS5719	Skeneopsis	0.9260	3.2174
+BOLD:AGK4703	screen_other_genus	placed	BOLD:AGK4893	Porcellionides	0.8630	5.9565
+BOLD:AGK4764	screen_isolated	genus_stem		Prionospio		120.9808
+BOLD:AGK4810	screen_isolated	genus_stem		Praxillella		105.2759
+BOLD:AGK7580	screen_isolated	genus_stem		Mycale		94.4637
+BOLD:AGK8627	screen_other_genus	placed	BOLD:AAN1472	Dendrobaena	0.8140	8.0870
+BOLD:AGK8779	screen_other_genus	placed	BOLD:AEW1214	Aphelochaeta	0.8330	7.2609
+BOLD:AGK8786	screen_isolated	genus_stem		Leucothoe		63.8860
+BOLD:AGK8787	screen_isolated	genus_stem		Leucothoe		63.5830
+BOLD:AGL6020	screen_other_genus	placed	BOLD:ACX1538;BOLD:AGN0037	Coralliophila	0.8780	5.3043
+BOLD:AGL8200	screen_other_genus	placed	BOLD:AAT9789	Enchytraeus	0.8530	6.3913
+BOLD:AGL8898	screen_other_genus	placed	BOLD:AHL8842	Potamocypris	0.8480	6.6087
+BOLD:AGL9494	screen_other_genus	placed	BOLD:ADR2133	Jujubinus	0.8250	7.6087
+BOLD:AGL9636	screen_other_genus	placed	BOLD:ADZ8524	Aldisa	0.9260	3.2174
+BOLD:AGN8867	screen_other_genus	placed	BOLD:AAF5607	Radix	0.9450	2.3913
+BOLD:AGO3701	screen_other_genus	placed	BOLD:AED6785	Oxychilus	0.9690	1.3478
+BOLD:AGO5536	screen_isolated	genus_stem		Tubificoides		94.7201
+BOLD:AGO6163	screen_isolated	genus_stem		Parapleustes		37.6233
+BOLD:AGO6309	screen_other_genus	placed	BOLD:AHT3923	Niphargus	0.8080	8.3478
+BOLD:AGP6292	screen_other_genus	placed	BOLD:AHX3840	Elasmopus	0.8710	5.6087
+BOLD:AGP6655	screen_isolated	genus_stem		Leucothoe		63.4315
+BOLD:AGP7490	screen_other_genus	placed	BOLD:AFT1449	Platorchestia	0.8370	7.0870
+BOLD:AGP7491	screen_other_genus	placed	BOLD:AHX3840	Elasmopus	0.8750	5.4348
+BOLD:AGP8463	screen_other_genus	placed	BOLD:AAB2476	Caprella	0.8450	6.7391
+BOLD:AGP8479	screen_other_genus	placed	BOLD:AHQ1587	Bugula	0.8360	7.1304
+BOLD:AGP9341	screen_isolated	genus_stem		Syllis		123.7857
+BOLD:AGP9373	screen_other_genus	placed	BOLD:ADR8688	Tenellia	0.8510	6.4783
+BOLD:AGP9704	screen_isolated	genus_stem		Syllis		123.6946
+BOLD:AGP9706	screen_isolated	genus_stem		Syllis		123.6491
+BOLD:AGP9708	screen_isolated	genus_stem		Syllis		123.6263
+BOLD:AGQ0152	screen_other_genus	placed	BOLD:AGQ0425	Plocamopherus	0.8210	7.7826
+BOLD:AGQ0385	screen_isolated	genus_stem		Myrianida		134.5744
+BOLD:AGQ0439	screen_other_genus	placed	BOLD:AGH9322	Nereis	0.8100	8.2609
+BOLD:AGQ0762	screen_other_genus	placed	BOLD:ADC8616	Nereis	0.8160	8.0000
+BOLD:AGQ0966	screen_isolated	genus_stem		Eunice		124.6490
+BOLD:AGQ1044	screen_other_genus	placed	BOLD:ADZ9035	Proceraea	0.8250	7.6087
+BOLD:AGQ1414	screen_other_genus	placed	BOLD:ACY3237	Philine	0.8470	6.6522
+BOLD:AGQ4178	screen_isolated	genus_stem		Heteromastus		142.3229
+BOLD:AGR1292	screen_isolated	genus_stem		Cirriformia		135.9963
+BOLD:AGR3191	screen_isolated	genus_stem		Caprella		33.7213
+BOLD:AGR4035	screen_isolated	genus_stem		Aegires		42.6331
+BOLD:AGU7259	screen_other_genus	placed	BOLD:ACB6661	Amblyosyllis	0.9510	2.1304
+BOLD:AGU8461	screen_other_genus	placed	BOLD:AEA1563	Eulalia	0.8800	5.2174
+BOLD:AGU9137	screen_other_genus	placed	BOLD:AHU2768	Facelina	0.8310	7.3478
+BOLD:AGU9778	screen_isolated	genus_stem		Neanthes		115.3960
+BOLD:AGU9783	screen_isolated	genus_stem		Myxicola		113.7767
+BOLD:AGV6338	screen_isolated	genus_stem		Gammaropsis		66.4209
+BOLD:AGX6960	screen_other_genus	placed	BOLD:AAY5332	Syllis	0.9040	4.1739
+BOLD:AGY0788	screen_other_genus	placed	BOLD:AEE0551;BOLD:AEE1368	Nereis	0.9890	0.8675
+BOLD:AGY1021	screen_other_genus	placed	BOLD:ADM2421	Idotea	0.8180	7.9130
+BOLD:AGY1444	screen_other_genus	placed	BOLD:AGK4884	Porcellio	0.8810	5.1739
+BOLD:AGY1825	screen_other_genus	placed	BOLD:AEA3445	Myrianida	0.8120	8.1739
+BOLD:AGY1838	screen_other_genus	placed	BOLD:ADC7176	Halichondria	0.9010	4.3043
+BOLD:AGY2530	screen_isolated	genus_stem		Myrianida		122.0391
+BOLD:AGZ3437	screen_isolated	genus_stem		Euchone		124.9832
+BOLD:AGZ3618	screen_other_genus	placed	BOLD:AAY1450;BOLD:ACB6087	Characella;Geodia	0.9120	114.1481
+BOLD:AGZ3650	screen_other_genus	placed	BOLD:ADM7431	Chaetozone	0.8810	5.1739
+BOLD:AGZ3657	screen_isolated	genus_stem		Spiochaetopterus		77.9897
+BOLD:AGZ5160	screen_other_genus	placed	BOLD:ACM1701	Levinsenia	0.9220	3.3913
+BOLD:AGZ5162	screen_isolated	genus_stem		Paradoneis		70.8714
+BOLD:AGZ5366	screen_isolated	genus_stem		Notomastus		157.9533
+BOLD:AGZ8052	screen_isolated	genus_stem		Harpinia		63.0255
+BOLD:AGZ8226	screen_other_genus	placed	BOLD:AGR5337	Aoroides	0.8150	8.0435
+BOLD:AGZ9148	screen_other_genus	placed	BOLD:ACR3136	Lysippe	0.8430	6.8261
+BOLD:AHA1642	screen_isolated	genus_stem		Chaetozone		75.5223
+BOLD:AHA4068	screen_isolated	genus_stem		Bathyporeia		89.2714
+BOLD:AHA4561	screen_isolated	genus_stem		Ampharete		45.0404
+BOLD:AHA5057	screen_other_genus	placed	BOLD:AAY3500	Eunice	0.8280	7.4783
+BOLD:AHA7388	screen_other_genus	placed	BOLD:ABA8110	Mesocyclops	0.8350	7.1739
+BOLD:AHA7644	screen_isolated	genus_stem		Stenula		48.7299
+BOLD:AHA8791	screen_other_genus	placed	BOLD:AEH9219	Pisidia	0.8110	8.2174
+BOLD:AHA8840	screen_isolated	genus_stem		Polycirrus		341.7014
+BOLD:AHA9060	screen_other_genus	placed	BOLD:AAB1206;BOLD:AAB1209	Bulinus	0.8790	7.2371
+BOLD:AHA9945	screen_isolated	genus_stem		Niphargus		21.3782
+BOLD:AHB1487	screen_other_genus	placed	BOLD:ABV5409	Pisa	0.8620	6.0000
+BOLD:AHB4227	screen_other_genus	placed	BOLD:AHA9979	Niphargus	0.8480	6.6087
+BOLD:AHC2488	screen_other_genus	placed	BOLD:AGN8821	Anapagurus	0.8410	6.9130
+BOLD:AHC6773	screen_other_genus	placed	BOLD:ADR8558;BOLD:ADR8562	Backeljaia	0.8320	10.3197
+BOLD:AHC7435	screen_other_genus	placed	BOLD:AHD5655	Eubranchus	0.8760	5.3913
+BOLD:AHC7693	screen_isolated	genus_stem		Syllis		123.6150
+BOLD:AHC8042	screen_isolated	genus_stem		Siphonaria		52.1997
+BOLD:AHC8047	screen_isolated	genus_stem		Siphonaria		45.5199
+BOLD:AHC8050	screen_isolated	genus_stem		Siphonaria		42.1799
+BOLD:AHC8051	screen_isolated	genus_stem		Siphonaria		40.5100
+BOLD:AHC8067	screen_isolated	genus_stem		Siphonaria		39.6750
+BOLD:AHC8078	screen_isolated	genus_stem		Siphonaria		39.2575
+BOLD:AHC8082	screen_isolated	genus_stem		Siphonaria		39.0487
+BOLD:AHC8085	screen_isolated	genus_stem		Siphonaria		38.9444
+BOLD:AHC8953	screen_other_genus	placed	BOLD:AHV7278	Mercuria	0.8580	6.1739
+BOLD:AHC9666	screen_other_genus	placed	BOLD:ACQ4405	Trochulus	0.8470	6.6522
+BOLD:AHD0438	screen_other_genus	placed	BOLD:AAY1070	Hermania	0.8540	6.3478
+BOLD:AHD1018	screen_isolated	genus_stem		Ophryotrocha		53.8436
+BOLD:AHD1019	screen_isolated	genus_stem		Ophryotrocha		53.8426
+BOLD:AHD1021	screen_isolated	genus_stem		Ophryotrocha		53.8422
+BOLD:AHD1089	screen_other_genus	placed	BOLD:AHS5719	Skeneopsis	0.9260	3.2174
+BOLD:AHD1123	screen_isolated	placed	BOLD:AEC0322	Odostomia	0.8020	8.6087
+BOLD:AHD2826	screen_other_genus	placed	BOLD:AHD2827	Leodice	0.8390	7.0000
+BOLD:AHD2828	screen_isolated	genus_stem		Leodice		153.5026
+BOLD:AHD4352	screen_other_genus	placed	BOLD:ACQ0195	Philine	0.8610	6.0435
+BOLD:AHD4628	screen_other_genus	placed	BOLD:ADR6196	Orexana	0.8830	5.0870
+BOLD:AHD4656	screen_isolated	genus_stem		Harpinia		63.0065
+BOLD:AHD4657	screen_isolated	genus_stem		Harpinia		62.9969
+BOLD:AHD4659	screen_isolated	genus_stem		Harpinia		62.9921
+BOLD:AHD4743	screen_isolated	genus_stem		Haliotis		124.1950
+BOLD:AHD4888	screen_other_genus	placed	BOLD:ACB6936	Clanculus	0.8110	8.2174
+BOLD:AHD5649	screen_other_genus	placed	BOLD:AAX2377	Paraeuchaeta	0.8890	4.8261
+BOLD:AHD5929	screen_isolated	genus_stem		Embletonia		80.8232
+BOLD:AHD5930	screen_isolated	genus_stem		Embletonia		71.5072
+BOLD:AHD7756	screen_other_genus	placed	BOLD:ACQ8336	Felimida	0.8280	7.4783
+BOLD:AHD7762	screen_other_genus	placed	BOLD:AAM1493	Aporrectodea	0.8380	7.0435
+BOLD:AHD7944	screen_isolated	genus_stem		Cyathura		56.6601
+BOLD:AHE2252	screen_other_genus	placed	BOLD:ACQ4103	Okenia	0.8750	5.4348
+BOLD:AHE2326	screen_other_genus	placed	BOLD:AFY7155	Gargamella	0.9090	3.9565
+BOLD:AHE2333	screen_other_genus	placed	BOLD:AHQ7310	Zanclea	0.8750	5.4348
+BOLD:AHE3692	screen_other_genus	placed	BOLD:AFS1590	Philine	0.8540	6.3478
+BOLD:AHE3714	screen_other_genus	placed	BOLD:AHT8595	Knoutsodonta	0.8440	6.7826
+BOLD:AHE7731	screen_isolated	genus_stem		Scalibregma		155.9522
+BOLD:AHE8984	screen_other_genus	placed	BOLD:AHE8103	Lumbricus	0.8540	6.3478
+BOLD:AHE9317	screen_other_genus	placed	BOLD:ACD8504	Haliclona	0.9700	1.3043
+BOLD:AHE9699	screen_isolated	genus_stem		Levinsenia		58.0674
+BOLD:AHF1878	screen_isolated	genus_stem		Halichondria		55.1547
+BOLD:AHF1879	screen_other_genus	placed	BOLD:ADC7176	Halichondria	0.9130	3.7826
+BOLD:AHF4468	screen_other_genus	placed	BOLD:AAO7410	Nassarius	0.8290	7.4348
+BOLD:AHG1667	screen_other_genus	placed	BOLD:ACN7613	Nereis	0.8180	7.9130
+BOLD:AHG1732	screen_other_genus	placed	BOLD:AFE8326	Parasmittina	0.8450	6.7391
+BOLD:AHG2111	screen_other_genus	placed	BOLD:ACB8642	Zelentia	0.9150	3.6957
+BOLD:AHG4844	screen_other_genus	placed	BOLD:ADR4841	Neanthes	0.8350	7.1739
+BOLD:AHG5409	screen_isolated	genus_stem		Melita		60.3370
+BOLD:AHG6343	screen_isolated	genus_stem		Laevicardium		36.7606
+BOLD:AHH6797	screen_isolated	genus_stem		Bugulina		61.9359
+BOLD:AHI1536	screen_isolated	genus_stem		Syllis		123.6093
+BOLD:AHI1796	screen_isolated	genus_stem		Schizoporella		53.2367
+BOLD:AHI4235	screen_other_genus	placed	BOLD:AHT3432	Odontosyllis	0.8330	7.2609
+BOLD:AHI6997	screen_isolated	genus_stem		Lysidice		75.3379
+BOLD:AHI6998	screen_isolated	genus_stem		Lysidice		74.7541
+BOLD:AHJ0450	screen_other_genus	placed	BOLD:ADR2378	Nereis	0.8020	8.6087
+BOLD:AHJ2335	screen_other_genus	placed	BOLD:ADR8989	Favorinus	0.8450	6.7391
+BOLD:AHJ3730	screen_isolated	genus_stem		Cyathura		47.4757
+BOLD:AHJ3734	screen_other_genus	placed	BOLD:AHS5342	Spurilla	0.8860	4.9565
+BOLD:AHJ5998	screen_other_genus	placed	BOLD:AHU2096	Geomalacus	0.9590	1.7826
+BOLD:AHJ8502	screen_isolated	genus_stem		Venerupis		169.6681
+BOLD:AHJ8842	screen_other_genus	placed	BOLD:AHO8923	Jorunna	0.9660	1.4783
+BOLD:AHJ9119	screen_other_genus	placed	BOLD:ADE2150	Doris	0.8800	5.2174
+BOLD:AHJ9159	screen_other_genus	placed	BOLD:ACA1504	Gibbula	0.8660	5.8261
+BOLD:AHJ9236	screen_isolated	genus_stem		Spondylus		121.5687
+BOLD:AHK0179	screen_isolated	placed	BOLD:AEI3709	Pagurus	0.8050	8.4783
+BOLD:AHK0668	screen_other_genus	placed	BOLD:ADC9445	Pagurus	0.8620	6.0000
+BOLD:AHK1535	screen_other_genus	placed	BOLD:ACQ2648	Neanthes	0.8410	6.9130
+BOLD:AHK1625	screen_other_genus	placed	BOLD:ACZ9855	Eunice	0.8250	7.6087
+BOLD:AHK1817	screen_other_genus	placed	BOLD:AHR9757	Aglaophamus	0.8020	8.6087
+BOLD:AHK1818	screen_isolated	genus_stem		Ophryotrocha		53.8419
+BOLD:AHK2517	screen_isolated	genus_stem		Mesonerilla		100.7257
+BOLD:AHK2518	screen_isolated	genus_stem		Mesonerilla		79.5880
+BOLD:AHK2520	screen_isolated	genus_stem		Mesonerilla		69.0192
+BOLD:AHK2522	screen_isolated	genus_stem		Mesonerilla		63.7348
+BOLD:AHK2532	screen_isolated	genus_stem		Membranipora		120.0510
+BOLD:AHK2540	screen_isolated	genus_stem		Melita		58.1350
+BOLD:AHK2541	screen_isolated	genus_stem		Melita		57.0341
+BOLD:AHK5115	screen_isolated	genus_stem		Gammarus		47.7853
+BOLD:AHK5392	screen_other_genus	genus_stem		Eunice		108.1516
+BOLD:AHK5719	screen_isolated	genus_stem		Eulalia		156.9461
+BOLD:AHK5793	screen_other_genus	placed	BOLD:AAX5073	Liocarcinus	0.8640	5.9130
+BOLD:AHK5799	screen_other_genus	placed	BOLD:AFS4754	Pisa	0.8480	6.6087
+BOLD:AHK6187	screen_other_genus	placed	BOLD:ADE2150	Doris	0.8800	5.2174
+BOLD:AHK7802	screen_other_genus	placed	BOLD:ACK1428	Diogenes	0.8880	4.8696
+BOLD:AHK7995	screen_isolated	genus_stem		Dendropoma		63.5095
+BOLD:AHK7996	screen_other_genus	placed	BOLD:AEJ6191	Columbella	0.8070	8.3913
+BOLD:AHK7998	screen_other_genus	placed	BOLD:AHS3509	Trapania	0.8400	6.9565
+BOLD:AHK8156	screen_other_genus	placed	BOLD:ADK8119	Columbella	0.8650	5.8696
+BOLD:AHK8163	screen_other_genus	placed	BOLD:AEA1918	Eubranchus	0.8490	6.5652
+BOLD:AHL0492	screen_isolated	genus_stem		Celleporaria		94.9352
+BOLD:AHL2419	screen_other_genus	placed	BOLD:ACK1428	Diogenes	0.8850	5.0000
+BOLD:AHL3011	screen_isolated	genus_stem		Athanas		2.2743
+BOLD:AHL3776	screen_isolated	genus_stem		Amathia		129.2555
+BOLD:AHL3785	screen_isolated	genus_stem		Alpheus		106.9624
+BOLD:AHL3999	screen_other_genus	placed	BOLD:AHS3499	Trapania	0.8300	7.3913
+BOLD:AHL4000	screen_other_genus	placed	BOLD:AGD3188	Diaphorodoris	0.8580	6.1739
+BOLD:AHL7000	screen_isolated	genus_stem		Trichoniscus		143.0424
+BOLD:AHL8793	screen_other_genus	placed	BOLD:ADB7319	Metapenaeopsis	0.8110	8.2174
+BOLD:AHL9042	screen_other_genus	placed	BOLD:AAG0985	Munida	0.8520	6.4348
+BOLD:AHL9244	screen_other_genus	placed	BOLD:AFG7746	Pisa	0.8540	6.3478
+BOLD:AHL9254	screen_other_genus	placed	BOLD:AHL9255	Physa	0.9040	4.1739
+BOLD:AHM0818	screen_other_genus	placed	BOLD:AEC1739	Ambigolimax	0.9220	3.3913
+BOLD:AHM3115	screen_other_genus	placed	BOLD:AAH3798;BOLD:AAJ6748	Mercuria;Simnia	0.8340	216.7825
+BOLD:AHM3247	screen_isolated	genus_stem		Gammarus		47.7840
+BOLD:AHM9790	screen_other_genus	placed	BOLD:ACF6900	Amphibalanus	0.8630	5.9565
+BOLD:AHN0707	screen_isolated	genus_stem		Alpioniscus		109.0127
+BOLD:AHN0720	screen_other_genus	placed	BOLD:ADO9952	Scherotheca	0.8780	5.3043
+BOLD:AHN2485	screen_other_genus	placed	BOLD:ACQ6649	Ambigolimax	0.9660	1.4783
+BOLD:AHN4192	screen_isolated	genus_stem		Schizoporella		45.3001
+BOLD:AHN4559	screen_other_genus	genus_stem		Myxilla		193.5719
+BOLD:AHN4583	screen_other_genus	genus_stem		Polymastia		229.2921
+BOLD:AHN5019	screen_other_genus	placed	BOLD:ACQ5256	Plumularia	0.9340	2.8696
+BOLD:AHN5303	screen_isolated	genus_stem		Microporella		92.1663
+BOLD:AHN6664	screen_isolated	genus_stem		Halichondria		46.7168
+BOLD:AHN6665	screen_other_genus	genus_stem		Halichondria		42.4978
+BOLD:AHN7092	screen_other_genus	placed	BOLD:AHD6108	Doto	0.8360	7.1304
+BOLD:AHN9202	screen_other_genus	genus_stem		Cliona		202.7362
+BOLD:AHO0545	screen_other_genus	placed	BOLD:AED3887	Cancer	0.9300	3.0435
+BOLD:AHO0571	screen_isolated	genus_stem		Bugulina		52.8099
+BOLD:AHO1149	screen_isolated	genus_stem		Amphiduros		114.1204
+BOLD:AHO1152	screen_isolated	genus_stem		Amathia		109.1495
+BOLD:AHO1745	screen_other_genus	placed	BOLD:AAH8240	Leptogorgia	0.9540	2.0000
+BOLD:AHO3483	screen_other_genus	placed	BOLD:AAF0391	Elysia	0.8510	6.4783
+BOLD:AHO5264	screen_other_genus	placed	BOLD:AGK4895	Porcellionides	0.8190	7.8696
+BOLD:AHO6304	screen_other_genus	placed	BOLD:AHL9037	Pleuroxus	0.8260	7.5652
+BOLD:AHP1369	screen_isolated	genus_stem		Haliclona		481.0956
+BOLD:AHP2782	screen_other_genus	placed	BOLD:ABW8556	Peltodoris	0.8170	7.9565
+BOLD:AHQ3712	screen_isolated	genus_stem		Abludomelita		35.4058
+BOLD:AHQ7415	screen_isolated	genus_stem		Unio		45.9386
+BOLD:AHQ8095	screen_isolated	genus_stem		Spondylus		100.3613
+BOLD:AHR0219	screen_isolated	genus_stem		Ophiothrix		121.4735
+BOLD:AHR0571	screen_other_genus	placed	BOLD:AAL1503	Dero	0.8930	4.6522
+BOLD:AHS0016	screen_other_genus	placed	BOLD:ADW6081	Solenocera	0.8900	4.7826
+BOLD:AHS2384	screen_other_genus	placed	BOLD:ACB7911	Suboestophora	0.8570	6.2174
+BOLD:AHS3280	screen_isolated	genus_stem		Tricolia		157.1554
+BOLD:AHS3332	screen_other_genus	placed	BOLD:ACN2667	Idotea	0.8150	8.0435
+BOLD:AHS3333	screen_isolated	placed	BOLD:AGC4217	Diogenes	0.8010	8.6522
+BOLD:AHS3879	screen_other_genus	placed	BOLD:AGD2156	Polycera	0.9680	1.3913
+BOLD:AHS3914	screen_other_genus	placed	BOLD:ABW1942	Chaetozone	0.8980	4.4348
+BOLD:AHS5340	screen_other_genus	placed	BOLD:AGR3471	Babakina	0.8380	7.0435
+BOLD:AHS5951	screen_other_genus	placed	BOLD:AEA7055	Crisilla	0.8810	5.1739
+BOLD:AHS7955	screen_other_genus	placed	BOLD:ACG4981	Radix	0.9650	1.5217
+BOLD:AHS7959	screen_other_genus	placed	BOLD:ADM3385	Orientogalba	0.9130	3.7826
+BOLD:AHS8836	screen_isolated	genus_stem		Protodrilus		162.7241
+BOLD:AHS9049	screen_isolated	genus_stem		Prionospio		111.0089
+BOLD:AHS9193	screen_other_genus	placed	BOLD:ACB6719	Hormogaster	0.8540	6.3478
+BOLD:AHS9198	screen_isolated	genus_stem		Pontohedyle		67.4095
+BOLD:AHS9199	screen_isolated	genus_stem		Pontohedyle		66.2209
+BOLD:AHS9201	screen_other_genus	placed	BOLD:AGD2898	Paralaoma	0.8060	8.4348
+BOLD:AHS9221	screen_other_genus	placed	BOLD:AHJ7167	Trochulus	0.9150	3.6957
+BOLD:AHS9581	screen_isolated	genus_stem		Plesionika		93.4373
+BOLD:AHS9925	screen_other_genus	placed	BOLD:AHV5883	Alvania	0.8560	6.2609
+BOLD:AHT0136	screen_isolated	unplaced				
+BOLD:AHT0937	screen_isolated	genus_stem		Phorbas		230.7094
+BOLD:AHT1185	screen_other_genus	placed	BOLD:AAJ7468	Aglaja	0.8460	6.6957
+BOLD:AHT1556	screen_isolated	genus_stem		Periclimenes		111.2065
+BOLD:AHT1557	screen_isolated	genus_stem		Periclimenes		97.0460
+BOLD:AHT1561	screen_isolated	genus_stem		Periclimenes		89.9657
+BOLD:AHT1562	screen_isolated	genus_stem		Periclimenes		86.4256
+BOLD:AHT1593	screen_isolated	genus_stem		Peracle		42.5494
+BOLD:AHT1665	screen_other_genus	genus_stem		Pedipes		233.1754
+BOLD:AHT1683	screen_other_genus	genus_stem		Pectenogammarus		42.6014
+BOLD:AHT1856	screen_other_genus	placed	BOLD:AHV2611	Bulinus	0.8160	8.0000
+BOLD:AHT3336	screen_other_genus	placed	BOLD:AEA9914	Okenia	0.8720	5.5652
+BOLD:AHT3501	screen_other_genus	placed	BOLD:AAI8593;BOLD:ACV7277	Bimastos;Eisenia	0.8390	132.3648
+BOLD:AHT4076	screen_other_genus	placed	BOLD:ACP6721	Hediste	0.8150	8.0435
+BOLD:AHT4526	screen_isolated	genus_stem		Natatolana		78.0612
+BOLD:AHT5884	screen_isolated	genus_stem		Mesonerilla		61.0926
+BOLD:AHT6092	screen_isolated	genus_stem		Melita		56.4836
+BOLD:AHT6102	screen_isolated	genus_stem		Melita		56.2083
+BOLD:AHT6145	screen_other_genus	placed	BOLD:AFS1590	Philine	0.8370	7.0870
+BOLD:AHT6477	screen_other_genus	placed	BOLD:ADR7595	Globulidrilus	0.8540	6.3478
+BOLD:AHT6489	screen_other_genus	placed	BOLD:AHU4466	Echinogammarus	0.8410	6.9130
+BOLD:AHT6674	screen_isolated	genus_stem		Macrochaeta		164.2785
+BOLD:AHT6770	screen_other_genus	placed	BOLD:AHV8104	Marphysa	0.8110	8.2174
+BOLD:AHT7161	screen_other_genus	placed	BOLD:ACB5435;BOLD:ACH7727	Liocarcinus	0.8550	6.3043
+BOLD:AHT7395	screen_isolated	genus_stem		Leucothoe		63.3557
+BOLD:AHT8419	screen_other_genus	placed	BOLD:ADP3422	Euclymene	0.8050	8.4783
+BOLD:AHT8420	screen_isolated	genus_stem		Lagis		56.7367
+BOLD:AHT9173	screen_other_genus	placed	BOLD:AHD4631	Helicella	0.8790	5.2609
+BOLD:AHT9923	screen_other_genus	placed	BOLD:ACB6938	Pseudamnicola	0.9300	3.0435
+BOLD:AHU1033	screen_other_genus	placed	BOLD:ACB6921	Cornu	0.9150	3.6957
+BOLD:AHU1043	screen_other_genus	placed	BOLD:ACB8377	Suboestophora	0.8460	6.6957
+BOLD:AHU1374	screen_other_genus	placed	BOLD:ACH9615	Blackfordia	0.8270	7.5217
+BOLD:AHU1375	screen_isolated	genus_stem		Halichondria		40.3883
+BOLD:AHU1947	screen_other_genus	placed	BOLD:ACP6504	Hediste	0.8060	8.4348
+BOLD:AHU2195	screen_isolated	genus_stem		Gammarus		47.7833
+BOLD:AHU2197	screen_isolated	genus_stem		Gammarus		47.7830
+BOLD:AHU2226	screen_isolated	genus_stem		Gammarus		47.7828
+BOLD:AHU2231	screen_isolated	genus_stem		Gammarus		47.7828
+BOLD:AHU2232	screen_isolated	genus_stem		Gammarus		47.7827
+BOLD:AHU2242	screen_isolated	genus_stem		Gammarus		47.7827
+BOLD:AHU2278	screen_isolated	genus_stem		Gammarella		90.5550
+BOLD:AHU2524	screen_other_genus	placed	BOLD:AHD6109	Doto	0.8360	7.1304
+BOLD:AHU2526	screen_other_genus	placed	BOLD:AEP5371	Edmundsella	0.8860	4.9565
+BOLD:AHU2769	screen_other_genus	placed	BOLD:ACI0461	Babakina	0.8340	7.2174
+BOLD:AHU3462	screen_other_genus	placed	BOLD:AAE8508	Doto	0.8290	7.4348
+BOLD:AHU3622	screen_other_genus	placed	BOLD:AHD4998	Cyerce	0.8210	7.7826
+BOLD:AHU4191	screen_other_genus	placed	BOLD:AAZ8673	Thuridilla	0.9250	3.2609
+BOLD:AHU4952	screen_other_genus	placed	BOLD:AFY8277	Discodoris	0.8560	6.2609
+BOLD:AHU6455	screen_other_genus	placed	BOLD:AHR1255	Bimastos	0.8660	5.8261
+BOLD:AHU6553	screen_other_genus	placed	BOLD:ADM2584	Moina	0.8740	5.4783
+BOLD:AHU6842	screen_other_genus	placed	BOLD:ADK3310	Tenellia	0.8540	6.3478
+BOLD:AHU7171	screen_other_genus	placed	BOLD:ADK3060	Fusinus	0.8400	6.9565
+BOLD:AHU7184	screen_other_genus	placed	BOLD:AAH7832	Potamopyrgus	0.8280	7.4783
+BOLD:AHU8873	screen_isolated	genus_stem		Clausilia		44.0511
+BOLD:AHU8877	screen_isolated	genus_stem		Clausilia		43.3095
+BOLD:AHU8891	screen_other_genus	placed	BOLD:AEA5856	Gibbula	0.9710	1.2609
+BOLD:AHU8949	screen_other_genus	placed	BOLD:ADP8612	Alpheus	0.8130	8.1304
+BOLD:AHU9347	screen_other_genus	genus_stem		Chondrocladia		92.9821
+BOLD:AHU9723	screen_isolated	genus_stem		Chilostoma		78.3728
+BOLD:AHU9725	screen_other_genus	placed	BOLD:AHU1050	Helix	0.8450	6.7391
+BOLD:AHU9737	screen_other_genus	placed	BOLD:ACB7029	Gasulliella	0.8340	7.2174
+BOLD:AHV0081	screen_other_genus	placed	BOLD:AEA7642	Trochoidea	0.8600	6.0870
+BOLD:AHV2044	screen_other_genus	placed	BOLD:AEZ9856	Helicella	0.8740	5.4783
+BOLD:AHV2296	screen_other_genus	placed	BOLD:AAL2906	Flabellina	0.8610	6.0435
+BOLD:AHV2606	screen_other_genus	placed	BOLD:AEV4514	Dero	0.9390	2.6522
+BOLD:AHV3071	screen_other_genus	placed	BOLD:ACB6766	Hormogaster	0.9450	2.3913
+BOLD:AHV4010	screen_isolated	genus_stem		Athanas		1.1372
+BOLD:AHV4917	screen_isolated	genus_stem		Aporrectodea		93.0673
+BOLD:AHV4981	screen_isolated	genus_stem		Aphelochaeta		77.9719
+BOLD:AHV5770	screen_isolated	genus_stem		Amphiglena		178.2684
+BOLD:AHV5771	screen_isolated	genus_stem		Amphiglena		140.7944
+BOLD:AHV5772	screen_isolated	genus_stem		Amphiglena		122.0573
+BOLD:AHV5782	screen_other_genus	placed	BOLD:ADW3071	Leiochone	0.8010	8.6522
+BOLD:AHV5797	screen_isolated	genus_stem		Ampelisca		76.2562
+BOLD:AHV6178	screen_other_genus	placed	BOLD:ACQ3088;BOLD:AFS1590	Philine;Philinopsis	0.8290	39.3819
+BOLD:AHV6458	screen_other_genus	placed	BOLD:AAI8719	Hydatina	0.8090	8.3043
+BOLD:AHV6659	screen_isolated	genus_stem		Abludomelita		26.1127
+BOLD:AHV6660	screen_isolated	genus_stem		Abludomelita		21.4662
+BOLD:AHV6685	screen_other_genus	placed	BOLD:AAM2115	Chondrina	0.8230	7.6957
+BOLD:AHV8539	screen_other_genus	placed	BOLD:ACF5140	Galba	0.9510	2.1304
+BOLD:AHW0530	screen_other_genus	placed	BOLD:AHT0149	Physa	0.9120	3.8261
+BOLD:AHW2909	screen_isolated	genus_stem		Lasaea		225.6314
+BOLD:AHW2947	screen_other_genus	placed	BOLD:AAF2550	Syllis	0.8330	7.2609
+BOLD:AHW3709	screen_isolated	genus_stem		Syllis		123.6064
+BOLD:AHW5333	screen_other_genus	placed	BOLD:ADJ9098;BOLD:AHT3865	Niphargus	0.8040	9.4937
+BOLD:AHW7138	screen_isolated	genus_stem		Pagurus		117.7981
+BOLD:AHW7457	screen_isolated	genus_stem		Ophryotrocha		53.8418
+BOLD:AHW7696	screen_isolated	genus_stem		Nereiphylla		32.5106
+BOLD:AHW8336	screen_isolated	genus_stem		Microporella		90.9417
+BOLD:AHW8525	screen_isolated	genus_stem		Macrochaeta		116.1240
+BOLD:AHX0046	screen_other_genus	placed	BOLD:AGO5866	Scolelepis	0.8940	4.6087
+BOLD:AHX3984	screen_isolated	genus_stem		Donax		239.5301
+BOLD:AHX6312	screen_isolated	genus_stem		Aeolidiella		46.4769
+BOLD:AHY6344	screen_other_genus	placed	BOLD:ADM2351	Ampithoe	0.8370	7.0870
+BOLD:AHY6557	screen_other_genus	placed	BOLD:ACH4805;BOLD:AEM8338	Ampithoe	0.8580	6.1739

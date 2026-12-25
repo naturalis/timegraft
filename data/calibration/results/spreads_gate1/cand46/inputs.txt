@@ -1,0 +1,8 @@
+package: /data/rutger.vos/BOLD_Public.30-Oct-2026.parquet
+package_bytes: 2453495498
+package_sha256: 552f65f7db35f038af74526a8b9b7d8bf92684242c05fadd473df1ad75f35a40
+max_per_unit: 50
+taxon: family=Heliozelidae
+records: results/calibration_gate1/inputs/cand46/records.tsv
+records_lines: 2489
+records_sha256: e317de920cb4e7888adeef75e6f696ee01ab1ea586bf116826dd2b21dbe1ff4e

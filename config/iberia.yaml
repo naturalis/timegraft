@@ -37,4 +37,4 @@ rooting:
 
 markers:
   coi:
-    align: mafft             # BOLD sequences are not aligned
+    align: codon             # BOLD sequences are not aligned; by codons, as the default (#148)

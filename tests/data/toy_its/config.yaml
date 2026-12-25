@@ -1,0 +1,15 @@
+# A fungal ITS toy run (#113), on top of config/config.yaml: snakemake --configfile config/config.yaml tests/data/toy_its/config.yaml
+marker: its
+unite:
+  path: tests/data/toy_its/unite.fasta
+  release: "10.0, 19.02.2025 (excerpt)"
+  taxa:
+    order: [Boletales]
+backbone: tests/data/toy_its/backbone.tre
+crown_ages: tests/data/toy_its/crown_ages.tsv
+asvs: tests/data/toy_its/asvs.fasta
+asv_table: tests/data/toy_its/asv_table.tsv
+validation:
+  reference_tree:
+outdir: results/toy_its
+n_shards: 2

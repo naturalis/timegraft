@@ -1,0 +1,15 @@
+name	processes	peak_mb
+treeset_diversity	1	3625
+diversity	1	3233
+place_units	1	1995
+vsearch	1	1820
+build_shard	4	425
+graft	1	374
+replicate_backbone	1	364
+assemble_replicate	20	345
+replicate_genus	96	107
+iqtree3	602	95
+dvtditr	128	82
+disttbfast	23	72
+tbfast	497	45
+mafft	906	5

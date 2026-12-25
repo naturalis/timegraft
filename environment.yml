@@ -20,6 +20,7 @@ channels:
 dependencies:
   - python >=3.10
   - numpy >=1.24
+  - scipy               # data/calibration/saturation.py (#83)
   - dendropy >=4.6
   - python-duckdb >=1.0
   - matplotlib-base >=3.7
@@ -27,7 +28,9 @@ dependencies:
   - snakemake-minimal >=8
   - pytest >=7
   - mafft
+  - iqtree >=2.0          # tree: ml (#149)
   - vsearch
+  - itsx                  # ITS region extraction (#113)
   - curl                  # download_otol, download_otol_annotations
   - tar
   - pip

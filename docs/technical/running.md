@@ -34,6 +34,16 @@ python -m timegraft.bcdm BOLD.parquet records.tsv --taxon genus=@genera.txt --ma
 
 `rank=@file` reads names from a file, one per line. A list of genera from the samples themselves is a better filter than a country, as a regional BOLD subset also holds terrestrial and freshwater taxa.
 
+### Fungal ITS from UNITE
+
+A UNITE release can be read directly (`unite.path`; [#113](https://github.com/naturalis/timegraft/issues/113)), with `marker: its`. The fungal toy set reads an excerpt of the general release of 19 February 2025 (four genera of Boletales):
+
+```bash
+snakemake --cores 2 --use-conda --configfile config/config.yaml tests/data/toy_its/config.yaml
+```
+
+On its own, `python -m timegraft.unite sh_general_release_dynamic_s_19.02.2025_dev.fasta records.tsv --taxon order=Boletales` writes the record table. Use the untrimmed (`_dev`) file, so that ITSx has the flanks it finds the regions by.
+
 ### The Iberian run
 
 The run in [the first results](../science/results/2026-11-iberia.md) used the BOLD public data package of 27 March 2026 and `config/iberia.yaml`. The records, the TimeTree answers and the outputs are in `data/iberia/`; the run of the current pipeline is `iberia-reference.tar.gz` (#77), and its README says how to rebuild it without the data package and without querying TimeTree or ChecklistBank; to cut the records yourself:
@@ -141,8 +151,10 @@ All under `outdir`.
 | `backbone/col_species.tsv` | With `backbone_build.col.species`: each species name of the records resolved in the Catalogue of Life, with its NCBI id ([provenance](provenance.md#catalogue-of-life-as-identifier-hub)) |
 | `backbone/concordance.tsv` | Per genus: three independent checks of its placement in OToL (reference lineage, merged NCBI ids, barcode neighbours) and a flag where two fail, sorted for review, with what was done about it ([provenance](provenance.md#placement-concordance)); flagged genera are moved before dating ([re-anchoring](provenance.md#re-anchoring-flagged-genera)) |
 | `backbone/metadata.json` | Releases the backbone was built from, the format version of each output and of the TimeTree cache, and a summary of the TimeTree evidence |
-| `units/rejected.tsv` | Records rejected by the filter, with the reason |
-| `units/representatives.tsv`, `units/unassigned.tsv` | One representative per unit; units without a usable genus |
+| `units/source.tsv` | With `unite.path`: the UNITE file read, its release and SHA-256, and how many records were read, kept and filtered out ([#113](https://github.com/naturalis/timegraft/issues/113)). With `bcdm.path`: the file read, the marker filtered on and the counts ([#210](https://github.com/naturalis/timegraft/issues/210)) |
+| `units/preprocessed.tsv`, `units/5_8S.fasta` | With ITS extraction or the chimera check on: the records with their sequence cut down to the chosen region, and the 5.8S of each record |
+| `units/rejected.tsv` | Records rejected by the filter, with the reason (`too_short`, `too_ambiguous`, `stop_codon`, `reverse_complement`); with ITS preprocessing also those rejected there (`no_ITS2`, `chimera` and so on) |
+| `units/representatives.tsv`, `units/unassigned.tsv` | One representative per unit, with the rule that chose it (`longest` or `medoid`, the marker's `representative`) and its length in unambiguous bases; units without a usable genus |
 | `units/screened.tsv` | Per unit: the screening decision (`keep`, `other_genus`, `isolated`, `numt_like`, `kept_whole_genus`, or `not_screened` with screening off), its nearest unit of the same genus and of another genus with their identities and where they came from, the thresholds that applied, the reason in words, and the codon comparison with its nearest relative ([#38](https://github.com/naturalis/timegraft/issues/38), [#55](https://github.com/naturalis/timegraft/issues/55); columns in [provenance](provenance.md#screening-units)) |
 | `units/screening_calibration.tsv` | Per class: the identities to the nearest congener, the shares nearer to another genus and set aside, and a suggested `min_identity` ([configuration](configuration.md#thresholds-per-class)) |
 | `units/screened_representatives.tsv`, `units/screened_unassigned.tsv` | The representatives that build the genus subtrees, and the units to be placed: those without a usable genus plus those set aside by screening (reason `screen_other_genus`, `screen_isolated` or `screen_numt_like`); units left out of their genus subtree for a long branch (reason `screen_rate_outlier`, in `subtrees/set_aside_<shard>.tsv`) are placed the same way |
@@ -157,6 +169,7 @@ All under `outdir`.
 | `diversity/beta.tsv` | Per pair of samples: unweighted and weighted UniFrac, PhyloSor |
 | `diversity/units_not_in_tree.tsv` | Sample units not in the tree |
 | `validation/` | Sampled pairs, correlations per stratum, binned medians, plateau onset, `saturation.png` |
+| `replicates/` | With `replicates.n` > 0 only: the tree set, by parts (see [Tree sets](#tree-sets)) |
 | `logs/` | One log per job, with counts of what was kept and why |
 
 The root uncertainty columns of `provenance.tsv` ([#34](https://github.com/naturalis/timegraft/issues/34); empty with `rooting.uncertainty: false`):
@@ -168,9 +181,61 @@ The root uncertainty columns of `provenance.tsv` ([#34](https://github.com/natur
 | `crown_age_min`, `crown_age_max` | Not the bounds of the crown age (those are `crown_lower` and `crown_upper`): the range of the crown age over the chosen root, those alternatives, the MAD root (and the midpoint root without an outgroup), and the genus without its `misplaced` units, rooted on the outgroup. Only for crown ages taken from the barcodes (`rate` and `midpoint` sources, including those moved to a bound); table and fraction ages do not depend on the root |
 | `pd_rel_range` | Range of the subtree's total branch length (within-genus PD) over the same roots, dated as the subtree was, divided by the chosen subtree's. The root without the misplaced units is left out here, as it covers fewer units |
 
+## Tree sets
+
+With `replicates.n` > 0 ([configuration](configuration.md#general-settings), [#142](https://github.com/naturalis/timegraft/issues/142)) a run also writes a tree set: `n` replicate trees, each one draw from the uncertainty that the point tree collapses to a single value. The point tree (`timegraft.tre`, `grafted.tre`, `provenance.tsv`) is built exactly as without replicates. The replicates are drawn from its parts, so alignments, distance matrices, genus trees, VSEARCH hits and TimeTree answers are computed once.
+
+Replicates are stored by parts, because whole trees for a million tips times 100 replicates are too large to store and ship:
+
+| File | Content |
+| --- | --- |
+| `replicates/backbone/<r>.tre` | The backbone of replicate `r` (`001`, `002`, ...; zero-padded to the width of `n`, at least three digits) |
+| `replicates/genus/shard_<i>.tsv.gz` | The genus subtrees of shard `i` in every replicate: `replicate`, `genus`, `seed`, `crown_age`, `newick` |
+| `replicates/draws/backbone.tsv`, `replicates/draws/shard_<i>.tsv` | Every draw made: `replicate`, `scope` (`backbone` or `genus:<name>`), `source`, `quantity`, `central` value, drawn `value`, `seed` ([provenance](provenance.md#tree-sets-draws-and-seeds)) |
+| `replicates/seeds.tsv` | The seed of each replicate |
+
+A whole replicate tree is assembled on request, as the rule `assemble_replicate`:
+
+```bash
+snakemake results/iberia/replicates/trees/001.tre --cores 1 --use-conda --configfile config/config.yaml config/iberia.yaml
+```
+
+or, for a whole tree or the subtree spanning a list of units and genera (one per line; a genus stands for all its units), from the command line:
+
+```bash
+PYTHONPATH=src python -m timegraft.replicates results/iberia 1 -o replicate_001.tre
+PYTHONPATH=src python -m timegraft.replicates results/iberia 1 --taxa taxa.txt -o subtree_001.tre
+```
+
+A name in the list that is not in the tree is an error, so that an incomplete subtree is never written without notice; `--allow-missing` leaves such names out with a warning instead. Assembly reads the genus tables one row at a time and keeps only the replicate asked for.
+
+The assembled tree is grafted from the parts exactly as `grafted.tre` is from the point parts: units placed after grafting (set aside by screening, or without a genus) are not in it. The diversity step below places them on each replicate.
+
+Which uncertainty a replicate carries is set per source in `replicates.sources`; with none on, every replicate equals the point tree. The backbone sources of [#143](https://github.com/naturalis/timegraft/issues/143) are `backbone_timetree` (TimeTree's times and ages, refitted), `backbone_interpolation` (the ages of nodes TimeTree does not date) and `backbone_polytomies` (random resolutions of polytomies), for example:
+
+```bash
+snakemake --cores 8 --use-conda --configfile config/config.yaml config/iberia.yaml \
+    --config 'replicates={"n": 100, "seed": 1, "sources": {"backbone_timetree": true, "backbone_interpolation": true, "backbone_polytomies": true}}'
+```
+
+The first two read the calibrations and interpolated positions of the built backbone (`backbone/node_ages.tsv`), so they need `backbone_build.enabled`; with a given backbone only `backbone_polytomies` can be used. What each draws is in [provenance](provenance.md#tree-sets-draws-and-seeds). The genus sources of [#144](https://github.com/naturalis/timegraft/issues/144) are `genus_crowns` (crown ages between their bounds, or around TimeTree's), `genus_roots` (one of the other plausible roots of a genus) and `genus_rate` (one factor on the substitution rate per replicate). With `tree: ml`, `genus_topologies` ([#149](https://github.com/naturalis/timegraft/issues/149)) draws one of each genus's bootstrap trees. Genus crowns always follow the replicate's own stem, whichever sources are on. `placement_stems` (#146) draws where along its genus's stem a unit placed there after grafting branches off. By default (`replicates.stem_floor`) no backbone draw gives a genus a stem younger than its crown's lower bound allows, so the backbone draws wait for the genus step.
+
+### Diversity across a tree set
+
+With samples (`samples`, or `asvs` and `asv_table`) and `replicates.n` > 0, the rule `treeset_diversity` ([#146](https://github.com/naturalis/timegraft/issues/146)) assembles every replicate tree, places on it again everything the point run placed after grafting (units without a usable genus or set aside, then the ASVs), at the age each would get in that replicate (the replicate's own rate; a unit on its genus's stem halfway, or anywhere along it with `placement_stems`), and computes the measures of the point diversity step on it. It writes, in `replicates/diversity/`:
+
+| File | Content |
+| --- | --- |
+| `faith_pd.tsv.gz`, `mpd.tsv.gz`, `mpd_abundance.tsv.gz` | One line per replicate and sample: `replicate`, `sample`, `value` |
+| `unifrac_unweighted.tsv.gz`, `unifrac_weighted.tsv.gz`, `phylosor.tsv.gz` | One line per replicate and pair of samples: `replicate`, `sample_a`, `sample_b`, `value` |
+| `intervals.tsv` | Per measure and sample (or pair: `sample_b`): the `point` value (from the point tree, as in `diversity/`), the `median` and the 95% interval (`lower`, `upper`; 2.5% and 97.5% quantiles, interpolated as numpy does) across the `replicates` |
+| `pd_ranks.tsv` | Per pair of samples, the share of replicates in which each has more PD than the other (`share_a_greater`, `share_b_greater`; ties within 10⁻⁹ in neither) |
+
+and the stem positions drawn in `replicates/draws/placement.tsv`. The tables are in long format, one table per measure with a replicate column, so that tools reading a tree set's diversity (#133) need no other structure. With no source on, every replicate's value is the point value. How wide the intervals are on the Iberian reference run, and which source matters for which kind of sample: [results](../science/results/2026-12-tree-set-diversity.md).
+
 ## Run times
 
-The full Iberian run (102,794 records, 24,882 units with a genus, 1,186 genera in the backbone; the largest genus has 1,035 units) takes about 47 minutes on 2 cores with a filled TimeTree cache, and at most 1.1 GB of memory: 1,072 MB for the whole process tree, 943 MB for the largest single process. These are the figures of the reference run of 26 November 2026 (`data/iberia/consistency/benchmark/results_108/gate/runtime.tsv`, time per rule summed over its jobs). Of that, the genus subtrees with MAFFT take 54 minutes of job time, about 27 minutes on two cores; placing units without a genus or set aside takes 14 minutes, screening 3, shard preparation half a minute, the backbone 23 seconds, the graft 18 and the representatives 10. Earlier runs, for comparison: the gate runs of #73 to #108 took 48 to 58 minutes and up to 1.3 GB ([benchmark](../../data/iberia/consistency/benchmark/REPORT.md)); the representatives took about 3 minutes until [#112](https://github.com/naturalis/timegraft/issues/112), with the same output; and the second screening search for one-sided hits ([#85](https://github.com/naturalis/timegraft/issues/85)) nearly tripled the screening time. A first run without a cache takes much longer: the node check of [#108](https://github.com/naturalis/timegraft/issues/108) asks ChecklistBank for NCBI lineages and TimeTree for probe queries, which take TimeTree several seconds each, and a default run started from a cache without those answers spent 2 h 22 min on the backbone step alone (#122). Start from `data/iberia/timetree_cache.json` where the run is the Iberian one. What a build of all of BOLD will cost on the bare-metal nodes, per 10,000 BINs and per release, is measured in [#150](https://github.com/naturalis/timegraft/issues/150).
+The full Iberian run (102,794 records, 24,882 units with a genus, 1,186 genera in the backbone; the largest genus has 1,035 units) takes about 47 minutes on 2 cores with a filled TimeTree cache, and at most 1.1 GB of memory: 1,072 MB for the whole process tree, 943 MB for the largest single process. These are the figures of the reference run of 26 November 2026 (`data/iberia/consistency/benchmark/results_108/gate/runtime.tsv`, time per rule summed over its jobs). Of that, the genus subtrees with MAFFT take 54 minutes of job time, about 27 minutes on two cores; placing units without a genus or set aside takes 14 minutes, screening 3, shard preparation half a minute, the backbone 23 seconds, the graft 18 and the representatives 10. Earlier runs, for comparison: the gate runs of #73 to #108 took 48 to 58 minutes and up to 1.3 GB ([benchmark](../../data/iberia/consistency/benchmark/REPORT.md)); the representatives took about 3 minutes until [#112](https://github.com/naturalis/timegraft/issues/112), with the same output; and the second screening search for one-sided hits ([#85](https://github.com/naturalis/timegraft/issues/85)) nearly tripled the screening time. A first run without a cache takes much longer: the node check of [#108](https://github.com/naturalis/timegraft/issues/108) asks ChecklistBank for NCBI lineages and TimeTree for probe queries, which take TimeTree several seconds each, and a default run started from a cache without those answers spent 2 h 22 min on the backbone step alone (#122). Start from `data/iberia/timetree_cache.json` where the run is the Iberian one. What a build of all of BOLD will cost on the bare-metal nodes, per 10,000 BINs and per release, is measured in [#150](https://github.com/naturalis/timegraft/issues/150): `bash data/compute/run_node.sh 96 BOLD_Public.<date>.parquet` runs the Iberian data at the defaults with 100 replicates and the diversity of Gate 1's samples on each, times the largest genera of BOLD, and predicts a release against the budget of Gate 1; see [`data/compute/README.md`](../../data/compute/README.md). The result, from the node run and a scaling slice of 176,150 BOLD units (18 December 2026): a release of BOLD (592,662 units in 62,938 genera) is predicted to take 0.4 days on one 96-core node, point tree and 100 replicates, with about 14 GB of storage. Memory: no process of the slice went above 3.6 GB; scaled linearly to a release, the largest single jobs are predicted at about 12 GiB (`treeset_diversity`) and 7 GiB (`place_units`, measured with the placement code before [#211](https://github.com/naturalis/timegraft/issues/211) and not again since, so an upper bound; `slice/scaling.tsv`). The longest step is the tree-set diversity, 4.1 h as one job; then the genus subtrees, 2.2 h, and screening, 1.1 h. Placement takes about 8 minutes since [#211](https://github.com/naturalis/timegraft/issues/211) replaced its scan of the tree per unit with an index of the leaves; before, it was 20.3 h of a 1.2-day release. Not included is the backbone's querying of TimeTree and ChecklistBank with an empty cache: 8.5 h for the slice's 21,796 genera, so roughly a day for a release, once per cache ([estimate](../../data/compute/results/slice/as-is/estimate.md); Gate 1's [report](../../data/gates/gate-1/REPORT.md), metric 5).
 
 ## Rooting diagnostics
 

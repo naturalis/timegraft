@@ -6,6 +6,7 @@
 # Exits non-zero if any build failed (listed in exp/failed.txt); rerunning it retries only those.
 #
 #   run_experiments.sh BENCH REPO OTOL [JOBS] [offline]
+#   BENCH_CACHE=FILE run_experiments.sh ...     # start from FILE instead of timetree_cache.json.gz here
 #
 # BENCH: working folder; holds branch/results/iberia (the full default run) and gets exp/.
 # REPO:  checkout of consistency-layer whose pipeline is run. OTOL: folder with the OTT and synthesis files.
@@ -22,8 +23,12 @@ mkdir -p "$E"
 rm -f "$E/failed.txt"  # failures of an earlier attempt are retried below
 export PYTHONPATH=$H:$REPO/src
 CACHE=$E/start_cache.json
-# made again on every invocation, so that answers added to the benchmark cache since the last one are used
-python "$H/merge_caches.py" "$CACHE" "$H/timetree_cache.json.gz" "$BENCH/branch/resources/api_cache.json"
+# made again on every invocation, so that answers added to the benchmark cache since the last one are used.
+# BENCH_CACHE replaces the benchmark cache of this folder, e.g. by a cache rebuilt online for Gate 1 (#147)
+BENCH_CACHE=${BENCH_CACHE:-$H/timetree_cache.json.gz}
+[ -s "$BENCH_CACHE" ] || { echo "BENCH_CACHE $BENCH_CACHE is missing or empty" >&2; exit 2; }
+echo "start cache: $BENCH_CACHE + $BENCH/branch/resources/api_cache.json" > "$E/start_cache_sources.txt"
+python "$H/merge_caches.py" "$CACHE" "$BENCH_CACHE" "$BENCH/branch/resources/api_cache.json"
 case "$OFFLINE" in ""|offline) ;; *) echo "the fifth argument is 'offline' or nothing, not '$OFFLINE'" >&2; exit 2;; esac
 
 bb() {  # bb NAME UNITS CACHE_SOURCE [backbone.py options]: build one backbone with its own copy of the cache

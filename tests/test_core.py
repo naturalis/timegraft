@@ -125,6 +125,7 @@ def test_coi_filter_rejects_stops_in_all_frames():
     clean = "ATG" * 80
     assert filters.check_coi(clean) is None
     dirty = ("TAA" + "TAG" + "ATAAG") * 30
+    dirty += filters.reverse_complement(dirty)  # stops in every frame of both strands
     assert filters.check_coi(dirty) == "stop_codon"
     assert filters.check_coi("ATG" * 10) == "too_short"
 

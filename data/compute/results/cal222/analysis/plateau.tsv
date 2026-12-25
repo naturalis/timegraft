@@ -1,0 +1,3 @@
+arm	fitted_plateau	fitted_initial_rate	median_abs_log_residual	q95_root_to_tip
+k2p	0.106	0.0099	0.213	0.149
+best	0.354	0.0118	0.45	0.633

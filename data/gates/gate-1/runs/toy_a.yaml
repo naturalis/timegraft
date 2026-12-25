@@ -1,0 +1,10 @@
+# Toy test of the Gate 1 runs (RUNBOOK.md, step 0): run a, 5 replicates, the sources the toy data supports.
+outdir: results/gate1_toy_a
+replicates:
+  n: 5
+  seed: 1
+  sources:
+    genus_crowns: true
+    genus_roots: true
+    genus_rate: true
+    placement_stems: true

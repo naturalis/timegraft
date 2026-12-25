@@ -1,0 +1,8 @@
+package: /data/rutger.vos/BOLD_Public.30-Oct-2026.parquet
+package_bytes: 2453495498
+package_sha256: 552f65f7db35f038af74526a8b9b7d8bf92684242c05fadd473df1ad75f35a40
+max_per_unit: 50
+taxon: family=Neriidae,Micropezidae,Cypselosomatidae
+records: results/calibration_gate1/inputs/cand43/records.tsv
+records_lines: 5837
+records_sha256: e36c6a5a5c744d243390683250981403774263b8b57e71b14d84a0175aac88e9

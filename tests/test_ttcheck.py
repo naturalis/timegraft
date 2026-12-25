@@ -36,9 +36,15 @@ def test_check_outcomes():
     assert ttcheck.check([], {"A"}, known, lineage)["outcome"] == "unchecked"
     # genera without a known lineage count on neither side
     assert ttcheck.check([101, 103], {"A", "B", "C", "X"}, known, lineage)["outcome"] == "match"
-    # both genera outside and genera missing: a focal genus is left out, so it is narrower whatever is outside
+    # both genera outside and genera missing: neither within the node nor above it, so no direction (#204
+    # review). Unnamed, the answer lies somewhere within the ancestor: a mismatch of unknown direction
     both = ttcheck.check([101, 102], {"A", "B", "D"}, known, lineage)
-    assert both["outcome"] == "narrower" and both["outside"] == {"C"} and both["missing"] == {"D"}
+    assert both["outcome"] == "mismatch" and both["outside"] == {"C"} and both["missing"] == {"D"}
+    # named, the taxon is the node TimeTree dated: it overlaps the backbone node
+    assert ttcheck.check([101, 102], {"A", "B", "D"}, known, lineage, reported=30)["outcome"] == "overlap"
+    # named and nested either way
+    assert ttcheck.check([101, 102], {"A", "B"}, known, lineage, reported=30)["outcome"] == "wider"
+    assert ttcheck.check([101, 102], {"A", "B", "C", "D"}, known, lineage, reported=30)["outcome"] == "narrower"
 
 
 def test_named_answers_are_checked_against_the_reported_taxon():
@@ -245,8 +251,9 @@ def test_unnamed_match_that_leaves_out_a_focal_genus_is_rejected():
 
 def test_outside_and_missing_is_rejected_without_probing():
     # NCBI's taxon 30 holds A, B, C and D, not F. The backbone node ((A,B),(D,F)) is asked about with A and D:
-    # C is outside the node but inside the ancestor, and F is in the node but outside it. F is left out whatever
-    # the probe of C would say, so the answer is rejected and nothing is probed
+    # C is outside the node but inside the ancestor, and F is in the node but outside it. The answer dates
+    # another node whatever the probe of C would say, so it is rejected and nothing is probed; in which direction
+    # is not known (mismatch, #204 review)
     lineages = {**LINEAGE, "104": ["1", "10", "30", "104"], "106": ["1", "106"], "105": ["1", "105"]}
     ids = {**IDS, "F": 106, "E": 105}
     tree = dendropy.Tree.get(data="((((A,B),(D,F)),C),E);", schema="newick", rooting="force-rooted")
@@ -261,7 +268,7 @@ def test_outside_and_missing_is_rejected_without_probing():
                               node_check={"mode": "reject"}, lineage=lambda t: lineages.get(str(t)))
     node = next(r for r in report if int(r["n_genera"]) == 4)
     assert set(node["query_genera"].split(";")) == {"A", "D"}
-    assert node["timetree_node_check"] == "narrower" and node["timetree_genera_outside"] == "1"
+    assert node["timetree_node_check"] == "mismatch" and node["timetree_genera_outside"] == "1"
     assert node["timetree_genera_missing"] == "1" and node["timetree_probes"] == ""
     assert node["source"] == "interpolated_timetree_other_node"
 
@@ -287,3 +294,47 @@ def test_yaml_off_and_the_adjusted_age_of_a_rejected_answer():
     assert ab["timetree_node_check"] == "wider" and ab["timetree_adjusted_age"] == "45.0000"
     assert ab["calibration_age"] == "" and ab["source"] == "interpolated_timetree_other_node"
     assert float(ab["age"]) != pytest.approx(45.0)
+
+
+def test_probe_that_loses_an_original_witness_is_not_counted():
+    # adding C makes TimeTree drop B, one of the ids it found before: not a controlled comparison (#204 review)
+    lost = _query({(101, 102, 103): {"found": [101, 103], "mrca_ttid": 7},
+                   (101, 102, 104): {"found": [101, 102, 104], "mrca_ttid": 8}})
+    assert ttcheck.probe([101, 102], 7, ["C", "D"], IDS, lost, witnesses=[101, 102]) == (
+        "passed", [("C", None), ("D", False)])
+    assert ttcheck.probe([101, 102], 7, ["C"], IDS, lost, witnesses=[101, 102]) == ("unchecked", [("C", None)])
+    # without witnesses, as before
+    assert ttcheck.probe([101, 102], 7, ["C"], IDS, lost)[0] == "wider"
+
+
+def _overlap_case(clade):
+    # NCBI's taxon 30 holds A, B, C and Z; E lies outside it. The backbone node ((A,Z),B) is asked with A and B
+    lineages = {"101": ["1", "30", "101"], "102": ["1", "30", "102"], "103": ["1", "30", "103"],
+                "126": ["1", "30", "126"], "105": ["1", "105"], "30": ["1", "30"], "1": ["1"]}
+    ids = {"A": 101, "B": 102, "C": 103, "Z": 126, "E": 105}
+    tree = dendropy.Tree.get(data="((((A,Z),B),C),E);", schema="newick", rooting="force-rooted")
+    _, report = date_topology(tree, ids, TimeTree(fetch=_unnamed_fetch(clade, 9, 3)), per_side=1, per_genus=0,
+                              node_check={"mode": "bound"}, lineage=lambda t: lineages.get(str(t)))
+    return next(r for r in report if int(r["n_genera"]) == 3)
+
+
+def test_unnamed_answer_holding_a_genus_outside_is_wider_only_if_it_holds_the_node():
+    # TimeTree's clade of A, B and C: C probes inside, Z outside. It is neither within the node nor above it
+    node = _overlap_case({101, 102, 103})
+    assert set(node["query_genera"].split(";")) == {"A", "B"}
+    assert node["timetree_node_check"] == "overlap" and node["timetree_check_evidence"] == "probes"
+    assert node["timetree_probes"] == "C:in;Z:out"
+    # overlap is no bound: with mode bound it is downweighted
+    assert node["timetree_check_use"] == "downweighted"
+    # TimeTree's clade holds Z as well: wider, an upper bound
+    node = _overlap_case({101, 102, 103, 126})
+    assert node["timetree_node_check"] == "wider" and node["timetree_probes"] == "C:in;Z:in"
+    assert node["timetree_check_use"].startswith("upper_bound")
+
+
+def test_probed_outside_that_leaves_out_a_genus_of_the_node_is_a_mismatch():
+    # TimeTree's clade of A and B only: C probes outside, then Z outside. Only a few genera outside the node were
+    # tried, so the answer is not shown to lie within the node: no direction
+    node = _overlap_case({101, 102})
+    assert node["timetree_node_check"] == "mismatch" and node["timetree_probes"] == "C:out;Z:out"
+    assert node["timetree_check_use"] == "downweighted"

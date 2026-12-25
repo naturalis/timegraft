@@ -29,7 +29,7 @@ flowchart LR
 - **Within each genus**, the barcodes decide: which BINs are most closely related, and how long ago they split. This is the range in which barcodes are reliable.
 - **Grafting** joins the two: each genus tip in the backbone is replaced by the genus's own small tree.
 
-Because everything is expressed in millions of years, the pieces fit together without any rescaling, and a tree for COI and a tree for ITS measure diversity in the same unit.
+Because everything is expressed in millions of years, the pieces fit together without any rescaling, and a tree for COI and a tree for ITS measure diversity in the same unit. They do not cut the tree of life into the same pieces, though: a BIN and a fungal species hypothesis are delimited differently, so diversity values from the two markers are best compared as patterns, not as numbers ([limitations](limitations.md#comparing-pd-across-markers)).
 
 ## Step 1: reference units
 
@@ -52,17 +52,29 @@ Each genus in the backbone then has a **stem age**: when it split from its close
 
 How much these steps change, and how well they hold up against injected errors and noise in TimeTree, was measured on the Iberian run before they became the default ([benchmark](../../data/iberia/consistency/benchmark/REPORT.md)).
 
+**In a tree set** ([#143](https://github.com/naturalis/timegraft/issues/143)), the backbone is not one tree but many, each drawn from the uncertainty of steps 5 and 6 and of the Open Tree of Life's unresolved branching points. Three sources can be switched on separately, so that their share of the spread in the results can be read off:
+
+- **TimeTree's ages.** TimeTree gives two times for most branching points: its summary of the studies, and a time adjusted so that its own tree runs forwards in time. Where they differ, each replicate picks one: mostly the summary when the two are close, more and more often the adjusted time the further apart they are, and either as often at a factor 1.5, where the single tree switches to the adjusted time. It then draws an age around the chosen time, as far off as the evidence behind it allows, and fits all ages together again as in step 5.
+- **Interpolated ages.** Each branching point TimeTree cannot date gets an age around its pure-birth position, about as far off as interpolation was found to be on ages TimeTree does give (a typical error of a factor 1.3), and always between the points above and below it.
+- **Unresolved branching points.** Where the Open Tree of Life does not say in which order three or more lineages split, each replicate resolves them at random, every order of splitting as likely as under a pure-birth model. The new branching points are dated as in step 6, by the number of genera they hold; every other age stays as it was.
+
+Every value drawn is recorded, and with all three switched off every replicate is the single tree. How wide the first two spreads are is set by a test ([#145](https://github.com/naturalis/timegraft/issues/145)): hide half of TimeTree's ages, draw the tree from the other half, and see how often the hidden ages fall within the range the drawn trees predict for them. As TimeTree's ages are estimates themselves, that range allows for their own error as well as for the spread of the drawn trees. With the settings chosen, 94% of the hidden ages fall within the 95% range. That needed TimeTree's own intervals to be widened by three quarters: they treat the studies behind an age as independent, while studies often share data and calibrations.
+
 ## Step 3: a small tree per genus
 
 ```mermaid
 flowchart TB
-    bins["The genus's BINs<br/>+ ten BINs from<br/>the closest related genera"] --> distances["How different is each pair?<br/>(barcode distances)"]
-    distances --> join["Join the most similar<br/>step by step into a tree"]
-    join --> root["Find the root:<br/>where the related genera<br/>attach"]
+    bins["The genus's BINs<br/>+ ten BINs from<br/>the closest related genera"] --> align["Line up the barcodes<br/>codon by codon"]
+    align --> tree["Build the tree: maximum<br/>likelihood, or for very large<br/>genera by joining the most<br/>similar step by step"]
+    tree --> root["Find the root:<br/>where the related genera<br/>attach"]
     root --> drop["Remove the related genera"]
     drop --> crown["How old is the genus?<br/>(crown age, see below)"]
     crown --> date["Stretch the tree so its<br/>root sits at that age and<br/>all tips at the present"]
 ```
+
+The barcodes are lined up codon by codon, so that gaps never split a codon, and the overhangs of the few records that cover the whole gene rather than the barcode are cut off. Genera of up to 100 sequences then get a maximum-likelihood tree, with a choice of substitution model and a hundred bootstrap trees that tree sets can draw from; larger genera are joined step by step on barcode distances, as are all genera when the tree is built from fungal ITS. The lengths of the branches are always measured as barcode distances, the scale on which the crown ages below were set ([#148](https://github.com/naturalis/timegraft/issues/148)).
+
+**Fungi (ITS)** are handled in the same frame with three differences ([#113](https://github.com/naturalis/timegraft/issues/113)). The ITS region is first cut out of each UNITE record (ITS2 by default, to match the stretch metabarcoding primers cover), and records that look stitched together from two templates are rejected. ITS cannot be lined up across distant fungi, so within a genus the sequences are compared by the short words they share (k-mers of eight bases) rather than base by base. And ITS has no rate of change that holds across fungi, so the barcodes give no minimum age: a genus's crown is TimeTree's age where there is a usable one, and otherwise half the age of its stem. In the first fungal run, all of Boletales from UNITE, that was the case for nine in ten genera, so fungal crown ages rest mostly on the backbone ([run](../../data/boletales/README.md)).
 
 A genus and its relatives are rarely separated perfectly by barcodes: a few BINs of the genus may fall among the related genera, or the other way round. The root is therefore put where the fewest BINs are on the wrong side; BINs of the genus that end up among the relatives stay in the tree as its earliest branches and are listed in the provenance, as some of them will be misidentified. When several places are equally good, the one that makes the genus tree most clock-like decides (minimal ancestor deviation, which is also used when there are no relatives to root with). Because the root is often uncertain, the provenance also says, per genus, how many other places are nearly as good, and how much the crown age and the genus's PD would change if the root were put there or if the genus's BINs among the relatives were left out. It also lists BINs that are much further from the root than the rest of their genus (a long branch can stretch the crown age); by default they are only listed.
 
@@ -84,6 +96,14 @@ flowchart LR
 - **Limits rather than cut-offs, with one test.** An earlier version used TimeTree's age outright unless it was more than three times the barcode estimate, so a small change in the data could move a crown age by a factor of three. Now the age moves smoothly between its limits as the data change. The plausibility test above is the one place where a threshold remains: it is set wide (a factor of ten in rate), and applies only where the barcodes and TimeTree are far apart.
 
 Below the crown, the tree is stretched so that its root sits at the crown age and all tips at the present, assuming that the BINs of a genus change at about the same rate (mean path length, or LSD2). Methods that let the rate vary over the tree (penalised likelihood) were tested and are available, but are not the default: within a genus they gave nearly the same branch lengths, and they cannot estimate the crown age itself. The [dating results](results/2026-11-dating.md) give the evidence.
+
+**In a tree set** ([#144](https://github.com/naturalis/timegraft/issues/144)), each genus is redrawn in every replicate. Its crown age is always worked out again as above, under the stem age that replicate's backbone gives the genus, so a younger stem also lowers the most a crown can be. Three sources can then be switched on:
+
+- **Crown ages.** Where the crown age is the middle of the range, a replicate takes any age in that range, so that the single tree's age is the median: by default with the likelihood falling off from the barcode minimum, as BEAST users often assume for a calibration with a firm minimum, which fits where TimeTree's ages for genera fall better than taking every factor of the range as equally likely (still available). Where it is TimeTree's age, a replicate takes an age around it, never above 90% of the stem.
+- **Roots.** Where other places for the root are nearly as good, a replicate takes one of them or the chosen one, each as likely, and works out the crown age from that tree.
+- **The rate of COI.** Every replicate takes one rate for all genera, from about 1.2% to 4.4% difference per million years, the range of published rates for arthropods (the 2.3% used for the single tree in the middle). A faster rate makes every barcode minimum younger at once, which is how an error in the rate would act on real data.
+
+The tree below the crown keeps its shape and is stretched or shrunk to the age drawn. Trees from bootstraps (instead of the one tree per genus) come with [#149](https://github.com/naturalis/timegraft/issues/149).
 
 ## Step 4: grafting
 

@@ -1,0 +1,11 @@
+date: 2026-12-16T09:44:45+00:00
+host: srv-0002
+cores: 96
+96
+               total        used        free      shared  buff/cache   available
+Mem:            1133           8        1122           0           7        1124
+commit: c60f97094bac4b96b808047c18b90a71e1d934fa
+v7.526 (2024/Apr/26)
+IQ-TREE version 3.1.4 for Linux x86 64-bit built Sep 29 2026
+vsearch v2.32.0_linux_x86_64, 1133.6GB RAM, 96 cores
+9.27.2

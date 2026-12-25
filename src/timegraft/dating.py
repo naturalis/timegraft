@@ -53,6 +53,9 @@ class CrownAge:
     ratio_allowed: float | None = None
     # the saturation factor of the test or the barcode cap was at its cap (#136): the genus is at or near the plateau
     saturation_capped: bool = False
+    # the bound the midpoint is taken against: the upper bound before the barcode cap of #79 (tree sets draw
+    # between ``lower`` and it, then clip at ``upper``, as the point age is; #144)
+    centre: float | None = None
 
 
 def mean_root_to_tip(tree: dendropy.Tree) -> float:
@@ -109,6 +112,42 @@ def saturation_capped(distance: float, plateau: float, cap: float = 0.9) -> bool
     return distance >= cap * plateau
 
 
+PLAUSIBILITY_KEYS = ("saturation", "saturation_cap", "rate_factor", "young_factor")
+
+
+def plausibility_for(plausibility: Mapping | None, taxa: Mapping[str, str] | None) -> tuple[dict, str]:
+    """The plausibility settings of one genus, with the per-taxon values of ``by_taxon`` applied (#83).
+
+    ``by_taxon`` maps a rank to {name: {setting: value}}, e.g. ``{"class": {"Insecta": {"saturation": 0.133}}}``;
+    only the settings in ``PLAUSIBILITY_KEYS`` can differ per taxon. The most specific rank of ``taxa`` that has
+    an entry wins (genus, family, order, class, phylum). Returns the settings without ``by_taxon`` and where they
+    came from: ``rank:name``, or ``default``.
+    """
+    from .rates import RANKS
+
+    base = {k: v for k, v in (plausibility or {}).items() if k != "by_taxon"}
+    by_taxon = (plausibility or {}).get("by_taxon") or {}
+    unknown = set(by_taxon) - set(RANKS)
+    if unknown:
+        raise ValueError(f"plausibility.by_taxon has unknown ranks {sorted(unknown)}; use {list(RANKS)}")
+    for rank in RANKS:
+        name = ((taxa or {}).get(rank) or "").strip()
+        values = (by_taxon.get(rank) or {}).get(name) if name else None
+        if values:
+            bad = set(values) - set(PLAUSIBILITY_KEYS)
+            if bad:
+                raise ValueError(f"plausibility.by_taxon.{rank}.{name}: only {list(PLAUSIBILITY_KEYS)} can differ "
+                                 f"per taxon, not {sorted(bad)}")
+            return {**base, **values}, f"{rank}:{name}"
+    return base, "default"
+
+
+def taxa_from_source(source: str | None) -> dict[str, str]:
+    """``class:Insecta`` -> ``{"class": "Insecta"}``; the inverse of the source :func:`plausibility_for` returns."""
+    rank, _, name = (source or "").partition(":")
+    return {rank: name} if name else {}
+
+
 def timetree_plausibility(timetree_age: float, barcode_age: float, distance: float, rate_factor: float = 10.0,
                           plateau: float = 0.15, young_factor: float = 3.0,
                           cap: float = 0.9) -> tuple[str, float, float]:
@@ -151,8 +190,12 @@ def crown_age(
     plausibility: Mapping | None = None,
     n_units: int | None = None,
     n_species: int | None = None,
+    distance: float | None = None,
 ) -> CrownAge:
     """Choose the crown age for one genus, and the range the sources allow.
+
+    ``distance`` is the mean root-to-tip distance of ``tree``, for a caller that has it but not the tree (tree
+    sets, #144); ``tree`` is then not used.
 
     ``known`` is the user's table: per genus a point age, or a mapping with
     ``age``, ``min`` and ``max``. A point age is used as it is (below the stem
@@ -230,7 +273,7 @@ def crown_age(
     if method == "rate":
         if not rate:
             raise ValueError("crown age method 'rate' needs a rate")
-        own = mean_root_to_tip(tree) / rate
+        own = (mean_root_to_tip(tree) if distance is None else distance) / rate
     elif method == "fraction":
         if fraction is None:
             raise ValueError("crown age method 'fraction' needs a fraction")
@@ -244,7 +287,8 @@ def crown_age(
     plausibility = dict(plausibility or {})
     plateau = float(plausibility.get("saturation", 0.15))
     sat_cap = float(plausibility.get("saturation_cap", 0.9))
-    distance = mean_root_to_tip(tree)
+    if distance is None:
+        distance = mean_root_to_tip(tree)
     if method == "rate" and tt is not None and plausibility.get("enabled", True) and plausibility:
         verdict, ratio, allowed = timetree_plausibility(tt, own, distance,
                                                         float(plausibility.get("rate_factor", 10.0)),
@@ -286,7 +330,7 @@ def crown_age(
         lower = table_min if lower is None else max(lower, table_min)
     if lower is not None:
         lower = min(lower, upper)
-    bounds = dict(lower=lower, upper=upper, upper_source=upper_source)
+    bounds = dict(lower=lower, upper=upper, upper_source=upper_source, centre=centre)
 
     if estimate == "timetree_midpoint":
         if upper_source == "timetree":

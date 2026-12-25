@@ -1,0 +1,7 @@
+arm	genera	median_estimate_over_timetree	within_2x	within_3x	minimum_below_timetree	at_0.9_stem
+k2p, rate 0.0115	269	0.93	72%	87%	93%	1
+best, rate 0.0115	269	1.25	65%	86%	71%	14
+best, rate 0.0149	269	1.1	69%	87%	80%	8
+best, rate 0.0156	269	1.07	70%	87%	81%	7
+best, rate 0.0162	269	1.05	70%	87%	83%	7
+best, rate 0.0156, plateau 0.5	269	1.07	70%	87%	81%	7

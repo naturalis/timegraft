@@ -1,0 +1,13 @@
+experiment	seed	arm	genera_compared	crown_median_factor	crown_p90_factor	pd_150 units at random	pd_100 genera, one unit each	pd_100 genera, five units each
+inject	1	legacy	1032	1.000	1.046	0.9836	0.9389	0.9719
+inject	1	default	1036	1.000	1.000	1.0000	1.0000	1.0000
+inject	2	legacy	1032	1.000	1.004	0.9649	0.9174	0.9656
+inject	2	default	1036	1.000	1.000	0.9999	0.9998	0.9998
+noise	1	legacy	1032	1.138	1.418	0.9506	0.9103	0.9111
+noise	1	default	1036	1.119	1.344	0.9630	0.9563	0.9190
+noise	2	legacy	1032	1.119	1.460	0.9629	0.9226	0.9482
+noise	2	default	1036	1.081	1.371	0.9627	0.9531	0.9633
+sub	1	legacy	516	1.025	1.692	0.9552	0.9317	0.8725
+sub	1	default	519	1.011	1.593	0.9535	0.9509	0.8949
+sub	2	legacy	510	1.007	1.467	0.9680	0.9723	0.9529
+sub	2	default	511	1.012	1.369	0.9757	0.9711	0.9245

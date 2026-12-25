@@ -1,0 +1,8 @@
+package: /data/rutger.vos/BOLD_Public.30-Oct-2026.parquet
+package_bytes: 2453495498
+package_sha256: 552f65f7db35f038af74526a8b9b7d8bf92684242c05fadd473df1ad75f35a40
+max_per_unit: 50
+taxon: family=Vespidae
+records: results/calibration_gate1/inputs/cand10/records.tsv
+records_lines: 13192
+records_sha256: a1816869baf80935c1bcd8705a4934cc0698dd78adf963d7d544cc6512d58ab3

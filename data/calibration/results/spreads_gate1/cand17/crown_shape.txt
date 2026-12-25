@@ -1,0 +1,7 @@
+5 genera with a TimeTree crown; 0 younger than their barcode age (p < 0); 5 fitted; window cut below 1 for 0
+model	-log L	parameters	AIC difference
+log_uniform	0.00	0	0.94
+exponential	-0.39	0	0.17
+beta	-2.47	2	0.00
+beta: a = 5.568, b = 4.610; median position 0.550 (log midpoint 0.5); central 95% of p from 0.254 to 0.823
+symmetric beta (median at the log midpoint): a = b = 4.626, -log L -2.23, AIC difference -1.53; central 95% of p from 0.202 to 0.798

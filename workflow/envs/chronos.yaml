@@ -6,7 +6,9 @@ dependencies:
   - numpy >=1.24
   - dendropy >=4.6
   - mafft
+  - iqtree >=2.0          # tree: ml (#149)
   - vsearch
+  - itsx                  # ITS region extraction (#113)
   - matplotlib-base
   - python-duckdb
   - r-base >=4.2
