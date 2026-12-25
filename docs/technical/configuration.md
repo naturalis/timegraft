@@ -78,6 +78,7 @@ Many defaults were set by judgement and checked only on the Iberian COI run. The
 | `backbone_build.anchoring.min_species` | 3 | Fewer species in the synthesis: the MRCA |
 | `backbone_build.anchoring.prefer_sampled` | `true` | Anchor on the species in the run's records rather than all species in OTT |
 | `backbone_build.anchoring.min_sampled` | 2 | Sampled species needed in the synthesis to use them |
+| `backbone_build.polytomies.taxonomy` | `off` | Where the synthesis leaves a backbone node unresolved, join the genera and clades hanging from it that share a taxon of OTT under a node of their own, before dating: `family`, `family_order`, `all_ranks` (every named rank) or `off`. Not a default: [Gate 1b](../../data/gates/gate-1b/GATE.md) decides ([provenance](provenance.md#unresolved-nodes-grouped-by-taxonomy), #199) |
 | `backbone_build.concordance.enabled` | `true` | Placement concordance: `backbone/concordance.tsv`; needed for re-anchoring ([provenance](provenance.md#placement-concordance), #49) |
 | `backbone_build.concordance.flag_level` | `class` | A lineage or merged-id check fails when the lineages part at this rank or higher: `family`, `superfamily`, `order`, `class`, `phylum`, `kingdom` |
 | `backbone_build.concordance.max_share` | 0.0 | The barcode-neighbour check fails when at most this share of the cross-genus hits is in a phylum of the backbone sisters |

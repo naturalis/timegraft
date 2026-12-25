@@ -276,6 +276,16 @@ A genus that is not a node of the synthetic tree (in Iberia, 149 of 1,218) is an
 
 The status of a genus anchored on a majority clade is `attached_at_majority`. For a re-anchored genus (#50) these columns describe its original anchoring.
 
+## Unresolved nodes grouped by taxonomy
+
+Many nodes of the synthesis are unresolved, and a genus known only through an enclosing taxon hangs from the node of that taxon. The stems of all genera there have the age of that node, however old it is. With `backbone_build.polytomies.taxonomy` ([#199](https://github.com/naturalis/timegraft/issues/199); `off` by default) the children of a node with more than two of them are grouped by their taxa in OTT before the backbone is dated.
+
+- **What is grouped.** Two or more children that share a family (`family`), a family or order (`family_order`), or a taxon of any named rank (`all_ranks`) get a node of their own. A child that is a clade is grouped only if all its genera in the run are in the taxon, and is never split, so every clade of the backbone stays a clade. A taxon that holds all children of the node adds nothing. A genus that was re-anchored is grouped by the taxa of its new place.
+- **What is not reached.** A genus attached to a node with one other child keeps its stem, as there is nothing to resolve. So do genera of one taxon that has no lower ranks in OTT.
+- **In `node_ages.tsv`** an added node is named `t<i>`, and `synth_node` holds its taxon, for example `taxonomy_family:ott685640:Boletaceae`. All other nodes keep the name they have without the option, so a replicate with and without it differs only where the option matters. The place of a node in the tree therefore no longer gives its name: scripts read the names with `timegraft.backbone.names_in_table`, which checks the table against the tree. `metadata.json` counts the nodes added (`polytomies`), only when the option is on.
+- **Dating.** Added nodes are dated as any other: by TimeTree, as a node that rests on taxonomy alone (`ages.fit.taxonomy_only_factor`, with or without the annotations of the synthesis), or by interpolation. An added node stands for the genera in the clades it joins and those of its taxon that hang from the unresolved node itself. These genera are what the node check compares with TimeTree's taxon (`ages.node_check.basis: clade`), and their number is `clade_genera`, on which the interpolation rests. That number depends on the run: a clade of the synthesis counts whole only where it hangs from the unresolved node in the backbone, so where the run samples it. How far this moves ages is part of the comparisons of [Gate 1b](../../data/gates/gate-1b/GATE.md).
+- **Tree sets.** `backbone_polytomies` resolves at random only what is still unresolved.
+
 ## Placement concordance
 
 Is each genus where OToL puts it? Three checks, each independent of OToL's placement and of the others, test that before any age is derived from the placement ([#49](https://github.com/naturalis/timegraft/issues/49)). The checks themselves change nothing; what is done with a flagged genus is described [below](#re-anchoring-flagged-genera) ([#50](https://github.com/naturalis/timegraft/issues/50)).

@@ -6,6 +6,7 @@ import math
 import random
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import dendropy
 import numpy as np
@@ -310,3 +311,19 @@ def test_the_table_of_dated_trees():
         tree = st.load_dated(base / r["file"], r["schema"], float(r["unit_ma"]))
         assert 30 < tree.seed_node.age_ma < 800      # the unit of time is right to a factor of 100
         assert st.tips(tree) <= {m["tip"] for m in rows(base / f"mappings/{r['id']}.tsv")}
+
+
+def test_the_source_of_a_node_is_found_where_nodes_were_added_by_taxonomy(tmp_path):
+    """Added nodes are named t<i> (#199), and the nodes after them no longer have the number of their place."""
+    (tmp_path / "backbone").mkdir()
+    (tmp_path / "backbone.tre").write_text("(A:9,((B:3,C:3):2,D:5):4);")
+    write_rows(tmp_path / "backbone/node_ages.tsv",
+               [{"node": "n0", "parent": "", "n_genera": 4, "source": "configured"},
+                {"node": "t1", "parent": "n0", "n_genera": 3, "source": "interpolated"},
+                {"node": "n2", "parent": "t1", "n_genera": 2, "source": "timetree_fit"}],
+               ("node", "parent", "n_genera", "source"))
+    write_rows(tmp_path / "provenance.tsv", [], ("genus", "crown_source"))
+    run = SimpleNamespace(out=tmp_path, backbone=tmp_path / "backbone.tre")
+    sources = st.Sources(run, {g.lower(): g for g in "ABCD"})
+    assert sources.of(frozenset("bc")) == ("timetree", "") and sources.of(frozenset("bd")) == ("interpolated", "")
+    assert sources.of(frozenset("ab")) == ("other_backbone", "")

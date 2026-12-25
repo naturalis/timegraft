@@ -19,7 +19,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from benchlib import Backbone, factor, read, write
+from benchlib import Backbone, factor, read, rows_by_node, write
 
 EXP, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 OUT.mkdir(parents=True, exist_ok=True)
@@ -28,12 +28,9 @@ klass = {r["genus"]: r["records_class"] for r in read(EXP / "default_clean/gener
 
 
 def load(folder):
-    """The backbone and the node_ages.tsv row of every internal node (node ids number all nodes in preorder)."""
+    """The backbone and the node_ages.tsv row of every internal node."""
     bb = Backbone(folder / "backbone.tre")
-    rows = {r["node"]: r for r in read(folder / "node_ages.tsv")}
-    by = {n: rows[f"n{i}"] for i, n in enumerate(bb.tree.preorder_node_iter()) if not n.is_leaf()}
-    assert len(by) == len(rows), folder
-    return bb, by
+    return bb, rows_by_node(bb.tree, read(folder / "node_ages.tsv"))
 
 
 def arm(folder_of, clean_folder):

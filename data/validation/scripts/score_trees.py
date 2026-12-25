@@ -52,10 +52,10 @@ sys.path[:0] = [str(HERE), str(HERE.parents[1] / "iberia/baseline")]
 from baseline import local_yule  # noqa: E402  (B2 of #135)
 from map_tips import read_tree  # noqa: E402
 
-from timegraft.backbone import read_backbone  # noqa: E402
+from timegraft.backbone import names_in_table, read_backbone  # noqa: E402
 from timegraft.placement import TreeIndex  # noqa: E402
 from timegraft.quality import Incomplete, rows  # noqa: E402
-from timegraft.replicates import _node_names, write_rows  # noqa: E402
+from timegraft.replicates import write_rows  # noqa: E402
 from timegraft.seqio import read_tsv  # noqa: E402
 from timegraft.subtree import Run, add_run_arguments, prune, publish, tips  # noqa: E402
 from timegraft.treeset import quantile  # noqa: E402
@@ -249,9 +249,9 @@ class Sources:
         self.crown = {r["genus"]: r["crown_source"]
                       for r in rows(run.out / "provenance.tsv", ("genus", "crown_source"))}
         table = run.out / "backbone/node_ages.tsv"
-        self.rows = {r["node"]: r["source"] for r in read_tsv(table)} if table.exists() else {}
+        self.rows = {r["node"]: r for r in read_tsv(table)} if table.exists() else {}
         backbone = read_backbone(run.backbone)
-        self.names = _node_names(backbone)
+        self.names = names_in_table(backbone, self.rows)
         self.index = TreeIndex(backbone)
 
     def of(self, units: frozenset[str]) -> tuple[str, str]:
@@ -263,7 +263,7 @@ class Sources:
                 return "timetree_crown", genus
             return ("barcode_crown" if source.startswith(("midpoint", "rate")) else "other_crown"), genus
         node = self.index.mrca(sorted(genera))
-        source = self.rows.get(self.names[node], "")
+        source = self.rows.get(self.names[node], {}).get("source", "")
         if source.startswith("timetree"):
             return "timetree", ""
         return ("interpolated" if source.startswith(("interpolated", "dropped")) else "other_backbone"), ""

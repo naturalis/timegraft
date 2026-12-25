@@ -12,8 +12,8 @@ TimeTree's answer and the calibration it used, and the node check of #108. Write
 - ``summary.md``: the coverage of the reference, the nodes by outcome, how the reference times agree with the
   calibrations of step 2, how the node check's outcomes fare, and the test cases of #118.
 
-Nodes are named as in ``node_ages.tsv`` (``n`` and their preorder index), which the script checks by the number
-of genera per node.
+Nodes are named as in ``node_ages.tsv`` (``timegraft.backbone.names_in_table``), which the script checks by the
+number of genera per node.
 """
 import csv
 import math
@@ -24,6 +24,7 @@ from pathlib import Path
 
 import dendropy
 
+from timegraft.backbone import names_in_table
 from timegraft.ttmatch import Reference
 
 CASES = {
@@ -43,16 +44,16 @@ def main(backbone_dir, raw, adjusted, out):
     ref = Reference.from_files(genera, raw, adjusted)
     misplaced = ref.screen(tree)
     table = []
-    for i, node in enumerate(tree.preorder_node_iter()):
+    for node, name in names_in_table(tree, rows).items():
         if node.is_leaf():
             continue
-        row = rows[f"n{i}"]
+        row = rows[name]
         clade = {l.taxon.label for l in node.leaf_iter()}
-        assert int(row["n_genera"]) == len(clade), f"n{i}: the tree and node_ages.tsv disagree"
+        assert int(row["n_genera"]) == len(clade), f"{name}: the tree and node_ages.tsv disagree"
         m = ref.date([{l.taxon.label for l in c.leaf_iter()} for c in node.child_node_iter()])
         cal = float(row["calibration_age"]) if row.get("calibration_age") else None
         table.append({
-            "node": f"n{i}", "n_genera": len(clade), "example_genera": row["example_genera"],
+            "node": name, "n_genera": len(clade), "example_genera": row["example_genera"],
             "source": row["source"], "age": row["age"], "calibration_age": row.get("calibration_age", ""),
             "timetree_node_check": row.get("timetree_node_check", ""),
             "reference_match": m["outcome"], "covered": m["covered"], "reference_genera": m["reference_genera"],
