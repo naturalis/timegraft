@@ -6,7 +6,7 @@ import subprocess
 import pytest
 import yaml
 
-from test_subtree import REPO, run  # noqa: F401  (run is a fixture)
+from test_subtree import REPO, manifest, run  # noqa: F401  (run is a fixture)
 from timegraft import treeset
 from timegraft.replicates import iter_rows
 from timegraft.rooting_diagnostics import load_config
@@ -189,3 +189,24 @@ def test_asvs_on_a_finished_run_are_those_of_the_workflow(tmp_path, height):
     assert main([*command, "--whole", "--out", str(tmp_path / "whole")]) == 0
     for a, b in zip(table(tmp_path / "pd/replicates.tsv.gz"), table(tmp_path / "whole/replicates.tsv.gz"), strict=True):
         assert float(a["value"]) == pytest.approx(float(b["value"]), abs=1e-5, nan_ok=True)
+
+
+def test_the_manifest_gives_the_settings_and_earlier_results_are_kept(run, capsys):  # noqa: F811
+    assert measure(run, long(), out="config") == 0
+    given = manifest(run)
+    path = run / "config.yaml"
+    path.write_text(path.read_text().replace("placement_stems: true", "placement_stems: false"))
+    (run / "table.tsv").write_text(long())
+    command = [str(run / "run"), "--table", str(run / "table.tsv"), "--out", str(run / "manifest"), *given]
+    assert main(command) == 0
+    values = [(run / out / "diversity.tsv").read_text() for out in ("config", "manifest")]
+    assert values[0] == values[1]
+    capsys.readouterr()
+    assert main(command) == 1 and "already holds" in capsys.readouterr().err
+
+
+def test_nothing_is_left_of_a_call_that_fails(run, capsys):  # noqa: F811
+    path = run / "run/units_placed.tsv"
+    path.write_text(path.read_text().replace("C1;C2", "C8;C9"))
+    assert measure(run, long(), "--whole") == 1
+    assert "lacks 1 " in capsys.readouterr().err and not list((run / "pd").iterdir())

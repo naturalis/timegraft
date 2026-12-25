@@ -1,6 +1,10 @@
 """Subtrees of the point tree and the replicates for a list of taxa (#163), against the whole trees."""
 
+import csv
+import gzip
+import hashlib
 import itertools
+import json
 import random
 import shutil
 import subprocess
@@ -12,7 +16,7 @@ import yaml
 
 from timegraft import treeset
 from timegraft.replicates import DRAW_COLUMNS, Settings, assemble, derive_seed, iter_rows, rate_factor, write_rows
-from timegraft.subtree import Run, main, prune, tips
+from timegraft.subtree import Run, main, numbers_of, prune, tips
 
 REPO = Path(__file__).resolve().parents[1]
 BACKBONE = "(((Aus:10,Bus:10):20,(Cus:12,Dus:12):18):40,Eus:70);"
@@ -70,10 +74,20 @@ def run(tmp_path):
     return tmp_path
 
 
-def call(run, names, *extra, out="sub"):
+def call(run, names, *extra, out="sub", settings=None):
     (run / "taxa.txt").write_text("\n".join(names) + "\n")
-    return main([str(run / "run"), "--taxa", str(run / "taxa.txt"), "--configfile", str(run / "config.yaml"),
-                 "--out", str(run / out), *extra])
+    return main([str(run / "run"), "--taxa", str(run / "taxa.txt"), "--out", str(run / out), *extra,
+                 *(settings or ["--configfile", str(run / "config.yaml")])])
+
+
+def manifest(run, records=None):
+    """The part of a build's manifest that is read, for the run as it is now."""
+    sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    (run / "manifest.json").write_text(json.dumps({
+        "inputs": {"records": {"sha256": sha(records) if records else "none"}},
+        "configuration": {"effective": yaml.safe_load((run / "config.yaml").read_text()),
+                          "seeds": {"seeds_tsv_sha256": sha(run / "run/replicates/seeds.tsv")}}}))
+    return ["--manifest", str(run / "manifest.json")]
 
 
 def shape(tree, wanted):
@@ -116,7 +130,7 @@ def test_a_pruned_tree_says_what_the_whole_tree_says(run):
     assert everything == {"A1", "A2", "A3", "A4", "A9", "B1", "B2", "C1", "C2", "D1", "D9", "E1", "N1", "N2", "N3", "N4"}
     assert len(set(trees)) == 5
     rng = random.Random(1)
-    subsets = [set(rng.sample(sorted(everything), k)) for k in range(2, 17) for _ in range(8)]
+    subsets = [set(rng.sample(sorted(everything), k)) for k in range(1, 17) for _ in range(8)]
     for text in trees:
         for wanted in subsets:
             pruned = prune(read(text), wanted)
@@ -172,12 +186,119 @@ def test_names_are_looked_up_and_reported(run):
     assert tips(read((run / "sub/point.tre").read_text())) == {"A1", "N1"}
 
 
+def test_a_single_unit_keeps_its_path_to_the_root(run):
+    assert call(run, ["A1", "Nobody"], "--allow-missing") == 0
+    for text in [(run / "sub/point.tre").read_text(), *(run / "sub/replicates.tre").read_text().splitlines()]:
+        tree = read(text)
+        assert tips(tree) == {"A1"} and sum(n.edge.length for n in tree.preorder_node_iter()) == pytest.approx(70)
+    assert {(r["tips"], float(r["root_age"]), float(r["root_edge"])) for r in iter_rows(run / "sub/trees.tsv")} == {
+        ("1", 0.0, 70.0)}
+    assert call(run, ["Nobody"], "--allow-missing", out="none") == 1
+
+
+def test_names_in_records_with_quoted_fields(run):
+    """The record table is one of logical rows: a quoted field may hold a tab, a newline or a quote."""
+    path = run / "records.tsv"
+    with open(path, "w", newline="") as handle:
+        writer = csv.writer(handle, delimiter="\t")
+        writer.writerows([("record_id", "family", "unit_id", "species"), ("1", "plain", "A1", "Aus normal"),
+                          ("2", "a\ttab", "A2", "Aus quoted"), ("3", 'two\n"lines"', "B1", "Bus multiline")])
+    names = ["Aus normal", "Aus quoted", "Bus multiline"]
+    assert call(run, names, "--records", str(path)) == 0
+    assert tips(read((run / "sub/point.tre").read_text())) == {"A1", "A2", "B1"}
+    zipped = run / "records.tsv.gz"
+    zipped.write_bytes(gzip.compress(path.read_bytes()))
+    assert call(run, names, "--records", str(zipped), out="zipped") == 0
+
+
+@pytest.mark.parametrize("text,message", [("unit_id\tname\nA1\tAus bus\n", "species"),
+                                          ("unit_id\tspecies\nA1\n", "records.tsv"),
+                                          ("unit_id\tspecies\nA1\tAus bus\textra\n", "records.tsv")])
+def test_a_malformed_record_table_is_an_error(run, capsys, text, message):
+    (run / "records.tsv").write_text(text)
+    assert call(run, ["Aus bus", "A2"], "--records", str(run / "records.tsv"), "--allow-missing") == 1
+    assert message in capsys.readouterr().err and not (run / "sub/point.tre").exists()
+
+
+def test_the_manifest_of_the_build_gives_the_settings(run, capsys):
+    records = run / "records.tsv"
+    write_rows(records, [{"unit_id": "A9", "species": "Aus bus"}, {"unit_id": "B1", "species": "Bus bus"}],
+               ("unit_id", "species"))
+    given = manifest(run, records)
+    assert call(run, ["Aus"], out="config") == 0
+    # another setting that no seed or rate draw shows: the configuration is taken at its word, and says so
+    path = run / "config.yaml"
+    text = path.read_text()
+    assert "placement_stems: true" in text
+    path.write_text(text.replace("placement_stems: true", "placement_stems: false"))
+    assert call(run, ["Aus"], out="wrong") == 0
+    assert (run / "wrong/replicates.tre").read_text() != (run / "config/replicates.tre").read_text()
+    assert {r["settings"] for r in iter_rows(run / "wrong/trees.tsv")} == {"unverified"}
+    # the manifest has the run's own settings
+    assert call(run, ["Aus"], out="manifest", settings=given) == 0
+    assert (run / "manifest/replicates.tre").read_text() == (run / "config/replicates.tre").read_text()
+    assert {r["settings"] for r in iter_rows(run / "manifest/trees.tsv")} == {"manifest"}
+    assert call(run, ["Aus bus", "B1"], "--records", str(records), out="named", settings=given) == 0
+    # and is refused with the records or the tree set of another run
+    records.write_text(records.read_text().replace("Bus bus", "Bus aus"))
+    capsys.readouterr()
+    assert call(run, ["Aus bus", "B1"], "--records", str(records), out="other", settings=given) == 1
+    assert "is not the record table" in capsys.readouterr().err
+    seeds = run / "run/replicates/seeds.tsv"
+    seeds.write_text(seeds.read_text() + "\n")
+    assert call(run, ["Aus"], out="other", settings=given) == 1
+    assert "another run" in capsys.readouterr().err and not (run / "other").exists()
+
+
+def test_all_replicates_of_a_tree_set_that_the_configuration_lacks(run, capsys):
+    path = run / "config.yaml"
+    path.write_text(path.read_text().replace("n: 4", "n: 0"))
+    assert call(run, ["Aus"]) == 1
+    assert "holds a tree set" in capsys.readouterr().err
+    assert call(run, ["Aus"], "--replicates", "none") == 0
+
+
+def test_lists_of_replicates():
+    assert numbers_of("1,3-5,4", 5) == [1, 3, 4, 5] and numbers_of("all", 2) == [1, 2] and numbers_of("none", 2) == []
+    for text in ("1,4-2", "0", "6", "1,,2", "", "2-", "-2", "a", "1-6"):
+        with pytest.raises(ValueError, match="--replicates"):
+            numbers_of(text, 5)
+
+
+def test_a_folder_with_the_trees_of_an_earlier_call_is_refused(run, capsys):
+    assert call(run, ["Aus"], "--nexus") == 0
+    before = {p.name: p.read_bytes() for p in (run / "sub").iterdir()}
+    assert set(before) == {"taxa.tsv", "trees.tsv", "point.tre", "point.nex", "replicates.tre", "replicates.nex"}
+    assert call(run, ["Bus"], "--replicates", "none") == 1
+    assert "already holds" in capsys.readouterr().err
+    assert {p.name: p.read_bytes() for p in (run / "sub").iterdir()} == before
+
+
+def test_nothing_is_left_of_a_call_that_fails_halfway(run, monkeypatch, capsys):
+    whole = Run.replicates
+
+    def broken(self, *args):
+        for r, tree in whole(self, *args):
+            if r == 3:
+                raise OSError("no space left on device")
+            yield r, tree
+
+    monkeypatch.setattr(Run, "replicates", broken)
+    assert call(run, ["Aus"], "--nexus") == 1
+    assert "no space left" in capsys.readouterr().err
+    assert [p.name for p in (run / "sub").iterdir()] == ["taxa.tsv"]
+    monkeypatch.undo()
+    assert call(run, ["Aus"], "--nexus") == 0        # and the folder can be used again
+    assert len((run / "sub/replicates.tre").read_text().splitlines()) == 4
+
+
 def test_another_configuration_than_the_runs_is_refused(run, capsys):
     text = (run / "config.yaml").read_text()
     for old, new in (("seed: 7", "seed: 8"), ("n: 4", "n: 5"), ("genus_rate: true", "genus_rate: false")):
         assert old in text
         (run / "config.yaml").write_text(text.replace(old, new))
         assert call(run, ["Aus"]) == 1
+        assert not (run / "sub/trees.tsv").exists()
         assert "do not fit" in capsys.readouterr().err
 
 
@@ -289,7 +410,7 @@ def test_pruning_first_gives_the_trees_of_pruning_last(tmp_path):
         run = random_run(rng, tmp_path / str(i))
         whole = {r: t for r, t in run.replicates(range(1, 5), tmp_path)}
         units = sorted(tips(whole[1]))
-        for k in (2, 2, 3, 3, 5, 12):
+        for k in (1, 1, 2, 2, 3, 3, 5, 12):
             wanted = set(rng.sample(units, k))
             for r, tree in run.replicates(range(1, 5), tmp_path, wanted):
                 fewer += len(tips(tree)) < len(units)
@@ -309,21 +430,23 @@ def test_ages_from_terminal_edges_need_the_whole_replicate(run, caplog):
     caplog.set_level("INFO", logger="timegraft.subtree")
     path = run / "config.yaml"
     path.write_text(path.read_text().replace("height: rate", "height: terminal"))
-    for names in (["N1", "A1"], ["N1", "A3", "E1"], ["N2", "B1"]):
-        assert call(run, names, "--allow-missing", out="first") == 0
-        assert call(run, names, "--allow-missing", "--whole", out="last") == 0
-        for a, b in zip((run / "first/replicates.tre").read_text().splitlines(),
-                        (run / "last/replicates.tre").read_text().splitlines(), strict=True):
+    for i, names in enumerate((["N1", "A1"], ["N1", "A3", "E1"], ["N2", "B1"])):
+        first, last = f"first{i}", f"last{i}"
+        assert call(run, names, "--allow-missing", out=first) == 0
+        assert call(run, names, "--allow-missing", "--whole", out=last) == 0
+        for a, b in zip((run / first / "replicates.tre").read_text().splitlines(),
+                        (run / last / "replicates.tre").read_text().splitlines(), strict=True):
             same(shape(read(a), set(names)), shape(read(b), set(names)))
     assert "every replicate is assembled whole" in caplog.text
 
 
 def test_the_command_gives_the_same_files_either_way(run):
-    for names in (["Aus"], ["N3", "D9"], ["A9", "N2", "E1"], ["Aus", "Bus", "Cus", "Dus", "Eus"]):
-        assert call(run, names, out="first") == 0 and call(run, names, "--whole", out="last") == 0
-        wanted = {r["unit_id"] for r in iter_rows(run / "first/taxa.tsv")}
-        for a, b in zip((run / "first/replicates.tre").read_text().splitlines(),
-                        (run / "last/replicates.tre").read_text().splitlines(), strict=True):
+    for i, names in enumerate((["Aus"], ["N3", "D9"], ["A9"], ["A9", "N2", "E1"], ["Aus", "Bus", "Cus", "Dus", "Eus"])):
+        first, last = f"first{i}", f"last{i}"
+        assert call(run, names, out=first) == 0 and call(run, names, "--whole", out=last) == 0
+        wanted = {r["unit_id"] for r in iter_rows(run / first / "taxa.tsv")}
+        for a, b in zip((run / first / "replicates.tre").read_text().splitlines(),
+                        (run / last / "replicates.tre").read_text().splitlines(), strict=True):
             same(shape(read(a), wanted), shape(read(b), wanted))
 
 
