@@ -225,20 +225,22 @@ The first two read the calibrations and interpolated positions of the built back
 `timegraft.subtree` ([#163](https://github.com/naturalis/timegraft/issues/163)) writes the point tree and the replicates pruned to a list of taxa, with the units placed after grafting on every replicate:
 
 ```bash
-PYTHONPATH=src python -m timegraft.subtree results/iberia --taxa taxa.txt --out results/subtree \
-    --configfile config/config.yaml config/iberia.yaml --records data/iberia/records.tsv.gz
+PYTHONPATH=src python -m timegraft.subtree results/bold_coi_1 --taxa taxa.txt --out results/subtree \
+    --manifest results/bold_coi_1/manifest.json --records resources/bold/records.tsv
 ```
 
-`taxa.txt` holds one unit, genus or species per line; species need `--records`, the record table the run read. `--configfile` takes the files the run was built with, in the same order, because the placed units get their ages from its settings; a `replicates` block that does not fit the run's seeds and rate draws is refused. `--replicates` takes `all` (the default), `none` or numbers such as `1,2,5-10`. The output folder of the run is only read.
+`taxa.txt` holds one unit, genus or species per line; species need `--records`, the record table the run read. `--replicates` takes `all` (the default), `none` or numbers such as `1,2,5-10`. The output folder of the run is only read.
+
+Placed units get their ages from the run's settings. `--manifest`, the `manifest.json` of a build ([#152](https://github.com/naturalis/timegraft/issues/152)), gives those the build was made with, and the tree set and the record table must have the checksums in it. For a run without a manifest, `--configfile config/config.yaml config/iberia.yaml` takes the files the run was built with, in the same order. A `replicates` block that does not fit the run's seeds and rate draws is then refused, but another difference, such as in `placement` or in `placement_stems`, cannot be seen: it would give the placed units other ages. The command warns of that, and `trees.tsv` says `unverified` under `settings`.
 
 | File | Content |
 | --- | --- |
 | `point.tre` | The pruned point tree (`timegraft.tre`) |
 | `replicates.tre` | The pruned replicates, one per line; with `--nexus` both files are written as `.nex` too |
-| `trees.tsv` | Per tree: its line, the number of tips, the age of its root and the length of its root edge |
+| `trees.tsv` | Per tree: its line, the number of tips, the age of its root, the length of its root edge, and whether the settings were those of a `manifest` or `unverified` |
 | `taxa.tsv` | One row per name and unit: what the name matched (`unit`, `genus`, `species`), whether the unit is in the tree, and if not, why |
 
-A name or unit that is not in the tree is an error; `--allow-missing` leaves it out instead, and `taxa.tsv` lists it either way. A placed unit that is in the point tree and cannot be placed on a replicate is always an error.
+A name or unit that is not in the tree is an error; `--allow-missing` leaves it out instead, and `taxa.tsv` lists it either way. A single unit gives a tree of one tip on the path to the root. The files appear together once all are complete, and nothing but `taxa.tsv` is left of a call that failed. A folder that already holds the trees of an earlier call is refused. A placed unit that is in the point tree and cannot be placed on a replicate is always an error.
 
 **The root edge.** The taxa may meet well below the root of the whole tree. The length of the subtree's root edge is the distance between the two roots. Faith's PD, UniFrac and PhyloSor count the path to the root, so a tool that ignores the root edge gives other values on the subtree than on the whole tree; MPD does not depend on it.
 
