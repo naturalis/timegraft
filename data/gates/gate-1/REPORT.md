@@ -6,7 +6,7 @@ Judgement of the metrics declared in [`GATE.md`](GATE.md) ([#147](https://github
 
 | # | Metric | Pass | Result | Judgement |
 | --- | --- | --- | --- | --- |
-| 1 | Release gate of the consistency layer, version 3 | every must metric of `results_108` passes again | 39 of 41 must metrics of `results_108` pass again; 0 (legacy reproduces main) and 7a (wall time, 4.1 times legacy) fail | **passed under the amendment of 25 December 2026** (post hoc, to be reviewed): 0 and 7a become reports |
+| 1 | Release gate of the consistency layer, version 3 | every must metric of `results_108` passes again | as declared: 39 of 41 must metrics pass, 0 and 7a fail; as amended: 39 of 39 pass, 0 and 7a kept as diagnostics | **failed** under the protocol as declared; **passed** under the post hoc amendment of 25 December 2026 |
 | 2a | Tree set of the Iberian run, R = 100, every source on: produced | all outputs written; every replicate assembles | 100 of 100 trees and backbones; 135,450 interval rows, all finite | **passed** |
 | 2b | The same, reproducible from seeds | byte-identical `replicates/` | 403 of 403 files byte-identical between the runs with the same seed | **passed** |
 | 2c | The same, point tree at the centre | (i) sources off: identical; (ii) crown sd 0.9 to 1.1, none beyond 4; (iii) backbone median ratio 0.95 to 1.05 | (i) all 100 trees equal the point tree, every interval collapses; (ii) sd of z 0.985, none beyond 4; (iii) median ratio 1.0136 over 784 nodes | **passed**, all three |
@@ -55,7 +55,30 @@ These counts are from `evidence/metric1/metric0_causes/` (the script, its comman
 
 **Why 7a fails.** The ML genus trees of #148 take nearly all the time of the frozen run. Metric 5 measured their cost at the scale that matters: 0.4 days for a BOLD release, against 14 allowed.
 
-**Judgement.** Under the amendment of 25 December 2026 in `GATE.md`, chosen by Rutger Vos after the result was known, 0 and 7a are reports and metric 1 passes on the other 39. **This is a post hoc change.** It is stated as such here and is to be reviewed before the gate is judged. Where the other metrics compare with "legacy", legacy is the frozen code with `legacy.yaml`, not the pipeline of `e20fdf6`.
+**Judgement.** There are two outcomes, and both are kept.
+- **Under the protocol as declared, metric 1 failed:** 39 of 41 must metrics passed, and 0 and 7a failed against their original thresholds ("identical", and at most 1.5 times legacy). That result stands, and the gate is not said to have passed it.
+- **Under the amendment of 25 December 2026 in `GATE.md`, metric 1 passes:** 39 of 39, with 0 and 7a kept as diagnostics. Rutger Vos chose the amendment after the result was known, so it is a post hoc change. The review on PR #236 (comment of 25 December 2026) gave a conditional GO for it.
+
+**What "legacy" means in this run.** Metric 0 is retired as a historical reproduction requirement, so the comparator of the other metrics is no longer the pipeline of November (`e20fdf6`). It is a contemporary ablation: the frozen code with the consistency layer switched off by `legacy.yaml`. Every metric that compares with legacy is read that way, as what the layer adds to the current pipeline:
+- error detection and repair, 1a to 1o;
+- calibration residuals, 2a to 2c;
+- implausible crowns, 3a to 3d;
+- held-out ages, 4a and 4b;
+- stability, 5a to 5f;
+- diversity, 6c to 6f;
+- operations, 7a and 7b;
+- rooting, 8a to 8c.
+
+None of them is a claim about the pipeline as it was. Where earlier reports (`results_108` and before) compared with `e20fdf6`, their legacy columns describe that pipeline, not this one.
+
+**Limits of the audit of metric 0.** The three causes are counted, but their contributions to the 204 changed ages are not separated. Only the 4 changed TimeTree crowns are matched to TimeTree's 7 changed ages. The other changed node ages are not attributed to any one cause.
+
+**Metric 7a and metric 5.** The slowdown is real: the frozen full run takes 4.1 times as long as the ablation on 2 cores. It is kept as a diagnostic because the ML genus trees that cause it are intended, and cost is judged against the absolute budget of metric 5. Metric 5 was measured on 18 December 2026, at the ML size limit of 100 and *R* = 100. That is before the record selection of #210, the query redesign of #217 and the K2P length decision of #222 were merged, so it is qualified accordingly:
+- **Consistent with it:** the tree sets of 23 December at the frozen commit took 43 min each on 96 cores with *R* = 100, against 0.97 h for the node run of metric 5. #210 only removes and shortens records.
+- **Not re-measured:** the slice estimate itself, at the frozen commit.
+- **A full-build cost check stays:** the BOLD build of #152 records its wall time per step, and the release report sets it against the budget of 14 days on the node. If it exceeds the budget, the fallbacks of metric 5 apply, as declared.
+
+**Evidence.** `evidence/SHA256SUMS` lists the SHA-256 of every evidence file of metric 1 and of the tree sets, as committed. The two caches left out are listed with their checksums in `evidence/metric1/OMITTED.txt`, and they stay on srv-0002.
 
 ### 2a to 2c, 7 and 8. The tree-set runs (23 December 2026)
 

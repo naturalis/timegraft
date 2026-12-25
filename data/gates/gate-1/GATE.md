@@ -93,11 +93,12 @@ On 25 December 2026 metric 1 was amended **after it had been computed** (post ho
   `legacy.yaml` was written before these changes and undoes none of them. Metric 0 therefore no longer tests what it was declared to test: whether the layer, switched off, leaves the old pipeline as it was. The first two causes are deliberate improvements made since `results_108`, and the third is outside the pipeline.
 - **7a, wall time of the full run**: 207.3 min against 50.5 min for legacy, 4.1 times where 1.5 is allowed. The limit was set, and last passed (47.0 against 53.4 min), when every genus tree was built by distance. Since [#148](https://github.com/naturalis/timegraft/issues/148), the frozen default builds maximum-likelihood trees for genera of up to 100 sequences (`route.ml_max_sequences`). This is a deliberate choice, and the time goes to those trees.
 
-**The amendment.**
+**The amendment.** The original thresholds and results are kept. Under the protocol as declared, metric 1 failed (39 of 41). Under this amendment it passes (39 of 39), with 0 and 7a as diagnostics. Both outcomes are reported.
 - **Pass rule:** metric 1 passes when the other 39 must metrics pass again, as they did.
 - **Metric 0** becomes a report. Its differences and their three causes are recorded in `REPORT.md`, with the statement that `legacy.yaml` now switches off the consistency layer only, not the changes of #208 and #210.
 - **Metric 7a** becomes a report. The cost of the frozen settings is judged by metric 5 of this gate instead: 0.4 days for a BOLD release on the node, against 14 allowed. That is measured at the frozen settings, with the ML size limit at 100 and *R* = 100.
-- **What changes for the other must metrics:** where they compare with "legacy", legacy means the frozen code with `legacy.yaml`, not `e20fdf6`. Their passes are read as statements about the consistency layer on the current pipeline, not against the pipeline of November.
+- **What changes for the other must metrics:** metric 0 is retired as a historical reproduction requirement, so "legacy" is now a contemporary ablation: the frozen code with `legacy.yaml`, not `e20fdf6`. Every metric that compares with legacy is read as what the consistency layer adds to the current pipeline, and none of them as a claim about the pipeline of November.
+- **Metric 5's estimate:** it predates #210, #217 and #222, so it is qualified in `REPORT.md`, and the BOLD build of #152 keeps a full-build cost check against the 14 days.
 - **What does not change:** no setting, threshold or other metric, and no part of the decision rule.
 
 The alternatives were set aside:
