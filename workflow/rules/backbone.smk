@@ -72,6 +72,10 @@ if GRAFT_UNITS:
         params:
             src=SRC,
             context=BB.get("context"),
+            # as in rule representatives, so that a BIN has the same genus and representative in both
+            max_records=config["max_records_per_unit"],
+            genus_agreement=config["genus_agreement"],
+            rule=MARKER_CFG.get("representative", "medoid"),
             placement=MARKER_CFG["placement"],
         threads: 4
         log:

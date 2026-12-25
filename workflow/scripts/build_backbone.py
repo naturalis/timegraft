@@ -32,6 +32,10 @@ extra = [lineage_of]
 # parts of genera that are not one clade (#151); every other name is its own genus
 graft_units = getattr(snakemake.input, "graft_units", None)  # absent in the harness of the release gate
 graft_units = read_tsv(graft_units) if graft_units else []
+graftunits.check(graft_units, {r["unit_id"]: r["genus"] for r in read_tsv(snakemake.input.reps)})
+if not graft_units and graftunits.normalise_mode((settings.get("graft_units") or {}).get("mode", "off")) != "off" \
+        and not getattr(snakemake.input, "graft_units", None):
+    raise ValueError("backbone_build.graft_units is on, but no units/graft_units.tsv is given")
 split = {r["graft_unit"] for r in graft_units}
 genus_names = sorted({graftunits.genus_name(g) for g in genera})
 synth_nodes, support = None, None
@@ -83,7 +87,7 @@ try:
         for r in read_tsv(snakemake.input.records):
             if r.get("genus") and r.get("species"):
                 sampled[r["genus"]].add(r["species"].strip())
-        graftunits.own_species(sampled, graft_units)
+        graftunits.own_species(sampled, graft_units, taxonomy)
         anchor_diagnostics = {}
         anchors, placed = genus_anchors(synth, taxonomy, genera, rule=an_cfg.get("rule", "majority"),
                                         sampled=sampled if an_cfg.get("prefer_sampled", True) else None, share=float(an_cfg.get("share", 0.5)),
@@ -248,6 +252,7 @@ try:
             cq_cfg = settings.get("crown_query") or {}
             col_ncbi = {r["species"]: int(r["col_ncbi_id"]) for r in col_species
                         if r.get("col_ncbi_id") and r.get("col_confidence") in ("high", "medium")}
+            graftunits.own_species(sampled, graft_units, taxonomy, col_ncbi)
             crowns = crown_ages(taxonomy, timetree, [g for g in genera if g in placed and placed[g] != "unmatched"],
                                 sampled=sampled, basis=cq_cfg.get("basis", "sampled"),
                                 min_sampled=int(cq_cfg.get("min_sampled", 2)),

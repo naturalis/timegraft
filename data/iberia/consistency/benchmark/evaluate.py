@@ -22,8 +22,8 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from benchlib import (Backbone, PDTree, factor, fit_departs, paired_pd, quantile, read, rows_by_node, spearman,
-                      write)
+from benchlib import (Backbone, PDTree, factor, fit_departs, paired_pd, quantile, read, refuse_graft_units, rows_by_node,
+                      spearman, write)
 
 ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 ap.add_argument("bench")
@@ -88,6 +88,7 @@ gate("0", "legacy settings reproduce main", "",
 
 # the harness against the workflow: the default backbone of the full run and of backbone.py
 default_bb, e2e_bb = Backbone(EXP / "default_clean/backbone.tre"), Backbone(BRANCH / "backbone/backbone.tre")
+refuse_graft_units(set(default_bb.leaf) | set(e2e_bb.leaf), "the backbone of the default arm")
 harness_same = filecmp.cmp(EXP / "default_clean/backbone.tre", BRANCH / "backbone/backbone.tre", False)
 
 genera = {r["genus"]: r for r in read(EXP / "default_clean/genera.tsv")}
