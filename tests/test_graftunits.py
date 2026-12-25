@@ -165,7 +165,10 @@ def test_a_genus_asked_of_a_finished_run_gives_all_its_graft_units(tmp_path):
 
 
 class Files(dict):
-    __getattr__ = dict.__getitem__
+    def __getattr__(self, name):
+        if name in self:
+            return self[name]
+        raise AttributeError(name)
 
 
 def script(name, out, **parts):

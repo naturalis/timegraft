@@ -30,7 +30,8 @@ crowns = []
 lineage_of = records_lineage(read_tsv(snakemake.input.records)) if snakemake.input.records else {}
 extra = [lineage_of]
 # parts of genera that are not one clade (#151); every other name is its own genus
-graft_units = read_tsv(snakemake.input.graft_units) if snakemake.input.get("graft_units") else []
+graft_units = getattr(snakemake.input, "graft_units", None)  # absent in the harness of the release gate
+graft_units = read_tsv(graft_units) if graft_units else []
 split = {r["graft_unit"] for r in graft_units}
 genus_names = sorted({graftunits.genus_name(g) for g in genera})
 synth_nodes, support = None, None
