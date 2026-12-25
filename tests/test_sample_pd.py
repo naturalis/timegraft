@@ -10,7 +10,7 @@ from test_subtree import REPO, run  # noqa: F401  (run is a fixture)
 from timegraft import treeset
 from timegraft.replicates import iter_rows
 from timegraft.rooting_diagnostics import load_config
-from timegraft.sample_pd import main, read_table
+from timegraft.sample_pd import main, read_asvs, read_table
 from timegraft.seqio import read_tsv
 from timegraft.subtree import Run
 
@@ -84,6 +84,18 @@ def test_a_wide_table_gives_the_same(run):  # noqa: F811
         assert (run / "long" / name).read_bytes() == (run / "wide" / name).read_bytes()
 
 
+def test_asv_tables_are_checked(tmp_path):
+    fasta, path = tmp_path / "a.fasta", tmp_path / "t.tsv"
+    fasta.write_text(">x\nACGT\n>y\nACGA\n")
+    path.write_text("sample\tasv_id\treads\ns1\tx\t3\ns1\ty\t0\ns1\tx\t2\n")
+    assert read_asvs(fasta, path) == ([("x", "ACGT"), ("y", "ACGA")], {"s1": {"x": 5.0}})
+    for text, message in (("s1\tz\t1", "line 2: z has no sequence"), ("s1\tx\tmany", "line 2: needs"),
+                          ("s1\tx\t-1", "line 2: -1.0 reads"), ("", "no samples")):
+        path.write_text(f"sample\tasv_id\treads\n{text}\n")
+        with pytest.raises(ValueError, match=message):
+            read_asvs(fasta, path)
+
+
 def test_tables_are_checked(tmp_path):
     path = tmp_path / "t.tsv"
     path.write_text("sample\tunit_id\ns1\tA1\ns1\tA1\ns1\tA2\n")
@@ -131,3 +143,49 @@ def test_the_results_are_those_of_the_workflow(tmp_path):
                     assert a[column] == b[column]
                 else:
                     assert float(a[column]) == pytest.approx(float(b[column]), rel=2e-5, abs=1e-5)
+
+
+@pytest.mark.skipif(shutil.which("snakemake") is None or shutil.which("vsearch") is None,
+                    reason="snakemake or vsearch not installed")
+@pytest.mark.parametrize("height", ["rate", "terminal"])
+def test_asvs_on_a_finished_run_are_those_of_the_workflow(tmp_path, height):
+    """One run is given the ASVs and the other is not; mapping them onto the second changes nothing in its folder and
+    gives the placements, tables and intervals of the first."""
+    toy = REPO / "tests/data/toy"
+    sources = ("backbone_polytomies", "genus_crowns", "genus_roots", "genus_rate", "placement_stems")
+    runs = {"with": (str(toy / "asvs.fasta"), str(toy / "asv_table.tsv")), "without": (None, None)}
+    for name, (asvs, asv_table) in runs.items():
+        (tmp_path / f"{name}.yaml").write_text(yaml.safe_dump({
+            "outdir": str(tmp_path / name), "samples": None, "asvs": asvs, "asv_table": asv_table,
+            "markers": {"coi": {"placement": {"height": height}}},
+            "replicates": {"n": 4, "seed": 5, "sources": dict.fromkeys(sources, True)}}))
+        subprocess.run(["snakemake", "--cores", "2", "--quiet", "rules", "--snakefile",
+                        str(REPO / "workflow/Snakefile"), "--directory", str(REPO), "--configfile",
+                        str(REPO / "config/config.yaml"), str(tmp_path / f"{name}.yaml")], check=True)
+
+    def state():
+        return {p: (p.stat().st_mtime_ns, p.stat().st_size) for p in (tmp_path / "without").rglob("*")}
+
+    before = state()
+    command = [str(tmp_path / "without"), "--asvs", str(toy / "asvs.fasta"), "--asv-table", str(toy / "asv_table.tsv"),
+               "--configfile", str(REPO / "config/config.yaml"), str(tmp_path / "without.yaml"), "--trees"]
+    assert main([*command, "--out", str(tmp_path / "pd")]) == 0
+    assert state() == before
+    assert table(tmp_path / "pd/placements.tsv") == table(tmp_path / "with/placement/placements.tsv")
+    assert {r["status"] for r in table(tmp_path / "pd/placements.tsv")} == {"matched", "placed", "unplaced"}
+    keys = ("metric", "sample", "sample_b")
+    mine, workflow = (sorted(table(path), key=lambda r: [r[k] for k in keys])
+                      for path in (tmp_path / "pd/diversity.tsv", tmp_path / "with/replicates/diversity/intervals.tsv"))
+    assert len(mine) == len(workflow) > 0
+    for a, b in zip(mine, workflow):
+        assert [a[k] for k in keys] == [b[k] for k in keys]
+        for column in a.keys() - set(keys):
+            assert float(a[column]) == pytest.approx(float(b[column]), rel=2e-5, abs=1e-5)
+    assert len((tmp_path / "pd/point.tre").read_text().splitlines()) == 1
+    assert len((tmp_path / "pd/replicates.tre").read_text().splitlines()) == 4
+    missing = {r["unit_id"]: r["reason"] for r in table(tmp_path / "pd/missing.tsv")}
+    assert missing == {"asv_04": "no unit near enough"}
+    # units and replicates put together whole give the same
+    assert main([*command, "--whole", "--out", str(tmp_path / "whole")]) == 0
+    for a, b in zip(table(tmp_path / "pd/replicates.tsv.gz"), table(tmp_path / "whole/replicates.tsv.gz"), strict=True):
+        assert float(a["value"]) == pytest.approx(float(b["value"]), abs=1e-5, nan_ok=True)

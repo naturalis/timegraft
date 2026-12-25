@@ -268,6 +268,15 @@ PYTHONPATH=src python -m timegraft.sample_pd results/iberia --table samples.tsv 
 
 `samples.tsv` is tab-separated: long, with the columns `sample`, `unit_id` and optionally `abundance` (1 without it), or wide, with `unit_id` as its first column and one column of abundances per sample. The other options are those of `timegraft.subtree`, which provides the trees.
 
+Sequences instead of units go onto a finished run in the same way, without a new run and without writing in its folder:
+
+```bash
+PYTHONPATH=src python -m timegraft.sample_pd results/iberia --asvs asvs.fasta --asv-table asv_table.tsv \
+    --out results/my_samples --threads 8 --configfile config/config.yaml config/iberia.yaml
+```
+
+They are matched to units or placed on the point tree and every replicate as the workflow does with `asvs` and `asv_table`, with the same results. `placements.tsv` says where each went, and the other tables name ASVs where they say units. `--trees` writes the trees of the samples' tips as well (`point.tre`, and `replicates.tre` with one tree per line), for other tools.
+
 | File | Content |
 | --- | --- |
 | `diversity.tsv` | Per measure and sample (or pair: `sample_b`): the `point` value, and the `median` and 95% interval (`lower`, `upper`) over the replicates |
