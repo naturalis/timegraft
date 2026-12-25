@@ -10,7 +10,10 @@ sampled species of the genus. Nodes that rest on the taxonomy alone never split 
 smallest such node that holds it, and species in none of them stay together; the species of one node, or of none,
 are a graft unit. A genus that is itself a node of the synthesis is never split.
 
-**Which unit a BIN is in.** That of its species, the commonest name among its records. BINs without a species that the
+**Which unit a BIN is in.** The genus of a BIN is decided first, by the rule that decides it without the option
+(:func:`timegraft.units.representatives`), and only the BIN's records of that genus count here. A BIN whose genera
+conflict is no evidence and in no unit; it is placed as before. A BIN is in the unit of its species, the commonest name
+among those records. BINs without a species that the
 synthesis holds join the unit of the nearest BIN of their genus that has one, all BINs of one species together; those
 without a hit join the largest unit.
 
@@ -29,7 +32,7 @@ import numpy as np
 MARK = "~"
 MODES = ("off", "phylogeny")
 UNIT_COLUMNS = ("graft_unit", "genus", "evidence_node", "supported_by", "n_units", "n_by_species", "n_by_neighbour",
-                "n_by_default", "species", "ott_species")
+                "n_by_default", "species", "placed_species", "ott_species")
 MEMBER_COLUMNS = ("unit_id", "genus", "graft_unit", "species", "assigned_by", "nearest_unit", "identity")
 
 
@@ -71,11 +74,15 @@ class _Clades:
         return out
 
 
-def species_of_units(records: Iterable[Mapping[str, str]]) -> dict[str, dict[str, str]]:
-    """Per genus and BIN, the commonest species name among the BIN's records of that genus, or an empty text."""
+def species_of_units(records: Iterable[Mapping[str, str]], genus_of: Mapping[str, str]) -> dict[str, dict[str, str]]:
+    """Per genus and BIN, the commonest species name among the BIN's records of that genus, or an empty text.
+
+    ``genus_of`` gives the genus of every BIN that has one; its records of other genera, and BINs not in it, are
+    left out, so every BIN is in one genus at most.
+    """
     names: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
     for r in records:
-        if r["unit_id"] and r["genus"]:
+        if r["genus"] and genus_of.get(r["unit_id"]) == r["genus"]:
             names[r["genus"]][r["unit_id"]][(r.get("species") or "").strip()] += 1
     out: dict[str, dict[str, str]] = {}
     for genus, units in names.items():
@@ -161,31 +168,66 @@ def split(species: Mapping[str, Mapping[str, str]], synth, taxonomy,
                 "graft_unit": name_of[g], "genus": genus, "evidence_node": label,
                 "supported_by": counts[label]["supported_by"] if label else "", "n_units": sum(how.values()),
                 "n_by_species": how["species"], "n_by_neighbour": how["neighbour"], "n_by_default": how["default"],
-                "species": ";".join(sorted(s for s, p in place.items() if p == g)),
+                "species": _names(m["species"] for m in members.values() if m["group"] == g),
+                "placed_species": _names(s for s, p in place.items() if p == g),
                 "ott_species": ";".join(map(str, sorted(ott[g])))})
         member_rows.extend({**{k: m[k] for k in MEMBER_COLUMNS if k != "graft_unit"}, "graft_unit": name_of[m["group"]]}
                            for _, m in sorted(members.items()))
     return unit_rows, member_rows
 
 
+def _names(found: Iterable[str]) -> str:
+    """Species names as one text; one with a semicolon in it is no name that a taxonomy could know."""
+    return ";".join(sorted({s for s in found if s and ";" not in s}))
+
+
 def rename(records: Iterable[Mapping[str, str]], members: Iterable[Mapping[str, str]]) -> Iterable[dict]:
-    """The records with the graft unit in place of the genus, for the BINs in ``members``."""
+    """The records with the graft unit in place of the genus, for the BINs in ``members``.
+
+    Only a BIN's records of its own genus change, so its records agree on a genus as much as they did before.
+    """
     unit_of = {(m["unit_id"], m["genus"]): m["graft_unit"] for m in members}
     for r in records:
         yield {**r, "genus": unit_of.get((r["unit_id"], r["genus"]), r["genus"])}
 
 
-def own_species(sampled: Mapping[str, set[str]], units: Iterable[Mapping[str, str]]) -> None:
-    """Take from each graft unit in ``sampled`` (species names per genus) the species that belong to another unit.
+def check(units: Iterable[Mapping[str, str]], genus_of: Mapping[str, str]) -> None:
+    """Refuse a table of graft units that is not that of the BINs: ``genus_of`` gives the genus, or graft unit, of
+    every BIN in ``units/representatives.tsv``, and each unit of the table must hold as many as the table says."""
+    listed = {r["graft_unit"]: int(r["n_units"]) for r in units}
+    held = Counter(genus_of.values())
+    wrong = sorted({g for g in held if MARK in g} - set(listed)) + sorted(g for g, n in listed.items() if held[g] != n)
+    if wrong:
+        raise ValueError(f"units/graft_units.tsv and the representatives are not of the same run: {len(wrong)} graft "
+                         f"units differ, e.g. {', '.join(wrong[:3])}")
 
-    A BIN is in the unit of its commonest species name, so its other records can name a species of another unit.
+
+def own_species(sampled: dict[str, set[str]], units: Iterable[Mapping[str, str]], taxonomy,
+                ncbi: Mapping[str, int] | None = None) -> None:
+    """Give each graft unit in ``sampled`` (species names per genus) the species of its BINs, and no other.
+
+    All BINs of one species are in one unit, so no species is in two. A name that is not the species of any BIN, only
+    of some of its records, is left out: it says that the BIN or the record is misidentified, not where the species
+    belongs. ``ncbi`` gives NCBI ids of species that ``taxonomy`` may not know, e.g. from COL. Two names, in two units,
+    can have one NCBI id. It stays with the unit whose clade in the synthesis holds it, or else with neither, so
+    TimeTree is never asked about one species for two units. ``taxonomy`` has the units (:func:`expand`).
     """
-    placed = defaultdict(dict)
+    ids = {**taxonomy.species_ncbi, **{name: i for name, i in (ncbi or {}).items() if i}}
+    by_genus: dict[str, list[str]] = defaultdict(list)
     for row in units:
-        placed[row["genus"]][row["graft_unit"]] = set(row["species"].split(";")) - {""}
-    for parts in placed.values():
-        for name in parts:
-            sampled[name] -= set().union(*(s for other, s in parts.items() if other != name))
+        by_genus[row["genus"]].append(row["graft_unit"])
+        sampled[row["graft_unit"]] = set(row["species"].split(";")) - {""}
+    for parts in by_genus.values():
+        clade_of = {i: part for part in parts for _, i in taxonomy.species[part] if i}
+        holders: dict[int, set[str]] = defaultdict(set)
+        for part in parts:
+            for name in sampled[part]:
+                if ids.get(name):
+                    holders[ids[name]].add(part)
+        for part in parts:
+            sampled[part] = {name for name in sampled[part] if not ids.get(name)
+                             or clade_of.get(ids[name], part) == part
+                             and (len(holders[ids[name]]) == 1 or ids[name] in clade_of)}
 
 
 def known_crowns(table: Mapping[str, dict], genera: Iterable[str]) -> dict[str, dict]:
