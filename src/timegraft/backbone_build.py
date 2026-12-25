@@ -436,6 +436,7 @@ def date_topology(
     reference=None,
     reference_mode: str = "off",
     diagnostics: dict | None = None,
+    names: dict[dendropy.Node, str] | None = None,
 ) -> tuple[dendropy.Tree, list[dict]]:
     """Set branch lengths in Ma on a genus-level topology, in place.
 
@@ -537,6 +538,9 @@ def date_topology(
     queried as before. With ``only`` the other nodes are not queried but interpolated. With ``off`` (the
     default) the reference is not used. A matched node has no study estimates behind it, so its calibration
     has the uncertainty of a single estimate (``fit.sigma_single``); the node check does not apply to it.
+
+    ``names`` gives the nodes their names in the report, instead of n<i> in preorder: for a backbone with nodes
+    added by taxonomy (#199, :func:`timegraft.polytomies.node_names`).
     """
     if method not in AGE_METHODS:
         raise ValueError(f"unknown age method {method!r}; use one of {', '.join(AGE_METHODS)}")
@@ -905,7 +909,8 @@ def date_topology(
         return "fit"
 
     report = []
-    names = {node: f"n{i}" for i, node in enumerate(tree.preorder_node_iter())}
+    if names is None:
+        names = {node: f"n{i}" for i, node in enumerate(tree.preorder_node_iter())}
     for node in tree.preorder_node_iter():
         if node.is_leaf():
             continue

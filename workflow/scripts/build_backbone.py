@@ -11,7 +11,7 @@ logging.basicConfig(filename=snakemake.log[0], level=logging.INFO, format="%(mes
 
 import dendropy
 
-from timegraft import __version__
+from timegraft import __version__, polytomies
 from timegraft.backbone_build import (GENERA_COLUMNS, REPORT_COLUMNS, age_fit_summary, date_topology, genera_rows,
                                       join_ncbi,
                                       records_lineage, timetree_summary)
@@ -30,6 +30,8 @@ crowns = []
 lineage_of = records_lineage(read_tsv(snakemake.input.records)) if snakemake.input.records else {}
 extra = [lineage_of]
 synth_nodes, support = None, None
+tax_mode = polytomies.normalise_mode((settings.get("polytomies") or {}).get("taxonomy", "off"))  # (#199)
+tax_groups, node_names = {}, None
 node_check_info: dict = {}  # what the node check decided and how its bounds settled (#204 review)
 clade_check = None  # the node check on whole clades (#123), with the static Open Tree files
 concordance = []
@@ -203,11 +205,17 @@ try:
 
         # genera in the full clade of every node, for the pure-birth interpolation (#16)
         richness = clade_richness(synth, anchors, tree, taxonomy)
+        synth_index = synth_node_index(synth, anchors, tree)
+        if tax_mode != "off":
+            # genera of one family (or order, ...) hanging from an unresolved node get a node of their own (#199)
+            before = {node: f"n{i}" for i, node in enumerate(tree.preorder_node_iter())}
+            tax_groups = polytomies.group_by_taxonomy(tree, higher, taxonomy.rank_name, tax_mode)
+            node_names = polytomies.node_names(tree, before)
+            richness.update(polytomies.group_richness(synth, taxonomy, synth_index, tax_groups))
         # evidence for the consistency layer (#47): how each genus was matched and anchored,
         # and which synthesis node stands behind each backbone node
         extra += [taxonomy.match_info, {g: lineage_names(taxonomy, g) for g in genera},
                   genus_anchor_info(synth, taxonomy, anchors)]
-        synth_index = synth_node_index(synth, anchors, tree)
         synth_nodes = {n: synth.label[m] for n, m in synth_index.items() if not n.is_leaf() and synth.label[m]}
         nc_cfg = (settings.get("ages") or {}).get("node_check") or {}
         if nc_cfg.get("basis", "run") == "clade" and nc_cfg.get("mode", "off") not in ("off", False):
@@ -220,6 +228,7 @@ try:
                 return whole.shares(synth_index[node], ncbi_id) if node in synth_index else None
         if snakemake.input.annotations:
             support = synthesis_support(snakemake.input.annotations, set(synth_nodes.values()))
+        synth_nodes.update((n, str(group)) for n, group in tax_groups.items())  # these rest on taxonomy alone
         if settings.get("crown_ages_from_timetree", True):
             # the crown of the species sampled in the run, not of the whole genus (#54); species ids from
             # COL where it resolved them with confidence (col.species), otherwise from OTT
@@ -240,6 +249,8 @@ try:
     else:
         from timegraft.opentree import OpenTree, genus_topology
 
+        if tax_mode != "off":
+            raise ValueError("backbone_build.polytomies.taxonomy needs the static Open Tree files (source: static)")
         otol = OpenTree(cache)
         context = settings.get("context") or "All life"
         matches = otol.match_genera(genera, context=context)
@@ -284,7 +295,7 @@ try:
                                  timetree_time=(settings.get("ages") or {}).get("timetree_time") or {},
                                  node_check=node_check, lineage=lineage, clade_check=clade_check,
                                  reference=reference, reference_mode=ref_cfg.get("mode", "off"),
-                                 diagnostics=node_check_info)
+                                 diagnostics=node_check_info, names=node_names)
 finally:
     cache.save()
 
@@ -366,6 +377,10 @@ metadata = {
         "cache_entries_fresh_age_differs": sum(1 for v in entries if "fresh_age" in v),
     },
 }
+if tax_mode != "off":  # only then, so that the outputs of a run without it stay as they were (#199)
+    metadata["polytomies"] = {"taxonomy": tax_mode, "nodes_added": len(tax_groups),
+                              "nodes_by_rank": dict(Counter(group.rank for group in tax_groups.values())),
+                              "genera_with_new_parent": sum(c.is_leaf() for n in tax_groups for c in n.child_nodes())}
 Path(snakemake.output.metadata).write_text(json.dumps(metadata, indent=1, sort_keys=True) + "\n")
 sources = {}
 for row in report:

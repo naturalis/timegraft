@@ -125,6 +125,9 @@ backbone_build:
     min_species: 3           # fewer species in the synthesis: MRCA, since there is no majority to speak of
     prefer_sampled: true     # use the species in the run's records, where at least min_sampled are in the
     min_sampled: 2           # synthesis; otherwise all species of the genus in OTT
+  polytomies:                # backbone nodes the synthesis leaves unresolved (#199)
+    taxonomy: off            # join the genera hanging from such a node that share a taxon of OTT, before dating:
+                             # family; family_order; all_ranks (tribe, subfamily, family, ...); off
   concordance:               # placement concordance, report only (#49): backbone/concordance.tsv
     enabled: true
     flag_level: class        # a lineage or merged-id check fails when the two lineages are in different
