@@ -1,0 +1,188 @@
+"""The quality report (#153) on a small hand-made run: one unit per outcome, two shards, two replicates."""
+
+import csv
+import gzip
+import shutil
+
+import dendropy
+import pytest
+
+from timegraft.quality import main, tip_labels
+
+U = {k: f"BOLD:{k}" for k in ("A1", "A2", "A3", "B1", "B2", "C1", "S1", "N1", "N2", "M1", "R1")}
+
+
+def table(path, columns, body):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "wt", newline="") as handle:
+        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+        writer.writerows([columns, *body])
+
+
+def tree(*units):
+    return "(" + ",".join(f"'{U[u]}':1.0" for u in units) + ")"
+
+
+@pytest.fixture
+def run(tmp_path):
+    """A1 to A3, B1, B2 in genus subtrees, C1 a single; S1 set aside and placed, N1 placed, N2 not; M1's genus is
+    not in the backbone; R1's records are rejected. A2 has one rejected record and stays."""
+    out = tmp_path / "run"
+    genus = {"A1": "Alpha", "A2": "Alpha", "A3": "Alpha", "B1": "Beta", "B2": "Beta", "C1": "Gamma", "S1": "Beta",
+             "M1": "Musa"}
+    table(tmp_path / "records.tsv", ("record_id", "unit_id", "genus"),
+          [(f"{u}_1", U[u], genus.get(u, "")) for u in U] + [("A2_2", U["A2"], "Alpha"), ("R1_2", U["R1"], "Rho")])
+    table(out / "units/representatives.tsv", ("unit_id", "genus"), [(U[u], g) for u, g in genus.items()])
+    table(out / "units/unassigned.tsv", ("unit_id", "reason"), [(U["N1"], "no_genus"), (U["N2"], "no_genus")])
+    table(out / "units/rejected.tsv", ("record_id", "unit_id", "reason"),
+          [("A2_2", U["A2"], "too_short"), ("R1_1", U["R1"], "too_short"), ("R1_2", U["R1"], "stop_codon")])
+    table(out / "genera/missing_from_backbone.tsv", ("genus", "n_units"), [("Musa", 1)])
+    table(out / "genera/singles.tsv", ("genus", "unit_id"), [("Gamma", U["C1"])])
+    table(out / "units_placed.tsv", ("unit_id", "reason", "status"),
+          [(U["S1"], "screen_isolated", "genus_stem"), (U["N1"], "no_genus", "placed"),
+           (U["N2"], "no_genus", "unplaced")])
+    subtree = {"Alpha": tree("A1", "A2", "A3") + "n1;", "Beta": tree("B1", "B2") + ";"}
+    grafted = f"(({tree('A1', 'A2', 'A3')}n1:1,{tree('B1', 'B2')}:1)n2:1,'{U['C1']}':3);"
+    (out / "grafted.tre").write_text(grafted)
+    (out / "timegraft.tre").write_text(f"({grafted[:-1]}:1,'{U['S1']}':4,'{U['N1']}':4);")
+    (out / "backbone").mkdir()
+    (out / "backbone/backbone.tre").write_text("((Alpha:2,Beta:2)n2:1,Gamma:3)n1;")
+    table(out / "replicates/seeds.tsv", ("replicate", "seed"), [(1, 11), (2, 12)])
+    (out / "replicates/backbone").mkdir()
+    for r in ("001", "002"):
+        (out / f"replicates/backbone/{r}.tre").write_text("[&R] ((Alpha:3,Beta:3)n2:1,Gamma:4)n1;")
+    for i, g in enumerate(subtree):
+        table(out / f"subtrees/shard_{i}.tsv", ("genus", "newick"), [(g, subtree[g])])
+        table(out / f"replicates/genus/shard_{i}.tsv.gz", ("replicate", "genus", "newick"),
+              [(r, g, subtree[g]) for r in (1, 2)])
+    return tmp_path
+
+
+def report(run, *extra):
+    code = main([str(run / "records.tsv"), str(run / "run"), "--out", str(run / "quality"), *extra])
+    if code == 2:
+        return code, {}, {}
+    with open(run / "quality/quality_report.tsv", newline="") as handle:
+        checks = {r["check"]: r for r in csv.DictReader(handle, delimiter="\t")}
+    with gzip.open(run / "quality/quality_units.tsv.gz", "rt", newline="") as handle:
+        units = {r["unit_id"]: r for r in csv.DictReader(handle, delimiter="\t")}
+    return code, checks, units
+
+
+def failed(checks):
+    return {name for name, c in checks.items() if c["result"] == "fail"}
+
+
+def edit(path, old, new):
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt") as handle:
+        text = handle.read()
+    assert old in text
+    with opener(path, "wt") as handle:
+        handle.write(text.replace(old, new, 1))
+
+
+def test_every_outcome_is_accounted_for(run):
+    code, checks, units = report(run)
+    assert code == 0 and not failed(checks) and len(checks) == 6
+    status = {u: units[U[u]]["status"] for u in U}
+    assert status == {**dict.fromkeys(("A1", "A2", "A3", "B1", "B2", "C1"), "grafted"), "S1": "placed", "N1": "placed",
+                      "N2": "not_placed", "M1": "not_in_backbone", "R1": "rejected"}
+    assert units[U["S1"]]["reason"] == "genus_stem: screen_isolated"
+    assert checks["every replicate holds the tips of every genus subtree"]["value"] == "4 of 4"
+    text = (run / "quality/quality_report.md").read_text()
+    assert "All 6 checks passed" in text and "| placed | 2 |" in text
+
+
+def test_the_report_is_the_same_twice_and_leaves_the_run_alone(run):
+    before = {p: p.read_bytes() for p in (run / "run").rglob("*") if p.is_file()}
+    report(run)
+    first = {p.name: p.read_bytes() for p in (run / "quality").iterdir()}
+    report(run)
+    assert first == {p.name: p.read_bytes() for p in (run / "quality").iterdir()}
+    assert before == {p: p.read_bytes() for p in (run / "run").rglob("*") if p.is_file()}
+    with pytest.raises(SystemExit):
+        main([str(run / "records.tsv"), str(run / "run"), "--out", str(run / "run/quality")])
+
+
+ACCOUNTED = "units accounted for"
+REPLICATE = "every replicate holds the tips of every genus subtree"
+
+
+@pytest.mark.parametrize("path, old, new, expected", [
+    # a tip lost from one replicate, and one that appears in it
+    ("replicates/genus/shard_0.tsv.gz", f"'{U['A2']}':1.0,", "", {REPLICATE}),
+    ("replicates/genus/shard_1.tsv.gz", f"'{U['B2']}'", f"'{U['N1']}'", {REPLICATE}),
+    # a genus lost from one replicate; a genus of one replicate twice, the other replicate without it
+    ("replicates/genus/shard_1.tsv.gz", "2\tBeta", "2\tDelta", {REPLICATE}),
+    ("replicates/genus/shard_1.tsv.gz", "2\tBeta", "1\tBeta", {REPLICATE}),
+    ("replicates/backbone/002.tre", ",Gamma:4", "", {"every replicate backbone holds the genera of the point backbone"}),
+    # a unit lost from the point trees (#213), or in the final tree without a placement
+    ("timegraft.tre", f",'{U['S1']}':4", "", {ACCOUNTED}),
+    ("timegraft.tre", f"'{U['A1']}':1.0,", "", {ACCOUNTED}),
+    ("grafted.tre", f"'{U['A1']}':1.0,", "", {ACCOUNTED, "grafted.tre holds the tips of its parts"}),
+    ("timegraft.tre", ");", f",'{U['N2']}':4);", {ACCOUNTED}),
+    # a rejected record without a reason, so not every record of the unit is explained
+    ("units/rejected.tsv", "stop_codon", "", {ACCOUNTED}),
+    ("genera/missing_from_backbone.tsv", "Musa", "Other", {ACCOUNTED}),
+    ("units_placed.tsv", "no_genus\tunplaced", "\tunplaced", {ACCOUNTED}),
+    ("timegraft.tre", ");", f",'{U['C1']}':4);", {"no unit twice in a tree or in units_placed.tsv"}),
+    ("timegraft.tre", ");", ",'BOLD:X9':4);", {"no tip or placement without records"}),
+])
+def test_a_planted_error_fails_its_check(run, path, old, new, expected):
+    edit(run / "run" / path, old, new)
+    code, checks, _ = report(run)
+    assert code == 1 and failed(checks) == expected
+
+
+@pytest.mark.parametrize("path", ["units_placed.tsv", "grafted.tre", "replicates/genus/shard_1.tsv.gz",
+                                  "replicates/seeds.tsv", "genera/singles.tsv", "units/unassigned.tsv"])
+def test_missing_evidence_is_an_error_and_not_a_pass(run, path):
+    (run / "run" / path).unlink()
+    assert report(run)[0] == 2
+    assert not (run / "quality").exists()
+
+
+def test_a_truncated_file_is_an_error(run):
+    path = run / "run/replicates/genus/shard_0.tsv.gz"
+    path.write_bytes(path.read_bytes()[:-12])
+    assert report(run)[0] == 2
+
+
+def test_a_run_without_a_tree_set_needs_the_flag(run):
+    shutil.rmtree(run / "run/replicates")
+    assert report(run)[0] == 2
+    code, checks, _ = report(run, "--point-only")
+    assert code == 0 and len(checks) == 3
+    assert "no replicate was checked" in (run / "quality/quality_report.md").read_text()
+
+
+def test_the_genus_report_of_the_build_is_read(run):
+    path = run / "genera.tsv"
+    table(path, ("genus", "built", "reason"), [("Alpha", "yes", "subtree"), ("Musa", "no", "not_in_backbone")])
+    code, checks, _ = report(run, "--genera-report", str(path))
+    assert code == 0 and checks["genera accounted for"]["value"] == "2 of 2"
+    edit(path, "not_in_backbone", "unaccounted")
+    code, checks, _ = report(run, "--genera-report", str(path))
+    assert code == 1 and failed(checks) == {"genera accounted for"}
+
+
+@pytest.mark.parametrize("text", ["'BOLD:A1';", "A;", "(A:1,'B b':2)n1:3;", "[&R] ((A,B)0.9:1,('it''s':1,C_d:1e-05):2);"])
+def test_tip_labels_agree_with_dendropy(text):
+    parsed = dendropy.Tree.get(data=text, schema="newick", preserve_underscores=True)
+    assert tip_labels(text) == [leaf.taxon.label for leaf in parsed.leaf_node_iter()]
+
+
+def test_a_genus_the_screen_left_with_one_unit(run):
+    """Such a genus is a one-tip subtree in the shard table and in the replicates, not a row of singles.tsv (#210)."""
+    for path in ("subtrees/shard_1.tsv", "replicates/genus/shard_1.tsv.gz"):
+        edit(run / "run" / path, tree("B1", "B2"), f"'{U['B1']}'")
+    edit(run / "run/replicates/genus/shard_1.tsv.gz", tree("B1", "B2"), f"'{U['B1']}'")
+    for path in ("grafted.tre", "timegraft.tre"):
+        edit(run / "run" / path, tree("B1", "B2"), f"'{U['B1']}'")
+    edit(run / "run/timegraft.tre", ");", f",'{U['B2']}':4);")
+    edit(run / "run/units_placed.tsv", "no_genus", f"no_genus\tplaced\n{U['B2']}\tscreen_no_overlap")
+    code, checks, units = report(run)
+    assert code == 0, failed(checks)
+    assert units[U["B1"]]["status"] == "grafted" and units[U["B2"]]["status"] == "placed"
