@@ -24,6 +24,8 @@ This directory holds the candidate trees that timegraft will be scored against (
 | `calibrations/<id>.tsv`, `calibrations/summary.tsv` | Per-node results of that comparison |
 | `trees/<id>/calibrations.tsv` | Calibrations transcribed from a paper or from a deposited input file the comparison cannot read, with their source (#176) |
 | `scripts/gate0_metric1.py` | Counts Gate 0 metrics 1a, 1b, 2a and 2b from these records |
+| `scoring.tsv` | The dated COI trees as `score_trees.py` reads them: file, format, time unit in Ma, and the set and phylum of `split.tsv` |
+| `scripts/score_trees.py` | Scores a run against these trees: Gate 2 metrics G2.1 to G2.3 (#157 to #159), see Scoring below |
 | `scan/` | Scripts and results of the repository scan: every deposit found, its freshness and what was decided |
 | `split.tsv` | Calibration and test sets, with the reason per tree (approved 1 December 2026; fixed in the Gate 0 file) |
 
@@ -198,6 +200,27 @@ What the scan showed:
 - **Preprints count.** The tinamou study (cand51) is absent under its published title, but its 2024 preprint, under another title, is an input of synthesis 16.1; the check flagged it as possible by author and year. It fails the criterion and is tier C. A preprint under the same title as its article is caught by the title match; one under another title is caught only if the first author and year match, so the remaining risk is a preprint retitled and from an earlier year.
 - **Older trees get the extra check.** 15 of the new candidates in tiers A, B and P were published before synthesis 16.1 was built, and their ages are compared with TimeTree's before scoring, as for the earlier ones.
 - **Most new candidates are tier B.** Their dated matrices are known from the deposits, but calibrations and tip counts still have to be read from the papers. Three are tier A (cand30 hemipteroids, cand33 Odonata, cand37 Ophiuroidea). One, cand34, turned out to be calibrated only on cand33's ages and is tier C.
+
+## Scoring
+
+`scripts/score_trees.py` computes the metrics that `data/gates/gate-1/GATE.md` fixes for Gate 2, from the folder of a finished run, which it only reads. **The test trees have not been scored.** The script takes the calibration set unless it is given `--set test`, which is for a release.
+
+```bash
+PYTHONPATH=src python data/validation/scripts/score_trees.py OUTDIR --configfile config/config.yaml ... \
+    --set test --legacy LEGACY_SCORES --out SCORES
+```
+
+`LEGACY_SCORES` is the folder the script wrote for a run with `legacy.yaml`, for G2.2.
+
+| File | Content |
+| --- | --- |
+| `nodes.tsv` | Per node of a dated tree: its age, that of the same species' common ancestor in the run, the source of that age, whether the node matches, and the interval over the replicates |
+| `genera.tsv` | Per genus with at least five shared species: the quartet distance of timegraft, of the star (B1) and of 100 random trees (B2), with patristic correlations |
+| `trees.tsv` | Per dated tree: the species shared and why others were left out, and the clade distance (normalised Robinson-Foulds), whole and with one species per genus |
+| `summary.tsv` | Error factor, ratio and coverage by source, phylum, age class, tree and `pinned` (calibrated where TimeTree agrees), over the matching nodes and over all |
+| `verdict.tsv` | G2.1 to G2.3 against their criteria |
+
+How species, nodes and sources are matched is at the top of the script.
 
 ## Tip mappings
 
