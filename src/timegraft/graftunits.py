@@ -217,5 +217,6 @@ def expand(taxonomy, units: Iterable[Mapping[str, str]]) -> set[str]:
             uids = [int(u) for u in row["ott_species"].split(";") if u]
             taxonomy.species[name] = [(u, species.get(u)) for u in uids]
             taxonomy.species_named.pop(name, None)
-    logging.getLogger(__name__).info("%d genera split into %d graft units", len(by_genus), len(names))
+    if names:
+        logging.getLogger(__name__).info("%d genera split into %d graft units", len(by_genus), len(names))
     return names
