@@ -22,7 +22,8 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from benchlib import Backbone, PDTree, factor, paired_pd, quantile, read, spearman, write
+from benchlib import (Backbone, PDTree, factor, fit_departs, paired_pd, quantile, read, rows_by_node, spearman,
+                      write)
 
 ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 ap.add_argument("bench")
@@ -446,9 +447,7 @@ gate("6a", "PD of the same samples on the two final trees: rank correlation", ""
 # 6b. stem ages that differ between the runs, and whether the outputs say why
 main_gen = {r["genus"]: r for r in read(MAIN / "backbone/genera.tsv")}
 e2e_gen = {r["genus"]: r for r in read(BRANCH / "backbone/genera.tsv")}
-node_rows = read(BRANCH / "backbone/node_ages.tsv")
-order = {f"n{i}": n for i, n in enumerate(e2e_bb.tree.preorder_node_iter())}
-row_of = {order[r["node"]]: r for r in node_rows if r["node"] in order}
+row_of = rows_by_node(e2e_bb.tree, read(BRANCH / "backbone/node_ages.tsv"))
 legacy_anchor = {r["genus"]: r.get("anchor_node", "") for r in read(EXP / "legacy_clean/genera.tsv")}
 cause_rows = []
 for g in sorted(set(main_bb.leaf) & set(e2e_bb.leaf)):
@@ -463,15 +462,7 @@ for g in sorted(set(main_bb.leaf) & set(e2e_bb.leaf)):
         causes.append("anchor")
     if r.get("join_ncbi_source") == "col" and r.get("join_ncbi_id") != main_gen.get(g, {}).get("ncbi_id"):
         causes.append("identifier")
-    fitted, nearest = False, None
-    for node in e2e_bb.path_to_root(g):
-        row = row_of.get(node)
-        if not row or not row.get("precedence_age") or not row.get("age"):
-            continue
-        departs = factor(float(row["age"]), float(row["precedence_age"])) > 1.01 if float(row["precedence_age"]) > 0 else False
-        if nearest is None and row.get("timetree_age"):
-            nearest = departs
-        fitted = fitted or departs
+    fitted, nearest = fit_departs(e2e_bb, row_of, g)
     if fitted:
         causes.append("fit_on_path")
     cause_rows.append({"genus": g, "stem_legacy": fmt(main_bb.stem_age(g), 2), "stem_default": fmt(e2e_bb.stem_age(g), 2),

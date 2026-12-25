@@ -31,7 +31,7 @@ lineage_of = records_lineage(read_tsv(snakemake.input.records)) if snakemake.inp
 extra = [lineage_of]
 synth_nodes, support = None, None
 tax_mode = polytomies.normalise_mode((settings.get("polytomies") or {}).get("taxonomy", "off"))  # (#199)
-tax_groups, node_names = {}, None
+tax_groups, tax_genera, node_names = {}, {}, None
 node_check_info: dict = {}  # what the node check decided and how its bounds settled (#204 review)
 clade_check = None  # the node check on whole clades (#123), with the static Open Tree files
 concordance = []
@@ -211,7 +211,8 @@ try:
             before = {node: f"n{i}" for i, node in enumerate(tree.preorder_node_iter())}
             tax_groups = polytomies.group_by_taxonomy(tree, higher, taxonomy.rank_name, tax_mode)
             node_names = polytomies.node_names(tree, before)
-            richness.update(polytomies.group_richness(synth, taxonomy, synth_index, tax_groups))
+            tax_genera = polytomies.group_genera(synth, taxonomy, synth_index, tax_groups)
+            richness.update(polytomies.group_richness(tax_genera))
         # evidence for the consistency layer (#47): how each genus was matched and anchored,
         # and which synthesis node stands behind each backbone node
         extra += [taxonomy.match_info, {g: lineage_names(taxonomy, g) for g in genera},
@@ -225,7 +226,9 @@ try:
             whole = CladeCheck(synth, taxonomy, snakemake.input.taxonomy)
 
             def clade_check(node, ncbi_id):
-                return whole.shares(synth_index[node], ncbi_id) if node in synth_index else None
+                # a node added by taxonomy (#199) has no synthesis node: its own genera are compared
+                clade = synth_index.get(node, tax_genera.get(node))
+                return whole.shares(clade, ncbi_id) if clade is not None else None
         if snakemake.input.annotations:
             support = synthesis_support(snakemake.input.annotations, set(synth_nodes.values()))
         synth_nodes.update((n, str(group)) for n, group in tax_groups.items())  # these rest on taxonomy alone
