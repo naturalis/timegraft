@@ -6,7 +6,7 @@ Judgement of the metrics declared in [`GATE.md`](GATE.md) ([#147](https://github
 
 | # | Metric | Pass | Result | Judgement |
 | --- | --- | --- | --- | --- |
-| 1 | Release gate of the consistency layer, version 3 | every must metric of `results_108` passes again | | not judged yet |
+| 1 | Release gate of the consistency layer, version 3 | every must metric of `results_108` passes again | 39 of 41 must metrics of `results_108` pass again; 0 (legacy reproduces main) and 7a (wall time, 4.1 times legacy) fail | **passed under the amendment of 25 December 2026** (post hoc, to be reviewed): 0 and 7a become reports |
 | 2a | Tree set of the Iberian run, R = 100, every source on: produced | all outputs written; every replicate assembles | 100 of 100 trees and backbones; 135,450 interval rows, all finite | **passed** |
 | 2b | The same, reproducible from seeds | byte-identical `replicates/` | 403 of 403 files byte-identical between the runs with the same seed | **passed** |
 | 2c | The same, point tree at the centre | (i) sources off: identical; (ii) crown sd 0.9 to 1.1, none beyond 4; (iii) backbone median ratio 0.95 to 1.05 | (i) all 100 trees equal the point tree, every interval collapses; (ii) sd of z 0.985, none beyond 4; (iii) median ratio 1.0136 over 784 nodes | **passed**, all three |
@@ -22,6 +22,38 @@ Judgement of the metrics declared in [`GATE.md`](GATE.md) ([#147](https://github
 The frozen commit is `2e98b4c` (head of `epic-130-sequence-handling` after #239). The runs used `7b24b81`, which differs from it only in `data/gates/gate-1/` (`git diff --name-only 2e98b4c 7b24b81`). The runs are set out in [`RUNBOOK.md`](RUNBOOK.md).
 
 ## Metrics
+
+### 1. The release gate of the consistency layer (23 to 25 December 2026)
+
+Run with `runs/run_metric1.sh` at frozen commit `2e98b4c` (run commit `8883fd9`). The evidence is in `evidence/metric1/`.
+
+**Pass A** (online, untimed, 19:46 to 21:32 UTC on 23 December) is a fresh rebuild conditional on a frozen ChecklistBank cache, not a fully cold one.
+- **The first attempt** (10:32 UTC) stopped on HTTP 503 from ChecklistBank's name matching. Its evidence is in `evidence/metric1/first_attempt/`.
+- **The second attempt** started from the 136,233 Catalogue of Life entries of `start_cache4.json` (sha256 `a5a045c2…b556`), as amended in `RUNBOOK.md`. TimeTree, NCBI and everything else were asked afresh.
+- **Merging:** 51 caches gave 147,569 answers, with no conflict. 11,204 TimeTree answers are fresh (6,184 `mrca`, 5,020 `taxon`). `fresh_cache.json.gz` has sha256 `99c7d086…10be`.
+- **Live ChecklistBank questions:** 132, all NCBI lineages: 126 answered and 6 empty. The 6 still answer HTTP 200 with an empty result. No name match was needed beyond the cached ones.
+
+**Pass B** (offline, timed, from 21:33 UTC on 23 December to 04:08 UTC on 25 December).
+- **The two full runs:** neither made a request through the guard, and both caches were unchanged.
+- **The rest:** the test suite passed (644 passed, 2 skipped), and every experiment build and all 14 downstream runs succeeded.
+- **The verdict:** 39 of the 41 must metrics of `results_108` pass again.
+
+| Metric | Reference (`results_108`) | This run | |
+| --- | --- | --- | --- |
+| 0, legacy settings reproduce main | identical | same clades; 204 of 779 node ages, 176 of 24,761 screening decisions and 4 of 312 TimeTree crowns differ | fails |
+| 7a, wall time of the full run, 2 cores | 47.0 against 53.4 min (0.88) | 207.3 against 50.5 min (4.10) | fails |
+| the other 39 must metrics, among them 1a to 1o, 4a and 4b, 5a to 5f, 6a to 6f, 7b to 7e, 8a and 8b | pass | pass | pass |
+
+**Why 0 fails.** `legacy.yaml` switches off the consistency layer only. Three later changes it does not undo:
+1. #210's record selection: 9,154 BINs have another representative, 134 drop out and 13 are new.
+2. The query redesign of #208 and #210: 457 of 779 nodes send TimeTree other ids.
+3. TimeTree's own answers: 33 of 972 shared questions now answer differently, for example the crown of *Physa*, from 64.0 to 78.4 Ma.
+
+In the nodes inspected, an age changed because the node moved between TimeTree dating and interpolation. The shares of the three causes were not measured.
+
+**Why 7a fails.** The ML genus trees of #148 take nearly all the time of the frozen run. Metric 5 measured their cost at the scale that matters: 0.4 days for a BOLD release, against 14 allowed.
+
+**Judgement.** Under the amendment of 25 December 2026 in `GATE.md`, chosen by Rutger Vos after the result was known, 0 and 7a are reports and metric 1 passes on the other 39. **This is a post hoc change.** It is stated as such here and is to be reviewed before the gate is judged. Where the other metrics compare with "legacy", legacy is the frozen code with `legacy.yaml`, not the pipeline of `e20fdf6`.
 
 ### 2a to 2c, 7 and 8. The tree-set runs (23 December 2026)
 
