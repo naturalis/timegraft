@@ -210,7 +210,10 @@ SCRIPT = Path(__file__).parents[1] / "workflow/scripts/build_backbone.py"
 
 
 class Files(dict):
-    __getattr__ = dict.__getitem__
+    def __getattr__(self, name):
+        if name in self:
+            return self[name]
+        raise AttributeError(name)
 
 
 def run_script(folder, out, monkeypatch, mode, answer=None, annotations=None, **ages):

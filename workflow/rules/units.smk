@@ -70,13 +70,18 @@ rule its_preprocess:
         "../scripts/its_preprocess.py"
 
 
+# with backbone_build.graft_units (#151) the records get graft units for genera in rule split_genera, before any
+# other step reads them
+KEPT = f"{OUT}/units/filtered.tsv"
+
+
 rule filter_records:
     input:
         records=RECORDS,
         # records rejected by ITS preprocessing, listed in rejected.tsv with the others
         prior_rejected=f"{OUT}/units/rejected_preprocessing.tsv" if (ITS_EXTRACT or ITS_CHIMERA) else [],
     output:
-        kept=f"{OUT}/units/filtered.tsv",
+        kept=f"{OUT}/units/filtered_by_genus.tsv" if GRAFT_UNITS else KEPT,
         rejected=f"{OUT}/units/rejected.tsv",
     params:
         src=SRC,
@@ -92,7 +97,7 @@ rule filter_records:
 
 rule representatives:
     input:
-        rules.filter_records.output.kept,
+        KEPT,
     output:
         reps=f"{OUT}/units/representatives.tsv",
         unassigned=f"{OUT}/units/unassigned.tsv",
@@ -113,7 +118,7 @@ rule screen_units:
     input:
         reps=rules.representatives.output.reps,
         unassigned=rules.representatives.output.unassigned,
-        records=rules.filter_records.output.kept,
+        records=KEPT,
     output:
         screened=f"{OUT}/units/screened.tsv",
         reps=f"{OUT}/units/screened_representatives.tsv",

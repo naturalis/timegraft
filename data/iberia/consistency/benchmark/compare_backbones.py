@@ -74,6 +74,8 @@ class Backbone:
                 self.row[node] = rows[name]
         self.by_clade = {c: n for n, c in self.clade.items()}
         self.leaf = {leaf.taxon.label: leaf for leaf in self.tree.leaf_node_iter()}
+        if any("~" in g for g in self.leaf):  # a part of a divided genus (#151) is no counterpart of the whole
+            raise SystemExit(f"{folder} has graft units of divided genera, which this comparison cannot pair (#257)")
         self.genera = {r["genus"]: r for r in read(folder / "genera.tsv")}
 
     def age(self, node):
