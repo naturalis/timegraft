@@ -11,7 +11,7 @@ import dendropy
 import pytest
 
 from timegraft.build import TooFewRetained, _single_unit
-from timegraft.quality import CLASS_COLUMNS, FLAGS, NODE_AGES, clades, judge, main, tip_labels
+from timegraft.quality import CLASS_COLUMNS, FLAGS, NODE_AGES, clades, judge, main, read_baseline, tip_labels
 
 U = {k: f"BOLD:{k}" for k in ("A1", "A2", "A3", "B1", "B2", "C1", "S1", "N1", "N2", "M1", "R1")}
 
@@ -424,20 +424,17 @@ def test_units_with_conflicting_genera_are_counted_apart(run):
     assert (got["units_genus_conflict"], got["units_set_aside"]) == ("1", "1")
 
 
-def test_the_flag_rule_of_g24():
-    def row(name, n, *rates, named=0, named_rates=(0.0,) * 4):
-        return dict.fromkeys(CLASS_COLUMNS, "") | {"class": name, "units": n, "units_with_genus": named} | {
-            f"{f}_rate": v for f, v in zip(FLAGS, rates)} | {
-            f"{f}_rate_with_genus": v for f, v in zip(FLAGS, named_rates)}
+def class_row(name, n, *counts, named=0):
+    return dict.fromkeys(CLASS_COLUMNS, "") | {"class": name, "units": n, "units_with_genus": named} | dict(
+        zip(FLAGS, counts))
 
+
+def test_the_flag_rule_of_g24():
     # most units of Known have no genus: it is judged all the same, for all its units
-    classes = [row("Known", 1000, 1.0, 20.0, 0.0, 4.1, named=300), row("Edge", 5000, 1.0, 10.0, 0.0, 0.0, named=1000,
-                                                                       named_rates=(5.0, 50.0, 0.0, 0.0)),
-               row("New", 2000, 2.1, 41.0, 0.0, 0.0), row("Small", 999, 500.0, 500.0, 0.0, 0.0, named=999),
-               row("(no class)", 5000, 900.0, 900.0, 900.0, 900.0)]
-    rates = dict(zip(FLAGS, (1.0, 10.0, 0.0, 2.0)))
-    baseline = {name: {f + suffix: v for f, v in rates.items() for suffix in ("_rate", "_rate_with_genus")}
-                for name in ("Known", "Edge")}
+    classes = [class_row("Known", 1000, 1, 20, 0, 5, named=300), class_row("Edge", 5000, 5, 50, 0, 0, named=1000),
+               class_row("New", 2000, 5, 82, 0, 0), class_row("Small", 999, 500, 500, 0, 0, named=999),
+               class_row("(no class)", 5000, 4500, 4500, 4500, 4500)]
+    baseline = {name: class_row(name, 1000, 1, 10, 0, 2, named=1000) for name in ("Known", "Edge")}
     judge(classes, baseline)
     # exactly twice is not more than twice; New is judged by the medians 1, 20, 0 and 0 of the three large classes
     assert {r["class"]: r["flagged"] for r in classes} == {
@@ -451,6 +448,22 @@ def test_the_flag_rule_of_g24():
     assert classes[0]["flagged"] == "not judged: no baseline"
 
 
+def test_a_saved_baseline_is_not_rounded(run):
+    """1 in 3,000 is saved as a rate of 0.333333 per 1,000 units, of which 1 in 1,500 is more than twice."""
+    report(run)
+    lines = (run / "quality/quality_classes.tsv").read_text().splitlines()
+    row = dict.fromkeys(CLASS_COLUMNS, "0") | {"class": "Insecta", "units": "3000", "genera_flagged": "1",
+                                               "genera_flagged_rate": "0.333333"}
+    path = run / "baseline.tsv"
+    path.write_text("\n".join([lines[0], "\t".join(row[k] for k in CLASS_COLUMNS)]) + "\n")
+    classes = [class_row("Insecta", 1500, 1, 0, 0, 0)]
+    judge(classes, read_baseline(path))
+    assert classes[0]["flagged"] == "no"
+    classes[0]["units"] = 1499
+    judge(classes, read_baseline(path))
+    assert classes[0]["flagged"] == "genera_flagged"
+
+
 def test_the_classes_table_of_one_run_is_the_baseline_of_the_next(run):
     report(run)
     path = run / "baseline.tsv"
@@ -458,12 +471,13 @@ def test_the_classes_table_of_one_run_is_the_baseline_of_the_next(run):
     assert report(run, "--baseline", str(path))[0] == 0
     assert "No reference run" not in (run / "quality/quality_report.md").read_text()
     good = path.read_text()
-    rate = next(line for line in good.splitlines() if line.startswith("Insecta")).split("\t")[
-        CLASS_COLUMNS.index("genera_flagged_rate")]
-    for bad in ("nan", "inf", "-1", "x", ""):
-        path.write_text(good.replace(rate, bad))
+    insects = next(line for line in good.splitlines(True) if line.startswith("Insecta"))
+    for bad in ("nan", "-1", "1.5", ""):
+        cells = insects.split("\t")
+        cells[CLASS_COLUMNS.index("genera_flagged")] = bad
+        path.write_text(good.replace(insects, "\t".join(cells)))
         assert report(run, "--baseline", str(path))[0] == 2, bad
-    path.write_text(good + next(line for line in good.splitlines(True) if line.startswith("Insecta")))
+    path.write_text(good + insects)
     assert report(run, "--baseline", str(path))[0] == 2
 
 
