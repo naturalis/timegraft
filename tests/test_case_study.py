@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from timegraft.case_study import check, convert, find_placements, main, share
+from timegraft.case_study import check, convert, find_placements, main, positions, share
 from timegraft.replicates import iter_rows, write_rows
+from timegraft.sample_pd import WHERE, WHERE_COLUMNS
 
 REPO = Path(__file__).resolve().parents[1]
 OPEN = "ATGGCACTA" * 12                    # no TAA or TAG in its first frame
@@ -295,6 +296,47 @@ def test_where_placements_are_and_where_the_share_goes(tmp_path):
         find_placements(run)
 
 
+def sits(path, samples):
+    """``where.tsv`` with, per sample, the shares of ASVs in grafted and in placed units; the reads are the reverse."""
+    rows = []
+    for sample, shares in samples.items():
+        for i, kind in enumerate(WHERE):
+            share_of = "" if shares is None else shares[i] if i < 2 else 0
+            other = "" if shares is None else shares[1 - i] if i < 2 else 0
+            rows.append({"sample": sample, "where": kind, "units": 1, "units_share": share_of, "abundance": 1,
+                         "abundance_share": other})
+    write_rows(path, rows, WHERE_COLUMNS)
+
+
+def test_positions_are_compared_by_what_their_samples_consist_of(tmp_path, capsys):
+    case, diversity = tmp_path / "case", tmp_path / "diversity"
+    at = {"a": "100", "b": "100.0", "c": "-20", "d": "-20", "e": "0"}
+    write_rows(case / "samples.tsv", [{"sample": s, "position": p} for s, p in at.items()], ("sample", "position"))
+    sits(diversity / "where.tsv", {"a": (1, 0), "b": (0.5, 0.5), "c": (0.25, 0.75), "d": None, "e": (0, 1)})
+    assert main(["positions", str(case), str(diversity), "--out", str(diversity)]) == 2
+    assert main(["positions", str(case), str(diversity)]) == 0
+    got = [r for r in iter_rows(case / "positions.tsv") if r["where"] == "grafted_unit"]
+    assert [(r["share_of"], float(r["position"]), r["samples"], *(float(r[c]) for c in ("median", "lowest", "highest")))
+            for r in got] == [("asvs", -20, "1", .25, .25, .25), ("asvs", 0, "1", 0, 0, 0),
+                              ("asvs", 100, "2", .75, .5, 1),
+                              ("reads", -20, "1", .75, .75, .75), ("reads", 0, "1", 1, 1, 1),
+                              ("reads", 100, "2", .25, 0, .5)]
+    assert "asvs\tplaced_unit\t-20: 75.0%, 0: 100.0%, 100" in capsys.readouterr().out
+    assert main(["positions", str(case), str(diversity)]) == 2                    # what is there stays
+
+
+@pytest.mark.parametrize("samples, message", [
+    (("a", "b", "x"), "no position for x"), (("a",), "lacks samples of samples.tsv: b"), (("a", "b"), "not one row")])
+def test_positions_that_cannot_be_compared(tmp_path, samples, message):
+    write_rows(tmp_path / "samples.tsv", [{"sample": s, "position": "0"} for s in "ab"], ("sample", "position"))
+    where = tmp_path / "where.tsv"
+    sits(where, dict.fromkeys(samples, (1, 0)))
+    if message == "not one row":
+        where.write_text("".join(where.read_text().splitlines(keepends=True)[:-1]))
+    with pytest.raises(ValueError, match=message):
+        positions(tmp_path, where)
+
+
 @pytest.mark.skipif(shutil.which("snakemake") is None or shutil.which("vsearch") is None,
                     reason="snakemake or vsearch not installed")
 def test_the_dry_run(tmp_path):
@@ -306,3 +348,5 @@ def test_the_dry_run(tmp_path):
         "congeners": "0", "placed": "2", "either": "2", "matched, several genera": "0", "matched, no genus": "0",
         "not in the tree": "1"}
     assert (tmp_path / "dry/diversity/diversity.tsv").is_file()
+    assert {r["where"] for r in iter_rows(tmp_path / "dry/case/positions.tsv") if float(r["median"])} == {
+        "grafted_unit", "placed_asv", "not_in_tree"}

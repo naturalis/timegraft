@@ -26,9 +26,14 @@ on every replicate as ``treeset_diversity`` does. The tables then speak of ASVs 
 ``placements.tsv`` says where each went. A name may not differ from another, or from a unit or genus of the run, only
 in upper and lower case.
 
+``where.tsv`` says for every sample what it consists of: how many of its units or ASVs, and how much of its abundance,
+are a unit of a genus subtree (``grafted_unit``), a unit that was itself only placed by similarity or on the stem of its
+genus (``placed_unit``), an ASV equally near to several units (``ambiguous``), an ASV placed below the matching
+identity (``placed_asv``), or not in the tree (``not_in_tree``). The five add up to the sample.
+
 Writes ``diversity.tsv`` (per measure and sample or pair of samples: the value on the point tree, the median and the
-95% interval), ``pd_ranks.tsv``, ``coverage.tsv``, ``missing.tsv``, ``replicates.tsv.gz`` (every value) and
-``sample_tips.tsv`` (the abundance of every tip per sample, as measured). With ``--trees`` also ``point.tre`` and
+95% interval), ``pd_ranks.tsv``, ``coverage.tsv``, ``missing.tsv``, ``where.tsv``, ``replicates.tsv.gz`` (every value)
+and ``sample_tips.tsv`` (the abundance of every tip per sample, as measured). With ``--trees`` also ``point.tre`` and
 ``replicates.tre`` (one per line), the trees of those tips. The length of a tree's root edge is the path to the root of
 the whole tree, which counts in PD, UniFrac and PhyloSor here and is not read by every other program.
 """
@@ -59,9 +64,11 @@ log = logging.getLogger(__name__)
 COVERAGE_COLUMNS = ("sample", "units", "units_in_tree", "units_share", "abundance", "abundance_in_tree",
                     "abundance_share")
 MISSING_COLUMNS = ("sample", "unit_id", "abundance", "abundance_share", "reason")
+WHERE = ("grafted_unit", "placed_unit", "ambiguous", "placed_asv", "not_in_tree")
+WHERE_COLUMNS = ("sample", "where", "units", "units_share", "abundance", "abundance_share")
 TIP_COLUMNS = ("sample", "unit_id", "abundance")
 VALUE_COLUMNS = ("metric", "sample", "sample_b", "replicate", "value")
-PRODUCTS = ("diversity.tsv", "pd_ranks.tsv", "replicates.tsv.gz", "coverage.tsv", "missing.tsv",
+PRODUCTS = ("diversity.tsv", "pd_ranks.tsv", "replicates.tsv.gz", "coverage.tsv", "missing.tsv", "where.tsv",
             "placements.tsv", "sample_tips.tsv", "point.tre", "replicates.tre")
 
 
@@ -196,6 +203,30 @@ def coverage(samples: dict[str, dict[str, float]], reasons: dict[str, str]) -> t
     return covered, missing
 
 
+def where_they_sit(samples: dict[str, dict[str, float]], tip_of: dict[str, str], placed_units: set[str],
+                   placements: list[dict]) -> list[dict]:
+    """Per sample and kind of place (``WHERE``), its units or ASVs and their abundance; every kind has a row."""
+    status = {p["asv_id"]: p["status"] for p in placements}
+
+    def kind(name: str) -> str:
+        if name not in tip_of:
+            return "not_in_tree"
+        if status.get(name, "matched") != "matched":
+            return {"matched_ambiguous": "ambiguous", "placed": "placed_asv"}[status[name]]
+        return "placed_unit" if tip_of[name] in placed_units else "grafted_unit"
+
+    table = []
+    for sample, units in sorted(samples.items()):
+        amounts: dict[str, list[float]] = {k: [] for k in WHERE}
+        for name, amount in units.items():
+            amounts[kind(name)].append(amount)
+        total = sum(units.values())
+        table += [{"sample": sample, "where": k, "units": len(found),
+                   "units_share": len(found) / len(units) if units else "", "abundance": sum(found),
+                   "abundance_share": sum(found) / total if total else ""} for k, found in amounts.items()]
+    return table
+
+
 def measure_samples(args: argparse.Namespace, out: Path) -> None:
     """What the command line ``args`` asks for, written in ``out``."""
     asvs, samples = (read_asvs(args.asvs, args.asv_table) if args.asvs
@@ -220,6 +251,8 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
     covered, missing = coverage(samples, reasons)
     write_rows(out / "coverage.tsv", covered, COVERAGE_COLUMNS)
     write_rows(out / "missing.tsv", missing, MISSING_COLUMNS)
+    placed_units = {r["unit_id"] for r in run.placements if r["status"] != "unplaced"}
+    write_rows(out / "where.tsv", where_they_sit(samples, tip_of, placed_units, placements), WHERE_COLUMNS)
     if args.asvs:
         write_rows(out / "placements.tsv", placements, PLACEMENT_COLUMNS)
     empty = [r["sample"] for r in covered if not r["units_in_tree"]]
