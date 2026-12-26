@@ -290,7 +290,13 @@ They are matched to units or placed on the point tree and every replicate as the
 
 The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample with a single unit in the tree has a PD (the path from that unit to the root) but no MPD. A sample without any unit in the tree has no result. Its coverage and its missing units are reported in any case. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
 
-VPD, Rao's quadratic entropy and Dnn are not computed here: established R packages have them, and `timegraft.subtree` writes the trees those packages read.
+VPD, Rao's quadratic entropy (within samples and between them) and Dnn come from an R script that reads the results of `sample_pd` made with `--trees`, and needs only the package `ape`:
+
+```bash
+Rscript examples/sample_diversity.R results/my_samples
+```
+
+It computes them on the point tree and on every replicate, and writes `diversity_r.tsv` with the columns of `diversity.tsv`, so with a median and a 95% interval. The top of the script says what each measure is; Rao's takes the age of the common ancestor as the distance, and the others the path between two tips, which is twice that. It also computes MPD, and stops if that differs from timegraft's on any replicate, which would mean that trees and table do not belong together. The values are those of `picante` (`raoD`, `comdistnt`) and of Lambda+ in `vegan`, which a test checks. For another measure, `point.tre`, `replicates.tre` and `sample_tips.tsv` are what other packages need.
 
 ## Quality report
 
