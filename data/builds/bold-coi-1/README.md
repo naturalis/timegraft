@@ -43,7 +43,8 @@ tmux new -s bold1            # or, if it exists: tmux attach -t bold1
 conda activate timegraft
 cd ~/timegraft
 git fetch origin main && git fetch origin tag gate-1
-git worktree add --detach ~/data/bold1/repo7 BUILD_COMMIT   # the commit named in the PR that last changed this folder
+B=<build commit>   # the head commit of the PR that last changed this folder, as briefed; not main
+git worktree add --detach ~/data/bold1/repo7 "$B"
 cd ~/data/bold1/repo7
 git log -1 --oneline
 gunzip -c ~/data/bold1/cache_after_backbone.json.gz > ~/data/bold1/cache_after_backbone.json
