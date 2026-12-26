@@ -12,8 +12,9 @@ sides of that comparison come from this table, so that they follow the same rule
 - a name that the mappings use is always one.
 
 Column ``records`` has the records of a name by these rules, and ``exact`` those whose species field is that name to the
-letter, which is what ``map_tips.py`` counted. The two must agree with the mappings for every BIN: with another BOLD
-package they do not, and then nothing is written. ``bin_names.json`` next to the table has the checksums of the package
+letter, which is what ``map_tips.py`` counted. The package must be the one the mappings were made with, by the checksum
+that ``map_tips.py`` left in ``mappings/summary.tsv``, and ``exact`` must agree with the mappings for every BIN; nothing
+is written otherwise. ``bin_names.json`` next to the table has the checksums of the package
 and of the table. Takes one pass over three columns, and one over the file for its checksum.
 """
 
@@ -94,13 +95,49 @@ def tally(found: Iterable[tuple[str, str, int]], mapped: set[str]) -> list[dict]
     return [dict(zip(COLUMNS, (*key, *value))) for key, value in sorted(counts.items())]
 
 
+def about_mappings(base: Path, package_sha256: str) -> list[str]:
+    """Why the mappings are not all known to be made with the BOLD package of that checksum; empty if they are. Every
+    mapping needs one row in ``mappings/summary.tsv``, and that of a COI tree the checksum of the package and of the
+    mapping as it is now."""
+    summary = base / "mappings/summary.tsv"
+    if not summary.is_file():
+        return ["there is no mappings/summary.tsv"]
+    listed = defaultdict(list)
+    for row in read(summary):
+        listed[row["id"]].append(row)
+    out = []
+    files = {path.stem: path for path in (base / "mappings").glob("*.tsv") if path != summary}
+    for name in sorted(files.keys() | listed.keys()):
+        found = listed.get(name, [])
+        if len(found) != 1:
+            out.append(f"{name} has {len(found)} rows in mappings/summary.tsv")
+        elif name not in files:
+            out.append(f"{name} is in mappings/summary.tsv and has no mapping")
+        elif found[0]["marker"] != "COI":
+            if any(row["units"].startswith("BOLD:") for row in read(files[name])):
+                out.append(f"{name} has BINs and is not a COI mapping in mappings/summary.tsv")
+        elif not package_sha256 or found[0].get("unit_source_sha256") != package_sha256:
+            out.append(f"{name} was not made with this BOLD package")
+        elif found[0].get("mapping_sha256") != sha256(files[name]):
+            out.append(f"{name} is not the mapping that mappings/summary.tsv describes")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Species names per BIN of the mappings.")
     parser.add_argument("package", type=Path, help="the BOLD package, as parquet")
     parser.add_argument("--base", type=Path, default=BASE, help="the folder of mappings/ and of the table")
     args = parser.parse_args(argv)
+    digest = sha256(args.package)
+    if not digest:
+        print(f"ERROR: no {args.package}", file=sys.stderr)
+        return 1
+    if wrong := about_mappings(args.base, digest):
+        print(f"ERROR: {'; '.join(wrong)}. Run map_tips.py --bcdm {args.package} first", file=sys.stderr)
+        return 1
     import duckdb
-    mappings = [row for path in sorted((args.base / "mappings").glob("cand*.tsv")) for row in read(path)
+    mappings = [row for path in sorted((args.base / "mappings").glob("*.tsv"))
+                if path.name != "summary.tsv" for row in read(path)
                 if row["units"].startswith("BOLD:")]
     con = duckdb.connect()
     con.execute("SET threads TO 2")
@@ -125,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     part.replace(out)
     out.with_suffix(".json").write_text(json.dumps({
-        "package": args.package.name, "package_sha256": sha256(args.package), "bin_names_sha256": sha256(out)},
+        "package": args.package.name, "package_sha256": digest, "bin_names_sha256": sha256(out)},
         indent=2) + "\n")
     print(f"{len(table)} BINs, {sum(len(names) > 1 for names in table.values())} with more than one species name")
     return 0

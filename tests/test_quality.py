@@ -251,8 +251,9 @@ def sha256(path):
 def test_the_manifest_of_the_build_gives_the_number_the_seeds_and_the_records(run):
     seeds, path = run / "run/replicates/seeds.tsv", run / "manifest.json"
 
-    def manifest(n=2, seeds_sha=sha256(seeds), records_sha=sha256(run / "records.tsv")):
-        path.write_text(json.dumps({"inputs": {"records": {"sha256": records_sha}},
+    def manifest(n=2, seeds_sha=sha256(seeds), records_sha=sha256(run / "records.tsv"), records=...):
+        records = {"sha256": records_sha} if records is ... else records
+        path.write_text(json.dumps({"inputs": {"records": records},
                                     "configuration": {"effective": {"replicates": {"n": n}},
                                                       "seeds": {"seeds_tsv_sha256": seeds_sha}}}))
         return report(run, size=["--manifest", str(path)])
@@ -261,6 +262,13 @@ def test_the_manifest_of_the_build_gives_the_number_the_seeds_and_the_records(ru
     assert code == 0 and checks[NUMBER]["result"] == "pass" and checks[NUMBER]["value"] == "2 of 2"
     assert checks[RECORDS]["result"] == "pass"
     assert NUMBER in failed(manifest(n=3)[1])
+    table = {"sha256": sha256(run / "records.tsv")}
+    # the manifest of build 1 has the records left out next to them
+    checks = manifest(records={"records": table, "dropped_records": {"sha256": "d"}, "counts": {"retained": 1}})[1]
+    assert checks[RECORDS]["result"] == "pass"
+    assert failed(manifest(records={"records": {"sha256": "d"}, "dropped_records": table})[1]) == {RECORDS}
+    for unknown in ({"records": None, "dropped_records": table}, {"dropped_records": table}, {}, "x", None):
+        assert manifest(records=unknown)[0] == 2
     assert manifest(n=None)[0] == manifest(seeds_sha=None)[0] == manifest(records_sha=None)[0] == 2
     before = sha256(seeds), sha256(run / "records.tsv")
     edit(seeds, "12", "13")

@@ -11,9 +11,9 @@ asks no web service. The test set is scored only with ``--set test``, once per r
 
 Shared species. A tip of a dated tree is a species, matched to units through ``mappings/<id>.tsv`` (#24); outgroups are
 left out. Each species is represented by one unit in ``grafted.tre``, of those in which more than half of the records
-with a species name have its name (``bin_names.tsv``) the one with most of its records. A unit that two species of a
-tree map to stands for neither. Several tips of one species count as one if they form a clade, and are left
-out otherwise.
+with a species name have its name (``bin_names.tsv``) the one with most of its records, by the same count. A unit that
+two species of a tree map to stands for neither. Several tips of one species count as one if they form a clade, and are
+left out otherwise.
 
 Placed units. The verdicts are on ``grafted.tre``, without the units placed after grafting: their ages are not those of
 the backbone or of a genus tree. But many were placed because they did not fit their genus, and the genera that remain
@@ -50,9 +50,10 @@ compared only if it has the same species, represented by the same units, in both
 refused. G2.1 and G2.3 come from a scoring without ``--shared-with``, over all units of the run.
 
 What counts for Gate 2. ``standing`` in ``verdict.tsv`` is ``official`` only for the whole declared test set of this
-repository, with ``inventory.tsv`` and the tables it lists as they are in the commit that is checked out; for a run
-known by its manifest, whose files are those of a committed ``--run-files``; and for all its replicates. Anything else is
-``diagnostic``, with the reasons, also if it is consistent in itself. ``scoring.json`` records the inputs with their
+repository, with ``inventory.tsv`` and the tables it lists as they are in the commit that is checked out; with mappings
+that ``mappings/summary.tsv`` ties to the BOLD package of ``bin_names.json`` and of the run's manifest; for a run
+known by its manifest, whose files are those of a committed ``--run-files``; and for all its replicates. Anything else
+is ``diagnostic``, with the reasons, also if it is consistent in itself. ``scoring.json`` records the inputs with their
 checksums, the run, the settings and the replicates.
 
 Writes ``nodes.tsv``, ``genera.tsv``, ``trees.tsv``, ``species.tsv`` (the unit that stands for each species),
@@ -83,7 +84,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / "iberia/baseline")]
 from baseline import local_yule  # noqa: E402  (B2 of #135)
-from bin_names import shares, table_of  # noqa: E402
+from bin_names import about_mappings, shares, table_of  # noqa: E402
 from map_tips import read_tree  # noqa: E402
 from run_files import run_files  # noqa: E402
 from scoring_inventory import inventory, reference, sha256  # noqa: E402
@@ -91,7 +92,7 @@ from scoring_inventory import inventory, reference, sha256  # noqa: E402
 from timegraft.backbone import names_in_table, read_backbone  # noqa: E402
 from timegraft.graftunits import MARK, genus_name  # noqa: E402
 from timegraft.placement import TreeIndex  # noqa: E402
-from timegraft.quality import Incomplete, rows  # noqa: E402
+from timegraft.quality import Incomplete, records_sha256, rows  # noqa: E402
 from timegraft.replicates import write_rows  # noqa: E402
 from timegraft.seqio import read_tsv  # noqa: E402
 from timegraft.subtree import Run, add_run_arguments, prune, publish, tips  # noqa: E402
@@ -279,7 +280,7 @@ def shared_species(tree: dendropy.Tree, mapping: Path, in_run: set[str], placed:
         elif len(labels_of) > 1 and frozenset(labels_of) not in clade:
             left_out["not_a_clade"] += 1
         else:
-            unit = out[labels_of[0]] = min(pure, key=lambda u: (-pure[u], u))
+            unit = out[labels_of[0]] = min(pure, key=lambda u: (-(share[u][0] if share else pure[u]), u))
             species_of[unit] = species, (rows[0].get("col_name") or rows[0]["name"]).split()[0]
     return out, species_of, left_out
 
@@ -548,12 +549,15 @@ def about_reference(base: Path, trees: Path) -> list[str]:
     if trees.resolve() != REPO / "data/validation/scoring.tsv":
         return ["not the dated trees of this repository"]
     out = [f"{name} is not committed" for name in ("scoring.tsv", "split.tsv", "inventory.tsv", "bin_names.tsv",
-                                                   "bin_names.json") if not committed(base / name)]
+                                                   "bin_names.json", "mappings/summary.tsv")
+           if not committed(base / name)]
     if not out and read_tsv(base / "inventory.tsv") != inventory(base):
         out.append("inventory.tsv is not up to date")
-    if not out and json.loads((base / "bin_names.json").read_text())["bin_names_sha256"] != sha256(
-            base / "bin_names.tsv"):
-        out.append("bin_names.json is of another bin_names.tsv")
+    if not out:
+        about = json.loads((base / "bin_names.json").read_text())
+        if about["bin_names_sha256"] != sha256(base / "bin_names.tsv"):
+            out.append("bin_names.json is of another bin_names.tsv")
+        out += [f"mappings: {why}" for why in about_mappings(base, about.get("package_sha256", ""))]
     return out
 
 
@@ -584,8 +588,13 @@ def about_scoring(args: argparse.Namespace, run: Run, numbers: list[int], chosen
     if not (code := commit()) or code.endswith("-dirty"):
         not_official.append("the scripts are not those of a commit")
     manifest = json.loads(args.manifest.read_text()) if args.manifest else {}
+    package = ((manifest.get("inputs") or {}).get("bold_package") or {}).get("sha256") or ""
+    if (base / "bin_names.json").is_file() and args.manifest:
+        names_from = json.loads((base / "bin_names.json").read_text()).get("package_sha256")
+        if not package or package != names_from:
+            not_official.append("the run is not known to be of the BOLD package that the BINs were taken from")
     if args.run_files:
-        found, listed_files = run_files(run.out, args.manifest), json.loads(args.run_files.read_text())
+        found, listed_files = run_files(run.out, args.manifest, run.backbone), json.loads(args.run_files.read_text())
         wrong = sorted(name for name in found["files"].keys() | listed_files["files"].keys()
                        if found["files"].get(name) != listed_files["files"].get(name))
         if found["manifest_sha256"] != listed_files["manifest_sha256"] or wrong:
@@ -610,7 +619,7 @@ def about_scoring(args: argparse.Namespace, run: Run, numbers: list[int], chosen
         "declared_but_not_scored": missing,
         "run": {"outdir": str(run.out.resolve()), "manifest_sha256": sha256(args.manifest) if args.manifest else "",
                 "commit": manifest.get("code", {}).get("commit", ""),
-                "records_sha256": manifest.get("inputs", {}).get("records", {}).get("sha256", ""),
+                "records_sha256": records_sha256(manifest), "bold_package_sha256": package,
                 "configuration": manifest.get("configuration", {}).get("effective", {}),
                 "files": {name: sha256(run.out / name) for name in names},
                 "run_files_sha256": sha256(args.run_files) if args.run_files else ""},
@@ -650,7 +659,9 @@ def read_legacy(folder: Path, ours: dict) -> tuple[list[dict[str, str]], list[st
         reasons.append("the two runs were not scored over the units they share")
     if not has_settings(theirs["run"]["configuration"], yaml.safe_load(LEGACY.read_text())):
         reasons.append(f"the other run is not known to have the settings of {LEGACY.name}")
-    if theirs["run"]["records_sha256"] != ours["run"]["records_sha256"]:
+    if not (theirs["run"]["records_sha256"] and ours["run"]["records_sha256"]):
+        reasons.append("the records of the two runs are not both known")
+    elif theirs["run"]["records_sha256"] != ours["run"]["records_sha256"]:
         reasons.append("the two runs have other records")
     return read_tsv(folder / "nodes.tsv"), reasons
 

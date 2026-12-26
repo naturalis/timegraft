@@ -385,7 +385,7 @@ def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
     legacy = another_run(case, tmp_path / "legacy", scale=2)
     overlay = yaml.safe_load(st.LEGACY.read_text())
 
-    def manifest(run, extra):
+    def manifest(run, extra, inputs=None):
         cfg = yaml.safe_load((run[0] / "config.yaml").read_text())
         cfg["backbone_build"] = extra.get("backbone_build", {})
         for key, value in extra.get("markers", {}).get("coi", {}).items():
@@ -393,9 +393,10 @@ def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
         path = run[0] / "manifest.json"
         seeds = hashlib.sha256((run[0] / "run/replicates/seeds.tsv").read_bytes()).hexdigest()
         path.write_text(json.dumps({"build": run[0].name, "code": {"commit": "b0"},
-                                    "inputs": {"records": {"sha256": "r0"}},
+                                    "inputs": inputs or {"bold_package": {"sha256": "p0"}, "records": {"sha256": "r0"}},
                                     "configuration": {"effective": cfg, "seeds": {"seeds_tsv_sha256": seeds}}}))
-        (repo / f"{run[0].name}.json").write_text(json.dumps(run_files.run_files(run[0] / "run", path)))
+        (repo / f"{run[0].name}.json").write_text(json.dumps(run_files.run_files(
+            run[0] / "run", path, run_files.backbone_of(run[0] / "run", path))))
         return path
 
     ours = another_run(case, tmp_path / "ours")
@@ -409,8 +410,11 @@ def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
 
     write_rows(base / "bin_names.tsv", [{"unit": u, "name": u, "records": 3, "exact": 3} for us in units.values()
                                         for u in us], bin_names.COLUMNS)
-    (base / "bin_names.json").write_text(json.dumps({"bin_names_sha256": scoring_inventory.sha256(
-        base / "bin_names.tsv")}))
+    (base / "bin_names.json").write_text(json.dumps({
+        "package_sha256": "p0", "bin_names_sha256": scoring_inventory.sha256(base / "bin_names.tsv")}))
+    summary = {"id": "x1", "marker": "COI", "unit_source_sha256": "p0",
+               "mapping_sha256": scoring_inventory.sha256(base / "mappings/x1.tsv")}
+    write_rows(base / "mappings/summary.tsv", [summary], tuple(summary))
     listed = scoring_inventory.inventory(base)
     assert [(r["id"], r["scored"]) for r in listed] == [("x1", "yes"), ("x2", "no")]
     write_rows(base / "inventory.tsv", listed, scoring_inventory.COLUMNS)
@@ -419,7 +423,7 @@ def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
     git("commit", "-qm", "start")
     found = run(ours, "uncommitted", "--replicates", "none")["G2.3"]     # all there and consistent, but not committed
     assert all(f"{name} is not committed" in found for name in ("inventory.tsv", "split.tsv", "bin_names.tsv",
-                                                                "ours.json"))
+                                                                "mappings/summary.tsv", "ours.json"))
     git("add", "-A")
     git("commit", "-qm", "all")
     capsys.readouterr()
@@ -454,6 +458,13 @@ def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
     assert st.main([str(ours[0] / "run"), "--manifest", str(manifests[ours[0]]), "--trees", str(trees), "--set",
                     "test", "--replicates", "none", "--out", str(tmp_path / "untied")]) == 0
     assert "nothing ties the files" in rows(tmp_path / "untied/verdict.tsv")[0]["standing"]
+    # nor its backbone, which is outside the folder of this run
+    plain = (ours[0] / "backbone.tre").read_text()
+    (ours[0] / "backbone.tre").write_text(plain + "\n")
+    assert st.main([str(ours[0] / "run"), "--manifest", str(manifests[ours[0]]), "--trees", str(trees), "--set",
+                    "test", "--run-files", str(repo / "ours.json"), "--out", str(tmp_path / "other_backbone")]) == 1
+    assert "configured backbone" in capsys.readouterr().err
+    (ours[0] / "backbone.tre").write_text(plain)
     # two builds that gave the same tree can be compared, and a build not with itself
     same = another_run(case, tmp_path / "same")
     manifests[same[0]] = manifest(same, overlay)
@@ -471,6 +482,54 @@ def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
     run(legacy, "not_legacy", "--replicates", "none", "--shared-with", str(ours[0] / "run"))
     found = run(ours, "pair2", *pair[:3], str(tmp_path / "not_legacy"))
     assert found["G2.2 timetree"] == "diagnostic: the other run is not known to have the settings of legacy.yaml"
+    # the records and the package, also in the manifests of build 1, which pin the records next to those left out
+    def pinned(records, package="p0"):
+        return {"bold_package": {"sha256": package}, "records": {
+            "records": {"path": "r", "sha256": records, "bytes": 1}, "dropped_records": {"sha256": "d", "count": 3},
+            "counts": {"retained": 5}}}
+
+    def compared(ours_in, theirs_in, name):
+        manifest(ours, {}, ours_in)
+        manifest(legacy, overlay, theirs_in)
+        git("commit", "-qam", name)
+        run(legacy, f"{name}_legacy", "--replicates", "none", "--shared-with", str(ours[0] / "run"))
+        found = run(ours, name, *pair[:3], str(tmp_path / f"{name}_legacy"))["G2.2 timetree"]
+        return found, json.loads((tmp_path / name / "scoring.json").read_text())["run"]["records_sha256"]
+
+    assert compared(pinned("r1"), pinned("r1"), "new_shape") == ("official", "r1")
+    assert compared(pinned("r1"), {"bold_package": {"sha256": "p0"}, "records": {"sha256": "r1"}}, "both_shapes") == (
+        "official", "r1")
+    assert compared(pinned("r1"), pinned("r2"), "other_records") == (
+        "diagnostic: the two runs have other records", "r1")
+    of_package = "the run is not known to be of the BOLD package that the BINs were taken from"
+    assert compared(pinned("r1", "p1"), pinned("r1"), "other_package")[0] == f"diagnostic: {of_package}"
+    assert compared({"records": {"sha256": "r1"}}, pinned("r1"), "no_package")[0] == f"diagnostic: {of_package}"
+    assert compared(pinned("r1"), pinned("r1", ""), "legacy_package")[0] == f"diagnostic: legacy scores: {of_package}"
+    about = json.loads((tmp_path / "new_shape/scoring.json").read_text())
+    about["run"]["records_sha256"] = ""                        # two that are both not known are not the same
+    (tmp_path / "unknown").mkdir()
+    shutil.copy(tmp_path / "new_shape_legacy/nodes.tsv", tmp_path / "unknown")
+    theirs = json.loads((tmp_path / "new_shape_legacy/scoring.json").read_text())
+    theirs["run"]["records_sha256"] = ""
+    (tmp_path / "unknown/scoring.json").write_text(json.dumps(theirs))
+    assert st.read_legacy(tmp_path / "unknown", about)[1] == ["the records of the two runs are not both known"]
+    # mappings that the committed summary does not tie to the package
+    manifest(ours, {}, pinned("r1"))
+    for n, (rows_of, why) in enumerate((
+            ([], "x1 has 0 rows"), ([summary, summary], "x1 has 2 rows"),
+            ([{**summary, "unit_source_sha256": "p1"}], "not made with this BOLD package"),
+            ([{**summary, "unit_source_sha256": ""}], "not made with this BOLD package"),
+            ([{**summary, "mapping_sha256": "m0"}], "not the mapping that"),
+            ([{**summary, "mapping_sha256": ""}], "not the mapping that"),
+            ([summary, {**summary, "id": "x2"}], "x2 is in mappings/summary.tsv and has no mapping"))):
+        write_rows(base / "mappings/summary.tsv", rows_of, tuple(summary))
+        assert "mappings/summary.tsv is not committed" in run(ours, f"s{n}a", "--replicates", "none")["G2.1"]
+        git("commit", "-qam", f"summary {n}")
+        found = run(ours, f"s{n}b", "--replicates", "none")
+        assert why in found["G2.1"] and all(s.startswith("diagnostic") for s in found.values())
+    write_rows(base / "mappings/summary.tsv", [summary], tuple(summary))
+    git("commit", "-qam", "summary back")
+    assert run(ours, "back")["G2.1"] == "official"
     # inputs that are not the committed ones
     with open(base / "mappings/x1.tsv", "a") as handle:
         handle.write("\n")
@@ -593,6 +652,13 @@ def test_a_unit_of_mostly_another_species_does_not_count(case, tmp_path):
     assert found["cG02u0"] == "G02u0"        # 3 of 5
     tree, = rows(tmp_path / "out/trees.tsv")
     assert tree["mixed_unit"] == "1" and tree["shared_unit"] == "0"
+    # of several units, the one with most records by the count of the majority rule: with those of subspecies
+    more = [dict(r) for r in table if r["unit"] not in ("G00u0", "G00u1")] + [
+        {"unit": "G00u0", "name": "G00u0", "records": 9, "exact": 9},
+        {"unit": "G00u1", "name": "G00u0", "records": 12, "exact": 2}]
+    write_rows(tmp_path / "bin_names.tsv", more, bin_names.COLUMNS)
+    assert score(case, trees, tmp_path / "ranked", "--replicates", "none") == 0
+    assert {r["species"]: r["unit"] for r in rows(tmp_path / "ranked/species.tsv")}["cG00u0"] == "G00u1"
     # counts of another package
     for i, wrong in enumerate(({"records": 5, "exact": 4}, {"records": 2, "exact": 3})):
         write_rows(tmp_path / "bin_names.tsv", [*table[:-4], *(dict(r, **wrong) for r in table[-4:-3]), *table[-3:]],
@@ -636,6 +702,65 @@ def test_what_a_species_name_is():
         assert bin_names.binomial(text) == want, text
 
 
+def test_the_name_to_look_a_tip_up_by():
+    import map_tips
+    usages = {"A": "Aus (Dus) bus Smith, 1900"}
+    clb = SimpleNamespace(key=1, _get=lambda key, path, default: {"name": {"scientificName": usages[path[-1]]}})
+    for col, want in (
+            ({"col_id": "1", "col_name": "Aus (Dus) cus", "col_status": "accepted", "col_accepted_id": ""}, "Aus cus"),
+            ({"col_id": "1", "col_name": "Eus cus", "col_status": "synonym", "col_accepted_id": "A"}, "Aus bus"),
+            ({"col_id": "", "col_name": "", "col_status": "", "col_accepted_id": ""}, "Fus cus")):
+        assert map_tips.query_name(clb, "Fus cus", col) == want
+
+
+def test_an_interrupted_run_leaves_no_mapping_that_passes(tmp_path, monkeypatch):
+    import map_tips
+    (tmp_path / "mappings").mkdir()
+
+    def write(name, unit, package):
+        row = {**dict.fromkeys(map_tips.COLUMNS, ""), "tip": "a", "units": unit}
+        map_tips.write_mapping(tmp_path / "mappings", [row], {"id": name, "marker": "COI",
+                                                              "unit_source_sha256": package})
+
+    write("cand02", "BOLD:AAA0001(1)", "old")
+    write("cand01", "BOLD:AAA0002(1)", "old")
+    assert [r["id"] for r in rows(tmp_path / "mappings/summary.tsv")] == ["cand01", "cand02"]
+    assert bin_names.about_mappings(tmp_path, "old") == []
+    write("cand01", "BOLD:AAA0003(1)", "new")                              # stopped after the first tree
+    assert bin_names.about_mappings(tmp_path, "new") == ["cand02 was not made with this BOLD package"]
+    whole = map_tips.write_whole
+
+    def stopped(path, *rest):
+        if path.name == "summary.tsv":
+            raise KeyboardInterrupt
+        whole(path, *rest)
+
+    monkeypatch.setattr(map_tips, "write_whole", stopped)                  # and between a mapping and its row
+    with pytest.raises(KeyboardInterrupt):
+        write("cand01", "BOLD:AAA0004(1)", "new")
+    assert bin_names.about_mappings(tmp_path, "new")[0].startswith("cand01 is not the mapping")
+
+
+def test_the_backbone_is_listed_wherever_it_is(tmp_path):
+    out, path = tmp_path / "run", tmp_path / "manifest.json"
+    (out / "backbone").mkdir(parents=True)
+    for name in ("run/grafted.tre", "run/reference.tre", "run/backbone/backbone.tre", "outside.tre"):
+        (tmp_path / name).write_text(name)
+
+    def listed(backbone, built=False):
+        path.write_text(json.dumps({"configuration": {"effective": {
+            "backbone": str(tmp_path / backbone), "backbone_build": {"enabled": built}}}}))
+        return run_files.run_files(out, path, run_files.backbone_of(out, path))["files"]
+
+    always = {"grafted.tre", "backbone/backbone.tre"}
+    assert set(listed("outside.tre", built=True)) == set(listed("run/backbone/backbone.tre")) == always
+    assert set(listed("outside.tre")) == always | {"configured backbone"}
+    before = listed("run/reference.tre")
+    assert set(before) == always | {"reference.tre"}
+    (out / "reference.tre").write_text("another tree")
+    assert listed("run/reference.tre")["reference.tre"] != before["reference.tre"]
+
+
 def test_counting_the_names_in_a_unit(tmp_path, capsys):
     duckdb = pytest.importorskip("duckdb")
     columns = ("name", "query_name", "units")
@@ -647,16 +772,49 @@ def test_counting_the_names_in_a_unit(tmp_path, capsys):
         ("BOLD:AAA0002", "Aus eus", "COI-5P"), ("BOLD:AAA0002", "Aus eus", "COI-5P"),
         ("BOLD:AAA0002", "Aus cf. eus", "COI-5P"), ("BOLD:AAA0009", "Aus bus", "COI-5P")]
 
-    def run(package, records):
+    write_rows(tmp_path / "mappings/cand21.tsv", [dict(zip(columns, ("Aus", "", "")))], columns)
+    its = {"id": "cand21", "marker": "ITS", "unit_source_sha256": "", "mapping_sha256": ""}
+
+    def coi(package):
+        return {"id": "cand01", "marker": "COI", "unit_source_sha256": scoring_inventory.sha256(package),
+                "mapping_sha256": scoring_inventory.sha256(tmp_path / "mappings/cand01.tsv")}
+
+    def summary(*listed):
+        write_rows(tmp_path / "mappings/summary.tsv", listed, tuple(its))
+
+    def made_with(package):
+        summary(coi(package), its)
+
+    def run(package, records, made=None):
         con = duckdb.connect()
         con.execute("CREATE TABLE t(bin_uri VARCHAR, species VARCHAR, marker_code VARCHAR)")
         con.executemany("INSERT INTO t VALUES (?, ?, ?)", records)
         con.execute(f"COPY t TO '{package}' (FORMAT parquet)")
+        made_with(made or package)
         return bin_names.main([str(package), "--base", str(tmp_path)])
 
-    # another package: the counts are not those of the mapping, and nothing is written
+    # another package: refused by its checksum, also with the same counts, and by its counts; nothing is written
+    assert run(tmp_path / "first.parquet", values) == 0
+    for path in tmp_path.glob("bin_names.*"):
+        path.unlink()
+    assert run(tmp_path / "copy.parquet", [*values, ("BOLD:AAA0010", "Aus bus", "COI-5P")],
+               tmp_path / "first.parquet") == 1
+    assert "cand01 was not made with" in capsys.readouterr().err
     assert run(tmp_path / "other.parquet", values[1:]) == 1
     assert "not from the same BOLD package" in capsys.readouterr().err
+    # a summary that does not say so of every mapping, as it is now
+    first = tmp_path / "first.parquet"
+    for listed, why in (((), "cand01 has 0 rows"), ((its,), "cand01 has 0 rows"), ((coi(first),), "cand21 has 0 rows"),
+                        ((coi(first), coi(first), its), "cand01 has 2 rows"),
+                        (({**coi(first), "mapping_sha256": ""}, its), "cand01 is not the mapping"),
+                        (({**coi(first), "mapping_sha256": "m0"}, its), "cand01 is not the mapping"),
+                        (({**coi(first), "marker": "ITS"}, its), "cand01 has BINs and is not a COI mapping")):
+        summary(*listed)
+        assert bin_names.main([str(first), "--base", str(tmp_path)]) == 1
+        assert why in capsys.readouterr().err
+    (tmp_path / "mappings/summary.tsv").unlink()
+    assert bin_names.main([str(first), "--base", str(tmp_path)]) == 1
+    assert "there is no mappings/summary.tsv" in capsys.readouterr().err
     assert not list(tmp_path.glob("bin_names.*"))
     assert run(tmp_path / "bold.parquet", values) == 0
     assert [tuple(r.values()) for r in rows(tmp_path / "bin_names.tsv")] == [

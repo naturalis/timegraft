@@ -46,8 +46,9 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-sys.path.insert(0, 'src')
+sys.path[:0] = ['src', str(Path(__file__).resolve().parent)]
 import dendropy  # noqa: E402
+from scoring_inventory import read as read_table, sha256  # noqa: E402
 
 from timegraft.col import ChecklistBank, resolve_name  # noqa: E402
 from timegraft.webapi import ApiError, JsonCache, request_json  # noqa: E402
@@ -498,6 +499,24 @@ def _paths(base, spec):
     return [base / 'trees' / x for x in t] if isinstance(t, list) else base / 'trees' / t
 
 
+def species_part(name):
+    """Genus and epithet of a scientific name; a subgenus in brackets is neither."""
+    return ' '.join(re.sub(r'\([^)]*\)', ' ', name).split()[:2])
+
+
+def query_name(clb, name, col):
+    """The name to look a tip up by besides its own: that of its species in COL, or of the accepted species if COL has
+    the name as a synonym."""
+    if not col['col_id']:
+        return species_part(name)
+    query = col['col_name']
+    if col['col_status'] not in ('accepted', 'provisionally accepted') and col['col_accepted_id']:
+        acc = clb._get(f'col:{clb.key}:usage:{col["col_accepted_id"]}',
+                       f'/dataset/{clb.key}/nameusage/{col["col_accepted_id"]}', default={}) or {}
+        query = (acc.get('name') or {}).get('scientificName') or name
+    return species_part(query)
+
+
 def map_tree(cid, spec, base, clb, gbif, bins_source):
     labels = tips(_paths(base, spec), spec['schema'])
     spec['parse'](labels[0])  # load any code table before the threads start
@@ -515,14 +534,7 @@ def map_tree(cid, spec, base, clb, gbif, bins_source):
                    col_match_type=col['col_match_type'], col_confidence=col['col_confidence'],
                    col_family=col['col_family'], col_order=col['col_order'], col_class=col['col_class'],
                    col_phylum=col['col_phylum'])
-        query = name
-        if col['col_id']:
-            query = col['col_name']
-            if col['col_status'] not in ('accepted', 'provisionally accepted') and col['col_accepted_id']:
-                acc = clb._get(f'col:{clb.key}:usage:{col["col_accepted_id"]}',
-                               f'/dataset/{clb.key}/nameusage/{col["col_accepted_id"]}', default={}) or {}
-                query = (acc.get('name') or {}).get('scientificName') or name
-        row['query_name'] = ' '.join(query.split()[:2])
+        row['query_name'] = query_name(clb, name, col)
         return row
 
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -568,6 +580,27 @@ def map_tree(cid, spec, base, clb, gbif, bins_source):
     return rows
 
 
+def write_whole(path, fields, rows):
+    """A table that is there whole or not at all: an interrupted run leaves the old file."""
+    part = path.with_suffix('.part')
+    with open(part, 'w', newline='') as fh:
+        w = csv.DictWriter(fh, fieldnames=fields, delimiter='\t', lineterminator='\n', extrasaction='ignore')
+        w.writeheader()
+        w.writerows(rows)
+    part.replace(path)
+
+
+def write_mapping(out, rows, about):
+    """Write a mapping and then its row ``about`` in ``summary.tsv``, with the checksum of the mapping: after an
+    interruption between the two, the checksum shows that the row is of an earlier mapping."""
+    path = out / f"{about['id']}.tsv"
+    write_whole(path, COLUMNS, rows)
+    summary = out / 'summary.tsv'
+    old = {r['id']: r for r in read_table(summary)} if summary.exists() else {}
+    old[about['id']] = {**about, 'mapping_sha256': sha256(path)}
+    write_whole(summary, [*about, 'mapping_sha256'], [old[k] for k in sorted(old)])
+
+
 def main():
     global TREES_DIR
     base = Path(sys.argv[1])
@@ -592,22 +625,17 @@ def main():
                 if rank == 'species':
                     wanted.add(name)
                     col = resolve_name(clb, name, 'species', dict(spec['context']), spec['kingdom'], ott=False)
-                    if col['col_name']:
-                        wanted.add(' '.join(col['col_name'].split()[:2]))
+                    wanted.add(query_name(clb, name, col))
         cache.save()
         source.load(wanted)
+        digest = sha256(Path(bcdm))
         label = f'BOLD data package {Path(bcdm).name}'
     else:
-        source = gbif
+        source, digest = gbif, ''
         label = 'GBIF iBOL dataset (subset of BOLD public records; lower bound)'
-    summary = []
     for cid, spec in chosen.items():
         rows = map_tree(cid, spec, base, clb, gbif, source)
         cache.save()
-        with open(out / f'{cid}.tsv', 'w', newline='') as fh:
-            w = csv.DictWriter(fh, fieldnames=COLUMNS, delimiter='\t', lineterminator='\n')
-            w.writeheader()
-            w.writerows(rows)
         n = len(rows)
         sp = sum(r['name_rank'] == 'species' for r in rows)
         col = sum(bool(r['col_id']) for r in rows)
@@ -615,24 +643,16 @@ def main():
         single = sum(r['n_units'] == 1 for r in rows)
         ing = [r for r in rows if r['ingroup'] == 'yes']
         ing_mapped = sum(r['mapped'] == 'yes' for r in ing)
-        summary.append(dict(id=cid, marker=spec['marker'], tips=n, species_tips=sp, col_resolved=col,
-                            mapped=mapped, single_unit=single, mapping_rate=f'{mapped / n:.2f}',
-                            ingroup_tips=len(ing), ingroup_mapped=ing_mapped,
-                            ingroup_rate=f'{ing_mapped / len(ing):.2f}' if ing else '',
-                            col_release=clb.key,
-                            unit_source=label if spec['marker'] == 'COI' else 'GBIF UNITE checklist (UNITE 10 SHs)'))
+        write_mapping(out, rows, dict(
+            id=cid, marker=spec['marker'], tips=n, species_tips=sp, col_resolved=col,
+            mapped=mapped, single_unit=single, mapping_rate=f'{mapped / n:.2f}',
+            ingroup_tips=len(ing), ingroup_mapped=ing_mapped,
+            ingroup_rate=f'{ing_mapped / len(ing):.2f}' if ing else '',
+            col_release=clb.key,
+            unit_source=label if spec['marker'] == 'COI' else 'GBIF UNITE checklist (UNITE 10 SHs)',
+            unit_source_sha256=digest if spec['marker'] == 'COI' else ''))
         print(f'{cid}: {n} tips, {sp} named to species, {col} in COL XR, {mapped} with a '
               f'{"BIN" if spec["marker"] == "COI" else "SH"} ({single} with exactly one)', flush=True)
-    path = out / 'summary.tsv'
-    old = {}
-    if path.exists():
-        old = {r['id']: r for r in csv.DictReader(open(path), delimiter='\t')}
-    old.update({r['id']: r for r in summary})
-    fields = list(summary[0]) if summary else []
-    with open(path, 'w', newline='') as fh:
-        w = csv.DictWriter(fh, fieldnames=fields, delimiter='\t', lineterminator='\n', extrasaction='ignore')
-        w.writeheader()
-        w.writerows(old[k] for k in sorted(old))
 
 
 if __name__ == '__main__':
