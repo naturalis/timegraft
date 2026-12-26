@@ -1,4 +1,4 @@
-"""Stands in for backbone.py, screen.py, downstream.py, ``graft_inputs.py divide`` and snakemake in test_gate_records.py.
+"""Stands in for backbone.py, screen.py, downstream.py, ``graft_inputs.py divide`` and snakemake (test_gate_records.py).
 
 Writes files with the names of the real outputs, and appends its command to ``STEPS_LOG``. A backbone lists the genera
 of its units. With ``STUB_ASKS`` it asks one more question than those in the cache: under ``TIMEGRAFT_CACHE_ONLY`` that

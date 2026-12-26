@@ -495,7 +495,8 @@ def judge(args):
     opened = exp / "judged.json"
     if opened.exists():
         if {**read_record(opened), "commit": ""} != {**stamp, "commit": ""}:
-            raise Refused(f"{exp} was opened for another cache, code, configuration, full run or cohort; use a new folder")
+            raise Refused(f"{exp} was opened for another cache, code, configuration, full run or cohort; "
+                          f"use a new folder")
     elif exp.exists() and any(exp.iterdir()):
         raise Refused(f"{exp} holds results that were not made to be judged; use a new folder")
     exp.mkdir(parents=True, exist_ok=True)

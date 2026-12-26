@@ -255,7 +255,8 @@ def change_record(path, **new):
     ("taxonomy", "inject/s2 was changed after it was made"),
     ("placements", "full run in .* was changed after"), ("another full run", "not the one with which"),
     ("memory", "full run in .* was changed after"), ("legacy full run", "full run of legacy or tests.txt changed"),
-    ("tests", "full run of legacy or tests.txt changed"), ("open tree", "other files of Open Tree"), ("half", "units_legacy|sub/s1")])
+    ("tests", "full run of legacy or tests.txt changed"), ("open tree", "other files of Open Tree"),
+    ("half", "units_legacy|sub/s1")])
 def test_a_judged_run_that_was_changed_is_refused(arm, prov, damage, message):
     exp = arm / "exp"
     if damage == "network":
@@ -283,7 +284,8 @@ def test_a_judged_run_that_was_changed_is_refused(arm, prov, damage, message):
         opened = prov.read_record(exp / "judged.json")
         prov.dump(exp / "judged.json", {**opened, "cohort": {**opened["cohort"], "sub/s1": "0"}})
     elif damage in ("placements", "memory", "legacy full run", "tests"):
-        path = {"memory": "branch_run.json", "placements": "branch/results/iberia/units_placed.tsv", "tests": "tests.txt",
+        path = {"memory": "branch_run.json", "placements": "branch/results/iberia/units_placed.tsv",
+                "tests": "tests.txt",
                 "legacy full run": "main/results/iberia/units/screened.tsv"}[damage]
         (arm / path).write_text("changed")
     elif damage == "another full run":
