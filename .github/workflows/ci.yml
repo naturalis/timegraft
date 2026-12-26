@@ -43,7 +43,12 @@ jobs:
           pip install -e ".[dev]"
       - name: R, for the example of #65
         run: |
-          sudo apt-get install -y -o Acquire::Retries=3 --no-install-recommends r-cran-ape r-cran-picante
+          # picante is not packaged for Ubuntu: version 1.8.2 from the mirror of CRAN on GitHub, on Ubuntu's ape and vegan
+          sudo apt-get install -y -o Acquire::Retries=3 --no-install-recommends \
+            r-base-dev r-cran-ape r-cran-nlme r-cran-vegan
+          git clone --quiet https://github.com/cran/picante.git /tmp/picante
+          git -C /tmp/picante checkout --quiet 4ec439746991d85553bdbcf195eb7a03b219e54b
+          sudo R CMD INSTALL /tmp/picante
           Rscript -e 'library(ape); library(picante)'
       - name: Lint workflow
         run: snakemake --lint
