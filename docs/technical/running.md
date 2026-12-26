@@ -268,7 +268,7 @@ PYTHONPATH=src python -m timegraft.sample_pd results/bold_coi_1 --table samples.
     --manifest results/bold_coi_1/manifest.json --records resources/bold/records.tsv
 ```
 
-`samples.tsv` is tab-separated: long, with the columns `sample`, `unit_id` and optionally `abundance` (1 without it), or wide, with `unit_id` as its first column and one column of abundances per sample. The other options are those of `timegraft.subtree`, which provides the trees; as there, `--configfile` is for a run without a manifest, and a folder with earlier results is refused.
+`samples.tsv` is tab-separated: long, with the columns `sample`, `unit_id` and optionally `abundance` (1 without it), or wide, with `unit_id` as its first column and one column of abundances per sample. A table that starts with `unit_id` and has a column `sample` can be read both ways, so it is refused until `--format long` or `--format wide` says which it is. The other options are those of `timegraft.subtree`, which provides the trees; as there, `--configfile` is for a run without a manifest, and a folder with earlier results is refused.
 
 Sequences instead of units go onto a finished run in the same way, without a new run and without writing in its folder:
 
@@ -287,7 +287,7 @@ They are matched to units or placed on the point tree and every replicate as the
 | `missing.tsv` | Every unit of every sample that is not in the tree, its share of the abundance, and why it is not |
 | `replicates.tsv.gz` | Every value on every replicate |
 
-The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample without any unit in the tree has no result. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
+The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample with a single unit in the tree has a PD (the path from that unit to the root) but no MPD. A sample without any unit in the tree has no result. Its coverage and its missing units are reported in any case. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
 
 VPD, Rao's quadratic entropy and Dnn are not computed here: established R packages have them, and `timegraft.subtree` writes the trees those packages read.
 
@@ -330,7 +330,7 @@ The flag rates are those of metric G2.4 of Gate 2, fixed in the same file, count
 | `crowns_demoted` | TimeTree crowns demoted to an upper bound (`crown_plausibility` `implausible`) |
 | `timetree_flagged` | TimeTree answers for backbone nodes that date another node (`timetree_node_check` `wider`, `narrower`, `overlap` or `mismatch`), that the node check did not use as they were, or that are outliers of the fit; and crowns not used because they are too young (`implausible_young`) |
 
-As G2.4 is written, the rates (`_rate`) are per 1,000 units of the class, and classes with at least 1,000 units are judged (`flagged`). Only units with a genus can be flagged, and more than half of the BINs of BOLD have none, which lowers these rates against those of the Iberian run. The report therefore also gives the rates per 1,000 units with a genus (`_rate_with_genus`) and what the same rule would flag by them (`flagged_with_genus`). These are for information and decide nothing. Units whose records name conflicting genera were set aside by no screen; they are counted in `units_genus_conflict` and in no rate. A flagged class does not fail the report: G2.4 asks for its cause to be recorded.
+As G2.4 is written, the rates (`_rate`) are per 1,000 units of the class, and classes with at least 1,000 units are judged (`flagged`), from the counts and not from the rounded rates in the table. Only units with a genus can be flagged, and more than half of the BINs of BOLD have none, which lowers these rates against those of the Iberian run. The report therefore also gives the rates per 1,000 units with a genus (`_rate_with_genus`) and what the same rule would flag by them (`flagged_with_genus`). These are for information and decide nothing. Units whose records name conflicting genera were set aside by no screen; they are counted in `units_genus_conflict` and in no rate. A flagged class does not fail the report: G2.4 asks for its cause to be recorded.
 
 ## Run times
 

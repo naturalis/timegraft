@@ -2,7 +2,7 @@
 
     python -m timegraft.sample_pd OUTDIR --out FOLDER
         (--manifest manifest.json | --configfile config/config.yaml ...)
-        (--table samples.tsv | --asvs asvs.fasta --asv-table asv_table.tsv)
+        (--table samples.tsv [--format long|wide] | --asvs asvs.fasta --asv-table asv_table.tsv)
         [--replicates all|1,2,5-10] [--records records.tsv] [--trees] [--threads N] [--whole]
 
 For samples that were not part of the run: the workflow measures its own in ``treeset_diversity``. The measures, the
@@ -12,10 +12,13 @@ trees. Reads the output folder of the run and never writes to it, and asks no we
 
 ``--table`` is tab-separated, in one of two forms: long, with the columns ``sample``, ``unit_id`` and, optionally,
 ``abundance``; or wide, with ``unit_id`` as its first column and one column of abundances per sample. Without
-abundances every unit counts 1. A unit listed twice for a sample is summed.
+abundances every unit counts 1. A unit listed twice for a sample is summed. A table that starts with ``unit_id`` and
+has a column ``sample`` could be either, with a sample of that name, and is refused unless ``--format`` says which.
 
 A unit that is not in the tree cannot count. The measures are of the units that are, and every sample's share of units
-and of abundance in the tree is reported next to them; ``missing.tsv`` lists the others with the reason.
+and of abundance in the tree is reported next to them; ``missing.tsv`` lists the others with the reason. A sample with
+one unit in the tree has a PD, its path to the root, but no MPD (``nan``). A sample without any has no result. If that
+is so for all samples, the tables of results have a header only, and the coverage is reported all the same.
 
 With ``--asvs`` and ``--asv-table`` (columns ``sample``, ``asv_id``, ``reads``) the samples are of sequences instead of
 units. They are matched to units of the tree, or placed on it, as the workflow's ``place_asvs`` does it, and replayed
@@ -58,17 +61,26 @@ PRODUCTS = ("diversity.tsv", "pd_ranks.tsv", "replicates.tsv.gz", "coverage.tsv"
             "placements.tsv", "point.tre", "replicates.tre")
 
 
-def read_table(path: Path) -> dict[str, dict[str, float]]:
-    """sample -> unit -> abundance, from a long or a wide table; abundances of 0 are left out."""
+def read_table(path: Path, form: str | None = None) -> dict[str, dict[str, float]]:
+    """sample -> unit -> abundance, from a long or a wide table; abundances of 0 are left out. ``form`` is ``long`` or
+    ``wide``; without it the header decides, and one that fits both is refused."""
     with (gzip.open if path.suffix == ".gz" else open)(path, "rt", newline="", encoding="utf-8-sig") as handle:
         reader = csv.reader(handle, delimiter="\t")
         header = [c.strip() for c in next(reader, [])]
         rows = [(reader.line_num, [c.strip() for c in row]) for row in reader if any(c.strip() for c in row)]
     if len(set(header)) != len(header) or "" in header:
         raise ValueError(f"{path}: a column name is empty or occurs twice")
-    long = "sample" in header and "unit_id" in header
-    if not long and (header[:1] != ["unit_id"] or len(header) < 2):
-        raise ValueError(f"{path}: needs the columns sample and unit_id, or unit_id first and a column per sample")
+    fits = {"long": {"sample", "unit_id"} <= set(header), "wide": header[:1] == ["unit_id"] and len(header) > 1}
+    if form and not fits[form] or not any(fits.values()):
+        raise ValueError(f"{path}: needs the columns sample and unit_id (long), or unit_id first and a column per "
+                         f"sample (wide){f'; it is not {form}' if form else ''}")
+    if not form and all(fits.values()):
+        raise ValueError(f"{path}: this can be a long table, or a wide one with a sample named 'sample'. Say which "
+                         "with --format long or --format wide, or put the column sample first in a long table")
+    long = form == "long" or not form and fits["long"]
+    if long and "abundance" not in header and len(header) > 2:
+        raise ValueError(f"{path}: a long table with the columns {', '.join(header)} needs one named abundance; "
+                         "without other columns every unit counts 1")
     samples: dict[str, dict[str, float]] = {} if long else {name: {} for name in header[1:]}
 
     def add(line: int, sample: str, unit: str, text: str) -> None:
@@ -172,7 +184,8 @@ def coverage(samples: dict[str, dict[str, float]], reasons: dict[str, str]) -> t
 
 def measure_samples(args: argparse.Namespace, out: Path) -> None:
     """What the command line ``args`` asks for, written in ``out``."""
-    asvs, samples = read_asvs(args.asvs, args.asv_table) if args.asvs else ([], read_table(args.table))
+    asvs, samples = (read_asvs(args.asvs, args.asv_table) if args.asvs
+                     else ([], read_table(args.table, args.format)))
     run = Run.of(args)
     numbers = run.numbers(args.replicates)
     if not numbers:
@@ -206,17 +219,20 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
                 found_in[tip_of[unit]] = found_in.get(tip_of[unit], 0.0) + amount
     samples = on_tips
     keep = {u for units in samples.values() for u in units}
-    if len(keep) < 2:
-        raise ValueError(f"the samples have {len(keep)} tips in the tree; at least two are needed")
+    trees = {name: out / f"{name}.tre" for name in ("point", "replicates")} if args.trees else {}
+    for path in trees.values():
+        path.write_text("")
+    if not keep:
+        write_rows(out / "diversity.tsv", [], treeset.INTERVAL_COLUMNS)
+        write_rows(out / "pd_ranks.tsv", [], treeset.RANK_COLUMNS)
+        with RowWriter(out / "replicates.tsv.gz", VALUE_COLUMNS):
+            return
     placements = [p for p in placements if p["tip"] in keep and p["status"] != "matched"]
     placed = {p["tip"] for p in placements}
     # what a replicate has to hold: the units of the samples, and those that the placed ASVs are anchored to
     wanted = (keep - placed) | {u for p in placements for u in p["unit_id"].split(";")}
     log.info("%d samples, %d tips in the tree, %d of them placed ASVs; %d units or ASVs not in it", len(samples),
              len(keep), len(placed), len(reasons))
-    trees = {name: out / f"{name}.tre" for name in ("point", "replicates")} if args.trees else {}
-    for path in trees.values():
-        path.write_text("")
 
     def measure(tree: dendropy.Tree, name: str) -> dict[str, dict[tuple, float]]:
         tree = prune(tree, keep)
@@ -259,6 +275,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Diversity of samples on a run's trees, with intervals (#65).")
     add_run_arguments(parser)
     parser.add_argument("--table", type=Path, help="abundance of units per sample, long or wide")
+    parser.add_argument("--format", choices=("long", "wide"), help="the form of --table, where its header fits both")
     parser.add_argument("--asvs", type=Path, help="instead of --table: sequences to map onto the tree (FASTA)")
     parser.add_argument("--asv-table", type=Path, help="with --asvs: sample, asv_id, reads")
     parser.add_argument("--out", type=Path, required=True, help="folder for the results, outside outdir")
@@ -271,6 +288,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if bool(args.table) == bool(args.asvs) or bool(args.asvs) != bool(args.asv_table):
         parser.error("give --table, or --asvs and --asv-table")
+    if args.asvs and args.format:
+        parser.error("--format is for --table")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     if args.out.resolve() == args.outdir.resolve() or args.outdir.resolve() in args.out.resolve().parents:
         parser.error("--out must be outside outdir, which is only read")

@@ -547,3 +547,21 @@ def test_a_tie_that_rounding_decides_is_settled_on_the_whole_replicate(run, capl
     first, last = ((run / name / "replicates.tre").read_text().splitlines() for name in ("after", "whole"))
     for a, b in zip(first, last, strict=True):
         same(shape(read(a), {"A9", "E1"}), shape(read(b), {"A9", "E1"}))
+
+
+def test_the_graft_units_of_a_divided_genus_give_the_same_trees_as_whole_assembly(run):
+    """With graft units (#151) a genus has several tips in the backbone; asked for by name, it gives all its units."""
+    for path in [p for p in run.rglob("*") if p.is_file()]:  # Bus becomes the second graft unit of Aus
+        packed = path.suffix == ".gz"
+        text = (gzip.decompress(path.read_bytes()) if packed else path.read_bytes()).decode()
+        path.write_bytes(gzip.compress(text.replace("Bus", "Aus~2").encode()) if packed
+                         else text.replace("Bus", "Aus~2").encode())
+    names = ["Aus", "N3"]
+    call(run, names, out="fast")
+    call(run, names, "--whole", out="whole")
+    fast, whole = (sorted((run / out).rglob("*.tre")) for out in ("fast", "whole"))
+    assert [p.name for p in fast] == [p.name for p in whole] and len(fast) >= 2
+    wanted = {"A1", "A2", "A3", "A4", "A9", "B1", "B2", "N3"}
+    for a, b in zip(fast, whole):
+        a, b = shape(read(a.read_text()), wanted), shape(read(b.read_text()), wanted)
+        assert a[0] == pytest.approx(b[0], abs=5e-6) and a[1] == pytest.approx(b[1], abs=5e-6) and a[2] == b[2]

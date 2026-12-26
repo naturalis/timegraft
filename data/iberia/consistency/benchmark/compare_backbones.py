@@ -8,6 +8,7 @@ or later, which has ``age_source``, ``interpolated_from`` and ``query_genera``).
 followed back to what changed, node by node:
 
 - ``topology``: the stem clade has other genera in A (a genus anchored or re-anchored elsewhere);
+- ``divided``: the stem clade has some parts of a genus that is divided into graft units in one run only (#151);
 - for a node with its own calibration in both runs: ``identifier`` (a genus of the query was sent with another
   NCBI id, ``join_ncbi_id`` in ``genera.tsv``), ``higher_taxa`` (a query with enclosing taxa changed), ``picks``
   (other genera or species were picked for the query), ``timetree_answer`` (the same query, another answer),
@@ -31,6 +32,11 @@ A step that is not a cause by itself (an interpolated node, or anchors that move
 depends on. The chain ends at causes. Nodes are matched between the runs by their genera; ages within 0.1% count
 as unchanged. Writes ``stem_causes.tsv`` (one row per changed stem: the causes, the chain, and whether it ends
 in a cause) to OUT, and prints a summary.
+
+Where a genus is divided in one run (tips ``Genus``, ``Genus~2``), each part is compared with the whole genus of the
+other run and has a row of its own; a part that has no place in the backbone has one too, and is not traced. A clade
+with all parts of a genus matches one with the whole genus, and a clade with only some of them matches none. Two runs
+that divide a genus into different parts cannot be compared this way and are refused.
 """
 
 import argparse
@@ -40,6 +46,9 @@ from collections import Counter
 from pathlib import Path
 
 import dendropy
+
+from timegraft.backbone import names_in_table
+from timegraft.graftunits import MARK, genus_name
 
 csv.field_size_limit(sys.maxsize)
 SAME = 1.001  # ages within this factor count as unchanged
@@ -64,16 +73,38 @@ class Backbone:
         missing = {"age_source", "interpolated_from", "query_genera"} - set(next(iter(rows.values())))
         if missing:
             raise SystemExit(f"{folder}/node_ages.tsv lacks {sorted(missing)}: rebuild it with node_ages.tsv format 5")
+        self.genera = {r["genus"]: r for r in read(folder / "genera.tsv")}
+        self.parts = {}  # per genus, its tips: one, or its graft units
+        for name in sorted(self.genera):
+            self.parts.setdefault(genus_name(name), []).append(name)
         self.name, self.row, self.by_name, self.clade = {}, {}, {}, {}
-        for i, node in enumerate(self.tree.preorder_node_iter()):
-            name = f"n{i}"
+        for node, name in names_in_table(self.tree, rows).items():
             self.name[node], self.by_name[name] = name, node
-            self.clade[node] = frozenset(leaf.taxon.label for leaf in node.leaf_iter())
+            self.clade[node] = self._clade({leaf.taxon.label for leaf in node.leaf_iter()})
             if not node.is_leaf():
                 self.row[node] = rows[name]
         self.by_clade = {c: n for n, c in self.clade.items()}
         self.leaf = {leaf.taxon.label: leaf for leaf in self.tree.leaf_node_iter()}
-        self.genera = {r["genus"]: r for r in read(folder / "genera.tsv")}
+
+    def _clade(self, tips):
+        """Tips as the genera they stand for: a divided genus by its name where all its parts are there, and else the
+        parts that are, the first as ``Genus~1`` so that it is not taken for the whole."""
+        out = set()
+        for tip in tips:
+            parts = self.parts.get(genus_name(tip), [tip])
+            whole = len(parts) == 1 or tips.issuperset(parts)
+            out.add(genus_name(tip) if whole else tip if MARK in tip else f"{tip}{MARK}1")
+        return frozenset(out)
+
+    def tips(self, name):
+        """The tips of this backbone that a genus, or a part of one as :meth:`_clade` writes it, stands for."""
+        tip = name[:-2] if name.endswith(f"{MARK}1") else name
+        found = [tip] if tip in self.genera and MARK in name else self.parts.get(genus_name(name), [])
+        return [t for t in found if t in self.leaf]
+
+    def rows(self, name):
+        """The rows of genera.tsv for a tip of either backbone: its own, or else those of its genus."""
+        return [self.genera[n] for n in ([name] if name in self.genera else self.parts.get(genus_name(name), []))]
 
     def age(self, node):
         return 0.0 if node.is_leaf() else float(self.row[node]["age"])
@@ -88,10 +119,17 @@ class Backbone:
 
 def changed_identifiers(a, b, query_genera):
     """The genera of a query whose identifier sent to TimeTree (join_ncbi_id) differs between the runs."""
-    genera = sorted({g for g in query_genera.split(";") if g and g in a.genera and g in b.genera
-                     and a.genera[g].get("join_ncbi_id") != b.genera[g].get("join_ncbi_id")})
-    return ", ".join(f"{g} {a.genera[g].get('join_ncbi_id') or '-'} to {b.genera[g].get('join_ncbi_id') or '-'}"
-                     for g in genera[:5])
+    def sent(backbone, genus):
+        return sorted({r.get("join_ncbi_id") or "" for r in backbone.rows(genus)})
+
+    genera = sorted({g for g in query_genera.split(";") if g and a.rows(g) and b.rows(g) and sent(a, g) != sent(b, g)})
+    return ", ".join(f"{g} {'/'.join(sent(a, g)) or '-'} to {'/'.join(sent(b, g)) or '-'}" for g in genera[:5])
+
+
+def divided_in(a, b, clade):
+    """The parts in ``clade`` (see :meth:`Backbone._clade`) of genera that only one of the two runs divides."""
+    return sorted(g for g in clade if MARK in g and len(a.parts.get(genus_name(g), [])) != len(
+        b.parts.get(genus_name(g), [])))
 
 
 def calibrated(row):
@@ -111,18 +149,22 @@ def explain(a, b, node_b, depth=0, seen=None):
     if node_a is None:
         # another clade in A: say which genera moved, then go on against the node that stood in its place,
         # the most recent common ancestor in A of the same genera
-        present = sorted(g for g in clade if g in a.leaf)
+        present = sorted({t for g in clade for t in a.tips(g)})
         if not present:
             return ["topology"], [f"{here}: none of its genera is in A"]
         mrca = a.tree.mrca(taxon_labels=present) if len(present) > 1 else a.leaf[present[0]].parent_node
-        moved = []
+        moved, parts = [], divided_in(a, b, clade | a.clade[mrca])
         for g in sorted((clade ^ a.clade[mrca]) & set(a.genera) & set(b.genera)):
             ra_g, rb_g = a.genera[g], b.genera[g]
             if ra_g.get("anchor_node") != rb_g.get("anchor_node") or rb_g.get("placement_action") == "reanchored":
                 moved.append(f"{g} ({'re-anchored' if rb_g.get('placement_action') == 'reanchored' else 'anchored'} "
                              f"{ra_g.get('anchor_node') or '-'} to {rb_g.get('anchor_node') or '-'})")
         detail = f"genera moved: {', '.join(moved[:5])}" if moved else "the clade's genera differ"
-        causes.append("topology")
+        if parts:
+            detail += f"; parts of divided genera: {', '.join(parts[:5])}"
+        # a clade that differs only in having some parts of a genus and not the others: the division is the cause
+        only_divided = {genus_name(g) for g in clade} == {genus_name(g) for g in a.clade[mrca]}
+        causes += (["divided"] if parts else []) + ([] if parts and only_divided else ["topology"])
         chain.append(f"{here}: no node with these genera in A ({detail}); compared with {a.describe(mrca)}")
         node_a = mrca
         if node_a.is_leaf():
@@ -269,7 +311,7 @@ def _compare(a, b, node_a, node_b, here, depth, seen):
     return causes, chain
 
 
-ROOT_CAUSES = ("topology", "identifier", "higher_taxa", "picks", "timetree_answer", "timetree_time", "node_check",
+ROOT_CAUSES = ("topology", "divided", "identifier", "higher_taxa", "picks", "timetree_answer", "timetree_time", "node_check",
                "unresolved", "no_answer", "fit", "calibration_gained", "calibration_lost", "richness", "root")
 # a calibration gained or lost says what happened, not why: a stem is traced only with a cause besides these
 NOT_A_REASON = {"calibration_gained", "calibration_lost"}
@@ -280,14 +322,32 @@ def traced(causes):
     return bool(set(causes) & set(ROOT_CAUSES) - NOT_A_REASON)
 
 
+def tip_pairs(a, b):
+    """The tips to compare, as (name, tip of a, tip of b): a genus that is in both backbones, or each part of one that
+    is divided in either (module docstring) and has a place in one of them at least."""
+    out = []
+    for genus in sorted(set(a.parts) & set(b.parts)):
+        pa, pb = a.parts[genus], b.parts[genus]
+        if len(pa) > 1 and len(pb) > 1 and pa != pb:
+            raise SystemExit(f"{genus} is divided in both backbones, into different parts")
+        found = [(x, x, x) for x in pa] if pa == pb else [(max(x, y, key=len), x, y) for x in pa for y in pb]
+        enough = any if len(pa) > 1 or len(pb) > 1 else all  # a lost part, or all of them lost, is a changed stem
+        out += [(g, x, y) for g, x, y in found if enough((x in a.leaf, y in b.leaf))]
+    return sorted(out)
+
+
 def compare(a, b, threshold=1.10):
-    """One row per genus whose stem age differs by more than threshold between backbones a and b."""
+    """One row per genus, or part of a divided one, whose stem age differs by more than threshold between a and b."""
     rows = []
-    for g in sorted(set(a.leaf) & set(b.leaf)):
-        sa, sb = a.age(a.stem(g)), b.age(b.stem(g))
+    for g, ga, gb in tip_pairs(a, b):
+        if ga not in a.leaf or gb not in b.leaf:
+            rows.append({"genus": g, "stem_a": "", "stem_b": "", "factor": "", "causes": "", "traced": "no",
+                         "chain": f"this part of a divided genus has no place in {'A' if ga not in a.leaf else 'B'}"})
+            continue
+        sa, sb = a.age(a.stem(ga)), b.age(b.stem(gb))
         if factor(sa, sb) <= threshold:
             continue
-        causes, chain = explain(a, b, b.stem(g))
+        causes, chain = explain(a, b, b.stem(gb))
         found = sorted({c for c in causes if c in ROOT_CAUSES}, key=ROOT_CAUSES.index)
         rows.append({"genus": g, "stem_a": f"{sa:.2f}", "stem_b": f"{sb:.2f}", "factor": f"{factor(sa, sb):.3f}",
                      "causes": ";".join(found), "traced": "yes" if traced(found) else "no", "chain": " | ".join(chain)})

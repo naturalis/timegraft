@@ -16,13 +16,14 @@ from pathlib import Path
 
 import dendropy
 
+from timegraft.backbone import names_in_table
 from timegraft.backbone_build import interpolate
 
 run, rich_path = Path(sys.argv[1]), Path(sys.argv[2])
 tree = dendropy.Tree.get(path=run / "backbone" / "backbone.tre", schema="newick", rooting="force-rooted",
                          preserve_underscores=True)
 rows = {r["node"]: r for r in csv.DictReader(open(run / "backbone" / "node_ages.tsv"), delimiter="\t")}
-names = {f"n{i}": n for i, n in enumerate(tree.preorder_node_iter())}
+names = {name: n for n, name in names_in_table(tree, rows).items()}
 dated = {names[k]: float(r["age"]) for k, r in rows.items() if r["source"] in ("timetree", "timetree_higher_taxa")}
 dated[tree.seed_node] = float(rows["n0"]["age"])
 rich = list(csv.DictReader(open(rich_path), delimiter="\t"))

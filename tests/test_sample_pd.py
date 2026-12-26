@@ -73,6 +73,80 @@ def test_what_is_not_in_the_tree_is_reported(run):  # noqa: F811
     assert "s4" not in {r["sample"] for r in table(run / "pd/diversity.tsv")}   # nothing to measure
 
 
+@pytest.mark.parametrize("extra", [(), ("--whole",)])
+@pytest.mark.parametrize("unit", ["A1", "N3"])  # one of a genus subtree, and one placed after grafting
+def test_samples_with_one_unit_in_the_tree(run, unit, extra):  # noqa: F811
+    """Faith's PD of one unit is its path to the root, and samples that share it are alike; MPD needs two units."""
+    rows = [("s1", unit, 5), ("s1", "Z9", 3), ("s2", unit, 1), ("s3", "Z9", 1)]
+    assert measure(run, long(rows[:2]), *extra, out="one") == 0
+    assert measure(run, long(rows), "--trees", *extra) == 0
+    trees = [(run / "pd/point.tre").read_text(), *(run / "pd/replicates.tre").read_text().splitlines()]
+    assert len(trees) == 5 and all(tree.startswith(f"{unit}:") for tree in trees)
+    loaded = Run(run / "run", load_config([str(run / "config.yaml")]))
+    samples = {"s1": {unit: 5.0}, "s2": {unit: 1.0}}
+    for folder, names in (("one", ["s1"]), ("pd", ["s1", "s2"])):
+        got = {(r["metric"], r["sample"], r["sample_b"], int(r["replicate"])): float(r["value"])
+               for r in table(run / folder / "replicates.tsv.gz")}
+        n = 0
+        for r, tree in loaded.replicates(range(1, 5), run):
+            alpha, beta, _ = treeset.metrics(tree, {s: samples[s] for s in names})
+            for row in alpha:
+                assert row["faith_pd"] > 0
+                for m in treeset.ALPHA_METRICS:
+                    assert got[m, row["sample"], "", r] == pytest.approx(row[m], abs=1e-5, nan_ok=True)
+                    n += 1
+            for row in beta:
+                for m in treeset.BETA_METRICS:
+                    assert got[m, row["sample_a"], row["sample_b"], r] == pytest.approx(row[m], abs=1e-5)
+                    n += 1
+        assert n == len(got)
+    values = {(r["metric"], r["sample_b"]): r for r in table(run / "pd/diversity.tsv") if r["sample"] == "s1"}
+    assert float(values["faith_pd", ""]["point"]) > 0 and values["mpd", ""]["point"] == ""
+    assert float(values["unifrac_unweighted", "s2"]["median"]) == 0 and float(values["phylosor", "s2"]["median"]) == 1
+    rank, = table(run / "pd/pd_ranks.tsv")
+    assert float(rank["share_a_greater"]) == float(rank["share_b_greater"]) == 0
+    cover = {r["sample"]: float(r["abundance_share"]) for r in table(run / "pd/coverage.tsv")}
+    assert cover == {"s1": 0.625, "s2": 1.0, "s3": 0.0}
+
+
+@pytest.mark.parametrize("rows, missing", [
+    ([("s1", "N5", 2), ("s1", "Z9", 2), ("s2", "Z9", 1)], 3), ([("s1", "A1", 0), ("s2", "Z9", 0)], 0)])
+def test_samples_without_any_unit_in_the_tree_still_get_their_coverage(run, rows, missing):  # noqa: F811
+    assert measure(run, long(rows), "--trees") == 0
+    assert (run / "pd/point.tre").read_text() == (run / "pd/replicates.tre").read_text() == ""
+    for name in ("diversity.tsv", "pd_ranks.tsv", "replicates.tsv.gz"):
+        assert (run / "pd" / name).exists() and table(run / "pd" / name) == []
+    assert (run / "pd/diversity.tsv").read_text().split() == list(treeset.INTERVAL_COLUMNS)
+    cover = table(run / "pd/coverage.tsv")
+    assert [r["sample"] for r in cover] == ["s1", "s2"] and all(r["units_in_tree"] == "0" for r in cover)
+    assert len(table(run / "pd/missing.tsv")) == missing
+
+
+def test_a_table_that_can_be_read_two_ways_is_refused(run, capsys):  # noqa: F811
+    text = "unit_id\tsample\ts2\nA1\t2\t5\nA2\t3\t7\n"
+    assert measure(run, text) == 1
+    assert "--format long or --format wide" in capsys.readouterr().err
+    assert measure(run, text, "--format", "wide") == 0
+    assert {r["sample"]: float(r["abundance"]) for r in table(run / "pd/coverage.tsv")} == {"sample": 5, "s2": 12}
+    path = run / "table.tsv"
+    assert read_table(path, "wide") == {"sample": {"A1": 2.0, "A2": 3.0}, "s2": {"A1": 5.0, "A2": 7.0}}
+    with pytest.raises(ValueError, match="needs one named abundance"):
+        read_table(path, "long")
+    path.write_text("unit_id\tsample\tabundance\nA1\ts1\t2\n")
+    with pytest.raises(ValueError, match="can be a long table"):
+        read_table(path)
+    assert read_table(path, "long") == {"s1": {"A1": 2.0}}
+    path.write_text("sample\tunit_id\tabundance\tsite\ns1\tA1\t2\tx\n")
+    assert read_table(path) == {"s1": {"A1": 2.0}}
+    path.write_text("sample\tunit_id\treads\ns1\tA1\t2\n")   # not silently 1
+    with pytest.raises(ValueError, match="needs one named abundance"):
+        read_table(path)
+    path.write_text("unit_id\ts1\nA1\t2\n")
+    assert read_table(path) == {"s1": {"A1": 2.0}}
+    with pytest.raises(ValueError, match="it is not long"):
+        read_table(path, "long")
+
+
 def test_a_wide_table_gives_the_same(run):  # noqa: F811
     units = sorted({u for _, u, _ in TABLE})
     names = ["s1", "s2", "s3", "s4"]
@@ -185,6 +259,16 @@ def test_asvs_on_a_finished_run_are_those_of_the_workflow(tmp_path, height):
     assert len((tmp_path / "pd/replicates.tre").read_text().splitlines()) == 4
     missing = {r["unit_id"]: r["reason"] for r in table(tmp_path / "pd/missing.tsv")}
     assert missing == {"asv_04": "no unit near enough"}
+    # one ASV by itself, placed on the tree, has the PD it has next to the others
+    placed = next(r["asv_id"] for r in table(tmp_path / "pd/placements.tsv") if r["status"] == "placed")
+    (tmp_path / "one.tsv").write_text(f"sample\tasv_id\treads\none\t{placed}\t3\nnone\tasv_04\t2\n")
+    one = [*command, "--asv-table", str(tmp_path / "one.tsv")]
+    assert main([*one, "--out", str(tmp_path / "one")]) == main([*one, "--whole", "--out", str(tmp_path / "one2")]) == 0
+    values = [[r for r in table(tmp_path / name / "replicates.tsv.gz") if r["metric"] == "faith_pd"]
+              for name in ("one", "one2")]
+    assert [r["sample"] for r in values[0]] == ["one"] * 4 and all(float(r["value"]) > 0 for r in values[0])
+    for a, b in zip(*values, strict=True):
+        assert float(a["value"]) == pytest.approx(float(b["value"]), abs=1e-5)
     # units and replicates put together whole give the same
     assert main([*command, "--whole", "--out", str(tmp_path / "whole")]) == 0
     for a, b in zip(table(tmp_path / "pd/replicates.tsv.gz"), table(tmp_path / "whole/replicates.tsv.gz"), strict=True):

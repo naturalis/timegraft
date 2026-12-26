@@ -4,7 +4,7 @@
 rule shard_genera:
     input:
         reps=rules.screen_units.output.reps,
-        records=rules.filter_records.output.kept,
+        records=KEPT,
         backbone=BACKBONE,
     output:
         shards=expand(f"{OUT}/genera/shard_{{i}}.tsv", i=SHARDS),

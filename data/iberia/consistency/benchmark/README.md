@@ -19,6 +19,8 @@ Whether `consistency-layer` should become the default: the metrics and threshold
 | `run_posthoc.sh` | Two variants of the injection, added after the first results of #56 to explain them: not part of version 1, part of version 2, where `run_experiments.sh` builds them |
 | `run_injection.sh`, `evaluate_injection.py` | The injection part of the gate again, for [#69](https://github.com/naturalis/timegraft/issues/69): legacy, the default, and a control arm with `reanchor.check_ids: false`, each against its own clean build; metrics 1d, 1f and 1g, and why each other stem moves (`results/injection_69*.tsv`) |
 | `monitor.py` | Runs a command and records its wall time and peak memory: of the largest single process over its whole life, from the kernel, and of the whole process tree, sampled every 0.2 s |
+| `graft_pairs.py`, `graft_inputs.py` | For [#257](https://github.com/naturalis/timegraft/issues/257): which parts of a divided genus correspond between two runs, and the units of whole genera for legacy and of genera divided again after an injected error. The rule per metric is in the [Gate 1b declaration](../../../gates/gate-1b/GATE.md#the-release-gate-with-divided-genera-rule-3) |
+| `provenance.py` | For [#257](https://github.com/naturalis/timegraft/issues/257): records what every result was made from (`inputs.json`), makes it again when that changed, refuses results that do not belong together, and opens a judged run (see [below](#an-arm-of-gate-1b)) |
 | `compare_backbones.py` | For [#84](https://github.com/naturalis/timegraft/issues/84): traces every stem age that differs by more than a factor between two backbones (format 5 `node_ages.tsv`) to its causes |
 | `results_84/` | The 175 changed stems of #56 traced with `compare_backbones.py`, and how they were obtained |
 | `results_70/` | The injection metrics (1a to 1m of version 2) after re-anchoring within the target family, [#70](https://github.com/naturalis/timegraft/issues/70), against #69 alone, and how they were obtained |
@@ -91,6 +93,33 @@ PYTHONPATH=$BENCH/branch/src python evaluate.py $BENCH results               # v
 
 The two full runs must not overlap with each other or with anything else, or the time comparison (metric 7a) is void.
 
+Every step writes `inputs.json` next to its results: the checksums of what it read, the command, the code and the checksums of what it wrote. The scripts can be called again at any time. What is there and was made from the same things is kept, and the rest is made again. `evaluate.py` stops if a result was not made from the files it is compared with. Benchmarks from before this existed can still be evaluated, if no genus is divided in them.
+
+### An arm of Gate 1b
+
+An arm ([declaration](../../../gates/gate-1b/GATE.md#the-release-gate-with-divided-genera-rule-3)) is run twice: once to collect what the cache lacks, and once to be judged. `BENCH/branch` is then the full run with the configuration of the arm. `arm.yaml` is that configuration on top of the defaults.
+
+```bash
+export ARM_OVERLAY=/path/to/arm.yaml                               # not for A0
+export A0_GENERA=/path/to/bench_a0/exp/default_clean/genera.tsv    # of the run of A0 that collected answers
+# collect: no figure of this run is judged
+BENCH_CACHE=start_cache.json ./run_experiments.sh $BENCH $BENCH/branch $OTOL 2 collect
+```
+
+When all arms and tests have their answers, merge the caches of all runs with `merge_caches.py`, and commit the checksum of the result and the cases as [described with the known-answer tests](../../../gates/gate-1b/runs/README.md#the-three-stages). Then, in a new `BENCH` with the full run of legacy in `main` and a new checkout in `branch`:
+
+```bash
+(cd $BENCH/branch && python -m pytest -q tests | tail -1 > $BENCH/tests.txt)
+# the full run: a new one, from the locked cache only; it cannot be resumed. Without --overlay for A0
+python provenance.py full $BENCH/branch --cache locked_cache.json --otol $OTOL --cores 2 --overlay $ARM_OVERLAY
+export BENCH_CACHE=locked_cache.json START_CACHE=start_cache.json
+./run_experiments.sh $BENCH $BENCH/branch $OTOL 2 judged
+./run_downstream.sh $BENCH $BENCH/branch 2
+PYTHONPATH=$BENCH/branch/src python evaluate.py $BENCH results
+```
+
+`results/judged.json` says whether the run counts. If not, the figures are in `metrics_not_judged.tsv` instead of `metrics.tsv`. Nothing in `main`, `branch`, `tests.txt` and `exp` may change after the judged run was opened. `evaluate.py` stops if it did, and leaves no verdict.
+
 ## Seeds and inputs
 
 - Records: `data/iberia/records.tsv.gz`. Configuration: `config/config.yaml` with `config/iberia.yaml`.
@@ -114,6 +143,7 @@ The two full runs must not overlap with each other or with anything else, or the
 | `runtime.tsv` | Seconds per workflow rule, wall time and peak memory of the two full runs |
 | `memory.tsv` | Peak memory of the backbone and screening steps on their own, measured with `monitor.py` around `backbone.py` and `screen.py`; made by hand, not by `evaluate.py` |
 | `stem_causes.tsv` | Version 2: each stem that differs by more than 10% between the clean backbones, its causes and the chain behind them (`compare_backbones.py`) |
+| `graft_unit_pairs.tsv`, `graft_unit_bins.tsv` | Only where the default arm divides genera (#151): every graft unit against the whole genus of legacy with both stem ages, and the BINs of each |
 | `downstream.tsv` | Version 2: per downstream run, how far crown ages move and the PD rank correlation per design, against the clean run of the same setting |
 | `decision.txt` | Version 2: the decision of the rule in `GATE.md`, and what it was reached without |
 | `end_to_end.tsv` | The two full runs side by side: genera, units set aside, rooting, crown ages, placement, tree length |
