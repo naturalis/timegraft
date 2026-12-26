@@ -268,7 +268,7 @@ PYTHONPATH=src python -m timegraft.sample_pd results/bold_coi_1 --table samples.
     --manifest results/bold_coi_1/manifest.json --records resources/bold/records.tsv
 ```
 
-`samples.tsv` is tab-separated: long, with the columns `sample`, `unit_id` and optionally `abundance` (1 without it), or wide, with `unit_id` as its first column and one column of abundances per sample. The other options are those of `timegraft.subtree`, which provides the trees; as there, `--configfile` is for a run without a manifest, and a folder with earlier results is refused.
+`samples.tsv` is tab-separated: long, with the columns `sample`, `unit_id` and optionally `abundance` (1 without it), or wide, with `unit_id` as its first column and one column of abundances per sample. A table that starts with `unit_id` and has a column `sample` can be read both ways, so it is refused until `--format long` or `--format wide` says which it is. The other options are those of `timegraft.subtree`, which provides the trees; as there, `--configfile` is for a run without a manifest, and a folder with earlier results is refused.
 
 | File | Content |
 | --- | --- |
@@ -278,7 +278,7 @@ PYTHONPATH=src python -m timegraft.sample_pd results/bold_coi_1 --table samples.
 | `missing.tsv` | Every unit of every sample that is not in the tree, its share of the abundance, and why it is not |
 | `replicates.tsv.gz` | Every value on every replicate |
 
-The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample without any unit in the tree has no result. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
+The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample with a single unit in the tree has a PD (the path from that unit to the root) but no MPD. A sample without any unit in the tree has no result. Its coverage and its missing units are reported in any case. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
 
 VPD, Rao's quadratic entropy and Dnn are not computed here: established R packages have them, and `timegraft.subtree` writes the trees those packages read.
 

@@ -2,7 +2,7 @@
 
     python -m timegraft.sample_pd OUTDIR --table samples.tsv --out FOLDER
         (--manifest manifest.json | --configfile config/config.yaml ...)
-        [--replicates all|1,2,5-10] [--records records.tsv] [--whole]
+        [--format long|wide] [--replicates all|1,2,5-10] [--records records.tsv] [--whole]
 
 For samples that were not part of the run: the workflow measures its own in ``treeset_diversity``. The measures, the
 intervals and the rank stability are those of that step (``timegraft.treeset``, #146), on the subtrees of the samples'
@@ -11,10 +11,13 @@ trees. Reads the output folder of the run and never writes to it, and asks no we
 
 ``--table`` is tab-separated, in one of two forms: long, with the columns ``sample``, ``unit_id`` and, optionally,
 ``abundance``; or wide, with ``unit_id`` as its first column and one column of abundances per sample. Without
-abundances every unit counts 1. A unit listed twice for a sample is summed.
+abundances every unit counts 1. A unit listed twice for a sample is summed. A table that starts with ``unit_id`` and
+has a column ``sample`` could be either, with a sample of that name, and is refused unless ``--format`` says which.
 
 A unit that is not in the tree cannot count. The measures are of the units that are, and every sample's share of units
-and of abundance in the tree is reported next to them; ``missing.tsv`` lists the others with the reason.
+and of abundance in the tree is reported next to them; ``missing.tsv`` lists the others with the reason. A sample with
+one unit in the tree has a PD, its path to the root, but no MPD (``nan``). A sample without any has no result. If that
+is so for all samples, the tables of results have a header only, and the coverage is reported all the same.
 
 Writes ``diversity.tsv`` (per measure and sample or pair of samples: the value on the point tree, the median and the
 95% interval), ``pd_ranks.tsv``, ``coverage.tsv``, ``missing.tsv`` and ``replicates.tsv.gz`` (every value).
@@ -48,17 +51,26 @@ VALUE_COLUMNS = ("metric", "sample", "sample_b", "replicate", "value")
 PRODUCTS = ("diversity.tsv", "pd_ranks.tsv", "replicates.tsv.gz", "coverage.tsv", "missing.tsv")
 
 
-def read_table(path: Path) -> dict[str, dict[str, float]]:
-    """sample -> unit -> abundance, from a long or a wide table; abundances of 0 are left out."""
+def read_table(path: Path, form: str | None = None) -> dict[str, dict[str, float]]:
+    """sample -> unit -> abundance, from a long or a wide table; abundances of 0 are left out. ``form`` is ``long`` or
+    ``wide``; without it the header decides, and one that fits both is refused."""
     with (gzip.open if path.suffix == ".gz" else open)(path, "rt", newline="", encoding="utf-8-sig") as handle:
         reader = csv.reader(handle, delimiter="\t")
         header = [c.strip() for c in next(reader, [])]
         rows = [(reader.line_num, [c.strip() for c in row]) for row in reader if any(c.strip() for c in row)]
     if len(set(header)) != len(header) or "" in header:
         raise ValueError(f"{path}: a column name is empty or occurs twice")
-    long = "sample" in header and "unit_id" in header
-    if not long and (header[:1] != ["unit_id"] or len(header) < 2):
-        raise ValueError(f"{path}: needs the columns sample and unit_id, or unit_id first and a column per sample")
+    fits = {"long": {"sample", "unit_id"} <= set(header), "wide": header[:1] == ["unit_id"] and len(header) > 1}
+    if form and not fits[form] or not any(fits.values()):
+        raise ValueError(f"{path}: needs the columns sample and unit_id (long), or unit_id first and a column per "
+                         f"sample (wide){f'; it is not {form}' if form else ''}")
+    if not form and all(fits.values()):
+        raise ValueError(f"{path}: this can be a long table, or a wide one with a sample named 'sample'. Say which "
+                         "with --format long or --format wide, or put the column sample first in a long table")
+    long = form == "long" or not form and fits["long"]
+    if long and "abundance" not in header and len(header) > 2:
+        raise ValueError(f"{path}: a long table with the columns {', '.join(header)} needs one named abundance; "
+                         "without other columns every unit counts 1")
     samples: dict[str, dict[str, float]] = {} if long else {name: {} for name in header[1:]}
 
     def add(line: int, sample: str, unit: str, text: str) -> None:
@@ -116,7 +128,7 @@ def coverage(samples: dict[str, dict[str, float]], reasons: dict[str, str]) -> t
 
 def measure_samples(args: argparse.Namespace, out: Path) -> None:
     """What the command line ``args`` asks for, written in ``out``."""
-    samples = read_table(args.table)
+    samples = read_table(args.table, args.format)
     run = Run.of(args)
     numbers = run.numbers(args.replicates)
     if not numbers:
@@ -136,8 +148,11 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
     samples = {s: {u: a for u, a in units.items() if u in in_tree} for s, units in samples.items()
                if s not in empty}
     keep = {u for units in samples.values() for u in units}
-    if len(keep) < 2:
-        raise ValueError(f"the samples have {len(keep)} units in the tree; at least two are needed")
+    if not keep:
+        write_rows(out / "diversity.tsv", [], treeset.INTERVAL_COLUMNS)
+        write_rows(out / "pd_ranks.tsv", [], treeset.RANK_COLUMNS)
+        with RowWriter(out / "replicates.tsv.gz", VALUE_COLUMNS):
+            return
     log.info("%d samples, %d units in the tree, %d not in it", len(samples), len(keep), len(reasons))
 
     def measure(tree: dendropy.Tree) -> dict[str, dict[tuple, float]]:
@@ -172,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Diversity of samples on a run's trees, with intervals (#65).")
     add_run_arguments(parser)
     parser.add_argument("--table", type=Path, required=True, help="abundance of units per sample, long or wide")
+    parser.add_argument("--format", choices=("long", "wide"), help="the form of --table, where its header fits both")
     parser.add_argument("--out", type=Path, required=True, help="folder for the results, outside outdir")
     parser.add_argument("--replicates", default="all", help="all (default) or numbers such as 1,2,5-10")
     parser.add_argument("--records", type=Path, help="the record table the run read, to tell units it rejected from "
