@@ -13,6 +13,7 @@ from timegraft.build import build_genus, tree_to_newick
 from timegraft.calibrate import read_crown_table
 from timegraft.dating import plausibility_for
 from timegraft.graft import PROVENANCE_COLUMNS
+from timegraft.graftunits import genus_name, known_crowns
 from timegraft.replicates import ROOT_COLUMNS, TOPOLOGY_COLUMNS
 from timegraft.rates import Rates
 from timegraft.seqio import read_tsv, write_tsv
@@ -48,7 +49,9 @@ if "timetree_max_ratio" in crown_cfg:
                     "bound on the age from the barcodes (crown_age.timetree_bound), not accepted or rejected")
 # the substitution rate per genus, from its taxonomy (rate method only)
 rates = Rates(crown_cfg.get("rate"), crown_cfg.get("rates"), snakemake.input.rate_table or None)
-taxonomy = {r["genus"]: r for r in read_tsv(snakemake.input.taxonomy)}
+# a graft unit (#151) has the rates and settings of its genus, but not the crown age of the genus as a whole
+taxonomy = {r["genus"]: {**r, "genus": genus_name(r["genus"])} for r in read_tsv(snakemake.input.taxonomy)}
+known = known_crowns(known, taxonomy)
 if snakemake.input.lsd2:
     marker_cfg["dating"] = {**marker_cfg.get("dating", {}), "executable": str(Path(snakemake.input.lsd2).resolve())}
 

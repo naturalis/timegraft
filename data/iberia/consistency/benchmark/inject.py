@@ -15,13 +15,17 @@ moved out of it (to the host's parent), so that the merged taxon holds the speci
 (The OTT entry of *Onchidella* holds the species of both, as the injection of the gate does.)
 
 ``GENERA_TSV`` is ``backbone/genera.tsv`` of the unperturbed default run: genera are drawn from those
-with a place in the backbone and a single candidate in OTT. The pipeline itself is not touched.
+with a place in the backbone and a single candidate in OTT. The pipeline itself is not touched. Whether a genus can be
+drawn may depend on whether it is divided into graft units (#151), so an arm that divides genera draws from the table
+of the run without it: a table with graft units is refused.
 """
 
 import csv
 import random
 import re
 import sys
+
+from timegraft.graftunits import MARK
 
 DISFAVOURED = ("extinct", "barren", "hidden", "not_otu", "environmental", "incertae_sedis", "unplaced",
                "major_rank_conflict", "merged", "inconsistent", "hybrid", "was_container")
@@ -66,6 +70,8 @@ def lineage(uid):
 
 # 2. the run's genera, and the taxa they can be merged into
 run = {r["genus"]: r for r in csv.DictReader(open(genera_tsv), delimiter="\t")}
+if any(MARK in g for g in run):
+    sys.exit(f"{genera_tsv} has graft units; the errors are drawn from the run with whole genera (A0_GENERA)")
 eligible = sorted(g for g, r in run.items()
                   if r["ott_id"] and r["ott_candidates_in_context"] == "1" and g != "Onchidella"
                   and not r["status"].startswith(("unmatched", "ambiguous", "not_in_synthesis"))

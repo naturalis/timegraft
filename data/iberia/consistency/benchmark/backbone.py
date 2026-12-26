@@ -1,12 +1,13 @@
 """Build the backbone outside Snakemake, with the unchanged workflow script (#56).
 
     python backbone.py --repo REPO --units DIR --otol DIR --cache FILE --out DIR
-                       [--overlay FILE ...] [--taxonomy FILE] [--set key.path=value ...] [--offline]
+                       [--overlay FILE ...] [--taxonomy FILE] [--synth FILE] [--graft-units FILE] [--set key.path=value ...] [--offline]
 
 Settings are ``backbone_build`` of ``config/config.yaml`` and ``config/iberia.yaml`` of the repository,
 with the overlays on top (e.g. ``legacy.yaml``) and then the ``--set`` values. ``--units`` holds
 ``representatives.tsv``, ``filtered.tsv`` and ``screened.tsv``. ``--taxonomy`` replaces the OTT taxonomy
-(for injected errors). ``--offline`` points the proxies at a closed port, so that any request fails.
+(for injected errors) and ``--synth`` the synthesis tree; ``--graft-units`` is ``units/graft_units.tsv`` of a run with
+divided genera (#151), by default the one in ``--units`` if there is one. ``--offline`` points the proxies at a closed port, so that any request fails.
 """
 
 import argparse
@@ -57,6 +58,8 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--overlay", action="append", default=[])
     ap.add_argument("--taxonomy")
+    ap.add_argument("--synth")
+    ap.add_argument("--graft-units")
     ap.add_argument("--set", action="append", default=[])
     ap.add_argument("--offline", action="store_true")
     args = ap.parse_args()
@@ -69,6 +72,8 @@ def main():
     settings = dict(cfg["backbone_build"])
     settings["cache"] = args.cache
     out, units = Path(args.out), Path(args.units)
+    if not args.graft_units and (units / "graft_units.tsv").exists():
+        args.graft_units = str(units / "graft_units.tsv")
     out.mkdir(parents=True, exist_ok=True)
     synthesis, taxonomy = settings.get("synthesis", "opentree16.1"), settings.get("taxonomy", "ott3.7.3")
     overrides = (settings.get("reanchor") or {}).get("overrides") or []
@@ -76,7 +81,8 @@ def main():
     sm = types.SimpleNamespace(
         params=NS(src=f"{args.repo}/src", settings=settings),
         input=NS(reps=str(units / "representatives.tsv"), records=str(units / "filtered.tsv"),
-                 screened=str(units / "screened.tsv"), synth=f"{args.otol}/{synthesis}/labelled_supertree.tre",
+                 screened=str(units / "screened.tsv"), graft_units=args.graft_units or [],
+                 synth=args.synth or f"{args.otol}/{synthesis}/labelled_supertree.tre",
                  taxonomy=args.taxonomy or f"{args.otol}/{taxonomy}/taxonomy.tsv", annotations=annotations,
                  overrides=overrides),
         output=NS(tree=str(out / "backbone.tre"), genera=str(out / "genera.tsv"), nodes=str(out / "node_ages.tsv"),

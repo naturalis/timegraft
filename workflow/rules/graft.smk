@@ -24,7 +24,7 @@ rule place_units:
     input:
         tree=rules.graft.output.tree,
         unassigned=rules.screen_units.output.unassigned,
-        records=rules.filter_records.output.kept,
+        records=KEPT,
         reps=rules.screen_units.output.reps,
         set_aside=expand(f"{OUT}/subtrees/set_aside_{{i}}.tsv", i=SHARDS),
     output:

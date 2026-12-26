@@ -1,6 +1,10 @@
 # The consistency layer switched off: consistency-layer run as main (e20fdf6) ran (#56).
 # Use on top of config/config.yaml and config/iberia.yaml.
 backbone_build:
+  graft_units:
+    mode: "off"              # every genus one clade (#151)
+  polytomies:
+    taxonomy: "off"          # genera left hanging from unresolved nodes (#199)
   upgrade_cache: false
   synthesis_support: false
   col:

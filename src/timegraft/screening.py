@@ -117,6 +117,7 @@ def screen(
     thresholds: Mapping[str, Mapping[str, float]] | None = None,
     reference_scope: str = "run",
     mutual_pairs: str = "both",
+    graft_unit_of: Mapping[str, str] | None = None,
 ) -> list[dict]:
     """Decide per unit: ``keep``, ``other_genus``, ``isolated`` or ``kept_whole_genus``.
 
@@ -135,6 +136,10 @@ def screen(
     both aside; ``further`` keeps the one that is closer to its own genus
     (the smaller excess of the other-genus identity over its best congener),
     and sets aside the other. Equal excesses set aside both.
+
+    ``graft_unit_of`` gives the graft unit of units whose genus was divided (#151). Whether a barcode fits
+    its genus is still judged against the whole genus, so dividing one sets no unit aside that was kept
+    before; but no graft unit loses all its units, and the rows name graft units as ``genus``.
     """
     if mutual_pairs not in ("both", "further"):
         raise ValueError(f"mutual_pairs must be both or further, not {mutual_pairs!r}")
@@ -195,6 +200,14 @@ def screen(
                                 f"kept as the closer of the two to its own genus "
                                 f"(excess {_fmt(excess[unit])} against {_fmt(excess[other_unit])})")
     _guard_genera(members, decision, reason)
+    if graft_unit_of:
+        genus_of = {u: graft_unit_of.get(u, g) for u, g in genus_of.items()}
+        genus_any = {**external, **genus_of}
+        members = defaultdict(list)
+        for unit, genus in genus_of.items():
+            members[genus].append(unit)
+        parts = {g: units for g, units in members.items() if units[0] in graft_unit_of}
+        _guard_genera(parts, decision, reason, smallest=1)
 
     rows = []
     for unit, genus in genus_of.items():
@@ -220,10 +233,10 @@ def _scope(unit: str, external: Mapping[str, str]) -> str:
     return "external" if unit in external else "run"
 
 
-def _guard_genera(members: Mapping[str, list[str]], decision: dict, reason: dict) -> None:
+def _guard_genera(members: Mapping[str, list[str]], decision: dict, reason: dict, smallest: int = 2) -> None:
     """A genus never loses all its units: if all would be set aside, all are kept."""
     for genus, units in members.items():
-        if len(units) > 1 and all(decision[u] in SET_ASIDE for u in units):
+        if len(units) >= smallest and all(decision[u] in SET_ASIDE for u in units):
             for unit in units:
                 reason[unit] = (f"would be {decision[unit]} ({reason[unit]}), but so would every unit "
                                 f"of the genus: all kept")
