@@ -25,7 +25,10 @@ hand in the literature table, which G2.2 does not name; they are in ``summary.ts
 the larger of the two ages over the smaller.
 
 Genera (G2.3). A quartet counts as different when the two trees do not have the same of its four states (three splits,
-or unresolved), so a star differs in every quartet the dated tree resolves. Edges of length 0 resolve nothing.
+or unresolved), so a star differs in every quartet the dated tree resolves. Edges of length 0 resolve nothing. A genus
+that the run divided into graft units (#151) is one genus here, as ``data/gates/gate-1b/GATE.md`` fixes it: the tree
+compared is that of all its units in ``grafted.tre``, wherever they are, its crown is their most recent common ancestor
+(``crown_source`` is then ``common_ancestor``), and the random trees hold all those units.
 
 Writes ``nodes.tsv``, ``genera.tsv``, ``trees.tsv``, ``summary.tsv`` (ages and intervals per group of nodes) and
 ``verdict.tsv``. ``--legacy`` is the folder this script wrote for the legacy pipeline, which G2.2 compares with.
@@ -53,6 +56,7 @@ from baseline import local_yule  # noqa: E402  (B2 of #135)
 from map_tips import read_tree  # noqa: E402
 
 from timegraft.backbone import names_in_table, read_backbone  # noqa: E402
+from timegraft.graftunits import MARK, genus_name  # noqa: E402
 from timegraft.placement import TreeIndex  # noqa: E402
 from timegraft.quality import Incomplete, rows  # noqa: E402
 from timegraft.replicates import write_rows  # noqa: E402
@@ -295,10 +299,12 @@ def score_nodes(row: dict, dated: dendropy.Tree, point: dendropy.Tree, sources: 
 
 
 def genus_scores(row: dict, dated: dendropy.Tree, point: dendropy.Tree, sources: Sources,
-                 units_of: dict[str, list[str]], crown_age: dict[str, str]) -> list[dict]:
+                 units_of: dict[str, list[str]], crown_age: dict[str, str], crown_source: dict[str, str]
+                 ) -> list[dict]:
+    """One row per genus with enough shared species; ``units_of`` and the crowns are by genus, not by graft unit."""
     shared = defaultdict(list)
     for unit in sorted(tips(dated)):
-        shared[sources.genus_of[unit]].append(unit)
+        shared[genus_name(sources.genus_of[unit])].append(unit)
     out = []
     for genus, units in sorted(shared.items()):
         if len(units) < MIN_SPECIES:
@@ -316,7 +322,7 @@ def genus_scores(row: dict, dated: dendropy.Tree, point: dendropy.Tree, sources:
         ours_distance, median = distance(ours), quantile(b2, 0.5)
         out.append({"genus": genus, "tree": row["id"], "part": row["part"], "n_species": len(units),
                     "n_units": len(units_of[genus]), "crown_age": crown_age.get(genus, ""),
-                    "crown_source": sources.crown.get(genus, ""), "quartet_distance": ours_distance,
+                    "crown_source": crown_source.get(genus, ""), "quartet_distance": ours_distance,
                     "b1": float((states != 3).mean()), "b2_median": median, "b2_lower": quantile(b2, 0.025),
                     "b2_upper": quantile(b2, 0.975),
                     "closer_than_random": "tie" if math.isclose(ours_distance, median, abs_tol=1e-12)
@@ -418,9 +424,13 @@ def score(args: argparse.Namespace, out: Path) -> None:
                 if r["unit_id"] in in_run}
     units_of = defaultdict(list)
     for unit, genus in sorted(genus_of.items()):
-        units_of[genus].append(unit)
+        units_of[genus_name(genus)].append(unit)
     crown_age = {r["genus"]: r["crown_age"] for r in rows(run.out / "provenance.tsv", ("genus", "crown_age"))}
     sources = Sources(run, genus_of)
+    crown_source = dict(sources.crown)
+    index = TreeIndex(point)
+    for genus in {genus_name(g) for g in genus_of.values() if MARK in g}:  # divided: no subtree of its own
+        crown_age[genus], crown_source[genus] = index.age(index.mrca(units_of[genus])), "common_ancestor"
 
     loaded, tree_rows = [], []
     for row in chosen:
@@ -443,11 +453,11 @@ def score(args: argparse.Namespace, out: Path) -> None:
         ours = copy_of(point, units)
         found = score_nodes(row, dated, ours, sources, pinned)
         nodes += found
-        genera += genus_scores(row, dated, ours, sources, units_of, crown_age)
+        genera += genus_scores(row, dated, ours, sources, units_of, crown_age, crown_source)
         # above the genera: one species for each, the first by name
         first = {}
         for unit in sorted(units):
-            first.setdefault(genus_of[unit], unit)
+            first.setdefault(genus_name(genus_of[unit]), unit)
         order = sorted(units)
         about.update(nodes=len(found), matching=sum(n["matches"] for n in found),
                      clade_distance=clade_distance(dated, ours), genera=len(first),

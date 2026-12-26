@@ -215,7 +215,7 @@ PYTHONPATH=src python data/validation/scripts/score_trees.py OUTDIR --manifest O
 | File | Content |
 | --- | --- |
 | `nodes.tsv` | Per node of a dated tree: its age, that of the same species' common ancestor in the run, the source of that age, whether the node matches, and the interval over the replicates |
-| `genera.tsv` | Per genus with at least five shared species: the quartet distance of timegraft, of the star (B1) and of 100 random trees (B2), with patristic correlations |
+| `genera.tsv` | Per genus with at least five shared species: the quartet distance of timegraft, of the star (B1) and of 100 random trees (B2), with patristic correlations. A genus divided into graft units (#151) is one genus, by the [mapping of Gate 1b](../gates/gate-1b/GATE.md#the-independent-test-trees) |
 | `trees.tsv` | Per dated tree: the species shared and why others were left out, and the clade distance (normalised Robinson-Foulds), whole and with one species per genus |
 | `summary.tsv` | Error factor, ratio and coverage by source, phylum, age class, tree and `pinned` (calibrated where TimeTree agrees), over the matching nodes and over all |
 | `verdict.tsv` | G2.1 to G2.3 against their criteria |

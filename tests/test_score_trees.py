@@ -4,6 +4,8 @@ import csv
 import itertools
 import math
 import random
+import re
+import shutil
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -238,6 +240,49 @@ def test_genus_trees_that_have_nothing_to_do_with_the_run(case, tmp_path):
     assert any(n["matches"] == "no" for n in nodes)
     # above the genera nothing changed
     assert all(n["matches"] == "yes" for n in nodes if not n["genus"])
+
+
+def test_a_divided_genus_is_one_genus(case, tmp_path):
+    """G2.3 by the mapping of Gate 1b: the same final tree gives the same scores, whether a genus is divided or not."""
+    folder, point, units = case
+    run = tmp_path / "divided/run"
+    shutil.copytree(folder / "run", run)
+    shutil.copy(folder / "config.yaml", run.parent)
+    tree = read(point + ";")
+    ours = [n for n in tree.leaf_node_iter() if n.taxon.label.startswith("G05u")]
+    crown = tree.mrca(taxa=[n.taxon for n in ours])
+    second = {n.taxon.label for n in crown.child_nodes()[1].leaf_iter()}
+    age = {r["genus"]: float(r["crown_age"]) for r in rows(run / "provenance.tsv")}["G05"]
+    # the parts are sisters whose stems meet at the old crown, so grafted.tre is the same
+    backbone = read((folder / "backbone.tre").read_text())
+    leaf = backbone.find_node_with_taxon_label("G05")
+    text = (folder / "backbone.tre").read_text()
+    length = re.search(r"G05:([0-9.e-]+)", text)
+    text = text.replace(length.group(), f"(G05:{age},'G05~2':{age}):{leaf.edge.length - age}")
+    (run.parent / "backbone.tre").write_text(text)
+    config = yaml.safe_load((run.parent / "config.yaml").read_text())
+    config["backbone"] = str(run.parent / "backbone.tre")
+    (run.parent / "config.yaml").write_text(yaml.safe_dump(config))
+    table = [dict(r, genus="G05~2") if r["unit_id"] in second else r for r in rows(run / "units/representatives.tsv")]
+    write_rows(run / "units/representatives.tsv", table, ("unit_id", "genus"))
+    crowns = rows(run / "provenance.tsv")
+    write_rows(run / "provenance.tsv", [*crowns, dict(crowns[5], genus="G05~2", crown_age=1)], tuple(crowns[0]))
+
+    mixed = point  # a dated tree with other genus trees, so that the distances are not all 0
+    for us in units.values():
+        for a, b in zip(us, us[2:] + us[:2]):
+            mixed = mixed.replace(f"{a}:", f"{b}!:")
+        mixed = mixed.replace("!", "")
+    trees = dated(tmp_path, mixed, units)
+    assert score(case, trees, tmp_path / "whole", "--replicates", "none") == 0
+    assert score((run.parent,), trees, tmp_path / "parts", "--replicates", "none") == 0
+    whole, parts = ({g["genus"]: g for g in rows(tmp_path / f"{name}/genera.tsv")} for name in ("whole", "parts"))
+    assert set(parts) == set(whole) and parts["G05"]["n_species"] == "6"
+    assert parts["G05"].pop("crown_source") == "common_ancestor" and whole["G05"].pop("crown_source")
+    assert float(parts["G05"].pop("crown_age")) == pytest.approx(float(whole["G05"].pop("crown_age")))
+    assert parts == whole
+    assert verdict(tmp_path / "whole")["G2.3"] == verdict(tmp_path / "parts")["G2.3"]
+    assert rows(tmp_path / "whole/trees.tsv") == rows(tmp_path / "parts/trees.tsv")
 
 
 def test_the_species_that_count(case, tmp_path):
