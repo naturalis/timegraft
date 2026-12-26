@@ -26,6 +26,7 @@ This directory holds the candidate trees that timegraft will be scored against (
 | `scripts/gate0_metric1.py` | Counts Gate 0 metrics 1a, 1b, 2a and 2b from these records |
 | `scoring.tsv` | The dated COI trees as `score_trees.py` reads them: file, format, time unit in Ma, and the set and phylum of `split.tsv` |
 | `scripts/score_trees.py` | Scores a run against these trees: Gate 2 metrics G2.1 to G2.3 (#157 to #159), see Scoring below |
+| `inventory.tsv`, `scripts/scoring_inventory.py` | The inputs of the scoring with their checksums, and the candidates that are declared but have no tree to score |
 | `scan/` | Scripts and results of the repository scan: every deposit found, its freshness and what was decided |
 | `split.tsv` | Calibration and test sets, with the reason per tree (approved 1 December 2026; fixed in the Gate 0 file) |
 
@@ -206,11 +207,18 @@ What the scan showed:
 `scripts/score_trees.py` computes the metrics that `data/gates/gate-1/GATE.md` fixes for Gate 2, from the folder of a finished run, which it only reads. **The test trees have not been scored.** The script takes the calibration set unless it is given `--set test`, which is for a release.
 
 ```bash
-PYTHONPATH=src python data/validation/scripts/score_trees.py OUTDIR --manifest OUTDIR/manifest.json \
-    --set test --legacy LEGACY_SCORES --out SCORES
+export PYTHONPATH=src
+SCORE="python data/validation/scripts/score_trees.py"
+# G2.1 and G2.3, over all units of the run
+$SCORE RUN --manifest RUN_MANIFEST --set test --out SCORES
+# G2.2: both runs over the units that both have, the legacy run first
+$SCORE LEGACY --manifest LEGACY_MANIFEST --set test --shared-with RUN --replicates none --out SCORES_LEGACY
+$SCORE RUN --manifest RUN_MANIFEST --set test --shared-with LEGACY --legacy SCORES_LEGACY --out SCORES_G2.2
 ```
 
-`LEGACY_SCORES` is the folder the script wrote for a run with `legacy.yaml`, for G2.2. A run without a build manifest takes `--configfile` with the files it was built with instead.
+`RUN` and `LEGACY` are output folders of a run and of the same records built with [`legacy.yaml`](../iberia/consistency/benchmark/legacy.yaml). A manifest names the seeds of a tree set, so the legacy run needs at least one replicate (`replicates.n: 1`) for its scores to count. A run without a manifest takes `--configfile` with the files it was built with, and its scores are diagnostic.
+
+Whether a verdict is one of Gate 2 is in the column `standing` of `verdict.tsv`: `official` only for the whole test set, inputs equal to `inventory.tsv`, a run known by its manifest, scripts of a commit and all replicates, and for G2.2 also a comparison made as above. Anything else is `diagnostic`, with the reasons. Nothing in the script stops a second scoring of the test set; that it is scored once per release is a rule.
 
 | File | Content |
 | --- | --- |
@@ -218,7 +226,14 @@ PYTHONPATH=src python data/validation/scripts/score_trees.py OUTDIR --manifest O
 | `genera.tsv` | Per genus with at least five shared species: the quartet distance of timegraft, of the star (B1) and of 100 random trees (B2), with patristic correlations. A genus divided into graft units (#151) is one genus, by the [mapping of Gate 1b](../gates/gate-1b/GATE.md#the-independent-test-trees) |
 | `trees.tsv` | Per dated tree: the species shared and why others were left out, and the clade distance (normalised Robinson-Foulds), whole and with one species per genus |
 | `summary.tsv` | Error factor, ratio and coverage by source, phylum, age class, tree and `pinned` (calibrated where TimeTree agrees), over the matching nodes and over all |
-| `verdict.tsv` | G2.1 to G2.3 against their criteria |
+| `species.tsv` | The BIN that stands for each species |
+| `pairs.tsv` | For G2.2, per source of an age: the nodes compared with the legacy run, and how many were not and why (no such node there, other species or BINs, no match there) |
+| `scoring.json` | What was scored: checksums of the dated trees, mappings, run and scripts, the settings, the replicates, and the declared trees that are not among them |
+| `verdict.tsv` | G2.1 to G2.3 against their criteria, and their standing |
+
+G2.2 compares a node only if it has the same species, represented by the same BINs, in both runs and matches in both. Scores that were made from other dated trees, mappings or units of time, or by another version of the scripts, are refused.
+
+`inventory.tsv` is the list of what is scored, committed before any test tree is: per tree of `scoring.tsv` the checksums of the tree, its mapping and its calibrations. It also names the COI candidates of `split.tsv` that are **not** scored because no dated tree is in hand: for the test set cand01, cand04, cand11, cand12, cand14, cand15 and cand32. `python data/validation/scripts/scoring_inventory.py` writes it again after a change that is meant, for example when one of those trees arrives. cand29 comes as six trees that overlap, so a split that two of them hold counts twice in G2.1 and G2.2; a genus counts once in G2.3.
 
 **Decision (25 December 2026, Rutger Vos), before any dated tree was scored:** "the matching node" of G2.1 and G2.2 is a node with the same shared species in both trees. Only these nodes decide; the figures over all nodes are reported next to them. How species, nodes and sources are matched is at the top of the script.
 

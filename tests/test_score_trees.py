@@ -1,7 +1,9 @@
 """Scoring a run against dated trees (#157 to #159), on made-up runs and trees only."""
 
 import csv
+import hashlib
 import itertools
+import json
 import math
 import random
 import re
@@ -11,13 +13,13 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import dendropy
-import numpy as np
 import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "data/validation/scripts"))
 import score_trees as st  # noqa: E402
+import scoring_inventory  # noqa: E402
 
 from timegraft.replicates import DRAW_COLUMNS, Settings, derive_seed, rate_factor, write_rows  # noqa: E402
 
@@ -206,21 +208,201 @@ def test_a_tree_equal_to_the_run(case, tmp_path):
     assert found["G2.2 timetree"] == "not compared"
 
 
+def another_run(case, folder, *, scale=1.0, without=(), replicates=True):
+    """The run of ``case`` with every age times ``scale`` and without the units ``without``."""
+    source, point, _ = case
+    shutil.copytree(source / "run", folder / "run")
+    for name in ("backbone.tre", "config.yaml"):
+        shutil.copy(source / name, folder / name)
+    tree = read(point + ";")
+    tree.scale_edges(scale)
+    if without:
+        tree = st.prune(tree, st.tips(tree) - set(without))
+    (folder / "run/grafted.tre").write_text(tree.as_string("newick", suppress_rooting=True, unquoted_underscores=True))
+    config = yaml.safe_load((folder / "config.yaml").read_text())
+    config["backbone"] = str(folder / "backbone.tre")
+    (folder / "config.yaml").write_text(yaml.safe_dump(config))
+    return (folder,)
+
+
 def test_ages_that_are_off_by_a_factor(case, tmp_path):
     folder, point, units = case
-    # the same tree in another unit of time, and then with every age three times as large
-    assert score(case, dated(tmp_path / "a", point, units, unit_ma=1), tmp_path / "one") == 0
+    # the same tree in another unit of time, with every age three times as large
     assert score(case, dated(tmp_path / "b", point, units, unit_ma=3), tmp_path / "three") == 0
     for n in rows(tmp_path / "three/nodes.tsv"):
         assert float(n["error_factor"]) == pytest.approx(3, rel=1e-6) and n["covered"] == "no"
     total = next(r for r in rows(tmp_path / "three/summary.tsv") if r["nodes"] == "matching" and r["group"] == "all")
     assert float(total["median_ratio"]) == pytest.approx(1 / 3) and float(total["coverage"]) == 0
-    # as if the exact run were the legacy pipeline: every source is then worse than legacy, and the other way round
-    for name, other, want in (("b", "one", "fail"), ("a", "three", "pass")):
-        assert score(case, tmp_path / name / "scoring.tsv", tmp_path / f"{name}_against", "--legacy",
-                     str(tmp_path / other)) == 0
-        found = verdict(tmp_path / f"{name}_against")
-        assert {found[f"G2.2 {s}"] for s in st.SOURCES} == {want}
+
+
+def test_against_the_legacy_run(case, tmp_path, capsys):
+    """The run's ages change, never those of the reference."""
+    folder, point, units = case
+    trees = dated(tmp_path / "trees", point, units)
+    older = another_run(case, tmp_path / "older", scale=3)
+    plain = ("--replicates", "none")
+    assert score(case, trees, tmp_path / "exact", *plain) == 0
+    assert score(older, trees, tmp_path / "three", *plain) == 0
+    assert score(case, trees, tmp_path / "better", *plain, "--legacy", str(tmp_path / "three")) == 0
+    assert score(older, trees, tmp_path / "worse", *plain, "--legacy", str(tmp_path / "exact")) == 0
+    for name, want in (("better", "pass"), ("worse", "fail")):
+        assert {verdict(tmp_path / name)[f"G2.2 {s}"] for s in st.SOURCES} == {want}
+        assert all(p["paired"] == p["matching"] != "0" for p in rows(tmp_path / name / "pairs.tsv"))
+    # the same node numbers and species, but another reference: refused, not compared
+    capsys.readouterr()
+    for name, change in (("unit", {"unit_ma": 3}), ("mapping", {"change": lambda r: dict(r, units=r["units"][:-3]
+                                                                                        + "(4)")})):
+        other = dated(tmp_path / name, point, units, **change)
+        assert score(case, other, tmp_path / f"{name}_out", *plain, "--legacy", str(tmp_path / "three")) == 1
+        assert "other dated trees, mappings" in capsys.readouterr().err
+        assert not (tmp_path / f"{name}_out/verdict.tsv").exists()
+    assert score(case, trees, tmp_path / "self", *plain, "--legacy", str(tmp_path / "exact")) == 1
+    assert "this same run" in capsys.readouterr().err
+    (tmp_path / "exact/scoring.json").unlink()
+    assert score(older, trees, tmp_path / "old", *plain, "--legacy", str(tmp_path / "exact")) == 1
+
+
+def test_runs_that_have_other_species(case, tmp_path):
+    folder, point, units = case
+    trees = dated(tmp_path, point, units)
+    other = another_run(case, tmp_path / "other", scale=2, without=["G01u0", "G02u3"])
+    here = another_run(case, tmp_path / "here", without=["G01u1"])
+    plain = ("--replicates", "none")
+    assert score(other, trees, tmp_path / "legacy", *plain) == 0
+    assert score(here, trees, tmp_path / "out", *plain, "--legacy", str(tmp_path / "legacy")) == 0
+    pairs = rows(tmp_path / "out/pairs.tsv")
+    assert sum(int(p["other_species"]) for p in pairs) > 0       # the root has other species in the two runs
+    for p in pairs:
+        assert int(p["matching"]) == sum(int(p[c]) for c in ("not_in_legacy", "other_species", "not_matching_in_legacy",
+                                                             "paired"))
+    ours, theirs = ({n["node"]: n["species"] for n in rows(tmp_path / f"{f}/nodes.tsv")} for f in ("out", "legacy"))
+    assert sum(int(p["paired"]) for p in pairs) == sum(ours[n] == theirs.get(n) for n in ours)
+    # over the units both have, every node is compared
+    assert score(other, trees, tmp_path / "legacy2", *plain, "--shared-with", str(here[0] / "run")) == 0
+    assert score(here, trees, tmp_path / "out2", *plain, "--shared-with", str(other[0] / "run"),
+                 "--legacy", str(tmp_path / "legacy2")) == 0
+    pairs = rows(tmp_path / "out2/pairs.tsv")
+    assert sum(int(p["paired"]) for p in pairs) == 84 - 3 - 1 == sum(int(p["matching"]) for p in pairs)
+    assert not {"cG01u0", "cG01u1", "cG02u3"} & {r["species"] for r in rows(tmp_path / "out2/species.tsv")}
+    assert {verdict(tmp_path / "out2")[f"G2.2 {s}"] for s in st.SOURCES} == {"pass"}
+
+
+def test_pairs_need_the_same_units():
+    """One species, represented by another BIN in the other run, is not the same node."""
+    node = {"tree": "x", "part": "", "node": 1, "species": "a;b", "units": "A;B", "age": 5.0, "matches": True,
+            "source": "timetree", "error_factor": 2.0}
+    old = {**node, "node": "1", "age": "5.0", "matches": "yes", "error_factor": "inf"}
+    assert st.pair_up([node], [old])["timetree"]["paired"] == 1
+    assert st.pair_up([node], [{**old, "units": "A;C"}])["timetree"]["other_species"] == 1
+    assert st.pair_up([node], [{**old, "matches": "no"}])["timetree"]["not_matching_in_legacy"] == 1
+    assert st.pair_up([{**node, "matches": False}], [{**old, "node": "2"}])["timetree"]["matching_in_legacy_only"] == 1
+    with pytest.raises(ValueError, match="5.0 Ma here"):
+        st.pair_up([node], [{**old, "age": "6"}])
+
+
+def test_medians_with_infinite_errors():
+    inf = math.inf
+    assert st.median([1, inf, 2]) == 2 and st.median([inf, 1, inf]) == inf
+    assert st.median([1, 2, inf, inf]) == inf and st.median([inf, inf]) == inf and st.median([1, 2, 4, inf]) == 3
+    assert math.isnan(st.median([]))
+    base = {"tree": "x", "part": "", "phylum": "P", "species": "a;b", "units": "A;B", "age": 5.0, "matches": True,
+            "source": "timetree", "pinned": False, "ages": []}
+    nodes = [{**base, "node": i, "run_age": age, "error_factor": st.error_factor(age, 5.0)}
+             for i, age in enumerate((0.0, 0.0, 10.0, 10.0))]
+    old = [{**n, "node": str(n["node"]), "matches": "yes", "error_factor": e} for n, e in zip(nodes, "3333")]
+    found = next(v for v in st.verdicts(nodes, [], st.pair_up(nodes, old)) if v["metric"] == "G2.2 timetree")
+    assert found["verdict"] == "fail" and "inf against 3 on the 4 nodes" in found["value"]
+    found = next(v for v in st.verdicts(nodes[1:], [], st.pair_up(nodes[1:], old)) if v["metric"] == "G2.2 timetree")
+    assert found["verdict"] == "pass" and "2 against 3 on the 3 nodes" in found["value"]
+    assert {r["median_error_factor"] for r in st.summarise(nodes)} == {inf}
+
+
+def test_random_trees_have_the_age_of_the_crown(case, tmp_path, monkeypatch):
+    """B2 is made at the crown of the genus in grafted.tre: with edges too short to resolve anything it is a star."""
+    folder, point, units = case
+    trees = dated(tmp_path, point, units)
+    heights = {}
+    plain = st.local_yule
+
+    def seen(names, height, rng):
+        heights[names[0][:3]] = height
+        return plain(names, height, rng)
+
+    monkeypatch.setattr(st, "local_yule", seen)
+    assert score(case, trees, tmp_path / "out", "--replicates", "none") == 0
+    crowns = {r["genus"]: float(r["crown_age"]) for r in rows(folder / "run/provenance.tsv")}
+    assert heights == pytest.approx(crowns, abs=1e-5)
+    usual = {g["genus"]: float(g["b2_median"]) for g in rows(tmp_path / "out/genera.tsv")}
+    # a run whose crowns are at 0, or so low that no edge is longer than ZERO
+    for name, scale in (("zero", 0.0), ("low", 1e-9)):
+        run = another_run(case, tmp_path / name, scale=scale)
+        assert score(run, trees, tmp_path / f"{name}_out", "--replicates", "none") == 0
+        genera = rows(tmp_path / f"{name}_out/genera.tsv")
+        assert len(genera) == 14 and all(float(g["b2_median"]) == float(g["b1"]) == float(g["quartet_distance"]) == 1
+                                         and g["closer_than_random"] == "tie" for g in genera)
+    assert all(v < 1 for v in usual.values())
+
+
+def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
+    folder, point, units = case
+    monkeypatch.setattr(st, "commit", lambda: "c0")
+    trees = dated(tmp_path, point, units, chosen="test")
+    write_rows(tmp_path / "split.tsv", [{"id": i, "set": "test", "phylum": "P", "marker_test": "COI", "status": s}
+                                        for i, s in (("x1", "in hand"), ("x2", "pending"), ("x3", "dropped"))],
+               ("id", "set", "phylum", "marker_test", "status"))
+    legacy = another_run(case, tmp_path / "legacy", scale=2)
+    overlay = yaml.safe_load(st.LEGACY.read_text())
+
+    def manifest(run, extra):
+        cfg = yaml.safe_load((run[0] / "config.yaml").read_text())
+        cfg["backbone_build"] = extra.get("backbone_build", {})
+        for key, value in extra.get("markers", {}).get("coi", {}).items():
+            cfg["markers"]["coi"][key] = {**cfg["markers"]["coi"].get(key, {}), **value}
+        path = run[0] / "manifest.json"
+        seeds = hashlib.sha256((run[0] / "run/replicates/seeds.tsv").read_bytes()).hexdigest()
+        path.write_text(json.dumps({"code": {"commit": "b0"}, "inputs": {"records": {"sha256": "r0"}},
+                                    "configuration": {"effective": cfg, "seeds": {"seeds_tsv_sha256": seeds}}}))
+        return path
+
+    ours = another_run(case, tmp_path / "ours")
+    manifests = {ours[0]: manifest(ours, {}), legacy[0]: manifest(legacy, overlay)}
+
+    def run(which, out, *extra):
+        assert st.main([str(which[0] / "run"), "--manifest", str(manifests[which[0]]), "--trees", str(trees), "--set",
+                        "test", "--out", str(tmp_path / out), *extra]) == 0
+        return {r["metric"]: r["standing"] for r in rows(tmp_path / out / "verdict.tsv")}
+
+    assert "no inventory" in run(ours, "early")["G2.1"]
+    listed = scoring_inventory.inventory(tmp_path)
+    assert [(r["id"], r["scored"]) for r in listed] == [("x1", "yes"), ("x2", "no")]
+    write_rows(tmp_path / "inventory.tsv", listed, scoring_inventory.COLUMNS)
+    capsys.readouterr()
+    found = run(ours, "whole")
+    assert found["G2.1"] == found["G2.3"] == "official" and found["G2.2 timetree"] == "diagnostic: no legacy scores"
+    assert "without a dated tree to score: x2" in capsys.readouterr().out
+    about = json.loads((tmp_path / "whole/scoring.json").read_text())
+    assert about["replicates"] == {"scored": list(range(1, 21)), "in_run": 20}
+    assert about["declared_but_not_scored"] == ["x2"] and about["run"]["commit"] == "b0"
+    assert set(run(ours, "some", "--replicates", "1-5").values()) == {
+        "diagnostic: not all replicates", "diagnostic: not all replicates; no legacy scores"}
+    assert run(ours, "apart", "--replicates", "none")["G2.3"] == "diagnostic: not all replicates"
+    # G2.2: over the units both runs have, and only against the legacy settings
+    run(legacy, "legacy_scores", "--replicates", "none", "--shared-with", str(ours[0] / "run"))
+    pair = ("--shared-with", str(legacy[0] / "run"), "--legacy", str(tmp_path / "legacy_scores"))
+    found = run(ours, "pair", *pair)
+    assert found["G2.2 timetree"] == "official" and found["G2.1"] == "diagnostic: only units shared with another run"
+    run(legacy, "legacy_apart", "--replicates", "none")
+    assert "not scored over the units" in run(ours, "apart2", "--legacy", str(tmp_path / "legacy_apart"))[
+        "G2.2 timetree"]
+    manifest(legacy, {})
+    run(legacy, "not_legacy", "--replicates", "none", "--shared-with", str(ours[0] / "run"))
+    found = run(ours, "pair2", *pair[:3], str(tmp_path / "not_legacy"))
+    assert found["G2.2 timetree"] == "diagnostic: the other run is not known to have the settings of legacy.yaml"
+    # inputs that are not the committed ones
+    with open(tmp_path / "mappings/x1.tsv", "a") as handle:
+        handle.write("\n")
+    assert score(case, trees, tmp_path / "changed", "--set", "test") == 1
+    assert "not those of" in capsys.readouterr().err
 
 
 def test_genus_trees_that_have_nothing_to_do_with_the_run(case, tmp_path):
@@ -308,7 +490,7 @@ def test_the_species_that_count(case, tmp_path):
     tree, = rows(tmp_path / "out/trees.tsv")
     assert [int(tree[c]) for c in ("tips", "mapped", "not_in_run", "shared_unit", "not_a_clade", "shared_species")] == [
         84, 81, 1, 3, 1, 76]
-    used = set(";".join(n["species"] for n in rows(tmp_path / "out/nodes.tsv")).split(";"))
+    used = set(";".join(n["units"] for n in rows(tmp_path / "out/nodes.tsv")).split(";"))
     assert {"G00u0", "G00u1", "G00u2", "G00u3", "G02u0", "G03u0", "G04u0", "G05u0"}.isdisjoint(used)
     assert "G01u0" in used
     # G00 has two species left; the others of five or six are eligible
@@ -326,7 +508,7 @@ def test_pinned_nodes_and_the_choice_of_set(case, tmp_path, capsys):
     assert score(case, trees, tmp_path / "out", "--replicates", "none") == 1      # the test set has to be asked for
     assert "no calibration trees" in capsys.readouterr().err
     assert score(case, trees, tmp_path / "out", "--replicates", "none", "--set", "test") == 0
-    assert "judge nothing" not in capsys.readouterr().out
+    assert "calibration trees" not in capsys.readouterr().out
     pinned = [n for n in rows(tmp_path / "out/nodes.tsv") if n["pinned"] == "yes"]
     assert [n["n_species"] for n in pinned] == ["84"]
 
@@ -342,6 +524,12 @@ def test_tips_that_are_fossils_do_not_move_the_present(tmp_path):
     (tmp_path / "t.nwk").write_text("((a:0.1,b:0.1):0.2,fossil:0.1);")
     tree = st.load_dated(tmp_path / "t.nwk", "newick", 100)
     assert [round(n.age_ma, 6) for n in tree.preorder_internal_node_iter()] == [30, 10]
+
+
+def test_the_inventory_is_up_to_date():
+    """data/validation/inventory.tsv: after a change that is meant, run scripts/scoring_inventory.py and commit it."""
+    base = REPO / "data/validation"
+    assert rows(base / "inventory.tsv") == scoring_inventory.inventory(base)
 
 
 def test_the_table_of_dated_trees():
