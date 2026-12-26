@@ -245,7 +245,12 @@ Nothing in the script stops a second scoring of the test set; that it is scored 
 
 G2.2 compares a node only if it has the same species, represented by the same BINs, in both runs and matches in both. Scores that were made from other dated trees, mappings or units of time, or by another version of the scripts, are refused.
 
-`bin_names.tsv` has the species names in every BIN of the mappings with their numbers of records, counted by `scripts/bin_names.py` from the BOLD package the mappings were made with. Both sides of "more than half" come from it, by one rule for what a name is (at the top of that script): short epithets count, placeholders such as `Aus sp. 1` do not. The script and the scorer refuse counts that do not give those of the mappings exactly, as from another package; `bin_names.json` has the package's checksum. A synonym that BOLD uses and the mapping does not know counts as another species, so the rule errs towards leaving a BIN out. **The table is not made yet:** the package is on srv-0002, where the BOLD build is running. Until it is committed every score is `diagnostic`.
+`bin_names.tsv` has the species names in every BIN of the mappings with their numbers of records, counted by `scripts/bin_names.py` from the BOLD package the mappings were made with. Both sides of "more than half" come from it, by one rule for what a name is (at the top of that script): short epithets count, placeholders such as `Aus sp. 1` do not. The script refuses another package than the one in `mappings/summary.tsv` (`unit_source_sha256`), and both it and the scorer refuse counts that do not give those of the mappings exactly. A synonym that BOLD uses and the mapping does not know counts as another species, so the rule errs towards leaving a BIN out. **The table is not made yet:** the package is on srv-0002, where the BOLD build is running. Until it is committed every score is `diagnostic`. The steps, in this order, once the build has ended:
+
+1. `map_tips.py data/validation CACHE --bcdm PACKAGE`. The mappings of 3 December do not record the package's checksum. They also miss records under the accepted name for a few tips: where COL gives a subgenus (`Bembidion (Plataphus) ...`) or has the tree's name as a synonym. Both are fixed in the script.
+2. `bin_names.py PACKAGE`.
+3. `scoring_inventory.py`, and commit the mappings, the table and the inventory together.
+
 
 `inventory.tsv` is the list of what is scored, committed before any test tree is: per tree of `scoring.tsv` the checksums of the tree, its mapping, its calibrations and `bin_names.tsv`. It also names the COI candidates of `split.tsv` that are **not** scored because no dated tree is in hand: for the test set cand01, cand04, cand11, cand12, cand14, cand15 and cand32. `python data/validation/scripts/scoring_inventory.py` writes it again after a change that is meant, for example when one of those trees arrives. cand29 comes as six trees that overlap, so a split that two of them hold counts twice in G2.1 and G2.2; a genus counts once in G2.3.
 
@@ -253,7 +258,7 @@ G2.2 compares a node only if it has the same species, represented by the same BI
 
 **Decisions (26 December 2026, Rutger Vos), before any dated tree was scored:**
 
-1. **Which BIN stands for a species.** Only a BIN in which more than half of the records with a species name have that species' name; of those, the one with most of its records. A species without such a BIN is left out (`mixed_unit` in `trees.tsv`). A BIN that two species of one dated tree share still stands for neither.
+1. **Which BIN stands for a species.** Only a BIN in which more than half of the records with a species name have that species' name; of those, the one with most of its records, by the same count (so with subspecies). A species without such a BIN is left out (`mixed_unit` in `trees.tsv`). A BIN that two species of one dated tree share still stands for neither.
 2. **Placed BINs.** The verdicts are on `grafted.tre`. BINs that did not fit their genus are placed afterwards and are not in it, and its genera are clades by construction, so this can flatter the run. Two reports go next to the verdicts: the scores of `timegraft.tre` (`--placed`), and per dated tree the number of genera that are not clades in it and in the run.
 3. **Unresolved quartets** (G2.3). A quartet that the run leaves unresolved does not contradict the dated tree. It costs 2/3, what a guess among the three splits costs on average, so that resolving nothing earns nothing. Quartets that the dated tree leaves unresolved do not count.
 

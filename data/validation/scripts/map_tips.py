@@ -46,8 +46,9 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-sys.path.insert(0, 'src')
+sys.path[:0] = ['src', str(Path(__file__).resolve().parent)]
 import dendropy  # noqa: E402
+from scoring_inventory import sha256  # noqa: E402
 
 from timegraft.col import ChecklistBank, resolve_name  # noqa: E402
 from timegraft.webapi import ApiError, JsonCache, request_json  # noqa: E402
@@ -498,6 +499,24 @@ def _paths(base, spec):
     return [base / 'trees' / x for x in t] if isinstance(t, list) else base / 'trees' / t
 
 
+def species_part(name):
+    """Genus and epithet of a scientific name; a subgenus in brackets is neither."""
+    return ' '.join(re.sub(r'\([^)]*\)', ' ', name).split()[:2])
+
+
+def query_name(clb, name, col):
+    """The name to look a tip up by besides its own: that of its species in COL, or of the accepted species if COL has
+    the name as a synonym."""
+    if not col['col_id']:
+        return species_part(name)
+    query = col['col_name']
+    if col['col_status'] not in ('accepted', 'provisionally accepted') and col['col_accepted_id']:
+        acc = clb._get(f'col:{clb.key}:usage:{col["col_accepted_id"]}',
+                       f'/dataset/{clb.key}/nameusage/{col["col_accepted_id"]}', default={}) or {}
+        query = (acc.get('name') or {}).get('scientificName') or name
+    return species_part(query)
+
+
 def map_tree(cid, spec, base, clb, gbif, bins_source):
     labels = tips(_paths(base, spec), spec['schema'])
     spec['parse'](labels[0])  # load any code table before the threads start
@@ -515,14 +534,7 @@ def map_tree(cid, spec, base, clb, gbif, bins_source):
                    col_match_type=col['col_match_type'], col_confidence=col['col_confidence'],
                    col_family=col['col_family'], col_order=col['col_order'], col_class=col['col_class'],
                    col_phylum=col['col_phylum'])
-        query = name
-        if col['col_id']:
-            query = col['col_name']
-            if col['col_status'] not in ('accepted', 'provisionally accepted') and col['col_accepted_id']:
-                acc = clb._get(f'col:{clb.key}:usage:{col["col_accepted_id"]}',
-                               f'/dataset/{clb.key}/nameusage/{col["col_accepted_id"]}', default={}) or {}
-                query = (acc.get('name') or {}).get('scientificName') or name
-        row['query_name'] = ' '.join(query.split()[:2])
+        row['query_name'] = query_name(clb, name, col)
         return row
 
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -592,13 +604,13 @@ def main():
                 if rank == 'species':
                     wanted.add(name)
                     col = resolve_name(clb, name, 'species', dict(spec['context']), spec['kingdom'], ott=False)
-                    if col['col_name']:
-                        wanted.add(' '.join(col['col_name'].split()[:2]))
+                    wanted.add(query_name(clb, name, col))
         cache.save()
         source.load(wanted)
+        digest = sha256(Path(bcdm))
         label = f'BOLD data package {Path(bcdm).name}'
     else:
-        source = gbif
+        source, digest = gbif, ''
         label = 'GBIF iBOL dataset (subset of BOLD public records; lower bound)'
     summary = []
     for cid, spec in chosen.items():
@@ -620,7 +632,8 @@ def main():
                             ingroup_tips=len(ing), ingroup_mapped=ing_mapped,
                             ingroup_rate=f'{ing_mapped / len(ing):.2f}' if ing else '',
                             col_release=clb.key,
-                            unit_source=label if spec['marker'] == 'COI' else 'GBIF UNITE checklist (UNITE 10 SHs)'))
+                            unit_source=label if spec['marker'] == 'COI' else 'GBIF UNITE checklist (UNITE 10 SHs)',
+                            unit_source_sha256=digest if spec['marker'] == 'COI' else ''))
         print(f'{cid}: {n} tips, {sp} named to species, {col} in COL XR, {mapped} with a '
               f'{"BIN" if spec["marker"] == "COI" else "SH"} ({single} with exactly one)', flush=True)
     path = out / 'summary.tsv'
