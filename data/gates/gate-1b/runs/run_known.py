@@ -2,7 +2,7 @@
 
     python run_known.py {151,199} prepare --a0 A0 --otol OTOL --work WORK
     python run_known.py {151,199} collect --work WORK --cache CACHE
-    python run_known.py {151,199} judge   --work WORK --cache LOCKED_CACHE [--jobs 4]
+    python run_known.py {151,199} judge   --work WORK --cache LOCKED_CACHE --start GATE_1_CACHE [--jobs 4]
 
 ``prepare`` draws the cases and writes them to ``WORK/cohort``, with ``WORK/cohort.json``: the draws, and the checksum
 of every input and of every file made from it. A0 is the output folder of arm A0 (``units/`` and ``backbone/``).
@@ -12,7 +12,8 @@ it builds is never judged.
 ``judge`` builds everything again from the locked cache alone (``TIMEGRAFT_CACHE_ONLY``: a missing answer stops it) and
 scores it. It refuses to start unless ``pinned/known_<test>.json`` (a copy of ``cohort.json``) and
 ``pinned/cache.sha256`` are committed and fit the files, and the code is that of the cohort. A backbone of an earlier
-call is only used again if it was made from exactly the same inputs.
+call is only used again if it was made from exactly the same inputs. ``--start`` is the cache the Gate 1 tree sets
+started from (``START``): the locked cache has to hold all its answers, unchanged.
 
 ``prepare --trial`` allows other numbers of seeds and other settings, for tests of these scripts. The verdict of a trial
 says so and never counts as a pass.
@@ -42,6 +43,7 @@ from merge_caches import load, merge  # noqa: E402
 
 SEEDS = {"151": known_151.SEEDS, "199": score_known_199.SEEDS}
 SHARE = 0.2
+START = "a5a045c2b061fc58ec26464706c56fa3a3acd3726ca5dd8d7f0132c43c35b556"  # the starting cache that GATE.md declares
 OUTPUTS = ("backbone.tre", "node_ages.tsv", "genera.tsv", "metadata.json")  # what is scored
 # what has to be the same when the cases are drawn and when they are judged
 CODE = ("src", "workflow", "config", "data/gates/gate-1b/runs", *(
@@ -70,7 +72,8 @@ def inputs(a0: Path, otol: Path) -> dict[str, Path]:
     synth, annotations, taxonomy, _ = known_151.otol_files(otol)
     return {"records": a0 / "units/filtered.tsv", "representatives": a0 / "units/representatives.tsv",
             "screened": a0 / "units/screened.tsv", "genera": a0 / "backbone/genera.tsv",
-            "node_ages": a0 / "backbone/node_ages.tsv", "synthesis": synth, "annotations": annotations,
+            "node_ages": a0 / "backbone/node_ages.tsv", "backbone": a0 / "backbone/backbone.tre",
+            "metadata": a0 / "backbone/metadata.json", "synthesis": synth, "annotations": annotations,
             "taxonomy": taxonomy}
 
 
@@ -228,6 +231,16 @@ def check_pinned(cohort: Cohort, cache: Path, pinned: Path) -> str:
     return held
 
 
+def check_start(start: Path, cache: Path, trial: bool) -> None:
+    """Refuse a locked cache that did not grow from the starting cache of GATE.md, or that changed an answer of it."""
+    if not trial and sha(start) != START:
+        raise SystemExit(f"{start} is not the starting cache of GATE.md: its sha256 is {sha(start)}")
+    old, new = load(start), load(cache)
+    wrong = [k for k, v in old.items() if k not in new or new[k] != v]
+    if wrong:
+        raise SystemExit(f"{cache} lost or changed {len(wrong)} answers of {start}, e.g. {wrong[0][:80]}")
+
+
 def judged_build(cohort: Cohort, folder: Path, options: dict, cache: Path, held: str) -> None:
     files = {k: p for k, p in options.items() if k not in ("set", "units")}
     files |= {f"units/{n}": options["units"] / n for n in ("filtered.tsv", "representatives.tsv", "screened.tsv")}
@@ -259,6 +272,7 @@ def judge(args) -> int:
         old.unlink(missing_ok=True)
     cohort, out = Cohort(args.test, work), work / "judged"
     held = check_pinned(cohort, args.cache, args.pinned)
+    check_start(args.start, args.cache, cohort.trial)
     cohort.divide(out, args.jobs)
     with ThreadPoolExecutor(args.jobs) as pool:
         for done in [pool.submit(judged_build, cohort, *arm, args.cache.resolve(), held) for arm in cohort.arms(out)]:
@@ -267,7 +281,7 @@ def judge(args) -> int:
         result = known_151.score(work / "cohort", out, work, cohort.seeds)
     else:
         result = score_known_199.score_all(cohort.a0 / "backbone", work / "cohort", out, work, cohort.seeds,
-                                           cohort.inputs["taxonomy"])
+                                           cohort.inputs["taxonomy"], cohort.trial)
     if cohort.trial:
         result["verdict"] = f"trial, not judged: {result['verdict']}"
     dump(verdict, {**result, "cohort": sha(cohort.path), "cache": held, "code": code()})
@@ -290,6 +304,7 @@ def main() -> int:
         step = sub.add_parser(name)
         step.add_argument("--cache", type=Path, required=True)
         step.add_argument("--jobs", type=int, default=4)
+    step.add_argument("--start", type=Path, required=True)
     step.add_argument("--pinned", type=Path, default=HERE.parent / "pinned")
     for step in sub.choices.values():
         step.add_argument("--work", type=Path, required=True)

@@ -215,12 +215,22 @@ def test_a_unit_without_a_place_in_the_backbone_is_not_recovered(seed):
     assert row["error_on"] == float("inf")
 
 
+@pytest.mark.parametrize("age", ["0", "nan"])
+def test_an_age_that_is_no_age_stops_the_scoring(seed, age):
+    _, trees, score = seed
+    trees["on"] = f"(P:{age},P~2:60,Z:90);"
+    with pytest.raises(SystemExit, match="stem of A has an age of"):
+        score()
+
+
 @pytest.mark.parametrize("table, change, message", [
     ("truth.tsv", lambda rows: rows.pop(), "than in pairs.tsv"),
     ("truth.tsv", lambda rows: rows.append(rows[0]), "once"),
     ("merged", lambda rows: rows.pop(), "merged representatives"),
     ("representatives.tsv", lambda rows: rows[0].update(genus="Q"), "another genus"),
     ("graft_unit_members.tsv", lambda rows: rows[0].update(graft_unit="P~2"), "members"),
+    ("graft_unit_members.tsv", lambda rows: rows.pop(), "members"),
+    ("graft_unit_members.tsv", lambda rows: rows.append({**rows[0], "unit_id": "c0"}), "members"),
     ("graft_units.tsv", lambda rows: rows.pop(), "not of the same run"),
 ])
 def test_tables_that_do_not_belong_together_are_refused(seed, table, change, message):

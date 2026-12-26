@@ -38,11 +38,11 @@ sha256sum locked_cache.json > pinned/cache.sha256   # the cache with the answers
 
 ```bash
 # 4. judge: from the locked cache only, a missing answer stops it
-python run_known.py 199 judge --work ~/known_199 --cache locked_cache.json --jobs 4
-python run_known.py 151 judge --work ~/known_151 --cache locked_cache.json --jobs 4
+python run_known.py 199 judge --work ~/known_199 --cache locked_cache.json --start start_cache.json --jobs 4
+python run_known.py 151 judge --work ~/known_151 --cache locked_cache.json --start start_cache.json --jobs 4
 ```
 
-`judge` refuses to start if a case, an input, the cache or the code is not what was pinned. It builds everything in `WORK/judged` and never looks at `WORK/collect`. Every backbone there has a `provenance.json` with the checksums of what it was made from and of its own files, and one that does not fit is built again. The verdict is in `known_199.json` and `known_151.json`, the figures per seed in the tables next to it. A verdict of an earlier call is removed first.
+`judge` refuses to start if a case, an input, the cache or the code is not what was pinned. `start_cache.json` is the cache the Gate 1 tree sets started from. Its checksum is in `GATE.md`, and the locked cache has to hold all its answers unchanged. `judge` builds everything in `WORK/judged` and never looks at `WORK/collect`. Every backbone there has a `provenance.json` with the checksums of what it was made from and of its own files, and one that does not fit is built again. The verdict is in `known_199.json` and `known_151.json`, the figures per seed in the tables next to it. A verdict of an earlier call is removed first.
 
 If the code changes after the cases were drawn, draw them again in a new folder. The same code and inputs give the same cases, so only the pinned file has to be renewed.
 
