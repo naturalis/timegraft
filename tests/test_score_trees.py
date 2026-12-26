@@ -8,6 +8,7 @@ import math
 import random
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -21,6 +22,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "data/validation/scripts"))
 import score_trees as st  # noqa: E402
 import bin_names  # noqa: E402
+import run_files  # noqa: E402
 import scoring_inventory  # noqa: E402
 
 from timegraft.replicates import DRAW_COLUMNS, Settings, derive_seed, rate_factor, write_rows  # noqa: E402
@@ -367,9 +369,17 @@ def test_random_trees_have_the_age_of_the_crown(case, tmp_path, monkeypatch):
 
 def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
     folder, point, units = case
-    monkeypatch.setattr(st, "commit", lambda: "c0")
-    trees = dated(tmp_path, point, units, chosen="test")
-    write_rows(tmp_path / "split.tsv", [{"id": i, "set": "test", "phylum": "P", "marker_test": "COI", "status": s}
+    # a repository of its own with the reference set in it, as the real one is not to be changed
+    repo = tmp_path / "repo"
+    base = repo / "data/validation"
+    monkeypatch.setattr(st, "REPO", repo)
+
+    def git(*args):
+        subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.org", *args],
+                       check=True, capture_output=True)
+
+    trees = dated(base, point, units, chosen="test")
+    write_rows(base / "split.tsv", [{"id": i, "set": "test", "phylum": "P", "marker_test": "COI", "status": s}
                                         for i, s in (("x1", "in hand"), ("x2", "pending"), ("x3", "dropped"))],
                ("id", "set", "phylum", "marker_test", "status"))
     legacy = another_run(case, tmp_path / "legacy", scale=2)
@@ -382,8 +392,10 @@ def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
             cfg["markers"]["coi"][key] = {**cfg["markers"]["coi"].get(key, {}), **value}
         path = run[0] / "manifest.json"
         seeds = hashlib.sha256((run[0] / "run/replicates/seeds.tsv").read_bytes()).hexdigest()
-        path.write_text(json.dumps({"code": {"commit": "b0"}, "inputs": {"records": {"sha256": "r0"}},
+        path.write_text(json.dumps({"build": run[0].name, "code": {"commit": "b0"},
+                                    "inputs": {"records": {"sha256": "r0"}},
                                     "configuration": {"effective": cfg, "seeds": {"seeds_tsv_sha256": seeds}}}))
+        (repo / f"{run[0].name}.json").write_text(json.dumps(run_files.run_files(run[0] / "run", path)))
         return path
 
     ours = another_run(case, tmp_path / "ours")
@@ -391,17 +403,25 @@ def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
 
     def run(which, out, *extra):
         assert st.main([str(which[0] / "run"), "--manifest", str(manifests[which[0]]), "--trees", str(trees), "--set",
-                        "test", "--out", str(tmp_path / out), *extra]) == 0
+                        "test", "--run-files", str(repo / f"{which[0].name}.json"), "--out", str(tmp_path / out),
+                        *extra]) == 0
         return {r["metric"]: r["standing"] for r in rows(tmp_path / out / "verdict.tsv")}
 
-    assert "no inventory" in run(ours, "early")["G2.1"]
-    listed = scoring_inventory.inventory(tmp_path)
+    write_rows(base / "bin_names.tsv", [{"unit": u, "name": u, "records": 3, "exact": 3} for us in units.values()
+                                        for u in us], bin_names.COLUMNS)
+    (base / "bin_names.json").write_text(json.dumps({"bin_names_sha256": scoring_inventory.sha256(
+        base / "bin_names.tsv")}))
+    listed = scoring_inventory.inventory(base)
     assert [(r["id"], r["scored"]) for r in listed] == [("x1", "yes"), ("x2", "no")]
-    assert "no bin_names.tsv" in run(ours, "unnamed")["G2.3"]
-    write_rows(tmp_path / "bin_names.tsv", [{"unit": u, "named_records": 3} for us in units.values() for u in us],
-               ("unit", "named_records"))
-    listed = scoring_inventory.inventory(tmp_path)
-    write_rows(tmp_path / "inventory.tsv", listed, scoring_inventory.COLUMNS)
+    write_rows(base / "inventory.tsv", listed, scoring_inventory.COLUMNS)
+    git("init", "-q")
+    git("add", "data/validation/scoring.tsv")
+    git("commit", "-qm", "start")
+    found = run(ours, "uncommitted", "--replicates", "none")["G2.3"]     # all there and consistent, but not committed
+    assert all(f"{name} is not committed" in found for name in ("inventory.tsv", "split.tsv", "bin_names.tsv",
+                                                                "ours.json"))
+    git("add", "-A")
+    git("commit", "-qm", "all")
     capsys.readouterr()
     found = run(ours, "whole")
     assert found["G2.1"] == found["G2.3"] == "official" and found["G2.2 timetree"] == "diagnostic: no legacy scores"
@@ -409,6 +429,13 @@ def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
     about = json.loads((tmp_path / "whole/scoring.json").read_text())
     assert about["replicates"] == {"scored": list(range(1, 21)), "in_run": 20}
     assert about["declared_but_not_scored"] == ["x2"] and about["run"]["commit"] == "b0"
+    # the same set somewhere else, whatever it has next to it
+    shutil.copytree(base, tmp_path / "elsewhere")
+    assert st.main([str(ours[0] / "run"), "--manifest", str(manifests[ours[0]]), "--run-files", str(repo / "ours.json"),
+                    "--trees", str(tmp_path / "elsewhere/scoring.tsv"), "--set", "test", "--replicates", "none",
+                    "--out", str(tmp_path / "custom")]) == 0
+    assert all("not the dated trees of this repository" in r["standing"]
+               for r in rows(tmp_path / "custom/verdict.tsv"))
     assert set(run(ours, "some", "--replicates", "1-5").values()) == {
         "diagnostic: not all replicates", "diagnostic: not all replicates; no legacy scores"}
     assert run(ours, "apart", "--replicates", "none")["G2.3"] == "diagnostic: not all replicates"
@@ -420,12 +447,32 @@ def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
     run(legacy, "legacy_apart", "--replicates", "none")
     assert "not scored over the units" in run(ours, "apart2", "--legacy", str(tmp_path / "legacy_apart"))[
         "G2.2 timetree"]
+    # the files of the run are checked, not only its seeds: here it is given the results of the other run
+    assert st.main([str(legacy[0] / "run"), "--manifest", str(manifests[ours[0]]), "--trees", str(trees), "--set",
+                    "test", "--run-files", str(repo / "ours.json"), "--out", str(tmp_path / "swapped")]) == 1
+    assert "is of another run" in capsys.readouterr().err
+    assert st.main([str(ours[0] / "run"), "--manifest", str(manifests[ours[0]]), "--trees", str(trees), "--set",
+                    "test", "--replicates", "none", "--out", str(tmp_path / "untied")]) == 0
+    assert "nothing ties the files" in rows(tmp_path / "untied/verdict.tsv")[0]["standing"]
+    # two builds that gave the same tree can be compared, and a build not with itself
+    same = another_run(case, tmp_path / "same")
+    manifests[same[0]] = manifest(same, overlay)
+    git("add", "-A")
+    git("commit", "-qm", "same")
+    run(same, "same_scores", "--replicates", "none", "--shared-with", str(ours[0] / "run"))
+    found = run(ours, "pair3", "--shared-with", str(same[0] / "run"), "--legacy", str(tmp_path / "same_scores"))
+    assert found["G2.2 timetree"] == "official" and verdict(tmp_path / "pair3")["G2.2 timetree"] == "pass"
+    assert st.main([str(same[0] / "run"), "--manifest", str(manifests[same[0]]), "--trees", str(trees), "--set", "test",
+                    "--replicates", "none", "--shared-with", str(ours[0] / "run"), "--legacy",
+                    str(tmp_path / "same_scores"), "--out", str(tmp_path / "itself")]) == 1
+    assert "this same run" in capsys.readouterr().err
     manifest(legacy, {})
+    git("commit", "-qam", "other settings")
     run(legacy, "not_legacy", "--replicates", "none", "--shared-with", str(ours[0] / "run"))
     found = run(ours, "pair2", *pair[:3], str(tmp_path / "not_legacy"))
     assert found["G2.2 timetree"] == "diagnostic: the other run is not known to have the settings of legacy.yaml"
     # inputs that are not the committed ones
-    with open(tmp_path / "mappings/x1.tsv", "a") as handle:
+    with open(base / "mappings/x1.tsv", "a") as handle:
         handle.write("\n")
     assert score(case, trees, tmp_path / "changed", "--set", "test") == 1
     assert "not those of" in capsys.readouterr().err
@@ -533,9 +580,12 @@ def test_a_unit_of_mostly_another_species_does_not_count(case, tmp_path):
         return dict(row, mapped="no") if row["name"] == "G00u1" else row
 
     trees = dated(tmp_path, point, units, change=change)
-    named = {u: 3 for us in units.values() for u in us} | {"G00u0": 18, "G00u1": 3, "G01u0": 6, "G02u0": 5}
-    write_rows(tmp_path / "bin_names.tsv", [{"unit": u, "named_records": n} for u, n in named.items()],
-               ("unit", "named_records"))
+    others = {"G00u0": 9, "G01u0": 3, "G02u0": 2}
+    table = [{"unit": u, "name": u, "records": 3, "exact": 3} for us in units.values() for u in us
+             if u not in ("G00u0", "G00u1")]
+    table += [{"unit": u, "name": "G00u0", "records": n, "exact": n} for u, n in (("G00u0", 9), ("G00u1", 2))]
+    table += [{"unit": u, "name": "Aus io", "records": n, "exact": n} for u, n in others.items()]
+    write_rows(tmp_path / "bin_names.tsv", table, bin_names.COLUMNS)
     assert score(case, trees, tmp_path / "out", "--replicates", "none") == 0
     found = {r["species"]: r["unit"] for r in rows(tmp_path / "out/species.tsv")}
     assert found["cG00u0"] == "G00u1"        # half of the records in the unit it has most in, so its next unit
@@ -543,6 +593,11 @@ def test_a_unit_of_mostly_another_species_does_not_count(case, tmp_path):
     assert found["cG02u0"] == "G02u0"        # 3 of 5
     tree, = rows(tmp_path / "out/trees.tsv")
     assert tree["mixed_unit"] == "1" and tree["shared_unit"] == "0"
+    # counts of another package
+    for i, wrong in enumerate(({"records": 5, "exact": 4}, {"records": 2, "exact": 3})):
+        write_rows(tmp_path / "bin_names.tsv", [*table[:-4], *(dict(r, **wrong) for r in table[-4:-3]), *table[-3:]],
+                   bin_names.COLUMNS)
+        assert score(case, trees, tmp_path / f"wrong{i}", "--replicates", "none") == 1
 
 
 def test_with_the_placed_units(case, tmp_path):
@@ -571,23 +626,50 @@ def test_with_the_placed_units(case, tmp_path):
     assert all("with placed units" in r["standing"] for r in table)
 
 
-def test_counting_the_names_in_a_unit(tmp_path):
+def test_what_a_species_name_is():
+    for text, want in (("Aus bus", "Aus bus"), ("Aus io", "Aus io"), ("Aus bus cus", "Aus bus"),
+                       ("Aus (Dus) bus", "Aus bus"), ("Aus bus-cus", "Aus bus-cus"), ("Aus bus Smith, 1900", "Aus bus"),
+                       ("Aus mülleri", "Aus mülleri"), ("Aus sp", ""), ("Aus sp. 1", ""), ("Aus cf. bus", ""),
+                       ("Aus cf bus", ""), ("Aus nr. bus", ""), ("Aus sp.nov", ""), ("Aus BOLD1", ""),
+                       ("Aus bus1", ""), ("Aus bus x cus", ""), ("Aus", ""), ("Aus (Dus)", ""), ("aus bus", ""),
+                       ("Aus b", ""), ("", ""), (None, "")):
+        assert bin_names.binomial(text) == want, text
+
+
+def test_counting_the_names_in_a_unit(tmp_path, capsys):
     duckdb = pytest.importorskip("duckdb")
-    write_rows(tmp_path / "mappings/cand01.tsv", [{"units": "BOLD:AAA0001(3);BOLD:AAA0002(1)"}, {"units": ""},
-                                                  {"units": "BOLD:AAA0003(1)"}], ("units",))
-    values = [("BOLD:AAA0001", "Aus bus", "COI-5P")] * 3 + [
-        ("BOLD:AAA0001", "Aus cus", "COI-5P"), ("BOLD:AAA0001", "Aus cus dus", "COI-5P"),
-        ("BOLD:AAA0001", "Aus sp. 1", "COI-5P"), ("BOLD:AAA0001", "Aus cf. bus", "COI-5P"),
-        ("BOLD:AAA0001", None, "COI-5P"), ("BOLD:AAA0001", "Aus bus", "ITS"), ("BOLD:AAA0002", None, "COI-5P"),
-        ("BOLD:AAA0009", "Aus bus", "COI-5P")]
-    con = duckdb.connect()
-    con.execute("CREATE TABLE t(bin_uri VARCHAR, species VARCHAR, marker_code VARCHAR)")
-    con.executemany("INSERT INTO t VALUES (?, ?, ?)", values)
-    con.execute(f"COPY t TO '{tmp_path / 'bold.parquet'}' (FORMAT parquet)")
-    assert bin_names.main([str(tmp_path / "bold.parquet"), "--mappings", str(tmp_path / "mappings"), "--out",
-                           str(tmp_path / "bin_names.tsv")]) == 0
+    columns = ("name", "query_name", "units")
+    mapping = [("Aus bus", "Aus bus", "BOLD:AAA0001(4)"), ("Aus dus", "Aus eus", "BOLD:AAA0002(3)"), ("Aus", "", "")]
+    write_rows(tmp_path / "mappings/cand01.tsv", [dict(zip(columns, m)) for m in mapping], columns)
+    values = [("BOLD:AAA0001", "Aus bus", "COI-5P")] * 4 + [("BOLD:AAA0001", "Aus io", "COI-5P")] * 5 + [
+        ("BOLD:AAA0001", "Aus io minor", "COI-5P"), ("BOLD:AAA0001", "Aus sp. 1", "COI-5P"),
+        ("BOLD:AAA0001", None, "COI-5P"), ("BOLD:AAA0001", "Aus bus", "ITS"), ("BOLD:AAA0002", "Aus dus", "COI-5P"),
+        ("BOLD:AAA0002", "Aus eus", "COI-5P"), ("BOLD:AAA0002", "Aus eus", "COI-5P"),
+        ("BOLD:AAA0002", "Aus cf. eus", "COI-5P"), ("BOLD:AAA0009", "Aus bus", "COI-5P")]
+
+    def run(package, records):
+        con = duckdb.connect()
+        con.execute("CREATE TABLE t(bin_uri VARCHAR, species VARCHAR, marker_code VARCHAR)")
+        con.executemany("INSERT INTO t VALUES (?, ?, ?)", records)
+        con.execute(f"COPY t TO '{package}' (FORMAT parquet)")
+        return bin_names.main([str(package), "--base", str(tmp_path)])
+
+    # another package: the counts are not those of the mapping, and nothing is written
+    assert run(tmp_path / "other.parquet", values[1:]) == 1
+    assert "not from the same BOLD package" in capsys.readouterr().err
+    assert not list(tmp_path.glob("bin_names.*"))
+    assert run(tmp_path / "bold.parquet", values) == 0
     assert [tuple(r.values()) for r in rows(tmp_path / "bin_names.tsv")] == [
-        ("BOLD:AAA0001", "5", "2"), ("BOLD:AAA0002", "0", "0"), ("BOLD:AAA0003", "0", "0")]
+        ("BOLD:AAA0001", "Aus bus", "4", "4"), ("BOLD:AAA0001", "Aus io", "6", "5"),
+        ("BOLD:AAA0002", "Aus dus", "1", "1"), ("BOLD:AAA0002", "Aus eus", "2", "2")]
+    about = json.loads((tmp_path / "bin_names.json").read_text())
+    assert about["package_sha256"] == scoring_inventory.sha256(tmp_path / "bold.parquet")
+    assert about["bin_names_sha256"] == scoring_inventory.sha256(tmp_path / "bin_names.tsv")
+    # the short name turns the majority: 4 of 10 and not 4 of 4; two names of one species count together
+    table = bin_names.table_of(tmp_path / "bin_names.tsv")
+    first, second, _ = rows(tmp_path / "mappings/cand01.tsv")
+    assert bin_names.shares(first, table) == {"BOLD:AAA0001": (4, 10)}
+    assert bin_names.shares(second, table) == {"BOLD:AAA0002": (3, 3)}
 
 
 def test_pinned_nodes_and_the_choice_of_set(case, tmp_path, capsys):

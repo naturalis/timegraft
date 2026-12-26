@@ -209,18 +209,28 @@ What the scan showed:
 ```bash
 export PYTHONPATH=src
 SCORE="python data/validation/scripts/score_trees.py"
+# once, when a build has ended: what its files are, to be committed
+python data/validation/scripts/run_files.py RUN RUN_MANIFEST > RUN_FILES
 # G2.1 and G2.3, over all units of the run
-$SCORE RUN --manifest RUN_MANIFEST --set test --out SCORES
+$SCORE RUN --manifest RUN_MANIFEST --run-files RUN_FILES --set test --out SCORES
 # the report with placed BINs
-$SCORE RUN --manifest RUN_MANIFEST --set test --placed --out SCORES_PLACED
+$SCORE RUN --manifest RUN_MANIFEST --run-files RUN_FILES --set test --placed --out SCORES_PLACED
 # G2.2: both runs over the units that both have, the legacy run first
-$SCORE LEGACY --manifest LEGACY_MANIFEST --set test --shared-with RUN --replicates none --out SCORES_LEGACY
-$SCORE RUN --manifest RUN_MANIFEST --set test --shared-with LEGACY --legacy SCORES_LEGACY --out SCORES_G2.2
+$SCORE LEGACY --manifest LEGACY_MANIFEST --run-files LEGACY_FILES --set test --shared-with RUN --replicates none --out SCORES_LEGACY
+$SCORE RUN --manifest RUN_MANIFEST --run-files RUN_FILES --set test --shared-with LEGACY --legacy SCORES_LEGACY --out SCORES_G2.2
 ```
 
 `RUN` and `LEGACY` are output folders of a run and of the same records built with [`legacy.yaml`](../iberia/consistency/benchmark/legacy.yaml). A manifest names the seeds of a tree set, so the legacy run needs at least one replicate (`replicates.n: 1`) for its scores to count. A run without a manifest takes `--configfile` with the files it was built with, and its scores are diagnostic.
 
-Whether a verdict is one of Gate 2 is in the column `standing` of `verdict.tsv`: `official` only for the whole test set, inputs equal to `inventory.tsv`, a run known by its manifest, scripts of a commit and all replicates, and for G2.2 also a comparison made as above. Anything else is `diagnostic`, with the reasons. Nothing in the script stops a second scoring of the test set; that it is scored once per release is a rule.
+Whether a verdict is one of Gate 2 is in the column `standing` of `verdict.tsv`. It is `official` only if all of this holds, and otherwise `diagnostic`, with the reasons:
+
+- the whole declared test set of this repository, with `scoring.tsv`, `split.tsv`, `inventory.tsv` and `bin_names.tsv` as they are in the commit that is checked out, not only in the working tree; a set somewhere else is diagnostic, however consistent;
+- scripts without uncommitted changes;
+- a run known by its manifest, whose files have the checksums of a committed `run_files.json`. The manifest alone names the settings, records and seeds, and two builds can share those;
+- all replicates;
+- for G2.2, a comparison made as above.
+
+Nothing in the script stops a second scoring of the test set; that it is scored once per release is a rule.
 
 | File | Content |
 | --- | --- |
@@ -235,7 +245,7 @@ Whether a verdict is one of Gate 2 is in the column `standing` of `verdict.tsv`:
 
 G2.2 compares a node only if it has the same species, represented by the same BINs, in both runs and matches in both. Scores that were made from other dated trees, mappings or units of time, or by another version of the scripts, are refused.
 
-`bin_names.tsv` has the records with a species name per BIN of the mappings, counted by `scripts/bin_names.py` from the BOLD package the mappings were made with. **It is not made yet:** the package is on srv-0002, where the BOLD build is running. Until it is committed every score is `diagnostic`.
+`bin_names.tsv` has the species names in every BIN of the mappings with their numbers of records, counted by `scripts/bin_names.py` from the BOLD package the mappings were made with. Both sides of "more than half" come from it, by one rule for what a name is (at the top of that script): short epithets count, placeholders such as `Aus sp. 1` do not. The script and the scorer refuse counts that do not give those of the mappings exactly, as from another package; `bin_names.json` has the package's checksum. A synonym that BOLD uses and the mapping does not know counts as another species, so the rule errs towards leaving a BIN out. **The table is not made yet:** the package is on srv-0002, where the BOLD build is running. Until it is committed every score is `diagnostic`.
 
 `inventory.tsv` is the list of what is scored, committed before any test tree is: per tree of `scoring.tsv` the checksums of the tree, its mapping, its calibrations and `bin_names.tsv`. It also names the COI candidates of `split.tsv` that are **not** scored because no dated tree is in hand: for the test set cand01, cand04, cand11, cand12, cand14, cand15 and cand32. `python data/validation/scripts/scoring_inventory.py` writes it again after a change that is meant, for example when one of those trees arrives. cand29 comes as six trees that overlap, so a split that two of them hold counts twice in G2.1 and G2.2; a genus counts once in G2.3.
 
