@@ -249,7 +249,7 @@ def test_sort_records_checks_and_sorts_logical_records(tmp_path):
     r = run_state("sort-records", unsorted, target, 3)
     assert r.returncode == 0, r.stderr
     facts = json.loads(r.stdout)
-    assert facts["records"] == 3 and facts["multiline_records"] == 1
+    assert facts["records"] == 3 and facts["extra_physical_lines"] == 1 and facts["dropped_not_nucleotides"] == 0
     back = list(csv.reader(open(target, newline=""), delimiter="\t"))
     assert back[0] == head and back[1:] == sorted(rows)
     assert run_state("sort-records", unsorted, tmp_path / "t.tsv", 4).returncode == 2   # not the kept count
@@ -262,3 +262,24 @@ def test_sort_records_checks_and_sorts_logical_records(tmp_path):
     (tmp_path / "h.tsv").write_text("record_id\tunit_id\n")
     assert run_state("sort-records", tmp_path / "h.tsv", tmp_path / "t.tsv", 0).returncode == 2  # not the header
     assert not (tmp_path / "t.tsv").exists()
+
+
+def test_sort_records_leaves_out_sequences_that_are_not_nucleotides(tmp_path):
+    import csv
+    head = load("build_state").RECORD_COLUMNS
+    unsorted = tmp_path / "u.tsv"
+    rows = [["r1", "U1", "G", "", "", "", "Arthropoda", "", "", "ACGTNRY-"],
+            ["r2", "U1", "G", "", "", "", "Arthropoda", "", "", "ACGIT"],
+            ["r3", "U2", "H", "", "", "", "Mollusca", "", "", "acgt"]]
+    with open(unsorted, "w", newline="") as fh:
+        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        w.writerow(head)
+        w.writerows(rows)
+    target, dropped = tmp_path / "s.tsv", tmp_path / "d.tsv"
+    assert run_state("sort-records", unsorted, tmp_path / "x.tsv", 3).returncode == 2   # bad letters, no list given
+    r = run_state("sort-records", unsorted, target, 3, dropped)
+    assert r.returncode == 0, r.stderr
+    assert json.loads(r.stdout)["dropped_not_nucleotides"] == 1
+    kept = list(csv.reader(open(target, newline=""), delimiter="\t"))
+    assert [row[0] for row in kept[1:]] == ["r1", "r3"]
+    assert dropped.read_text().splitlines() == ["record_id\tunit_id\tgenus\tphylum\tletters", "r2\tU1\tG\tArthropoda\tI"]
