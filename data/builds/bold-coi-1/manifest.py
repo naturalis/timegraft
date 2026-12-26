@@ -18,6 +18,7 @@ WORK (``tools.txt``, ``genera.txt``) and the build's output folder, and writes o
   after), the build's wall time summed over attempts and the largest peak memory of any attempt, the cost of
   assembling one replicate from the parts, the tool versions, and the genus counts of the report.
 """
+import csv
 import hashlib
 import json
 import re
@@ -28,6 +29,7 @@ from pathlib import Path
 import yaml
 
 TAG = "gate-1"
+DROPPED_COLUMNS = ["record_id", "unit_id", "genus", "phylum", "letters"]  # build_state.py
 
 
 def sha256(path: Path) -> str | None:
@@ -79,13 +81,23 @@ def attempts(state: Path) -> list[dict]:
     return runs
 
 
-def dropped_records(path: Path) -> dict | None:
-    """The records the sort left out because their sequence is not nucleotide codes."""
-    if not path.is_file():
-        return None
-    lines = path.read_text().splitlines()[1:]
-    return {"path": str(path), "sha256": sha256(path), "count": len(lines),
-            "record_ids": [line.split("\t")[0] for line in lines]}
+def dropped_records(path: Path, records: dict | None) -> dict:
+    """The records the sort left out because their sequence is not nucleotide codes: the list must be the one
+    the first attempt pinned in ``records.json``, read as the csv it was written as; otherwise no manifest."""
+    pinned = (records or {}).get("dropped_records")
+    if not pinned:
+        sys.exit(f"manifest refused: records.json pins no list of records left out")
+    if not path.is_file() or sha256(path) != pinned["sha256"]:
+        sys.exit(f"manifest refused: {path} is missing or differs from the list pinned in records.json")
+    csv.field_size_limit(sys.maxsize)
+    with open(path, newline="", encoding="utf-8") as fh:
+        rows = list(csv.reader(fh, delimiter="\t"))
+    if not rows or rows[0] != DROPPED_COLUMNS or any(len(r) != len(DROPPED_COLUMNS) for r in rows[1:]):
+        sys.exit(f"manifest refused: {path} is not a list of records left out ({DROPPED_COLUMNS})")
+    if len(rows) - 1 != pinned["count"]:
+        sys.exit(f"manifest refused: {path} lists {len(rows) - 1} records, records.json {pinned['count']}")
+    return {"path": str(path), "sha256": pinned["sha256"], "count": pinned["count"],
+            "record_ids": [r[0] for r in rows[1:]]}
 
 
 def snapshot(path: Path) -> dict | None:
@@ -128,7 +140,7 @@ def manifest(work: Path, out: Path, state: Path, configs: list[Path]) -> dict:
             "records": records,
             "phyla_kept": {"path": "data/builds/bold-coi-1/animal_phyla.txt",
                            "names": Path("data/builds/bold-coi-1/animal_phyla.txt").read_text().split()},
-            "records_dropped_not_nucleotides": dropped_records(state / "dropped_records.tsv"),
+            "records_dropped_not_nucleotides": dropped_records(state / "dropped_records.tsv", records),
             "backbone": identity["backbone"],
             "catalogue_of_life": {"checklistbank_dataset": (bb.get("col") or {}).get("release")},
         },

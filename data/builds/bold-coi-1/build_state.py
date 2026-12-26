@@ -76,10 +76,58 @@ RECORD_COLUMNS = ["record_id", "unit_id", "genus", "family", "order", "class", "
 NUCLEOTIDES = set("ACGTURYKMSWBDHVN-.")  # IUPAC codes and gaps; MAFFT refuses anything else (#152: 'I')
 
 
-def sort_records(unsorted: Path, target: Path, kept: int, dropped: Path | None = None) -> dict:
+DROPPED_COLUMNS = ["record_id", "unit_id", "genus", "phylum", "letters"]
+
+
+def read_dropped(path: Path) -> list[list[str]]:
+    """The logical rows of the list of left-out records (``dropped_records.tsv``), which must exist, with its
+    header and five fields a row; read with the csv module, as it was written, so that a quoted field (a
+    newline in an identifier, say) is one field of one row."""
+    csv.field_size_limit(sys.maxsize)
+    if not path.is_file():
+        die(f"{path} not found: the list of records left out is part of the build's records")
+    with open(path, newline="", encoding="utf-8") as fh:
+        reader = csv.reader(fh, delimiter="\t")
+        if next(reader, None) != DROPPED_COLUMNS:
+            die(f"{path}: header is not {DROPPED_COLUMNS}")
+        rows = list(reader)
+    for i, row in enumerate(rows, 2):
+        if len(row) != len(DROPPED_COLUMNS):
+            die(f"{path}, row {i}: {len(row)} fields, not {len(DROPPED_COLUMNS)}")
+    return rows
+
+
+def count_records(path: Path) -> int:
+    """The number of logical records in a record table, after checking its header and fields."""
+    csv.field_size_limit(sys.maxsize)
+    with open(path, newline="", encoding="utf-8") as fh:
+        reader = csv.reader(fh, delimiter="\t")
+        if next(reader, None) != RECORD_COLUMNS:
+            die(f"{path}: header is not {RECORD_COLUMNS}")
+        n = 0
+        for row in reader:
+            if len(row) != len(RECORD_COLUMNS):
+                die(f"{path}, line {reader.line_num}: {len(row)} fields, not {len(RECORD_COLUMNS)}")
+            n += 1
+    return n
+
+
+def file_facts(path: Path) -> dict:
+    return {"path": str(path), "sha256": sha256(path), "bytes": path.stat().st_size}
+
+
+def records_state(records: Path, dropped: Path) -> dict:
+    if not records.is_file():
+        die(f"{records} not found")
+    return {"records": file_facts(records),
+            "dropped_records": dict(file_facts(dropped) if dropped.is_file() else {}, count=len(read_dropped(dropped)))}
+
+
+def sort_records(unsorted: Path, target: Path, kept: int, dropped: Path) -> dict:
     """Sort the ingest's table by its records' fields (bytewise, UTF-8), checking it on the way; leave out the
-    records whose sequence is not nucleotide codes, listing them in ``dropped``; write the rest with the
-    converter's own dialect to a temporary file and rename it to ``target`` only at the end."""
+    records whose sequence is not nucleotide codes, listing them in ``dropped`` (always written, with only its
+    header when none is left out); write the rest with the converter's own dialect to a temporary file and
+    rename it to ``target`` only at the end."""
     csv.field_size_limit(sys.maxsize)
     if not unsorted.is_file():
         die(f"{unsorted} not found")
@@ -101,23 +149,20 @@ def sort_records(unsorted: Path, target: Path, kept: int, dropped: Path | None =
     if bad:
         records = [row for row in records if set(row[seq].upper()) <= NUCLEOTIDES]
     records.sort(key=lambda row: [f.encode("utf-8") for f in row])
-    if dropped is not None:
-        bad.sort(key=lambda row: [f.encode("utf-8") for f in row])
-        with open(dropped, "w", newline="", encoding="utf-8") as fh:
-            writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
-            writer.writerow(["record_id", "unit_id", "genus", "phylum", "letters"])
-            for row in bad:
-                letters = "".join(sorted(set(row[seq].upper()) - NUCLEOTIDES))
-                writer.writerow([row[0], row[1], row[2], row[RECORD_COLUMNS.index("phylum")], letters])
-    elif bad:
-        die(f"{unsorted}: {len(bad)} records hold letters that are not nucleotide codes, and no DROPPED file was given")
+    bad.sort(key=lambda row: [f.encode("utf-8") for f in row])
+    with open(dropped, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        writer.writerow(DROPPED_COLUMNS)
+        for row in bad:
+            letters = "".join(sorted(set(row[seq].upper()) - NUCLEOTIDES))
+            writer.writerow([row[0], row[1], row[2], row[RECORD_COLUMNS.index("phylum")], letters])
     tmp = target.with_name(target.name + ".tmp")
     with open(tmp, "w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
         writer.writerow(RECORD_COLUMNS)
         writer.writerows(records)
     tmp.rename(target)
-    return {"records": len(records), "dropped_not_nucleotides": len(bad), "physical_lines": physical,
+    return {"ingest_kept": kept, "records": len(records), "dropped_not_nucleotides": len(bad), "physical_lines": physical,
             "extra_physical_lines": physical - 1 - len(records) - len(bad)}
 
 
@@ -192,19 +237,35 @@ def main(argv: list[str]) -> None:
                 print(f"cache snapshot recreated from {cache}")
         print("identity unchanged")
     elif cmd == "records":
-        state, records = Path(args[0]), Path(args[1])
+        # records STATE RECORDS DROPPED [KEPT]: at the first attempt (with the ingest's KEPT count) pin the sorted
+        # records, the list of records left out and their counts, which must add up to KEPT; at a later attempt
+        # (without KEPT) refuse any difference in either file.
+        state, records, dropped = Path(args[0]), Path(args[1]), Path(args[2])
+        kept = int(args[3]) if len(args) > 3 else None
         target = state / "records.json"
-        now = {"path": str(records), "sha256": sha256(records), "bytes": records.stat().st_size}
+        now = records_state(records, dropped)
         if not target.exists():
+            if kept is None:
+                die(f"{target} is missing: no first attempt recorded the records")
+            retained, left_out = count_records(records), now["dropped_records"]["count"]
+            if retained + left_out != kept:
+                die(f"{retained} records kept and {left_out} left out, but the ingest kept {kept}")
+            now["counts"] = {"ingest_kept": kept, "retained": retained, "dropped_not_nucleotides": left_out}
             target.write_text(json.dumps(now, indent=2) + "\n")
-            print(f"records recorded in {target}")
-        elif json.loads(target.read_text()) != now:
-            die(f"{records} differs from the records of the first attempt ({target})")
-        else:
-            print("records unchanged")
+            print(f"records recorded in {target}: {json.dumps(now['counts'])}")
+            return
+        before = json.loads(target.read_text())
+        for key in ("records", "dropped_records"):
+            if before.get(key) != now[key]:
+                die(f"{now[key]['path'] if 'path' in now[key] else key} differs from the {key} of the first attempt ({target})")
+        counts = before.get("counts") or {}
+        if counts.get("retained", -1) + counts.get("dropped_not_nucleotides", -1) != counts.get("ingest_kept"):
+            die(f"{target}: the recorded counts do not add up ({counts})")
+        if kept is not None and kept != counts["ingest_kept"]:
+            die(f"the ingest kept {kept} records, the first attempt {counts['ingest_kept']}")
+        print("records unchanged")
     elif cmd == "sort-records":
-        print(json.dumps(sort_records(Path(args[0]), Path(args[1]), int(args[2]),
-                                      Path(args[3]) if len(args) > 3 else None)))
+        print(json.dumps(sort_records(Path(args[0]), Path(args[1]), int(args[2]), Path(args[3]))))
     elif cmd == "attempt":
         state, work, phase = Path(args[0]), Path(args[1]), args[2]
         cfg_cache = Path("resources/api_cache.json")

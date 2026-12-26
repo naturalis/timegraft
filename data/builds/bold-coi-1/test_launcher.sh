@@ -5,7 +5,7 @@
 #   bash data/builds/bold-coi-1/test_launcher.sh SCRATCH
 #
 # SCRATCH must not exist. Cases: a complete build; an interrupted build carried on with RESUME=1 (two attempts
-# in the manifest); resume refused after the package changed, after the records changed, and without a first
+# in the manifest); resume refused after the package changed, after the records or the list of dropped records changed, and without a first
 # attempt; an interrupted ingest redone on resume; and the refusals of a fresh start (WORK or output exists,
 # a modified tracked file, a file committed outside the folder). Prints one line per case and exits 1 if any
 # case fails.
@@ -77,6 +77,13 @@ cp resources/bold_toy/records.tsv "$SCRATCH/records.bak"
 head -5 "$SCRATCH/records.bak" > resources/bold_toy/records.tsv
 expect "resume refused: records changed" 2 "differs from the records" env RESUME=1 bash $L toy "$SCRATCH/w_int4" 4 "$SCRATCH/cache.json"
 cp "$SCRATCH/records.bak" resources/bold_toy/records.tsv
+mv $OUT.build/dropped_records.tsv "$SCRATCH/dropped.bak"
+expect "resume refused: list of dropped records missing" 2 "dropped_records.tsv not found" env RESUME=1 bash $L toy "$SCRATCH/w_int6" 4 "$SCRATCH/cache.json"
+cp "$SCRATCH/dropped.bak" $OUT.build/dropped_records.tsv; printf 'X1\tU\tG\tArthropoda\tI\n' >> $OUT.build/dropped_records.tsv
+expect "resume refused: list of dropped records edited" 2 "differs from the dropped_records" env RESUME=1 bash $L toy "$SCRATCH/w_int7" 4 "$SCRATCH/cache.json"
+cp "$SCRATCH/dropped.bak" $OUT.build/dropped_records.tsv
+[ "$(jq_py $OUT.build/records.json 'd["counts"]["retained"] + d["counts"]["dropped_not_nucleotides"] == d["counts"]["ingest_kept"] and d["counts"]["dropped_not_nucleotides"] == 1')" = True ] \
+  && pass "record counts pinned and adding up" || fail "record counts pinned and adding up"
 echo "extra	line" >> resources/bold_toy/bcdm.tsv
 expect "resume refused: package changed" 2 "identity changed" env RESUME=1 bash $L toy "$SCRATCH/w_int5" 4 "$SCRATCH/cache.json"
 git checkout -q -- . 2>/dev/null

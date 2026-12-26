@@ -109,7 +109,7 @@ step identity $BS identity "$STATE" "$PACKAGE" "$CACHE" "$OTOL" "${BASE[@]}"
 
 # 2. the records: written to a temporary file, sorted, and published only when both are complete
 if [ "$RESUME" = 1 ] && [ -f "$STATE/records.json" ]; then
-  step records $BS records "$STATE" "$RECORDS"
+  step records $BS records "$STATE" "$RECORDS" "$STATE/dropped_records.tsv"
 else
   rm -f "$RECORDS" "$RECORDS.partial" "$RECORDS.unsorted"
   step ingest env PYTHONPATH=src python -m timegraft.bcdm "$PACKAGE" "$RECORDS.unsorted" --marker COI-5P --max-per-unit 10 \
@@ -124,7 +124,7 @@ else
   step sort $BS sort-records "$RECORDS.unsorted" "$RECORDS.partial" "$KEPT" "$STATE/dropped_records.tsv"
   rm -f "$RECORDS.unsorted"
   mv "$RECORDS.partial" "$RECORDS"
-  step records $BS records "$STATE" "$RECORDS"
+  step records $BS records "$STATE" "$RECORDS" "$STATE/dropped_records.tsv" "$KEPT"
 fi
 
 # 3. the cache: copied at the first attempt; at a later one, the build's own copy, which must still parse

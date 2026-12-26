@@ -167,12 +167,60 @@ def test_identity_is_recorded_once_and_checked_after(tmp_path):
     cache.write_text('{"a": 2}')  # another source cache on resume
     r = run_state("identity", state, package, cache, "", config, cwd=repo)
     assert r.returncode == 2 and "cache_source" in r.stderr
-    records = tmp_path / "records.tsv"
-    records.write_text("x\n")
-    assert run_state("records", state, records).returncode == 0
-    assert run_state("records", state, records).returncode == 0
-    records.write_text("x\ny\n")
-    assert run_state("records", state, records).returncode == 2
+
+
+def write_records(path: Path, rows: list[list[str]], header: list[str]):
+    import csv
+    with open(path, "w", newline="") as fh:
+        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        w.writerow(header)
+        w.writerows(rows)
+
+
+def test_records_and_dropped_list_are_pinned_together(tmp_path):
+    bs = load("build_state")
+    state, records, dropped = tmp_path / "state", tmp_path / "records.tsv", tmp_path / "dropped.tsv"
+    state.mkdir()
+    write_records(records, [["r1", "U1", "G", "", "", "", "Arthropoda", "", "", "ACGT"]], bs.RECORD_COLUMNS)
+    write_records(dropped, [["bad\nid", "U1", "G", "Arthropoda", "I"]], bs.DROPPED_COLUMNS)
+    assert run_state("records", state, records, dropped).returncode == 2           # no first attempt
+    assert run_state("records", state, records, dropped, 3).returncode == 2        # 1 + 1 is not 3
+    r = run_state("records", state, records, dropped, 2)
+    assert r.returncode == 0, r.stderr
+    pinned = json.loads((state / "records.json").read_text())
+    assert pinned["counts"] == {"ingest_kept": 2, "retained": 1, "dropped_not_nucleotides": 1}
+    assert pinned["dropped_records"]["count"] == 1                                 # a quoted newline is one row
+    assert run_state("records", state, records, dropped).returncode == 0           # resume
+    saved = dropped.read_bytes()
+    dropped.unlink()
+    r = run_state("records", state, records, dropped)
+    assert r.returncode == 2 and "not found" in r.stderr                         # list missing on resume
+    write_records(dropped, [], bs.DROPPED_COLUMNS)
+    assert run_state("records", state, records, dropped).returncode == 2           # list edited on resume
+    dropped.write_bytes(saved)
+    records.write_text(records.read_text() + "r2\tU2\tG\t\t\t\t\t\t\tACGT\n")
+    r = run_state("records", state, records, dropped)
+    assert r.returncode == 2 and "differs" in r.stderr                           # records edited on resume
+
+
+def test_manifest_lists_dropped_records_only_as_pinned(tmp_path):
+    bs, mf = load("build_state"), load("manifest")
+    state, records, dropped = tmp_path / "state", tmp_path / "records.tsv", tmp_path / "state" / "dropped_records.tsv"
+    state.mkdir()
+    write_records(records, [], bs.RECORD_COLUMNS)
+    write_records(dropped, [["bad", "U1", "G", "Arthropoda", 'I"\nI']], bs.DROPPED_COLUMNS)
+    assert run_state("records", state, records, dropped, 1).returncode == 0
+    pinned = json.loads((state / "records.json").read_text())
+    doc = mf.dropped_records(dropped, pinned)
+    assert doc["count"] == 1 and doc["record_ids"] == ["bad"]
+    with pytest.raises(SystemExit):
+        mf.dropped_records(dropped, {"records": pinned["records"]})              # nothing pinned
+    dropped.write_text(dropped.read_text() + "x\tU\tG\tP\tI\n")
+    with pytest.raises(SystemExit):
+        mf.dropped_records(dropped, pinned)                                      # edited after pinning
+    dropped.unlink()
+    with pytest.raises(SystemExit):
+        mf.dropped_records(dropped, pinned)                                      # missing
 
 
 def test_manifest_keeps_every_attempt(tmp_path):
@@ -185,7 +233,9 @@ def test_manifest_keeps_every_attempt(tmp_path):
                                                       text=True).stdout.strip(),
         "package": {"path": "/x/BOLD_Public.30-Oct-2026.parquet", "sha256": "p", "bytes": 1},
         "cache_source": {"entries": 3, "sha256": "s"}, "backbone": {"file": "b"}, "overlays": []}))
-    (state / "records.json").write_text(json.dumps({"sha256": "r"}))
+    (state / "dropped_records.tsv").write_text("record_id\tunit_id\tgenus\tphylum\tletters\n")
+    (state / "records.json").write_text(json.dumps({"records": {"sha256": "r"}, "dropped_records": {
+        "sha256": load("build_state").sha256(state / "dropped_records.tsv"), "count": 0}}))
     lines = [{"phase": "start", "time": "t1", "work": "w1", "cache": {"entries": 3}},
              {"phase": "start", "time": "t2", "work": "w2", "cache": {"entries": 5}},
              {"phase": "end", "time": "t3", "work": "w2", "cache": {"entries": 9}, "exit": 1,
@@ -246,21 +296,22 @@ def test_sort_records_checks_and_sorts_logical_records(tmp_path):
         w.writerow(head)
         w.writerows(rows)
     target = tmp_path / "s.tsv"
-    r = run_state("sort-records", unsorted, target, 3)
+    r = run_state("sort-records", unsorted, target, 3, tmp_path / "d0.tsv")
     assert r.returncode == 0, r.stderr
+    assert (tmp_path / "d0.tsv").read_text() == "record_id\tunit_id\tgenus\tphylum\tletters\n"  # header only
     facts = json.loads(r.stdout)
     assert facts["records"] == 3 and facts["extra_physical_lines"] == 1 and facts["dropped_not_nucleotides"] == 0
     back = list(csv.reader(open(target, newline=""), delimiter="\t"))
     assert back[0] == head and back[1:] == sorted(rows)
-    assert run_state("sort-records", unsorted, tmp_path / "t.tsv", 4).returncode == 2   # not the kept count
+    assert run_state("sort-records", unsorted, tmp_path / "t.tsv", 4, tmp_path / "d1.tsv").returncode == 2   # not the kept count
     assert not (tmp_path / "t.tsv").exists()
     with open(unsorted, "a") as fh:
         fh.write("short\trow\n")
-    assert run_state("sort-records", unsorted, tmp_path / "t.tsv", 4).returncode == 2   # wrong number of fields
+    assert run_state("sort-records", unsorted, tmp_path / "t.tsv", 4, tmp_path / "d1.tsv").returncode == 2   # wrong number of fields
     assert not (tmp_path / "t.tsv").exists()
-    assert run_state("sort-records", tmp_path / "none.tsv", tmp_path / "t.tsv", 1).returncode == 2
+    assert run_state("sort-records", tmp_path / "none.tsv", tmp_path / "t.tsv", 1, tmp_path / "d1.tsv").returncode == 2
     (tmp_path / "h.tsv").write_text("record_id\tunit_id\n")
-    assert run_state("sort-records", tmp_path / "h.tsv", tmp_path / "t.tsv", 0).returncode == 2  # not the header
+    assert run_state("sort-records", tmp_path / "h.tsv", tmp_path / "t.tsv", 0, tmp_path / "d1.tsv").returncode == 2  # not the header
     assert not (tmp_path / "t.tsv").exists()
 
 
@@ -276,7 +327,6 @@ def test_sort_records_leaves_out_sequences_that_are_not_nucleotides(tmp_path):
         w.writerow(head)
         w.writerows(rows)
     target, dropped = tmp_path / "s.tsv", tmp_path / "d.tsv"
-    assert run_state("sort-records", unsorted, tmp_path / "x.tsv", 3).returncode == 2   # bad letters, no list given
     r = run_state("sort-records", unsorted, target, 3, dropped)
     assert r.returncode == 0, r.stderr
     assert json.loads(r.stdout)["dropped_not_nucleotides"] == 1
