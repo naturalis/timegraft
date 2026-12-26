@@ -22,7 +22,6 @@ says so and never counts as a pass.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import shutil
@@ -40,21 +39,17 @@ import collapse  # noqa: E402
 import known_151  # noqa: E402
 import score_known_199  # noqa: E402
 from merge_caches import load, merge  # noqa: E402
+from provenance import START, sha  # noqa: E402
 
 SEEDS = {"151": known_151.SEEDS, "199": score_known_199.SEEDS}
 SHARE = 0.2
-START = "a5a045c2b061fc58ec26464706c56fa3a3acd3726ca5dd8d7f0132c43c35b556"  # the starting cache that GATE.md declares
 OUTPUTS = ("backbone.tre", "node_ages.tsv", "genera.tsv", "metadata.json")  # what is scored
 # what has to be the same when the cases are drawn and when they are judged
 CODE = ("src", "workflow", "config", "data/gates/gate-1b/runs", *(
-    f"data/iberia/consistency/benchmark/{name}.py" for name in ("backbone", "graft_inputs", "merge_caches")))
+    f"data/iberia/consistency/benchmark/{name}.py"
+    for name in ("backbone", "graft_inputs", "merge_caches", "provenance")))
 # the look-up of names and re-anchoring are off in all backbones of the test of #151, the true one included
 NAMES_OFF = {"col.enabled": "false", "concordance.enabled": "false", "reanchor.mode": "off"}
-
-
-def sha(path: Path) -> str:
-    with open(path, "rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def git(*args: str) -> str:

@@ -82,11 +82,21 @@ def pairs(a, b, genus):
 def worst_stem(bb_a, bb_b, found):
     """The largest factor between the stem ages of corresponding graft units (``found``, from :func:`pairs`).
 
-    None if either backbone has no part of the genus. A part that only one of them has counts as infinitely far."""
-    if not any(x in bb_a.leaf for x, _ in found) or not any(y in bb_b.leaf for _, y in found):
-        return None
-    return max(factor(bb_a.stem_age(x), bb_b.stem_age(y)) if x in bb_a.leaf and y in bb_b.leaf else float("inf")
-               for x, y in found)
+    A part that only one backbone has counts as infinitely far, also where the genus has lost all its parts. What is
+    in neither is not compared, and None is returned if that is all of it. A genus that is whole in both runs is only
+    compared if both backbones have it, as before there were graft units.
+    """
+    ages = [(bb_a.stem_age(x) if x in bb_a.leaf else None, bb_b.stem_age(y) if y in bb_b.leaf else None)
+            for x, y in found]
+    if len(found) == 1 and not divided(found):
+        ages = [pair for pair in ages if None not in pair]
+    return max((float("inf") if None in pair else factor(*pair) for pair in ages if pair != (None, None)),
+               default=None)
+
+
+def divided(found):
+    """Whether either run has the genus of these pairs in parts."""
+    return len(found) > 1 or any(name is None or MARK in name for pair in found for name in pair)
 
 
 def company(bb, label):

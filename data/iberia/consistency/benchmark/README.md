@@ -20,6 +20,7 @@ Whether `consistency-layer` should become the default: the metrics and threshold
 | `run_injection.sh`, `evaluate_injection.py` | The injection part of the gate again, for [#69](https://github.com/naturalis/timegraft/issues/69): legacy, the default, and a control arm with `reanchor.check_ids: false`, each against its own clean build; metrics 1d, 1f and 1g, and why each other stem moves (`results/injection_69*.tsv`) |
 | `monitor.py` | Runs a command and records its wall time and peak memory: of the largest single process over its whole life, from the kernel, and of the whole process tree, sampled every 0.2 s |
 | `graft_pairs.py`, `graft_inputs.py` | For [#257](https://github.com/naturalis/timegraft/issues/257): which parts of a divided genus correspond between two runs, and the units of whole genera for legacy and of genera divided again after an injected error. The rule per metric is in the [Gate 1b declaration](../../../gates/gate-1b/GATE.md#the-release-gate-with-divided-genera-rule-3) |
+| `provenance.py` | For [#257](https://github.com/naturalis/timegraft/issues/257): records what every result was made from (`inputs.json`), makes it again when that changed, refuses results that do not belong together, and opens a judged run (see [below](#an-arm-of-gate-1b)) |
 | `compare_backbones.py` | For [#84](https://github.com/naturalis/timegraft/issues/84): traces every stem age that differs by more than a factor between two backbones (format 5 `node_ages.tsv`) to its causes |
 | `results_84/` | The 175 changed stems of #56 traced with `compare_backbones.py`, and how they were obtained |
 | `results_70/` | The injection metrics (1a to 1m of version 2) after re-anchoring within the target family, [#70](https://github.com/naturalis/timegraft/issues/70), against #69 alone, and how they were obtained |
@@ -85,13 +86,36 @@ for w in main branch; do (
 ); done
 (cd $BENCH/branch && python -m pytest -q tests | tail -1 > $BENCH/tests.txt)
 ./run_experiments.sh $BENCH $BENCH/branch $BENCH/branch/resources/otol 2    # add "offline" to forbid any API request
-# an arm of Gate 1b: set ARM_OVERLAY to the configuration file of the full run of branch, here and for run_downstream.sh
 ./run_posthoc.sh $BENCH $BENCH/branch $BENCH/branch/resources/otol 2    # version 1 only: run_experiments.sh builds them now
 ./run_downstream.sh $BENCH $BENCH/branch 2                                # version 2: the downstream runs (#81)
 PYTHONPATH=$BENCH/branch/src python evaluate.py $BENCH results               # version 3; --version 2 for #74, --version 1 for #56
 ```
 
 The two full runs must not overlap with each other or with anything else, or the time comparison (metric 7a) is void.
+
+Every step writes `inputs.json` next to its results: the checksums of what it read, the command, the code and the checksums of what it wrote. The scripts can be called again at any time. What is there and was made from the same things is kept, and the rest is made again. `evaluate.py` stops if a result was not made from the files it is compared with. Benchmarks from before this existed can still be evaluated, if no genus is divided in them.
+
+### An arm of Gate 1b
+
+An arm ([declaration](../../../gates/gate-1b/GATE.md#the-release-gate-with-divided-genera-rule-3)) is run twice: once to collect what the cache lacks, and once to be judged. `BENCH/branch` is then the full run with the configuration of the arm. `arm.yaml` is that configuration on top of the defaults.
+
+```bash
+export ARM_OVERLAY=/path/to/arm.yaml                               # not for A0
+export A0_GENERA=/path/to/bench_a0/exp/default_clean/genera.tsv    # of the run of A0 that collected answers
+# collect: no figure of this run is judged
+BENCH_CACHE=start_cache.json ./run_experiments.sh $BENCH $BENCH/branch $OTOL 2
+```
+
+When all arms and tests have their answers, merge the caches of all runs with `merge_caches.py`, and commit the checksum of the result and the cases as [described with the known-answer tests](../../../gates/gate-1b/runs/README.md#the-three-stages). Then make the full run again from the locked cache with `TIMEGRAFT_CACHE_ONLY=1`, in a new `BENCH`, and
+
+```bash
+export BENCH_CACHE=locked_cache.json START_CACHE=start_cache.json
+./run_experiments.sh $BENCH $BENCH/branch $OTOL 2 judged
+./run_downstream.sh $BENCH $BENCH/branch 2
+PYTHONPATH=$BENCH/branch/src python evaluate.py $BENCH results
+```
+
+`results/judged.json` says whether the run counts. If not, the figures are in `metrics_not_judged.tsv` instead of `metrics.tsv`.
 
 ## Seeds and inputs
 

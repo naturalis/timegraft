@@ -134,21 +134,30 @@ Added on 25 December 2026 after the review of [#260](https://github.com/naturali
 | 1b, 1c, 1h, 1k | An injected genus counts as flagged only if all its parts are, and as having two checks if any part has |
 | 1d, 1i, 1l | A genus is back in its own class only if every part is in the backbone, in company of that class only. Other parts of the genus are no company |
 | 1e | A genus counts once, if any of its parts is flagged |
-| 1f, 1j, 1m | The largest factor over all corresponding graft units of the run with and without the error. A part that only one of the two backbones has counts as outside every threshold |
-| 1g | A genus counts once, if the stem of any part moved. A part that only one backbone has counts as moved |
+| 1f, 1j, 1m | The largest factor over all corresponding graft units of the run with and without the error. A part that only one of the two backbones has counts as outside every threshold, also where the genus has lost all its parts |
+| 1g | A genus counts once, if the stem of any part moved. A part that only one backbone has counts as moved, also where the genus has lost all its parts. A divided genus is left out only if neither backbone has any part of it |
 | 1n | The largest factor over the parts, where both runs divide the genus in the same way. Otherwise the ages compared are those of the most recent common ancestor, in `grafted.tre` of each run, of all BINs of the genus in both trees, as for G2.3 below |
 | 2a to 2c, 4a, 4b | Unchanged: they are about nodes of one backbone at a time |
 | 3a to 3d, 8a, 8c | A genus counts once, if any of its parts has the property |
 | 5a to 5f | Unchanged: both backbones of a comparison have the same graft units, which the evaluation checks. Every graft unit is one item |
 | 6a, 1o, 6e, 6f | Samples are drawn by biological genus, so they are the samples drawn without the option |
-| 6b | Every part is compared with the whole genus of legacy and is a stem of its own. A clade with all parts of a genus matches one with the genus. A clade with only some of them matches none, and that is recorded as the cause `divided`. A part without a place in the backbone counts as a changed stem that is not traced |
+| 6b | Every part is compared with the whole genus of legacy and is a stem of its own. A clade with all parts of a genus matches one with the genus. A clade with only some of them matches none, and that is recorded as the cause `divided`. A part that only one of the two backbones has counts as a changed stem that is not traced, also where the genus has lost all its parts |
 | 6c | Samples are of biological genera. In the default arm a genus stands for all its parts |
 | 7a to 7f | Unchanged |
 | 8b | Unchanged: it counts BINs |
 
-**The experiments.** The legacy arm gets the same BINs with the names of the whole genera, and their records have to equal `units/filtered_by_genus.tsv`. The genera with an injected error, and those that are dropped, are drawn by biological genus. A dropped genus loses all its parts. An injected error is one of the taxonomy, which the division reads too. So the genera are divided and screened again for each injected taxonomy, and the results are compared through the BINs.
+**The experiments.** The legacy arm gets the same BINs with the names of the whole genera, and their records have to equal `units/filtered_by_genus.tsv`. The genera with an injected error, and those that are dropped, are drawn by biological genus, once for all arms (see below). A dropped genus loses all its parts. An injected error is one of the taxonomy, which the division reads too. So the genera are divided and screened again for each injected taxonomy, and the results are compared through the BINs.
 
 **Refused.** The evaluation stops if the tables of graft units, their members and the representatives disagree, if a backbone or a downstream run was not made from the units it is paired with, or if an injected run was not divided again.
+
+**One set of cases, one locked cache** (added on 26 December 2026 after the review of [#262](https://github.com/naturalis/timegraft/pull/262), before any arm was built or scored; metrics and thresholds are unchanged). A genus that is one tip in one arm and several in another can differ in whether an error can be injected in it, and equal names do not show that two runs divided a genus in the same way. Therefore:
+
+- *The cases are those of A0.* The genera with an injected error, the taxa they are merged into and the genera that are dropped are drawn once, from the backbone of A0, and used in every arm. Their checksums are committed as `pinned/release_gate.json` before any arm is judged. The script refuses to draw from a table with graft units.
+- *Every result says what it was made from.* Next to each build, screening, division and downstream run, `inputs.json` has the checksums of the units, taxonomy, synthesis, cache and configuration it read, the command, the code, and the files it wrote. The evaluation computes from the benchmark itself what each should have been made from, and stops at the first that differs, whatever the names and numbers of the graft units. This also applies when the full run divided no genus but the option was on. The subsets are compared BIN by BIN with the genera that their seed draws.
+- *Collecting and judging are separate*, as for the known-answer tests. Any run without `judged` may ask TimeTree and ChecklistBank, and only collects answers. Its figures go to `metrics_not_judged.tsv`, and its decision says that it is not one.
+- *A judged run* (`run_experiments.sh ... judged`) starts in a new folder. It refuses to start unless the checksum of the cache and the cases are committed under `pinned/`, the cache holds every answer of the starting cache unchanged, the code is committed, and the full run of the arm left exactly the locked cache. Every step then runs without network access, and a missing answer stops it. The only other caches are the perturbed ones of metrics 5 and 6, which the evaluation derives again from the locked cache.
+
+Rule 3 is judged only on runs for which `evaluate.py` writes `"judged": true` in `judged.json`, for A0 as for the other arms.
 
 ## Outcomes
 

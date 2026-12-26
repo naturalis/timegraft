@@ -241,6 +241,45 @@ def make(bench, divided):
     return bench
 
 
+def record(bench):
+    """Everything run_experiments.sh and run_downstream.sh leave besides, and what each result was made from."""
+    exp, prov = bench / "exp", load("provenance")
+    for path in [p.parent for p in exp.rglob("backbone.tre")] + [exp / f"noise/s{s}" for s in SEEDS]:
+        (path / "cache.json").write_text(json.dumps({"mrca:1": {"v": 2, "age": 1}}))
+    for name in ("start_cache.json", "union_cache.json"):
+        (exp / name).write_text((exp / "default_clean/cache.json").read_text())
+    shutil.copytree(exp / "legacy_units", exp / "whole_units", dirs_exist_ok=True)
+    screened = [exp / "legacy_units", exp / "default_units_again"]
+    for s in SEEDS:
+        for kind in prov.INJECTIONS:
+            (exp / kind / f"s{s}/taxonomy.tsv").write_text(f"{kind} {s}")
+            screened.append(exp / kind / f"s{s}/units")
+        load("graft_inputs").whole(exp / f"sub/s{s}/units", exp / f"sub/s{s}/units_legacy")
+    for folder in screened:
+        if folder.exists():
+            for name in prov.SCREENED:
+                if not (folder / name).exists():
+                    shutil.copy(folder / "representatives.tsv", folder / name)
+    for path in list(exp.glob("downstream/**/provenance.tsv")):
+        (path.parent / "seconds.txt").write_text("1")
+    given = {**dict.fromkeys(prov.OTOL, "an Open Tree file"), "overlay": "the arm", "genera": "genera of A0"}
+    prov.dump(exp / "default_clean" / prov.RECORD, {"inputs": given})
+    want = prov.expected(bench)
+
+    def value(name, item):
+        if isinstance(item, tuple):
+            return prov.content(item[1]) if item[0] == "content" else given[item[1]]
+        return prov.sha(item)
+
+    for name, (inputs, sets, outputs) in want.items():
+        folder, command = (exp / name).parent, [x for s in sets for x in ("--set", s)]
+        kind, _, seed = name.removesuffix(f"/{prov.RECORD}").partition("/s")
+        if kind in prov.INJECTIONS and seed.isdigit():
+            command = ["inject.py", "", "", "", seed, "", "", "12", prov.INJECTIONS[kind]]
+        prov.dump(exp / name, {"inputs": {k: value(k, v) for k, v in inputs.items()}, "command": command, "code": "x",
+                               "cache_only": False, "outputs": prov.outputs_of(folder, outputs)})
+
+
 def evaluate(bench, out, monkeypatch, script=BENCH / "evaluate.py"):
     """Run evaluate.py; the metrics by number. Fewer samples of the paired PD designs, for speed."""
     import benchlib
@@ -250,20 +289,25 @@ def evaluate(bench, out, monkeypatch, script=BENCH / "evaluate.py"):
     monkeypatch.setattr(benchlib, "paired_pd", lambda *a: whole(*a[:-1], 20))
     monkeypatch.setattr(sys, "argv", ["evaluate.py", str(bench), str(out)])
     runpy.run_path(str(script), run_name="__main__")
-    return {r["metric"]: r for r in read(out / "metrics.tsv")}
+    return {r["metric"]: r for r in read(next(out.glob("metrics*.tsv")))}
 
 
 @pytest.fixture(scope="module")
 def divided(tmp_path_factory):
     sys.path.insert(0, str(BENCH))
     try:
-        return make(tmp_path_factory.mktemp("divided"), True)
+        bench = make(tmp_path_factory.mktemp("divided"), True)
+        record(bench)
+        return bench
     finally:
         sys.path.remove(str(BENCH))
 
 
 def test_a_changed_second_part_reaches_every_metric(divided, tmp_path, monkeypatch):
     metric = evaluate(divided, tmp_path / "out", monkeypatch)
+    # an arm of Gate 1b is not judged on a run that may have asked the network
+    assert not (tmp_path / "out/metrics.tsv").exists() and (tmp_path / "out/metrics_not_judged.tsv").exists()
+    assert (tmp_path / "out/decision.txt").read_text().startswith("NOT JUDGED")
     pairs = {r["graft_unit"]: r for r in read(tmp_path / "out/graft_unit_pairs.tsv")}
     assert set(pairs) == {"G005", PART} and pairs["G005"]["factor"] == "1.000" and float(pairs[PART]["factor"]) > 1.4
     assert {r["unit_id"] for r in read(tmp_path / "out/graft_unit_bins.tsv")} == {f"B005{j}" for j in range(6)}
@@ -297,8 +341,12 @@ def test_without_divided_genera_nothing_is_written_about_them(tmp_path, monkeypa
 
 
 @pytest.mark.parametrize("damage, message", [
-    ("members", "do not give every BIN"), ("table", "not of the same run"), ("backbone", "was not built from"),
-    ("injected", "divided again"), ("legacy", "has to be run with whole genera"), ("downstream", "was not made from")])
+    ("members", "not made from"), ("table", "was not made from"), ("backbone", "changed after it was made"),
+    ("injected", "do not say what they were made from"), ("legacy", "not made from"),
+    ("downstream", "changed after it was made"), ("swap", "whole_units was not made from"),
+    ("not divided again", "was not made from the taxonomy"), ("other half", "not made from the genera"),
+    ("no records", "has no inputs.json"), ("settings", "other settings"), ("code", "other code"),
+    ("errors", "another seed or kind"), ("zero splits", "do not say what they were made from")])
 def test_a_mapping_that_does_not_fit_is_refused(divided, tmp_path, monkeypatch, damage, message):
     bench = tmp_path / "bench"
     shutil.copytree(divided, bench)
@@ -313,8 +361,34 @@ def test_a_mapping_that_does_not_fit_is_refused(divided, tmp_path, monkeypatch, 
     elif damage == "injected":
         shutil.rmtree(bench / "exp/inject_own/s3/units")
     elif damage == "legacy":
-        shutil.rmtree(bench / "exp/legacy_units")
-        shutil.copytree(units, bench / "exp/legacy_units")
+        for name in ("representatives.tsv", "graft_units.tsv", "graft_unit_members.tsv"):
+            shutil.copy(units / name, bench / "exp/legacy_units" / name)
+    elif damage == "swap":  # one BIN of either part in the other: the same names and numbers, and tables that agree
+        for name in ("representatives.tsv", "graft_unit_members.tsv"):
+            key = "genus" if name.startswith("rep") else "graft_unit"
+            other = {"B0050": PART, "B0054": "G005"}
+            table(units / name, [{**r, key: other.get(r["unit_id"], r[key])} for r in read(units / name)])
+        load("graft_pairs").Units(units)  # nothing in the tables themselves shows it
+    elif damage == "not divided again":  # units copied from the clean run
+        path = bench / "exp/inject/s3/units/divide.json"
+        path.write_text(path.read_text().replace(load("provenance").sha(bench / "exp/inject/s3/taxonomy.tsv"), "clean"))
+    elif damage == "other half":  # the downstream run of a seed on the genera of another
+        path = bench / "exp/downstream/sub/s1/default/inputs.json"
+        sha = load("provenance").sha
+        path.write_text(path.read_text().replace(sha(bench / "exp/sub/s1/units/genera.txt"),
+                                                 sha(bench / "exp/sub/s2/units/genera.txt")))
+    elif damage == "no records":
+        (bench / "exp/default_clean/inputs.json").unlink()
+    elif damage in ("settings", "code", "errors"):
+        path = bench / "exp" / {"settings": "noise/s1/default", "code": "sub/s2/legacy", "errors": "inject_own/s2"}[
+            damage] / "inputs.json"
+        change = {"settings": {"command": []}, "code": {"code": "y"},
+                  "errors": {"command": ["inject.py", "", "", "", "2", "", "", "12", "name"]}}[damage]
+        path.write_text(json.dumps({**json.loads(path.read_text()), **change}))
+    elif damage == "zero splits":  # the option is on and divides nothing in the full run, so the injected runs count
+        write_units(units, False)
+        table(units / "graft_units.tsv", [], ["graft_unit", "genus", "n_units"])
+        shutil.rmtree(bench / "exp/inject/s1/units")
     else:
         path = bench / "exp/downstream/noise/s2/default/units/representatives.tsv"
         table(path, [dict(r, genus=r["genus"].split("~")[0]) for r in read(path)])
@@ -330,6 +404,58 @@ def test_a_part_without_a_place_in_the_backbone_is_an_untraced_stem(tmp_path):
     table(tmp_path / "b/genera.tsv", [*rows, dict(rows[5], genus=PART)])
     found = compare.compare(compare.Backbone(tmp_path / "a"), compare.Backbone(tmp_path / "b"))
     assert [(r["genus"], r["traced"]) for r in found] == [(PART, "no")]
+
+
+def test_a_divided_genus_that_loses_every_part_counts_as_moved_and_untraced(divided, tmp_path, monkeypatch):
+    """1g and 6b, through the whole gate: no part of G005 has a place in one injected backbone, or in the default."""
+    bench = tmp_path / "bench"
+    shutil.copytree(divided, bench)
+    without = frozenset(GENERA) - {"G005"}
+
+    def lose(folder):
+        genera = read(folder / "genera.tsv")
+        write_backbone(folder, kept=without)
+        table(folder / "genera.tsv", genera)  # they are still genera of the run
+
+    before = {r["seed"]: r for r in _replicates(bench, tmp_path / "before", monkeypatch)}
+    lose(bench / "exp/inject/s4/default")
+    record(bench)
+    after = {r["seed"]: r for r in _replicates(bench, tmp_path / "after", monkeypatch)}
+    assert before["4"]["default_other_stems_moved"] == "0"
+    # G005 itself, once, and the two genera its parts were next to, whose stems now go further back
+    assert after["4"]["default_other_stems_moved"] == "3"
+    assert after["4"]["default_other_genera"] == before["4"]["default_other_genera"]
+    for name in ("default_clean", "default_norequery", "repro/again", "repro/offline"):
+        lose(bench / "exp" / name)
+    lose(bench / "branch/results/iberia/backbone")
+    write_run(bench / "branch/results/iberia", bench / "branch/results/iberia/backbone")
+    write_run(bench / "exp/downstream/clean/default", bench / "exp/default_clean")
+    record(bench)
+    metric = evaluate(bench, tmp_path / "lost", monkeypatch)
+    untraced = {r["genus"] for r in read(tmp_path / "lost/stem_causes.tsv") if r["traced"] == "no"}
+    assert {"G005", PART} <= untraced and metric["6b"]["status"] == "FAIL"
+
+
+def _replicates(bench, out, monkeypatch):
+    evaluate(bench, out, monkeypatch)
+    return read(out / "injection_replicates.tsv")
+
+
+def test_what_worst_stem_compares():
+    graft = load("graft_pairs")
+
+    class Tree(dict):
+        leaf = property(lambda self: self)
+        stem_age = dict.__getitem__
+
+    whole, parts = [("G", "G")], [("G", "G"), ("G~2", "G~2")]
+    assert graft.worst_stem(Tree(G=10), Tree(G=20), whole) == 2
+    assert graft.worst_stem(Tree(G=10), Tree(), whole) is None  # as before there were graft units
+    assert graft.worst_stem(Tree({"G": 10, "G~2": 10}), Tree(G=10), parts) == float("inf")
+    assert graft.worst_stem(Tree({"G": 10, "G~2": 10}), Tree(), parts) == float("inf")
+    assert graft.worst_stem(Tree(), Tree(), parts) is None
+    assert graft.worst_stem(Tree(G=10), Tree(G=10), parts) == 1  # a part that is in neither is not compared
+    assert graft.worst_stem(Tree(G=10), Tree(), [("G", "G"), ("G", "G~2")]) == float("inf")
 
 
 def test_genera_divided_in_different_ways_pair_by_their_bins(tmp_path):
@@ -375,7 +501,7 @@ def test_legacy_gets_whole_genera_and_dropped_genera_lose_all_parts(tmp_path, mo
     assert len({"B0050" in drawn["off", s] for s in range(1, 9)}) == 2
 
 
-def test_an_injected_genus_is_drawn_once_with_or_without_the_option(tmp_path, monkeypatch):
+def test_the_errors_are_drawn_from_the_run_with_whole_genera(tmp_path, monkeypatch):
     sep = "\t|\t"
     lines = [("1", "", "Metazoa", "kingdom", "")]
     lines += [(str(10 + p), "1", f"phylum{p}", "phylum", "") for p in range(2)]
@@ -387,10 +513,17 @@ def test_an_injected_genus_is_drawn_once_with_or_without_the_option(tmp_path, mo
     (tmp_path / "synth.tre").write_text("(" + ",".join(f"(x)ott{h[0]}" for h in hosts) + ");")
     write_backbone(tmp_path / "off")
     write_backbone(tmp_path / "on", CLEAN)
-    for name in ("off", "on"):
+    rows = read(tmp_path / "on/genera.tsv")  # divided, G005 has another status than the whole genus
+    table(tmp_path / "on/genera.tsv", [dict(r, status="unmatched") if r["genus"].startswith("G005") else r
+                                       for r in rows])
+
+    def inject(name):
         monkeypatch.setattr(sys, "argv", ["x", *(str(tmp_path / n) for n in ("taxonomy.tsv", "synth.tre")),
                                           str(tmp_path / name / "genera.tsv"), "1", str(tmp_path / f"{name}.tsv"),
                                           str(tmp_path / f"{name}_manifest.tsv"), "30"])
         runpy.run_path(str(BENCH / "inject.py"), run_name="__main__")
-    assert (tmp_path / "off_manifest.tsv").read_bytes() == (tmp_path / "on_manifest.tsv").read_bytes()
-    assert (tmp_path / "off.tsv").read_bytes() == (tmp_path / "on.tsv").read_bytes()
+
+    inject("off")
+    assert len(read(tmp_path / "off_manifest.tsv")) == 60
+    with pytest.raises(SystemExit, match="drawn from the run with whole genera"):
+        inject("on")

@@ -324,15 +324,15 @@ def traced(causes):
 
 def tip_pairs(a, b):
     """The tips to compare, as (name, tip of a, tip of b): a genus that is in both backbones, or each part of one that
-    is divided in either (module docstring)."""
+    is divided in either (module docstring) and has a place in one of them at least."""
     out = []
     for genus in sorted(set(a.parts) & set(b.parts)):
         pa, pb = a.parts[genus], b.parts[genus]
         if len(pa) > 1 and len(pb) > 1 and pa != pb:
             raise SystemExit(f"{genus} is divided in both backbones, into different parts")
-        both = any(x in a.leaf for x in pa) and any(x in b.leaf for x in pb)
-        if both:
-            out += [(x, x, x) for x in pa] if pa == pb else [(max(x, y, key=len), x, y) for x in pa for y in pb]
+        found = [(x, x, x) for x in pa] if pa == pb else [(max(x, y, key=len), x, y) for x in pa for y in pb]
+        enough = any if len(pa) > 1 or len(pb) > 1 else all  # a lost part, or all of them lost, is a changed stem
+        out += [(g, x, y) for g, x, y in found if enough((x in a.leaf, y in b.leaf))]
     return sorted(out)
 
 

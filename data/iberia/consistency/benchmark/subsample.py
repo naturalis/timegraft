@@ -10,10 +10,10 @@ tables of graft units are then written too. ``genera.txt`` has the names in the 
 """
 
 import csv
-import random
 import sys
 from pathlib import Path
 
+from provenance import drawn as drawn_genera
 from timegraft.graftunits import genus_name
 
 units, seed, out = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
@@ -22,7 +22,7 @@ csv.field_size_limit(10**9)
 out.mkdir(parents=True, exist_ok=True)
 names = {r["genus"] for r in csv.DictReader(open(units / "representatives.tsv"), delimiter="\t")}
 genera = sorted({genus_name(g) for g in names})
-drawn = set(random.Random(int(seed)).sample(genera, round(share * len(genera))))
+drawn = drawn_genera(genera, seed, share)
 keep = {g for g in names if genus_name(g) in drawn}
 for name in ("representatives.tsv", "filtered.tsv", "screened.tsv", "graft_units.tsv", "graft_unit_members.tsv"):
     if name.startswith("graft_unit") and not (units / name).exists():

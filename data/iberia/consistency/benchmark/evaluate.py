@@ -13,6 +13,10 @@ BENCH holds ``main/results/iberia`` and ``branch/results/iberia`` (the two full 
 Where the default arm divides genera into graft units (#151), every metric about genera counts all of their parts
 (``graft_pairs.py``; the rule per metric is in ``data/gates/gate-1b/GATE.md``). OUT then also gets
 ``graft_unit_pairs.tsv``, with every part against the whole genus of legacy, and ``graft_unit_bins.tsv``, with its BINs.
+
+Every result has to be made from the files it is compared with (``provenance.py``). An arm of Gate 1b, whose default
+arm has a configuration on top of the defaults, is judged only on a run opened with ``run_experiments.sh ... judged``.
+On any other run its metrics go to ``metrics_not_judged.tsv``.
 """
 
 import argparse
@@ -28,6 +32,7 @@ from pathlib import Path
 
 from benchlib import Backbone, PDTree, factor, fit_departs, paired_pd, quantile, read, rows_by_node, spearman, write
 from graft_pairs import MARK, CrownPairs, Units, company, genus_name, pairs, worst_stem
+from provenance import RECORD, drawn, read_record, verify
 
 ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 ap.add_argument("bench")
@@ -57,6 +62,20 @@ missing = [name for name in REQUIRED if not (EXP / name / "seconds.txt").exists(
 if missing:
     sys.exit(f"{len(missing)} builds are missing or incomplete, e.g. {missing[:3]}; rerun run_experiments.sh first")
 
+# What the runs were made from. Benchmarks from before #262 have no records, and only ever had whole genera
+RECORDED = (EXP / "default_clean" / RECORD).exists()
+SPLITS = (BRANCH / "units/graft_units.tsv").exists()  # the option is on, whether or not it divided any genus
+JUDGED = verify(BENCH) if RECORDED or SPLITS or (EXP / "judged.json").exists() else None
+ARM = RECORDED and "overlay" in read_record(EXP / "default_clean" / RECORD)["inputs"]
+NOT_JUDGED = bool(ARM or SPLITS or JUDGED) and not (JUDGED and not JUDGED["trial"])
+if SPLITS or JUDGED:  # the metrics on the full run have to be about the same trees as the experiments
+    parts = [(EXP / "default_clean" / f, BRANCH / "backbone" / f) for f in ("backbone.tre", "genera.tsv")]
+    if (EXP / "downstream/clean/default").exists():
+        parts += [(EXP / "downstream/clean/default" / f, BRANCH / f) for f in ("grafted.tre", "timegraft.tre")]
+    for harness, workflow in parts:
+        if not filecmp.cmp(harness, workflow, False):
+            sys.exit(f"{workflow} is not {harness}: the full run was not made from the units of the experiments")
+
 # The graft units of every run. Only the default arm may divide genera, and an injected error can change how
 units_of = {"main": Units(MAIN / "units"), "legacy": Units(EXP / "legacy_units"), "default": Units(BRANCH / "units")}
 units_of["main"].require_whole("the full run of legacy")
@@ -65,14 +84,19 @@ DIVIDED = units_of["default"].divided
 INJECTIONS = [k for k in ("inject", "inject_own", "inject_name") if (EXP / k / "s5/default/seconds.txt").exists()]
 for name in (f"{kind}/s{seed}" for kind in INJECTIONS for seed in SEEDS):
     own = EXP / name / "units"
-    if DIVIDED and not own.exists():
-        sys.exit(f"{own} is missing: with divided genera, the units have to be divided again with the injected taxonomy")
+    if SPLITS and not own.exists():
+        sys.exit(f"{own} is missing: with divided genera, the units have to be divided again with the injected "
+                 f"taxonomy")
     units_of[name] = Units(own) if own.exists() else units_of["default"]
-if DIVIDED:
+if SPLITS or RECORDED:
+    joined = {g: {g: frozenset().union(*p.values())} for g, p in units_of["default"].parts.items()}
+    if units_of["legacy"].parts != joined:
+        sys.exit(f"{EXP / 'legacy_units'} does not have the BINs of {BRANCH / 'units'} in whole genera")
     units_of["sub"] = [Units(EXP / f"sub/s{seed}/units") for seed in SEEDS]
-    for units in units_of["sub"]:
-        if any(not units.same_division(units_of["default"], g) for g in units.parts):
-            sys.exit(f"{units.folder} divides a genus in another way than the full run")
+    for seed, units in zip(SEEDS, units_of["sub"]):
+        keep = drawn(units_of["default"].parts, seed)
+        if units.parts != {g: p for g, p in units_of["default"].parts.items() if g in keep}:
+            sys.exit(f"{units.folder} does not hold the genera drawn with seed {seed} as the full run has them")
     for name in ("default_clean", "default_norequery", "repro/again", "repro/offline",
                  *(f"noise/s{seed}/default" for seed in SEEDS)):
         units_of["default"].check_backbone(EXP / name)
@@ -537,6 +561,12 @@ for g in sorted(e2e_bb.leaf):
         causes.append("fit_on_path")
     cause_rows.append({"genus": g, "stem_legacy": fmt(main_bb.stem_age(whole), 2), "stem_default": fmt(e2e_bb.stem_age(g), 2),
                        "factor": fmt(f), "causes": ";".join(causes), "fit_at_nearest_dated_ancestor": nearest})
+for g in sorted(DIVIDED):  # a part that only one of the two backbones has is a changed stem without a cause
+    for whole, part in pairs(units_of["main"], units_of["default"], g):
+        if (whole in main_bb.leaf) != (part in e2e_bb.leaf):
+            cause_rows.append({"genus": part, "factor": "inf", "causes": "", "fit_at_nearest_dated_ancestor": False,
+                               "stem_legacy": fmt(main_bb.stem_age(whole), 2) if whole in main_bb.leaf else "",
+                               "stem_default": fmt(e2e_bb.stem_age(part), 2) if part in e2e_bb.leaf else ""})
 write(OUT / "stem_changes.tsv", cause_rows)
 n_changed = len(cause_rows)
 with_cause = sum(1 for r in cause_rows if r["causes"])
@@ -739,14 +769,15 @@ if VERSION >= 2:
             down_units.update({r["unit_id"]: genus_name(r["genus"])
                                for r in read(DOWN / "clean" / arm / "units/representatives.tsv")})
 
-        if DIVIDED:  # each run on the units of its experiment
+        if SPLITS or RECORDED:  # each run on the units of its experiment
             for folder in needed:
                 kind, arm = folder.relative_to(DOWN).parts[0], folder.name
                 units = units_of["legacy" if arm == "legacy" else "default"]
+                keep = drawn(units.parts, folder.parent.name[1:]) if kind == "sub" else None
                 if arm == "default" and kind == "inject":
                     units = units_of[f"inject/{folder.parent.name}"]
                 used = {r["unit_id"]: r["genus"] for r in read(folder / "units/representatives.tsv")}
-                if any(units.leaf.get(u) != g for u, g in used.items()) or kind != "sub" and len(used) != len(units.leaf):
+                if used != {u: g for u, g in units.leaf.items() if keep is None or genus_name(g) in keep}:
                     sys.exit(f"{folder} was not made from the units in {units.folder}")
 
         def pd_designs(path_a, path_b):
@@ -834,7 +865,11 @@ if VERSION >= 2:
 
     metrics.sort(key=order)
 
-write(OUT / "metrics.tsv", metrics)
+for name in ("metrics.tsv", "metrics_not_judged.tsv", "decision.txt"):
+    (OUT / name).unlink(missing_ok=True)
+write(OUT / ("metrics_not_judged.tsv" if NOT_JUDGED else "metrics.tsv"), metrics)
+judged = {"judged": bool(JUDGED) and not NOT_JUDGED, "run": JUDGED}
+(OUT / "judged.json").write_text(json.dumps(judged, indent=1) + "\n")
 must = [m for m in metrics if m["status"] != "report"]
 failed = [m["metric"] for m in must if m["status"] == "FAIL"]
 passing = sum(1 for m in must if m["status"] == "pass")
@@ -850,5 +885,7 @@ if VERSION >= 2:
     if not_run:
         because += f"; reached without {', '.join(not_run)} (not run)"
     line = f"decision (version {VERSION}): {decision} ({because})"
+    if NOT_JUDGED:
+        line = f"NOT JUDGED, as this is not a run with run_experiments.sh ... judged; it would be: {line}"
     print(line)
     (OUT / "decision.txt").write_text(line + "\n")
