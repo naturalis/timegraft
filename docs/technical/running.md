@@ -346,3 +346,19 @@ python -m timegraft.rooting_diagnostics --run results/iberia --threads 8
 ```
 
 Settings come from `config/config.yaml` unless other files are given with `--configfile`. If the run's sequences are unaligned and the marker says `align: none`, they are aligned with MAFFT, as the run must have done. The output goes to `diagnostics/rooting/per_genus.tsv` and `report.md` in the run folder. Use `--no-variants` to skip re-running the failed genera with other outgroups and a gamma-corrected distance, `--genera` to look at a few genera only, and `--random-pairs 20` to also test 20 random outgroup pairs from the sister genus per genus (this roughly doubles the run time).
+
+## Known weaknesses in a list of genera
+
+`timegraft.genera_check` ([#265](https://github.com/naturalis/timegraft/issues/265)) says which genera of a list are affected by two known weaknesses of the backbone, and puts the counts next to those for all genera of the build. It only reads a build that made its own backbone, and the Open Tree files that build used:
+
+```bash
+PYTHONPATH=src python -m timegraft.genera_check results/bold_coi_1 --genera genera.txt --otol resources/otol \
+    --out results/genera_check
+```
+
+| Flag in `genera.tsv` | Meaning |
+| --- | --- |
+| `on_polytomy` | The stem of the genus starts at a backbone node with more than two children, which the synthesis leaves unresolved, so it can be far too old ([#199](https://github.com/naturalis/timegraft/issues/199)). `siblings` counts the others at that node, and `would_group` names the taxon that `polytomies.taxonomy: all_ranks` would join the genus in, if any |
+| `not_one_clade` | A published phylogeny in the synthesis puts the sampled species of the genus in different clades with other genera, and the build grafted it as one ([#151](https://github.com/naturalis/timegraft/issues/151)). `parts` and `bins_elsewhere` say into how many parts, and how many of its BINs have a species outside the largest |
+
+`status` says what became of a genus that is not in the tree: `not_in_build`, `screened_out`, `not_in_backbone`, or the status in `provenance.tsv`. `summary.tsv` has the counts and `inputs.tsv` the checksums of what was read. A flag is evidence of the weakness and not proof that an age is wrong, and a genus without one is not thereby right. The numbers that decide what follows from the counts are fixed before the tool is run on a case ([#265](https://github.com/naturalis/timegraft/issues/265)).
