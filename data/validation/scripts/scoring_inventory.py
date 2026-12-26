@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 COLUMNS = ("id", "part", "set", "scored", "phylum", "file", "schema", "unit_ma", "tree_sha256", "mapping_sha256",
-           "calibrations_sha256", "note")
+           "calibrations_sha256", "bin_names_sha256", "note")
 
 
 def sha256(path: Path) -> str:
@@ -37,7 +37,8 @@ def reference(base: Path, row: dict[str, str]) -> dict[str, str]:
     return {**{c: row[c] for c in ("id", "part", "set", "phylum", "file", "schema", "unit_ma")}, "scored": "yes",
             "tree_sha256": sha256(base / row["file"]),
             "mapping_sha256": sha256(base / f"mappings/{row['id']}.tsv"),
-            "calibrations_sha256": sha256(base / f"calibrations/{row['id']}.tsv"), "note": ""}
+            "calibrations_sha256": sha256(base / f"calibrations/{row['id']}.tsv"),
+            "bin_names_sha256": sha256(base / "bin_names.tsv"), "note": ""}
 
 
 def inventory(base: Path) -> list[dict[str, str]]:

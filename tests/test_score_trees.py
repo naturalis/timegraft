@@ -13,12 +13,14 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import dendropy
+import numpy as np
 import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "data/validation/scripts"))
 import score_trees as st  # noqa: E402
+import bin_names  # noqa: E402
 import scoring_inventory  # noqa: E402
 
 from timegraft.replicates import DRAW_COLUMNS, Settings, derive_seed, rate_factor, write_rows  # noqa: E402
@@ -72,6 +74,26 @@ def test_distances_of_small_trees():
     assert st.patristic(one, list("abcde")).tolist() == [2, 4, 6, 6, 4, 6, 6, 6, 6, 2]
     star = read("(a:1,b:1,c:1,d:1,e:1);")
     assert (st.quartet_states(st.levels(star, list("abcde"))) == 3).all()
+
+
+def test_quartets_that_are_not_resolved():
+    """Another split costs 1 and no split 2/3; what the dated tree leaves open does not count."""
+    truth = np.array([0, 1, 2, 3, 3])
+    assert st.quartet_distance(np.array([0, 1, 2, 0, 3]), truth) == 0
+    assert st.quartet_distance(np.array([1, 1, 2, 0, 3]), truth) == pytest.approx(1 / 3)
+    assert st.quartet_distance(np.array([3, 1, 2, 0, 3]), truth) == pytest.approx(2 / 9)
+    assert st.quartet_distance(np.array([3, 3, 3, 3, 3]), truth) == pytest.approx(2 / 3)
+    assert math.isnan(st.quartet_distance(np.array([0, 1]), np.array([3, 3])))
+    guesses = np.random.default_rng(1).integers(0, 3, 20000)    # a guess costs as much as no split
+    assert st.quartet_distance(guesses, np.zeros(20000, int)) == pytest.approx(st.GUESS, abs=0.01)
+
+
+def test_genera_that_a_tree_contradicts():
+    genera = {"A": {"a1", "a2"}, "B": {"b1", "b2"}}
+    for text, want in (("((a1:1,a2:1):1,(b1:1,b2:1):1);", set()), ("((a1:1,b1:1):1,(a2:1,b2:1):1);", {"A", "B"}),
+                       ("(((a1:1,b1:1):1,b2:1):1,a2:1);", {"A", "B"}), ("(((b1:1,b2:1):1,a1:1):1,a2:1);", {"A"}),
+                       ("(a1:1,b1:1,a2:1,b2:1);", set()), ("((a1:1,b1:1):0,a2:1,b2:1);", set())):
+        assert st.not_clades(read(text), genera) == want
 
 
 def test_the_sign_test():
@@ -199,7 +221,7 @@ def test_a_tree_equal_to_the_run(case, tmp_path):
                for n in nodes if n["genus"])
     genera = rows(tmp_path / "out/genera.tsv")
     assert len(genera) == 14 and all(float(g["quartet_distance"]) == 0 and g["counts"] == "yes" for g in genera)
-    assert all(0.4 < float(g["b2_median"]) < 0.9 and float(g["b1"]) == 1 for g in genera)
+    assert all(0.4 < float(g["b2_median"]) < 0.9 and float(g["b1"]) == pytest.approx(2 / 3) for g in genera)
     tree, = rows(tmp_path / "out/trees.tsv")
     assert float(tree["clade_distance"]) == float(tree["genus_clade_distance"]) == 0
     assert float(tree["patristic"]) == pytest.approx(1)
@@ -338,8 +360,8 @@ def test_random_trees_have_the_age_of_the_crown(case, tmp_path, monkeypatch):
         run = another_run(case, tmp_path / name, scale=scale)
         assert score(run, trees, tmp_path / f"{name}_out", "--replicates", "none") == 0
         genera = rows(tmp_path / f"{name}_out/genera.tsv")
-        assert len(genera) == 14 and all(float(g["b2_median"]) == float(g["b1"]) == float(g["quartet_distance"]) == 1
-                                         and g["closer_than_random"] == "tie" for g in genera)
+        assert len(genera) == 14 and all(float(g["b2_median"]) == float(g["b1"]) == float(g["quartet_distance"])
+                                         == pytest.approx(2 / 3) and g["closer_than_random"] == "tie" for g in genera)
     assert all(v < 1 for v in usual.values())
 
 
@@ -375,6 +397,10 @@ def test_what_counts_for_gate_2(case, tmp_path, monkeypatch, capsys):
     assert "no inventory" in run(ours, "early")["G2.1"]
     listed = scoring_inventory.inventory(tmp_path)
     assert [(r["id"], r["scored"]) for r in listed] == [("x1", "yes"), ("x2", "no")]
+    assert "no bin_names.tsv" in run(ours, "unnamed")["G2.3"]
+    write_rows(tmp_path / "bin_names.tsv", [{"unit": u, "named_records": 3} for us in units.values() for u in us],
+               ("unit", "named_records"))
+    listed = scoring_inventory.inventory(tmp_path)
     write_rows(tmp_path / "inventory.tsv", listed, scoring_inventory.COLUMNS)
     capsys.readouterr()
     found = run(ours, "whole")
@@ -496,6 +522,72 @@ def test_the_species_that_count(case, tmp_path):
     # G00 has two species left; the others of five or six are eligible
     assert "G00" not in {g["genus"] for g in rows(tmp_path / "out/genera.tsv")}
     assert len(rows(tmp_path / "out/genera.tsv")) == 13
+
+
+def test_a_unit_of_mostly_another_species_does_not_count(case, tmp_path):
+    folder, point, units = case
+
+    def change(row):
+        if row["name"] == "G00u0":
+            return dict(row, units="G00u0(9);G00u1(2)")
+        return dict(row, mapped="no") if row["name"] == "G00u1" else row
+
+    trees = dated(tmp_path, point, units, change=change)
+    named = {u: 3 for us in units.values() for u in us} | {"G00u0": 18, "G00u1": 3, "G01u0": 6, "G02u0": 5}
+    write_rows(tmp_path / "bin_names.tsv", [{"unit": u, "named_records": n} for u, n in named.items()],
+               ("unit", "named_records"))
+    assert score(case, trees, tmp_path / "out", "--replicates", "none") == 0
+    found = {r["species"]: r["unit"] for r in rows(tmp_path / "out/species.tsv")}
+    assert found["cG00u0"] == "G00u1"        # half of the records in the unit it has most in, so its next unit
+    assert "cG01u0" not in found             # 3 of 6 is not more than half, and it has no other
+    assert found["cG02u0"] == "G02u0"        # 3 of 5
+    tree, = rows(tmp_path / "out/trees.tsv")
+    assert tree["mixed_unit"] == "1" and tree["shared_unit"] == "0"
+
+
+def test_with_the_placed_units(case, tmp_path):
+    """Two units that were set aside and placed in another genus: out of the verdicts, but counted and reported."""
+    folder, point, units = case
+    run = another_run(case, tmp_path / "run", without=["G01u0", "G01u1"])
+    out = run[0] / "run"
+    tree = read(point.replace("G01u0:", "x:").replace("G01u1:", "y:").replace("G02u0:", "G01u0:")
+                .replace("G02u1:", "G01u1:").replace("x:", "G02u0:").replace("y:", "G02u1:") + ";")
+    (out / "timegraft.tre").write_text(tree.as_string("newick", suppress_rooting=True, unquoted_underscores=True))
+    write_rows(out / "units_placed.tsv", [{"unit_id": u, "reason": "screen_other_genus", "status": "placed"}
+                                          for u in ("G01u0", "G01u1")], ("unit_id", "reason", "status"))
+    change = lambda r: dict(r, name=f"{r['name'][:3]} {r['name']}")  # noqa: E731
+    trees = dated(tmp_path, point, units, change=change)
+    assert score(run, trees, tmp_path / "plain", "--replicates", "none") == 0
+    assert score(run, trees, tmp_path / "placed", "--replicates", "none", "--placed") == 0
+    plain, placed = (rows(tmp_path / f"{name}/trees.tsv")[0] for name in ("plain", "placed"))
+    assert (plain["only_placed"], plain["shared_species"], plain["not_clades_in_run"]) == ("2", "82", "0")
+    assert (placed["only_placed"], placed["shared_species"]) == ("0", "84")
+    assert (placed["genera_with_two"], placed["not_clades_in_dated"], placed["not_clades_in_run"]) == ("14", "0", "2")
+    assert float(plain["clade_distance"]) == 0 < float(placed["clade_distance"])
+    nodes = rows(tmp_path / "placed/nodes.tsv")
+    assert all((n["source"] == "placed") == bool({"G01u0", "G01u1"} & set(n["units"].split(";"))) for n in nodes)
+    table = rows(tmp_path / "placed/verdict.tsv")
+    assert "G2.3" not in {r["metric"] for r in table} and not rows(tmp_path / "placed/genera.tsv")
+    assert all("with placed units" in r["standing"] for r in table)
+
+
+def test_counting_the_names_in_a_unit(tmp_path):
+    duckdb = pytest.importorskip("duckdb")
+    write_rows(tmp_path / "mappings/cand01.tsv", [{"units": "BOLD:AAA0001(3);BOLD:AAA0002(1)"}, {"units": ""},
+                                                  {"units": "BOLD:AAA0003(1)"}], ("units",))
+    values = [("BOLD:AAA0001", "Aus bus", "COI-5P")] * 3 + [
+        ("BOLD:AAA0001", "Aus cus", "COI-5P"), ("BOLD:AAA0001", "Aus cus dus", "COI-5P"),
+        ("BOLD:AAA0001", "Aus sp. 1", "COI-5P"), ("BOLD:AAA0001", "Aus cf. bus", "COI-5P"),
+        ("BOLD:AAA0001", None, "COI-5P"), ("BOLD:AAA0001", "Aus bus", "ITS"), ("BOLD:AAA0002", None, "COI-5P"),
+        ("BOLD:AAA0009", "Aus bus", "COI-5P")]
+    con = duckdb.connect()
+    con.execute("CREATE TABLE t(bin_uri VARCHAR, species VARCHAR, marker_code VARCHAR)")
+    con.executemany("INSERT INTO t VALUES (?, ?, ?)", values)
+    con.execute(f"COPY t TO '{tmp_path / 'bold.parquet'}' (FORMAT parquet)")
+    assert bin_names.main([str(tmp_path / "bold.parquet"), "--mappings", str(tmp_path / "mappings"), "--out",
+                           str(tmp_path / "bin_names.tsv")]) == 0
+    assert [tuple(r.values()) for r in rows(tmp_path / "bin_names.tsv")] == [
+        ("BOLD:AAA0001", "5", "2"), ("BOLD:AAA0002", "0", "0"), ("BOLD:AAA0003", "0", "0")]
 
 
 def test_pinned_nodes_and_the_choice_of_set(case, tmp_path, capsys):

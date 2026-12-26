@@ -3,16 +3,23 @@
     PYTHONPATH=src python data/validation/scripts/score_trees.py OUTDIR --out FOLDER
         (--manifest manifest.json | --configfile config/config.yaml ...)
         [--trees data/validation/scoring.tsv] [--set calibration|test] [--only ID ...]
-        [--replicates all|none|1,2,5-10] [--shared-with OTHER_OUTDIR] [--legacy FOLDER]
+        [--replicates all|none|1,2,5-10] [--placed] [--shared-with OTHER_OUTDIR] [--legacy FOLDER]
 
 Computes G2.1 to G2.3 as ``data/gates/gate-1/GATE.md`` declares them. Reads the run's folder and never writes to it, and
 asks no web service. The test set is scored only with ``--set test``, once per release (#161).
 
 Shared species. A tip of a dated tree is a species, matched to units through ``mappings/<id>.tsv`` (#24); outgroups are
-left out. Each species is represented by one unit, the one with most records among its units in ``grafted.tre``: units
-placed after grafting are not scored, as their ages are not those of the backbone or of a genus tree. A unit that two
-species of a tree map to stands for neither. Several tips of one species count as one if they form a clade, and are left
+left out. Each species is represented by one unit in ``grafted.tre``, of those in which more than half of the records
+with a species name have its name (``bin_names.tsv``) the one with most of its records. A unit that two species of a
+tree map to stands for neither. Several tips of one species count as one if they form a clade, and are left
 out otherwise.
+
+Placed units. The verdicts are on ``grafted.tre``, without the units placed after grafting: their ages are not those of
+the backbone or of a genus tree. But many were placed because they did not fit their genus, and the genera that remain
+are clades by construction, so leaving them out can flatter the run. ``--placed`` scores ``timegraft.tre`` with them, as
+a report next to the verdicts (nodes that hold one have the source ``placed``; G2.3 is not computed), and ``trees.tsv``
+always gives the species that only placed units have (``only_placed``) and the genera, by the species' names, that are
+not clades in the dated tree and in the run.
 
 Nodes. A node of the dated tree is compared with the most recent common ancestor of the same species in the run. It
 matches when that ancestor has no other shared species below it. G2.1 and G2.2 are taken over the nodes that match in
@@ -24,8 +31,10 @@ the crown it is scaled to: ``timetree_crown`` or ``barcode_crown`` (and ``other_
 hand in the literature table, which G2.2 does not name; they are in ``summary.tsv``). The error factor of a node is
 the larger of the two ages over the smaller.
 
-Genera (G2.3). A quartet counts as different when the two trees do not have the same of its four states (three splits,
-or unresolved), so a star differs in every quartet the dated tree resolves. Edges of length 0 resolve nothing. A genus
+Genera (G2.3). The quartet distance is taken over the quartets that the dated tree resolves. One with another split
+costs 1; one that the tree compared leaves unresolved contradicts nothing and costs 2/3, what a guess among the three
+splits costs on average, so that a tree gains nothing by resolving less or by guessing. A star has a distance of 2/3.
+Edges of length 0 resolve nothing. If the dated tree resolves no quartet of a genus, the genus is a tie. A genus
 that the run divided into graft units (#151) is one genus here, as ``data/gates/gate-1b/GATE.md`` fixes it: the tree
 compared is that of all its units in ``grafted.tre``, wherever they are, its crown is their most recent common ancestor
 (``crown_source`` is then ``common_ancestor``), and the random trees hold all those units.
@@ -87,6 +96,7 @@ MIN_SPECIES = 5          # of a genus, to be eligible (G2.3)
 MIN_GENERA = 10
 B2_TREES = 100
 COVERAGE = (0.85, 0.98)  # G2.1
+GUESS = 2 / 3            # cost of an unresolved quartet
 ZERO = 1e-6              # Myr; ages are stored to 6 decimals
 SOURCES = ("timetree", "interpolated", "timetree_crown", "barcode_crown")
 LEGACY = HERE.parents[1] / "iberia/consistency/benchmark/legacy.yaml"
@@ -97,8 +107,9 @@ NODE_COLUMNS = ("tree", "part", "node", "phylum", "n_species", "species", "units
 GENUS_COLUMNS = ("genus", "tree", "part", "n_species", "n_units", "crown_age", "crown_source", "quartet_distance", "b1",
                  "b2_median", "b2_lower", "b2_upper", "closer_than_random", "patristic",
                  "b2_patristic_median", "counts")
-TREE_COLUMNS = ("tree", "part", "tips", "mapped", "shared_species", "not_in_run", "shared_unit", "not_a_clade", "nodes",
-                "matching", "clade_distance", "genera", "genus_clade_distance", "patristic")
+TREE_COLUMNS = ("tree", "part", "tips", "mapped", "shared_species", "not_in_run", "only_placed", "shared_unit",
+                "mixed_unit", "not_a_clade", "nodes", "matching", "clade_distance", "genera", "genus_clade_distance",
+                "patristic", "genera_with_two", "not_clades_in_dated", "not_clades_in_run", "not_clades_in_both")
 SUMMARY_COLUMNS = ("nodes", "group", "value", "n", "median_error_factor", "median_ratio", "with_interval", "covered",
                    "coverage")
 SPECIES_COLUMNS = ("tree", "part", "species", "tip", "unit")
@@ -165,6 +176,16 @@ def quartet_states(level: np.ndarray) -> np.ndarray:
     return np.where((sums == best).sum(axis=0) == 1, sums.argmax(axis=0), 3)
 
 
+def quartet_distance(states: np.ndarray, truth: np.ndarray) -> float:
+    """The mean cost over the quartets that ``truth`` resolves: 1 for another split, ``GUESS`` for none; NaN if it
+    resolves none."""
+    counts = truth != 3
+    if not counts.any():
+        return math.nan
+    found, truth = states[counts], truth[counts]
+    return float(np.where(found == 3, GUESS, found != truth).mean())
+
+
 def patristic(tree: dendropy.Tree, labels: list[str]) -> np.ndarray:
     """Distances between ``labels``, pair by pair in the order of ``itertools.combinations``."""
     depth = {}
@@ -219,10 +240,11 @@ def tree_of(nodes: list[tuple[int, float, list[str]]]) -> dendropy.Tree:
 # --------------------------------------------------------------------------------------------- matching
 
 
-def shared_species(tree: dendropy.Tree, mapping: Path, in_run: set[str]
-                   ) -> tuple[dict[str, str], dict[str, str], Counter]:
-    """tip -> unit and unit -> species for the species of a dated tree that the run has, and how many species were left
-    out and why."""
+def shared_species(tree: dendropy.Tree, mapping: Path, in_run: set[str], placed: set[str],
+                   named: dict[str, int] | None) -> tuple[dict[str, str], dict[str, tuple[str, str]], Counter]:
+    """tip -> unit and unit -> (species, its genus) for the species of a dated tree that the run has, and how many
+    species were left out and why. ``placed`` are the units that are only in ``timegraft.tre``, and ``named`` the
+    records with a species name per unit (None: not known, and then not looked at)."""
     labels = tips(tree)
     of_species: dict[str, list[dict]] = defaultdict(list)
     for r in read_tsv(mapping):
@@ -239,17 +261,34 @@ def shared_species(tree: dendropy.Tree, mapping: Path, in_run: set[str]
     for species, rows in sorted(of_species.items()):
         present = {u: n for u, n in units[species].items() if u in in_run}
         own = {u: n for u, n in present.items() if claimed[u] == 1}
-        named = sorted(r["tip"] for r in rows)
+        pure = {u: n for u, n in own.items() if named is None or 2 * n > named[u]}
+        labels_of = sorted(r["tip"] for r in rows)
         if not present:
-            left_out["not_in_run"] += 1
+            left_out["only_placed" if placed & units[species].keys() else "not_in_run"] += 1
         elif not own:
             left_out["shared_unit"] += 1
-        elif len(named) > 1 and frozenset(named) not in clade:
+        elif not pure:
+            left_out["mixed_unit"] += 1
+        elif len(labels_of) > 1 and frozenset(labels_of) not in clade:
             left_out["not_a_clade"] += 1
         else:
-            unit = out[named[0]] = min(own, key=lambda u: (-own[u], u))
-            species_of[unit] = species
+            unit = out[labels_of[0]] = min(pure, key=lambda u: (-pure[u], u))
+            species_of[unit] = species, (rows[0].get("col_name") or rows[0]["name"]).split()[0]
     return out, species_of, left_out
+
+
+def named_records(base: Path) -> dict[str, int] | None:
+    """The records with a species name per unit of the mappings, from ``bin_names.py``."""
+    path = base / "bin_names.tsv"
+    return {r["unit"]: int(r["named_records"]) for r in read_tsv(path)} if path.is_file() else None
+
+
+def not_clades(tree: dendropy.Tree, members: dict[str, set[str]]) -> set[str]:
+    """The groups that the tree contradicts: some node has part of the group and others below it, and another part of
+    the group outside. An unresolved node contradicts nothing, nor does an edge of length 0."""
+    solid = clades(tree)
+    return {name for name, group in members.items()
+            if any(c & group and c - group and group - c for c in solid)}
 
 
 def relabel(tree: dendropy.Tree, unit_of: dict[str, str]) -> dendropy.Tree:
@@ -286,6 +325,8 @@ class Sources:
         self.index = TreeIndex(backbone)
 
     def of(self, units: frozenset[str]) -> tuple[str, str]:
+        if not units <= self.genus_of.keys():
+            return "placed", ""
         genera = {self.genus_of[u] for u in units}
         if len(genera) == 1:
             genus = genera.pop()
@@ -317,7 +358,7 @@ def error_factor(a: float, b: float) -> float:
 
 
 def score_nodes(row: dict, dated: dendropy.Tree, point: dendropy.Tree, sources: Sources, pinned: set[int],
-                species_of: dict[str, str]) -> list[dict]:
+                species_of: dict[str, tuple[str, str]]) -> list[dict]:
     index = TreeIndex(point)
     out, below, in_point = [], leaves_below(dated), leaves_below(point)
     for node in dated.preorder_internal_node_iter():
@@ -328,7 +369,7 @@ def score_nodes(row: dict, dated: dendropy.Tree, point: dendropy.Tree, sources: 
         source, genus = sources.of(units)
         age = index.age(same)
         out.append({"tree": row["id"], "part": row["part"], "node": node.number, "phylum": row["phylum"],
-                    "n_species": len(units), "species": ";".join(sorted(species_of[u] for u in units)),
+                    "n_species": len(units), "species": ";".join(sorted(species_of[u][0] for u in units)),
                     "units": ";".join(sorted(units)), "age": node.age_ma, "run_age": age,
                     "error_factor": error_factor(age, node.age_ma), "source": source, "genus": genus,
                     "matches": in_point[same] == units, "pinned": node.number in pinned, "ages": []})
@@ -350,7 +391,7 @@ def genus_scores(row: dict, dated: dendropy.Tree, point: dendropy.Tree, sources:
         states, far = quartet_states(levels(truth, units)), patristic(truth, units)
 
         def distance(tree: dendropy.Tree) -> float:
-            return float((quartet_states(levels(tree, units)) != states).mean())
+            return quartet_distance(quartet_states(levels(tree, units)), states)
 
         crown = crown_age[genus]
         star = tree_of([(-1, 0.0, []), *((0, crown, [u]) for u in units)])
@@ -364,7 +405,8 @@ def genus_scores(row: dict, dated: dendropy.Tree, point: dendropy.Tree, sources:
                     "crown_source": crown_source.get(genus, ""), "quartet_distance": ours_distance,
                     "b1": distance(star), "b2_median": middle, "b2_lower": quantile(b2, 0.025),
                     "b2_upper": quantile(b2, 0.975),
-                    "closer_than_random": "tie" if math.isclose(ours_distance, middle, abs_tol=1e-12)
+                    "closer_than_random": "tie" if math.isnan(ours_distance)
+                    or math.isclose(ours_distance, middle, abs_tol=1e-12)
                     else "yes" if ours_distance < middle else "no",
                     "patristic": spearman(patristic(ours, units), far),
                     "b2_patristic_median": float(np.nanmedian(alike)) if not np.all(np.isnan(alike)) else math.nan})
@@ -510,20 +552,25 @@ def about_scoring(args: argparse.Namespace, run: Run, numbers: list[int], chosen
         not_official.append("no inventory of the inputs")
     if args.chosen != "test":
         not_official.append("calibration trees")
+    if named_records(base) is None:
+        not_official.append("no bin_names.tsv, so BINs of mostly another species were not left out")
+    if args.placed:
+        not_official.append("with placed units")
     if not run.verified:
         not_official.append("the run is not known by its manifest")
     if not (code := commit()) or code.endswith("-dirty"):
         not_official.append("the scripts are not those of a commit")
     manifest = json.loads(args.manifest.read_text()) if args.manifest else {}
-    run_files = ("grafted.tre", "provenance.tsv", "units/representatives.tsv", "backbone/node_ages.tsv",
-                 "replicates/seeds.tsv")
+    run_files = ("grafted.tre", "timegraft.tre", "units_placed.tsv", "provenance.tsv", "units/representatives.tsv",
+                 "backbone/node_ages.tsv", "replicates/seeds.tsv")
     return {
         "commit": code,
         "scripts": {name: sha256(path) for name, path in (
             ("score_trees.py", HERE / "score_trees.py"), ("map_tips.py", HERE / "map_tips.py"),
             ("baseline.py", HERE.parents[1] / "iberia/baseline/baseline.py"))},
         "settings": {"set": args.chosen, "only": args.only or [], "min_species": MIN_SPECIES, "min_genera": MIN_GENERA,
-                     "b2_trees": B2_TREES, "coverage": COVERAGE, "zero": ZERO},
+                     "b2_trees": B2_TREES, "coverage": COVERAGE, "zero": ZERO, "unresolved_quartet": GUESS,
+                     "placed": args.placed},
         "reference": used,
         "declared_but_not_scored": missing,
         "run": {"outdir": str(run.out.resolve()), "manifest_sha256": sha256(args.manifest) if args.manifest else "",
@@ -590,11 +637,15 @@ def score(args: argparse.Namespace, out: Path) -> None:
     base = args.trees.resolve().parent
     run = Run.of(args)
     numbers = run.numbers(args.replicates)
-    point = dendropy.Tree.get(path=str(run.out / "grafted.tre"), schema="newick", preserve_underscores=True,
-                              rooting="force-rooted")
+    tree_file = "timegraft.tre" if args.placed else "grafted.tre"
+    point = dendropy.Tree.get(path=str(run.out / tree_file), schema="newick",
+                              preserve_underscores=True, rooting="force-rooted")
     in_run = tips(point)
+    placed = {r["unit_id"] for r in read_tsv(run.out / "units_placed.tsv")
+              if r["status"] in ("placed", "genus_stem")}
+    named = named_records(base)
     if args.shared_with:
-        other = dendropy.Tree.get(path=str(args.shared_with / "grafted.tre"), schema="newick",
+        other = dendropy.Tree.get(path=str(args.shared_with / tree_file), schema="newick",
                                   preserve_underscores=True, rooting="force-rooted")
         universe = in_run & tips(other)
     else:
@@ -602,7 +653,7 @@ def score(args: argparse.Namespace, out: Path) -> None:
     about_run = about_scoring(args, run, numbers, chosen, universe)
     legacy, legacy_reasons = read_legacy(args.legacy, about_run) if args.legacy else (None, None)
     genus_of = {r["unit_id"]: r["genus"] for r in rows(run.out / "units/representatives.tsv", ("unit_id", "genus"))
-                if r["unit_id"] in in_run}
+                if r["unit_id"] in in_run - placed}     # a unit set aside is still in the table, with its old genus
     units_of = defaultdict(list)
     for unit, genus in sorted(genus_of.items()):
         units_of[genus_name(genus)].append(unit)
@@ -617,11 +668,13 @@ def score(args: argparse.Namespace, out: Path) -> None:
         dated = load_dated(base / row["file"], row["schema"], float(row["unit_ma"]))
         pinned = pinned_nodes(dated, base / f"calibrations/{row['id']}.tsv")
         n_tips = len(tips(dated))
-        unit_of, species_of, left_out = shared_species(dated, base / f"mappings/{row['id']}.tsv", universe)
-        species += [{"tree": row["id"], "part": row["part"], "species": species_of[unit], "tip": tip, "unit": unit}
+        unit_of, species_of, left_out = shared_species(dated, base / f"mappings/{row['id']}.tsv", universe,
+                                                       placed - in_run, named)
+        species += [{"tree": row["id"], "part": row["part"], "species": species_of[unit][0], "tip": tip, "unit": unit}
                     for tip, unit in unit_of.items()]
+        reasons = ("mapped", "not_in_run", "only_placed", "shared_unit", "mixed_unit", "not_a_clade")
         tree_rows.append({"tree": row["id"], "part": row["part"], "tips": n_tips, "shared_species": len(unit_of),
-                          **{c: left_out[c] for c in ("mapped", "not_in_run", "shared_unit", "not_a_clade")}})
+                          **{c: left_out[c] for c in reasons}})
         if len(unit_of) >= 2:
             loaded.append((row, relabel(dated, unit_of), pinned, species_of, tree_rows[-1]))
     wanted = {unit for _, dated, *_ in loaded for unit in tips(dated)}
@@ -635,17 +688,23 @@ def score(args: argparse.Namespace, out: Path) -> None:
         ours = copy_of(point, units)
         found = score_nodes(row, dated, ours, sources, pinned, species_of)
         nodes += found
-        genera += genus_scores(row, dated, ours, sources, units_of, crown_age, crown_source)
+        if not args.placed:
+            genera += genus_scores(row, dated, ours, sources, units_of, crown_age, crown_source)
         # above the genera: one species for each, the first by name
-        first = {}
+        first, members = {}, defaultdict(set)
         for unit in sorted(units):
-            first.setdefault(genus_name(genus_of[unit]), unit)
+            first.setdefault(genus_name(genus_of[unit]) if unit in genus_of else species_of[unit][1], unit)
+            members[species_of[unit][1]].add(unit)
+        members = {genus: group for genus, group in members.items() if len(group) > 1}
+        broken, ours_broken = not_clades(dated, members), not_clades(ours, members)
         order = sorted(units)
         about.update(nodes=len(found), matching=sum(n["matches"] for n in found),
                      clade_distance=clade_distance(dated, ours), genera=len(first),
                      genus_clade_distance=clade_distance(*(copy_of(t, set(first.values())) for t in (dated, ours)))
                      if len(first) > 2 else math.nan,
-                     patristic=spearman(patristic(dated, order), patristic(ours, order)))
+                     patristic=spearman(patristic(dated, order), patristic(ours, order)),
+                     genera_with_two=len(members), not_clades_in_dated=len(broken), not_clades_in_run=len(ours_broken),
+                     not_clades_in_both=len(broken & ours_broken))
     one_per_genus(genera)
     if numbers:
         with TemporaryDirectory() as folder:
@@ -669,6 +728,8 @@ def score(args: argparse.Namespace, out: Path) -> None:
 
     pairs = None if legacy is None else pair_up(nodes, legacy)
     judged = verdicts(nodes, genera, pairs)
+    if args.placed:
+        judged = [v for v in judged if v["metric"] != "G2.3"]
     for v in judged:
         v["standing"] = standing(v["metric"], about_run, legacy_reasons)
     for name, table, columns in (("nodes", nodes, NODE_COLUMNS), ("genera", genera, GENUS_COLUMNS),
@@ -697,6 +758,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="which trees; the test set only for a release")
     parser.add_argument("--only", nargs="+", help="ids of trees")
     parser.add_argument("--replicates", default="all", help="all (default), none, or numbers such as 1,2,5-10")
+    parser.add_argument("--placed", action="store_true",
+                        help="score timegraft.tre, with the units placed after grafting: a report, not a verdict")
     parser.add_argument("--shared-with", type=Path, metavar="OTHER_OUTDIR",
                         help="score only units that are also in grafted.tre of this other run (for G2.2)")
     parser.add_argument("--legacy", type=Path, help="results of this script for the legacy pipeline (G2.2)")

@@ -211,6 +211,8 @@ export PYTHONPATH=src
 SCORE="python data/validation/scripts/score_trees.py"
 # G2.1 and G2.3, over all units of the run
 $SCORE RUN --manifest RUN_MANIFEST --set test --out SCORES
+# the report with placed BINs
+$SCORE RUN --manifest RUN_MANIFEST --set test --placed --out SCORES_PLACED
 # G2.2: both runs over the units that both have, the legacy run first
 $SCORE LEGACY --manifest LEGACY_MANIFEST --set test --shared-with RUN --replicates none --out SCORES_LEGACY
 $SCORE RUN --manifest RUN_MANIFEST --set test --shared-with LEGACY --legacy SCORES_LEGACY --out SCORES_G2.2
@@ -233,9 +235,17 @@ Whether a verdict is one of Gate 2 is in the column `standing` of `verdict.tsv`:
 
 G2.2 compares a node only if it has the same species, represented by the same BINs, in both runs and matches in both. Scores that were made from other dated trees, mappings or units of time, or by another version of the scripts, are refused.
 
-`inventory.tsv` is the list of what is scored, committed before any test tree is: per tree of `scoring.tsv` the checksums of the tree, its mapping and its calibrations. It also names the COI candidates of `split.tsv` that are **not** scored because no dated tree is in hand: for the test set cand01, cand04, cand11, cand12, cand14, cand15 and cand32. `python data/validation/scripts/scoring_inventory.py` writes it again after a change that is meant, for example when one of those trees arrives. cand29 comes as six trees that overlap, so a split that two of them hold counts twice in G2.1 and G2.2; a genus counts once in G2.3.
+`bin_names.tsv` has the records with a species name per BIN of the mappings, counted by `scripts/bin_names.py` from the BOLD package the mappings were made with. **It is not made yet:** the package is on srv-0002, where the BOLD build is running. Until it is committed every score is `diagnostic`.
+
+`inventory.tsv` is the list of what is scored, committed before any test tree is: per tree of `scoring.tsv` the checksums of the tree, its mapping, its calibrations and `bin_names.tsv`. It also names the COI candidates of `split.tsv` that are **not** scored because no dated tree is in hand: for the test set cand01, cand04, cand11, cand12, cand14, cand15 and cand32. `python data/validation/scripts/scoring_inventory.py` writes it again after a change that is meant, for example when one of those trees arrives. cand29 comes as six trees that overlap, so a split that two of them hold counts twice in G2.1 and G2.2; a genus counts once in G2.3.
 
 **Decision (25 December 2026, Rutger Vos), before any dated tree was scored:** "the matching node" of G2.1 and G2.2 is a node with the same shared species in both trees. Only these nodes decide; the figures over all nodes are reported next to them. How species, nodes and sources are matched is at the top of the script.
+
+**Decisions (26 December 2026, Rutger Vos), before any dated tree was scored:**
+
+1. **Which BIN stands for a species.** Only a BIN in which more than half of the records with a species name have that species' name; of those, the one with most of its records. A species without such a BIN is left out (`mixed_unit` in `trees.tsv`). A BIN that two species of one dated tree share still stands for neither.
+2. **Placed BINs.** The verdicts are on `grafted.tre`. BINs that did not fit their genus are placed afterwards and are not in it, and its genera are clades by construction, so this can flatter the run. Two reports go next to the verdicts: the scores of `timegraft.tre` (`--placed`), and per dated tree the number of genera that are not clades in it and in the run.
+3. **Unresolved quartets** (G2.3). A quartet that the run leaves unresolved does not contradict the dated tree. It costs 2/3, what a guess among the three splits costs on average, so that resolving nothing earns nothing. Quartets that the dated tree leaves unresolved do not count.
 
 ## Tip mappings
 
