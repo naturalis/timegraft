@@ -1,0 +1,225 @@
+"""Diversity of samples by unit abundance on a finished run (#65)."""
+
+import shutil
+import subprocess
+
+import pytest
+import yaml
+
+from test_subtree import REPO, manifest, run  # noqa: F401  (run is a fixture)
+from timegraft import treeset
+from timegraft.replicates import iter_rows
+from timegraft.rooting_diagnostics import load_config
+from timegraft.sample_pd import main, read_table
+from timegraft.seqio import read_tsv
+from timegraft.subtree import Run
+
+TABLE = [("s1", "A1", 5), ("s1", "A9", 3), ("s1", "N5", 2), ("s2", "N3", 1), ("s2", "E1", 1), ("s2", "D9", 6),
+         ("s2", "Z9", 8), ("s3", "A1", 1), ("s3", "A2", 1), ("s4", "N5", 1)]
+
+
+def measure(folder, table, *extra, out="pd"):
+    (folder / "table.tsv").write_text(table)
+    return main([str(folder / "run"), "--table", str(folder / "table.tsv"), "--configfile",
+                 str(folder / "config.yaml"), "--out", str(folder / out), *extra])
+
+
+def long(rows=TABLE):
+    return "sample\tunit_id\tabundance\n" + "".join(f"{s}\t{u}\t{a}\n" for s, u, a in rows)
+
+
+def table(path):
+    return list(iter_rows(path)) if path.suffix == ".gz" else read_tsv(path)
+
+
+def test_the_values_are_those_of_the_whole_trees(run):  # noqa: F811
+    assert measure(run, long()) == 0
+    loaded = Run(run / "run", load_config([str(run / "config.yaml")]))
+    samples = {}
+    for s, u, a in TABLE:
+        if u not in ("N5", "Z9"):
+            samples.setdefault(s, {})[u] = float(a)
+    got = {(r["metric"], r["sample"], r["sample_b"], int(r["replicate"])): float(r["value"])
+           for r in table(run / "pd/replicates.tsv.gz")}
+    n = 0
+    for r, tree in loaded.replicates(range(1, 5), run):
+        alpha, beta, _ = treeset.metrics(tree, samples)
+        for row in alpha:
+            for m in treeset.ALPHA_METRICS:
+                assert got[m, row["sample"], "", r] == pytest.approx(row[m], abs=1e-5, nan_ok=True)
+                n += 1
+        for row in beta:
+            for m in treeset.BETA_METRICS:
+                assert got[m, row["sample_a"], row["sample_b"], r] == pytest.approx(row[m], abs=1e-5)
+                n += 1
+    assert n == len(got) == 4 * (3 * len(treeset.ALPHA_METRICS) + 3 * len(treeset.BETA_METRICS))
+    # s3 is two units of one genus, 2 Ma apart: its PD is the path to the root of the whole tree, and one more tip
+    point = {(r["metric"], r["sample"]): r["point"] for r in table(run / "pd/diversity.tsv") if not r["sample_b"]}
+    assert float(point["faith_pd", "s3"]) == pytest.approx(70 + 2)
+    assert float(point["mpd", "s3"]) == pytest.approx(4)
+
+
+def test_what_is_not_in_the_tree_is_reported(run):  # noqa: F811
+    assert measure(run, long()) == 0
+    cover = {r["sample"]: r for r in table(run / "pd/coverage.tsv")}
+    assert [cover["s1"][c] for c in ("units", "units_in_tree")] == ["3", "2"]
+    assert float(cover["s1"]["abundance_share"]) == pytest.approx(0.8)
+    assert float(cover["s2"]["abundance_share"]) == pytest.approx(0.5)
+    assert float(cover["s4"]["units_share"]) == 0
+    missing = {(r["sample"], r["unit_id"]): (float(r["abundance_share"]), r["reason"])
+               for r in table(run / "pd/missing.tsv")}
+    assert missing == {("s1", "N5"): (0.2, "unplaced: no_genus"), ("s4", "N5"): (1.0, "unplaced: no_genus"),
+                       ("s2", "Z9"): (0.5, "no unit or genus of the run; species need --records")}
+    assert "s4" not in {r["sample"] for r in table(run / "pd/diversity.tsv")}   # nothing to measure
+
+
+@pytest.mark.parametrize("extra", [(), ("--whole",)])
+@pytest.mark.parametrize("unit", ["A1", "N3"])  # one of a genus subtree, and one placed after grafting
+def test_samples_with_one_unit_in_the_tree(run, unit, extra):  # noqa: F811
+    """Faith's PD of one unit is its path to the root, and samples that share it are alike; MPD needs two units."""
+    rows = [("s1", unit, 5), ("s1", "Z9", 3), ("s2", unit, 1), ("s3", "Z9", 1)]
+    assert measure(run, long(rows[:2]), *extra, out="one") == 0
+    assert measure(run, long(rows), *extra) == 0
+    loaded = Run(run / "run", load_config([str(run / "config.yaml")]))
+    samples = {"s1": {unit: 5.0}, "s2": {unit: 1.0}}
+    for folder, names in (("one", ["s1"]), ("pd", ["s1", "s2"])):
+        got = {(r["metric"], r["sample"], r["sample_b"], int(r["replicate"])): float(r["value"])
+               for r in table(run / folder / "replicates.tsv.gz")}
+        n = 0
+        for r, tree in loaded.replicates(range(1, 5), run):
+            alpha, beta, _ = treeset.metrics(tree, {s: samples[s] for s in names})
+            for row in alpha:
+                assert row["faith_pd"] > 0
+                for m in treeset.ALPHA_METRICS:
+                    assert got[m, row["sample"], "", r] == pytest.approx(row[m], abs=1e-5, nan_ok=True)
+                    n += 1
+            for row in beta:
+                for m in treeset.BETA_METRICS:
+                    assert got[m, row["sample_a"], row["sample_b"], r] == pytest.approx(row[m], abs=1e-5)
+                    n += 1
+        assert n == len(got)
+    values = {(r["metric"], r["sample_b"]): r for r in table(run / "pd/diversity.tsv") if r["sample"] == "s1"}
+    assert float(values["faith_pd", ""]["point"]) > 0 and values["mpd", ""]["point"] == ""
+    assert float(values["unifrac_unweighted", "s2"]["median"]) == 0 and float(values["phylosor", "s2"]["median"]) == 1
+    rank, = table(run / "pd/pd_ranks.tsv")
+    assert float(rank["share_a_greater"]) == float(rank["share_b_greater"]) == 0
+    cover = {r["sample"]: float(r["abundance_share"]) for r in table(run / "pd/coverage.tsv")}
+    assert cover == {"s1": 0.625, "s2": 1.0, "s3": 0.0}
+
+
+@pytest.mark.parametrize("rows, missing", [
+    ([("s1", "N5", 2), ("s1", "Z9", 2), ("s2", "Z9", 1)], 3), ([("s1", "A1", 0), ("s2", "Z9", 0)], 0)])
+def test_samples_without_any_unit_in_the_tree_still_get_their_coverage(run, rows, missing):  # noqa: F811
+    assert measure(run, long(rows)) == 0
+    for name in ("diversity.tsv", "pd_ranks.tsv", "replicates.tsv.gz"):
+        assert (run / "pd" / name).exists() and table(run / "pd" / name) == []
+    assert (run / "pd/diversity.tsv").read_text().split() == list(treeset.INTERVAL_COLUMNS)
+    cover = table(run / "pd/coverage.tsv")
+    assert [r["sample"] for r in cover] == ["s1", "s2"] and all(r["units_in_tree"] == "0" for r in cover)
+    assert len(table(run / "pd/missing.tsv")) == missing
+
+
+def test_a_table_that_can_be_read_two_ways_is_refused(run, capsys):  # noqa: F811
+    text = "unit_id\tsample\ts2\nA1\t2\t5\nA2\t3\t7\n"
+    assert measure(run, text) == 1
+    assert "--format long or --format wide" in capsys.readouterr().err
+    assert measure(run, text, "--format", "wide") == 0
+    assert {r["sample"]: float(r["abundance"]) for r in table(run / "pd/coverage.tsv")} == {"sample": 5, "s2": 12}
+    path = run / "table.tsv"
+    assert read_table(path, "wide") == {"sample": {"A1": 2.0, "A2": 3.0}, "s2": {"A1": 5.0, "A2": 7.0}}
+    with pytest.raises(ValueError, match="needs one named abundance"):
+        read_table(path, "long")
+    path.write_text("unit_id\tsample\tabundance\nA1\ts1\t2\n")
+    with pytest.raises(ValueError, match="can be a long table"):
+        read_table(path)
+    assert read_table(path, "long") == {"s1": {"A1": 2.0}}
+    path.write_text("sample\tunit_id\tabundance\tsite\ns1\tA1\t2\tx\n")
+    assert read_table(path) == {"s1": {"A1": 2.0}}
+    path.write_text("sample\tunit_id\treads\ns1\tA1\t2\n")   # not silently 1
+    with pytest.raises(ValueError, match="needs one named abundance"):
+        read_table(path)
+    path.write_text("unit_id\ts1\nA1\t2\n")
+    assert read_table(path) == {"s1": {"A1": 2.0}}
+    with pytest.raises(ValueError, match="it is not long"):
+        read_table(path, "long")
+
+
+def test_a_wide_table_gives_the_same(run):  # noqa: F811
+    units = sorted({u for _, u, _ in TABLE})
+    names = ["s1", "s2", "s3", "s4"]
+    cells = {(s, u): a for s, u, a in TABLE}
+    wide = "\t".join(["unit_id", *names]) + "\n" + "".join(
+        "\t".join([u, *(str(cells.get((s, u), 0)) for s in names)]) + "\n" for u in units)
+    assert measure(run, long(), out="long") == 0 and measure(run, wide, out="wide") == 0
+    for name in ("diversity.tsv", "pd_ranks.tsv", "coverage.tsv", "missing.tsv", "replicates.tsv.gz"):
+        assert (run / "long" / name).read_bytes() == (run / "wide" / name).read_bytes()
+
+
+def test_tables_are_checked(tmp_path):
+    path = tmp_path / "t.tsv"
+    path.write_text("sample\tunit_id\ns1\tA1\ns1\tA1\ns1\tA2\n")
+    assert read_table(path) == {"s1": {"A1": 2.0, "A2": 1.0}}
+    for text, message in (
+            ("sample\tunit_id\tabundance\ns1\tA1\tmany\n", "line 2: abundance 'many'"),
+            ("sample\tunit_id\tabundance\ns1\tA1\t\n", "line 2: abundance ''"),
+            ("sample\tunit_id\tabundance\ns1\tA1\t-1\n", "abundance '-1'"),
+            ("sample\tunit_id\tabundance\ns1\tA1\tnan\n", "abundance 'nan'"),
+            ("sample\tunit_id\tabundance\ns1\tA1\n", "line 2: 2 fields"),
+            ("sample\tunit_id\n\tA1\n", "no unit or no sample"),
+            ("unit_id\ts1\ts1\nA1\t1\t1\n", "occurs twice"), ("bin\ts1\nA1\t1\n", "needs the columns"),
+            ("sample\tunit_id\n", "no samples")):
+        path.write_text(text)
+        with pytest.raises(ValueError, match=message):
+            read_table(path)
+
+
+@pytest.mark.skipif(shutil.which("snakemake") is None or shutil.which("vsearch") is None,
+                    reason="snakemake or vsearch not installed")
+def test_the_results_are_those_of_the_workflow(tmp_path):
+    """The same samples given to the run and measured afterwards: the same intervals, ranks and values."""
+    samples = [("a", "BOLD:AAA0001", 10), ("a", "BOLD:AAA0003", 1), ("b", "BOLD:AAZ0002", 2), ("b", "BOLD:AAA0009", 5),
+               ("c", "BOLD:AAA0002", 1), ("c", "BOLD:AAA0006", 4), ("c", "BOLD:AAA0010", 3), ("c", "BOLD:AAZ0002", 1)]
+    (tmp_path / "samples.tsv").write_text(long(samples))
+    outdir, overlay = tmp_path / "out", tmp_path / "overlay.yaml"
+    sources = ("backbone_polytomies", "genus_crowns", "genus_roots", "genus_rate", "placement_stems")
+    overlay.write_text(yaml.safe_dump({
+        "outdir": str(outdir), "samples": str(tmp_path / "samples.tsv"), "asvs": None, "asv_table": None,
+        "replicates": {"n": 4, "seed": 5, "sources": dict.fromkeys(sources, True)}}))
+    configs = [str(REPO / "config/config.yaml"), str(overlay)]
+    subprocess.run(["snakemake", "--cores", "2", "--quiet", "rules", "--snakefile", str(REPO / "workflow/Snakefile"),
+                    "--directory", str(REPO), "--configfile", *configs], check=True)
+    assert main([str(outdir), "--table", str(tmp_path / "samples.tsv"), "--configfile", *configs,
+                 "--out", str(tmp_path / "pd")]) == 0
+    for ours, theirs, keys in (("diversity.tsv", "intervals.tsv", ("metric", "sample", "sample_b")),
+                               ("pd_ranks.tsv", "pd_ranks.tsv", ("sample_a", "sample_b"))):
+        mine, workflow = table(tmp_path / "pd" / ours), table(outdir / "replicates/diversity" / theirs)
+        assert len(mine) == len(workflow) > 0
+        for a, b in zip(sorted(mine, key=lambda r: [r[k] for k in keys]),
+                        sorted(workflow, key=lambda r: [r[k] for k in keys])):
+            assert a.keys() == b.keys()
+            for column in a:
+                if column in keys:
+                    assert a[column] == b[column]
+                else:
+                    assert float(a[column]) == pytest.approx(float(b[column]), rel=2e-5, abs=1e-5)
+
+
+def test_the_manifest_gives_the_settings_and_earlier_results_are_kept(run, capsys):  # noqa: F811
+    assert measure(run, long(), out="config") == 0
+    given = manifest(run)
+    path = run / "config.yaml"
+    path.write_text(path.read_text().replace("placement_stems: true", "placement_stems: false"))
+    (run / "table.tsv").write_text(long())
+    command = [str(run / "run"), "--table", str(run / "table.tsv"), "--out", str(run / "manifest"), *given]
+    assert main(command) == 0
+    values = [(run / out / "diversity.tsv").read_text() for out in ("config", "manifest")]
+    assert values[0] == values[1]
+    capsys.readouterr()
+    assert main(command) == 1 and "already holds" in capsys.readouterr().err
+
+
+def test_nothing_is_left_of_a_call_that_fails(run, capsys):  # noqa: F811
+    path = run / "run/units_placed.tsv"
+    path.write_text(path.read_text().replace("C1;C2", "C8;C9"))
+    assert measure(run, long(), "--whole") == 1
+    assert "lacks 1 " in capsys.readouterr().err and not list((run / "pd").iterdir())
