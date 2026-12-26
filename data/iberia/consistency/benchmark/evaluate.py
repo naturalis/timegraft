@@ -16,7 +16,8 @@ Where the default arm divides genera into graft units (#151), every metric about
 
 Every result has to be made from the files it is compared with (``provenance.py``). An arm of Gate 1b, whose default
 arm has a configuration on top of the defaults, is judged only on a run opened with ``run_experiments.sh ... judged``.
-On any other run its metrics go to ``metrics_not_judged.tsv``.
+On any other run, and on one of arm A0 made with ``collect``, the metrics go to ``metrics_not_judged.tsv``.
+``judged.json`` is written last. What an earlier call left of the four files with the verdict is removed first.
 """
 
 import argparse
@@ -32,7 +33,7 @@ from pathlib import Path
 
 from benchlib import Backbone, PDTree, factor, fit_departs, paired_pd, quantile, read, rows_by_node, spearman, write
 from graft_pairs import MARK, CrownPairs, Units, company, genus_name, pairs, worst_stem
-from provenance import RECORD, drawn, read_record, verify
+from provenance import COLLECTING, RECORD, drawn, dump, read_record, verify
 
 ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 ap.add_argument("bench")
@@ -44,6 +45,8 @@ MAIN, BRANCH, EXP = BENCH / "main/results/iberia", BENCH / "branch/results/iberi
 SEEDS = [1, 2, 3, 4, 5]
 HERE = Path(__file__).resolve().parent
 OUT.mkdir(parents=True, exist_ok=True)
+for name in ("judged.json", "decision.txt", "metrics.tsv", "metrics_not_judged.tsv"):
+    (OUT / name).unlink(missing_ok=True)  # a verdict of an earlier call does not outlive one that is refused below
 metrics = []
 
 # refuse to evaluate incomplete experiments: a build is complete when backbone.py wrote seconds.txt
@@ -67,7 +70,10 @@ RECORDED = (EXP / "default_clean" / RECORD).exists()
 SPLITS = (BRANCH / "units/graft_units.tsv").exists()  # the option is on, whether or not it divided any genus
 JUDGED = verify(BENCH) if RECORDED or SPLITS or (EXP / "judged.json").exists() else None
 ARM = RECORDED and "overlay" in read_record(EXP / "default_clean" / RECORD)["inputs"]
-NOT_JUDGED = bool(ARM or SPLITS or JUDGED) and not (JUDGED and not JUDGED["trial"])
+GATE_1B = bool(ARM or SPLITS or JUDGED) or (EXP / COLLECTING).exists()
+NOT_JUDGED = GATE_1B and not (JUDGED and not JUDGED["trial"])
+if GATE_1B and VERSION != 3:
+    sys.exit("Gate 1b is judged by version 3 of the release gate only")
 if SPLITS or JUDGED:  # the metrics on the full run have to be about the same trees as the experiments
     parts = [(EXP / "default_clean" / f, BRANCH / "backbone" / f) for f in ("backbone.tre", "genera.tsv")]
     if (EXP / "downstream/clean/default").exists():
@@ -865,11 +871,7 @@ if VERSION >= 2:
 
     metrics.sort(key=order)
 
-for name in ("metrics.tsv", "metrics_not_judged.tsv", "decision.txt"):
-    (OUT / name).unlink(missing_ok=True)
 write(OUT / ("metrics_not_judged.tsv" if NOT_JUDGED else "metrics.tsv"), metrics)
-judged = {"judged": bool(JUDGED) and not NOT_JUDGED, "run": JUDGED}
-(OUT / "judged.json").write_text(json.dumps(judged, indent=1) + "\n")
 must = [m for m in metrics if m["status"] != "report"]
 failed = [m["metric"] for m in must if m["status"] == "FAIL"]
 passing = sum(1 for m in must if m["status"] == "pass")
@@ -889,3 +891,5 @@ if VERSION >= 2:
         line = f"NOT JUDGED, as this is not a run with run_experiments.sh ... judged; it would be: {line}"
     print(line)
     (OUT / "decision.txt").write_text(line + "\n")
+# last, and in one step: it is there only if everything above was reached and written
+dump(OUT / "judged.json", {"judged": bool(JUDGED) and not NOT_JUDGED, "run": JUDGED})

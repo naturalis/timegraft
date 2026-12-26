@@ -5,7 +5,7 @@
 # separately (run_posthoc.sh); builds that already exist are not repeated.
 # Exits non-zero if any build failed (listed in exp/failed.txt); rerunning it retries only those.
 #
-#   run_experiments.sh BENCH REPO OTOL [JOBS] [offline|judged]
+#   run_experiments.sh BENCH REPO OTOL [JOBS] [offline|collect|judged]
 #   BENCH_CACHE=FILE run_experiments.sh ...     # start from FILE instead of timetree_cache.json.gz here
 #
 # BENCH: working folder; holds branch/results/iberia (the full default run) and gets exp/.
@@ -25,15 +25,16 @@
 # "judged" makes the run that is judged, in a new exp/: only from the locked cache BENCH_CACHE, whose checksum is
 # committed as PINNED/cache.sha256, and with the cases committed as PINNED/release_gate.json. PINNED is
 # data/gates/gate-1b/pinned by default. START_CACHE=FILE is the starting cache that GATE.md of Gate 1b declares. A
-# missing answer stops a build (TIMEGRAFT_CACHE_ONLY). Without "judged" a run collects answers, and evaluate.py does
-# not judge an arm of Gate 1b on it.
+# missing answer stops a build (TIMEGRAFT_CACHE_ONLY). The full run has to be one of provenance.py full.
+# "collect" makes a run that only collects answers for Gate 1b, which evaluate.py does not judge. Any run with
+# ARM_OVERLAY that is not "judged" is one; for arm A0, which has no overlay, it has to be said.
 set -euo pipefail
 BENCH=$1; REPO=$2; OTOL=$3; JOBS=${4:-2}; OFFLINE=${5:-}
 H=$(cd "$(dirname "$0")" && pwd)
 U=$BENCH/branch/results/iberia/units
 E=$BENCH/exp
 SEEDS="1 2 3 4 5"
-case "$OFFLINE" in ""|offline|judged) ;; *) echo "the fifth argument is 'offline', 'judged' or nothing, not '$OFFLINE'" >&2; exit 2;; esac
+case "$OFFLINE" in ""|offline|collect|judged) ;; *) echo "the fifth argument is 'offline', 'collect', 'judged' or nothing, not '$OFFLINE'" >&2; exit 2;; esac
 export PYTHONPATH=$H:$REPO/src
 ARM=""
 if [ -n "${ARM_OVERLAY:-}" ]; then
@@ -49,6 +50,10 @@ elif [ -e "$E/judged.json" ]; then
   echo "$E holds a judged run; collect answers in another folder" >&2; exit 2
 fi
 mkdir -p "$E"
+if [ "$OFFLINE" = collect ] || { [ -n "$ARM" ] && [ "$OFFLINE" != judged ]; }; then
+  echo '{"judged": false}' > "$E/collecting.json"
+fi
+if [ "$OFFLINE" = collect ]; then OFFLINE=""; fi
 rm -f "$E/failed.txt"  # failures of an earlier attempt are retried below
 AI=${ARM:+--input overlay=${ARM#--overlay }}  # the arm's configuration as an input of what is made with it
 LI="--input overlay=$H/legacy.yaml"

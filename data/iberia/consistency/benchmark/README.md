@@ -103,19 +103,22 @@ An arm ([declaration](../../../gates/gate-1b/GATE.md#the-release-gate-with-divid
 export ARM_OVERLAY=/path/to/arm.yaml                               # not for A0
 export A0_GENERA=/path/to/bench_a0/exp/default_clean/genera.tsv    # of the run of A0 that collected answers
 # collect: no figure of this run is judged
-BENCH_CACHE=start_cache.json ./run_experiments.sh $BENCH $BENCH/branch $OTOL 2
+BENCH_CACHE=start_cache.json ./run_experiments.sh $BENCH $BENCH/branch $OTOL 2 collect
 ```
 
-When all arms and tests have their answers, merge the caches of all runs with `merge_caches.py`, and commit the checksum of the result and the cases as [described with the known-answer tests](../../../gates/gate-1b/runs/README.md#the-three-stages). Then make the full run again from the locked cache with `TIMEGRAFT_CACHE_ONLY=1`, in a new `BENCH`, and
+When all arms and tests have their answers, merge the caches of all runs with `merge_caches.py`, and commit the checksum of the result and the cases as [described with the known-answer tests](../../../gates/gate-1b/runs/README.md#the-three-stages). Then, in a new `BENCH` with the full run of legacy in `main` and a new checkout in `branch`:
 
 ```bash
+(cd $BENCH/branch && python -m pytest -q tests | tail -1 > $BENCH/tests.txt)
+# the full run: a new one, from the locked cache only; it cannot be resumed. Without --overlay for A0
+python provenance.py full $BENCH/branch --cache locked_cache.json --otol $OTOL --cores 2 --overlay $ARM_OVERLAY
 export BENCH_CACHE=locked_cache.json START_CACHE=start_cache.json
 ./run_experiments.sh $BENCH $BENCH/branch $OTOL 2 judged
 ./run_downstream.sh $BENCH $BENCH/branch 2
 PYTHONPATH=$BENCH/branch/src python evaluate.py $BENCH results
 ```
 
-`results/judged.json` says whether the run counts. If not, the figures are in `metrics_not_judged.tsv` instead of `metrics.tsv`.
+`results/judged.json` says whether the run counts. If not, the figures are in `metrics_not_judged.tsv` instead of `metrics.tsv`. Nothing in `main`, `branch`, `tests.txt` and `exp` may change after the judged run was opened. `evaluate.py` stops if it did, and leaves no verdict.
 
 ## Seeds and inputs
 

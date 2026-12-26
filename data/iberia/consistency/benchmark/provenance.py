@@ -4,6 +4,7 @@
                               [--input NAME=FILE ...]
                               [--cache FILE [--copy-cache]] [--output FILE ...] [--fresh] [--log FILE] -- COMMAND ...
     python provenance.py union CACHE CACHE OUT
+    python provenance.py full RUN --cache FILE --otol DIR [--overlay FILE] [--cores N]
     python provenance.py judge EXP --repo REPO --full-run DIR --cache FILE --start FILE --pinned DIR --genera FILE
                                [--overlay FILE]
     python provenance.py cohort EXP OUT
@@ -18,9 +19,15 @@ gives the build its own copy, ``cache.json``.
 :func:`verify` is what ``evaluate.py`` calls. It knows what each result of ``run_experiments.sh`` and
 ``run_downstream.sh`` has to be made from, and refuses a benchmark in which any was made from something else.
 
+``full`` makes the full run of an arm that is judged, in RUN (``BENCH/branch``, a new checkout): with ``snakemake``
+under ``monitor.py``, on the records of the checkout, from a copy of the cache and without network access. It writes
+``BENCH/branch_run.json``, as ``monitor.py`` does, and ``BENCH/branch_inputs.json``: what the run started from and the
+checksums of all it left. An interrupted run cannot be resumed, as its time and memory would not be those of the run.
+
 ``judge`` opens the folder of a judged run (``run_experiments.sh ... judged``): everything in it is made from one
 locked cache, whose checksum is committed in the folder ``--pinned`` and which holds every answer of the starting cache
-of Gate 1b. The folder has to be new, or opened before with the same cache, code and cases. ``cohort`` writes the cases
+of Gate 1b. The full run has to be one of ``full`` from that cache. The folder has to be new, or opened before with the
+same cache, code, full runs and cases. ``cohort`` writes the cases
 of the gate (which genera get an injected error or are dropped) to be committed there as ``release_gate.json``.
 """
 
@@ -39,6 +46,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RECORD = "inputs.json"
+COLLECTING = "collecting.json"  # marks the exp/ of a run that collects answers for Gate 1b
 UNITS = ("representatives.tsv", "filtered.tsv", "screened.tsv", "graft_units.tsv", "graft_unit_members.tsv",
          "screened_representatives.tsv", "screened_unassigned.tsv", "unassigned.tsv")
 OTOL = {"taxonomy": "ott3.7.3/taxonomy.tsv", "synthesis": "opentree16.1/labelled_supertree.tre",
@@ -56,6 +64,7 @@ ABLATIONS = {"identifiers_from_ott": ["backbone_build.col.join=ott"],
 # scripts of this folder that only read results: a change in them is no reason to build everything again
 READERS = ("evaluate.py", "evaluate_injection.py", "evaluate_lineage_alone.py", "benchlib.py", "graft_pairs.py",
            "compare_backbones.py", "monitor.py")
+CORES = ("--threads", "--jobs", "--cores")
 SEEDS, DOWN_SEEDS = (1, 2, 3, 4, 5), (1, 2)
 INJECTIONS = {"inject": "merge", "inject_name": "name", "inject_own": "own"}
 NO_REQUERY = "backbone_build.ages.requery.mode=off"
@@ -113,7 +122,7 @@ def dump(path, value):
 def without_cores(command):
     """The command without what only says how many cores it may use."""
     return [x for i, x in enumerate(command)
-            if x not in ("--threads", "--jobs") and (i == 0 or command[i - 1] not in ("--threads", "--jobs"))]
+            if x not in CORES and (i == 0 or command[i - 1] not in CORES)]
 
 
 def outputs_of(folder, names):
@@ -153,6 +162,105 @@ def make(args):
         return code or 1
     dump(record, {**stamp, "outputs": outputs_of(folder, args.output)})
     return 0
+
+
+# The full run of an arm -------------------------------------------------------------------------------------------
+def tree(folder):
+    """The checksum of all files in a folder, with their names; None if it is not there."""
+    folder = Path(folder)
+    if not folder.is_dir():
+        return None
+    digest = hashlib.sha256()
+    for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+        digest.update(f"{path.relative_to(folder)}\0{sha(path)}\n".encode())
+    return digest.hexdigest()
+
+
+def left_by(run):
+    """What the evaluation can read of a full run: its results, the times of its rules, and its time and memory."""
+    run = Path(run)
+    monitored = run.parent / f"{run.name}_run.json"
+    return {"results": tree(run / "results/iberia"), "rules": tree(run / ".snakemake/metadata"),
+            "monitor": sha(monitored) if monitored.exists() else None}
+
+
+def snakemake(cores, overlay):
+    return ["snakemake", "--cores", str(cores), "--configfile", "config/config.yaml", "config/iberia.yaml",
+            *([str(Path(overlay).resolve())] if overlay else [])]
+
+
+def records_of(run):
+    """The checksum of the committed Iberian records of a checkout, unpacked."""
+    with gzip.open(Path(run) / "data/iberia/records.tsv.gz") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def full(args):
+    run = Path(args.run).resolve()
+    record, monitored = (run.parent / f"{run.name}_{name}.json" for name in ("inputs", "run"))
+    there = [p for p in (run / "results/iberia", run / ".snakemake/metadata", record, monitored) if p.exists()]
+    if there:
+        raise Refused(f"{there[0]} is there already: a run that is judged starts in a new checkout and a new folder")
+    resources = run / "resources"
+    (resources / "iberia").mkdir(parents=True, exist_ok=True)
+    if not (resources / "otol").exists():
+        (resources / "otol").symlink_to(Path(args.otol).resolve())
+    with gzip.open(run / "data/iberia/records.tsv.gz") as src, open(resources / "iberia/records.tsv", "wb") as dst:
+        shutil.copyfileobj(src, dst)
+    (resources / "api_cache.json").write_text(json.dumps(load_cache(args.cache)))
+
+    def inputs():
+        return {"cache": content(resources / "api_cache.json"), "records": sha(resources / "iberia/records.tsv"),
+                **{k: sha(resources / "otol" / p) for k, p in OTOL.items()},
+                **({"overlay": sha(args.overlay)} if args.overlay else {})}
+
+    before, code, command = inputs(), code_of(run), snakemake(args.cores, args.overlay)
+    done = subprocess.run([sys.executable, str(HERE / "monitor.py"), str(monitored), *command], cwd=run,
+                          env={**os.environ, "TIMEGRAFT_CACHE_ONLY": "1"}).returncode
+    if done:
+        print(f"the full run failed ({done}): {' '.join(command)}", file=sys.stderr)
+        return done
+    if inputs() != before or code_of(run) != code:
+        raise Refused(f"the cache, another input or the code of {run} changed during the run")
+    outputs = left_by(run)
+    if None in outputs.values():
+        raise Refused(f"the full run in {run} left no {', '.join(k for k, v in outputs.items() if v is None)}")
+    dump(record, {"inputs": before, "command": without_cores(command), "code": code, "cache_only": True,
+                  "outputs": outputs})
+    return 0
+
+
+def check_full(run, locked, code, overlay):
+    """Refuse a full run that was not made by :func:`full` from the locked cache, or was changed since. Returns its
+    record. ``overlay`` is the checksum of the configuration of the arm, or None."""
+    run = Path(run).resolve()
+    path = run.parent / f"{run.name}_inputs.json"
+    if not path.exists():
+        raise Refused(f"{path} is missing: nothing shows what the full run started from. Make it with "
+                      f"provenance.py full")
+    record = read_record(path)
+    if record["inputs"]["cache"] != locked:
+        raise Refused(f"the full run in {run} did not start from the locked cache")
+    if record["cache_only"] is not True:
+        raise Refused(f"the full run in {run} could ask the network; one that is judged may not")
+    if record["code"] != code:
+        raise Refused(f"the full run in {run} was made with other code")
+    # the last item is the overlay, whose name says nothing and whose checksum is compared
+    files = record["command"][len(without_cores(snakemake(1, None))):]
+    if record["inputs"].get("overlay") != overlay or len(files) != (overlay is not None) \
+            or record["command"][:len(record["command"]) - len(files)] != without_cores(snakemake(1, None)):
+        raise Refused(f"the full run in {run} was made with another configuration than that of the arm")
+    if record["inputs"]["records"] != records_of(run):
+        raise Refused(f"the full run in {run} was not made from the committed records")
+    if record["outputs"] != left_by(run) or content(run / "resources/api_cache.json") != locked:
+        raise Refused(f"the full run in {run} was changed after it was made")
+    return record
+
+
+def reference(bench):
+    """The full run of legacy and the result of the test suite, as they are when a judged run is opened."""
+    tests = Path(bench) / "tests.txt"
+    return {**left_by(Path(bench) / "main"), "tests": sha(tests) if tests.exists() else None}
 
 
 # What each result has to be made from ----------------------------------------------------------------------------
@@ -306,6 +414,13 @@ def check_judged(exp, judged, records):
         raise Refused("the code is not that with which the judged run was opened")
     if records[f"default_clean/{RECORD}"]["inputs"].get("overlay") != judged["overlay"]:
         raise Refused("the configuration of the arm is not that with which the judged run was opened")
+    record = check_full(exp.parent / "branch", locked, judged["code"], judged["overlay"])
+    if sha(exp.parent / "branch_inputs.json") != judged["full_run"]:
+        raise Refused("the full run is not the one with which the judged run was opened")
+    if any(record["inputs"][k] != records[f"default_clean/{RECORD}"]["inputs"][k] for k in OTOL):
+        raise Refused("the full run and the experiments were made with other files of Open Tree")
+    if reference(exp.parent) != judged["reference"]:
+        raise Refused("the full run of legacy or tests.txt changed after the judged run was opened")
     if cohort(exp) != judged["cohort"]:
         raise Refused("the genera with an injected error, or those dropped, are not the committed ones")
     with tempfile.TemporaryDirectory() as tmp:
@@ -369,15 +484,18 @@ def judge(args):
                        for folder, names in ((args.repo, ("src", "workflow", "config")), (HERE, (".",))))
     if changed and not trial:
         raise Refused(f"uncommitted changes:\n{changed.decode()}")
-    if content(Path(args.full_run) / "resources/api_cache.json") != content(args.cache):
-        raise Refused(f"the full run in {args.full_run} was not made from the locked cache, or asked something new")
+    if Path(args.full_run).resolve() != (exp.parent / "branch").resolve():
+        raise Refused(f"the full run that is evaluated is {exp.parent / 'branch'}, not {args.full_run}")
+    overlay, code = sha(args.overlay) if args.overlay else None, code_of(args.repo)
+    check_full(args.full_run, content(args.cache), code, overlay)
     stamp = {"trial": trial, "cache": sha(args.cache), "cache_content": content(args.cache), "start": sha(args.start),
-             "code": code_of(args.repo), "commit": git(args.repo, "rev-parse", "HEAD").stdout.decode().strip(),
-             "overlay": sha(args.overlay) if args.overlay else None, "cohort": cases}
+             "full_run": sha(exp.parent / "branch_inputs.json"), "reference": reference(exp.parent),
+             "code": code, "commit": git(args.repo, "rev-parse", "HEAD").stdout.decode().strip(),
+             "overlay": overlay, "cohort": cases}
     opened = exp / "judged.json"
     if opened.exists():
         if {**read_record(opened), "commit": ""} != {**stamp, "commit": ""}:
-            raise Refused(f"{exp} was opened for another cache, code, configuration or cohort; use a new folder")
+            raise Refused(f"{exp} was opened for another cache, code, configuration, full run or cohort; use a new folder")
     elif exp.exists() and any(exp.iterdir()):
         raise Refused(f"{exp} holds results that were not made to be judged; use a new folder")
     exp.mkdir(parents=True, exist_ok=True)
@@ -407,6 +525,12 @@ def main():
     for name in ("repo", "full-run", "cache", "start", "pinned", "genera"):
         step.add_argument(f"--{name}", required=True)
     step.add_argument("--overlay")
+    step = sub.add_parser("full")
+    step.add_argument("run")
+    step.add_argument("--cache", required=True)
+    step.add_argument("--otol", required=True)
+    step.add_argument("--overlay")
+    step.add_argument("--cores", type=int, default=2)
     step = sub.add_parser("cohort")
     step.add_argument("exp", type=Path)
     step.add_argument("out")
@@ -417,7 +541,11 @@ def main():
     if args.step == "union":
         Path(args.out).write_text(json.dumps({**load_cache(args.a), **load_cache(args.b)}))
         return 0
+    if args.step == "full":
+        return full(args)
     if args.step == "cohort":
+        if not (args.exp / COLLECTING).exists():
+            raise Refused(f"{args.exp} is not of a run with run_experiments.sh ... collect")
         dump(args.out, cohort(args.exp))
         return 0
     return judge(args)

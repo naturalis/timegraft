@@ -441,6 +441,40 @@ def _replicates(bench, out, monkeypatch):
     return read(out / "injection_replicates.tsv")
 
 
+VERDICT = ("judged.json", "metrics.tsv", "metrics_not_judged.tsv", "decision.txt")
+
+
+@pytest.mark.parametrize("refusal", ["input", "version 1", "version 2", "failed build"])
+def test_a_refused_evaluation_leaves_no_earlier_verdict(divided, tmp_path, monkeypatch, refusal):
+    bench, out = tmp_path / "bench", tmp_path / "out"
+    shutil.copytree(divided, bench)
+    prov = load("provenance")
+    with monkeypatch.context() as judged:  # as for a judged run, which test_gate_records.py makes with the scripts
+        judged.setitem(sys.modules, "provenance", prov)
+        judged.setattr(prov, "verify", lambda bench: {"trial": False})
+        evaluate(bench, out, judged)
+    assert json.loads((out / "judged.json").read_text())["judged"] is True
+    assert (out / "metrics.tsv").exists() and (out / "decision.txt").read_text().startswith("decision (version 3)")
+    if refusal == "input":
+        (bench / "exp/noise/s4/default/genera.tsv").write_text("changed")
+    elif refusal == "failed build":
+        (bench / "exp/failed.txt").write_text("FAILED noise/s1/default")
+    version = refusal.removeprefix("version ") if refusal.startswith("version") else "3"
+    monkeypatch.setattr(sys, "argv", ["evaluate.py", str(bench), str(out), "--version", version])
+    with pytest.raises(SystemExit, match={"input": "changed after", "failed build": "builds failed"}.get(
+            refusal, "version 3 of the release gate only")):
+        runpy.run_path(str(BENCH / "evaluate.py"), run_name="__main__")
+    assert not [name for name in VERDICT if (out / name).exists()]
+
+
+def test_the_collecting_run_of_arm_a0_is_not_judged(tmp_path, monkeypatch):
+    bench, out = make(tmp_path / "bench", False), tmp_path / "out"
+    (bench / "exp" / load("provenance").COLLECTING).write_text("{}")
+    evaluate(bench, out, monkeypatch)
+    assert (out / "metrics_not_judged.tsv").exists() and not (out / "metrics.tsv").exists()
+    assert json.loads((out / "judged.json").read_text())["judged"] is False
+
+
 def test_what_worst_stem_compares():
     graft = load("graft_pairs")
 

@@ -1,8 +1,8 @@
-"""Stands in for backbone.py, screen.py, downstream.py and ``graft_inputs.py divide`` in tests/test_gate_records.py.
+"""Stands in for backbone.py, screen.py, downstream.py, ``graft_inputs.py divide`` and snakemake in test_gate_records.py.
 
 Writes files with the names of the real outputs, and appends its command to ``STEPS_LOG``. A backbone lists the genera
 of its units. With ``STUB_ASKS`` it asks one more question than those in the cache: under ``TIMEGRAFT_CACHE_ONLY`` that
-fails, as in ``timegraft.timetree``.
+fails, as in ``timegraft.timetree``. The full run (snakemake) copies its results from the folder ``STUB_FULL``.
 """
 
 import argparse
@@ -30,10 +30,22 @@ for name in ("units", "out", "cache", "backbone", "genera"):
 args, _ = ap.parse_known_args(sys.argv[2:])
 with open(os.environ["STEPS_LOG"], "a") as log:
     log.write(" ".join(sys.argv[1:]) + "\n")
+asked = os.environ.get("STUB_ASKS")
+if step == "snakemake":
+    path = Path("resources/api_cache.json")
+    cache = json.loads(path.read_text())
+    if asked and asked not in cache:
+        if os.environ.get("TIMEGRAFT_CACHE_ONLY"):
+            sys.exit(f"CacheMiss: {asked}")
+        path.write_text(json.dumps({**cache, asked: {"v": 2, "age": 3.0}}))
+    shutil.copytree(os.environ["STUB_FULL"], "results/iberia")
+    Path(".snakemake/metadata").mkdir(parents=True)
+    Path(".snakemake/metadata/rule").write_text("{}")
+    sys.exit()
 args.out.mkdir(parents=True, exist_ok=True)
 units = rows(args.units / "representatives.tsv")
 if step == "backbone.py":
-    cache, asked = json.loads(args.cache.read_text()), os.environ.get("STUB_ASKS")
+    cache = json.loads(args.cache.read_text())
     if asked and asked not in cache:
         if os.environ.get("TIMEGRAFT_CACHE_ONLY"):
             sys.exit(f"CacheMiss: {asked}")
