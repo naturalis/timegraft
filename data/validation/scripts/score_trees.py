@@ -11,9 +11,9 @@ asks no web service. The test set is scored only with ``--set test``, once per r
 
 Shared species. A tip of a dated tree is a species, matched to units through ``mappings/<id>.tsv`` (#24); outgroups are
 left out. Each species is represented by one unit in ``grafted.tre``, of those in which more than half of the records
-with a species name have its name (``bin_names.tsv``) the one with most of its records. A unit that two species of a
-tree map to stands for neither. Several tips of one species count as one if they form a clade, and are left
-out otherwise.
+with a species name have its name (``bin_names.tsv``) the one with most of its records, by the same count. A unit that
+two species of a tree map to stands for neither. Several tips of one species count as one if they form a clade, and are
+left out otherwise.
 
 Placed units. The verdicts are on ``grafted.tre``, without the units placed after grafting: their ages are not those of
 the backbone or of a genus tree. But many were placed because they did not fit their genus, and the genera that remain
@@ -51,8 +51,8 @@ refused. G2.1 and G2.3 come from a scoring without ``--shared-with``, over all u
 
 What counts for Gate 2. ``standing`` in ``verdict.tsv`` is ``official`` only for the whole declared test set of this
 repository, with ``inventory.tsv`` and the tables it lists as they are in the commit that is checked out; for a run
-known by its manifest, whose files are those of a committed ``--run-files``; and for all its replicates. Anything else is
-``diagnostic``, with the reasons, also if it is consistent in itself. ``scoring.json`` records the inputs with their
+known by its manifest, whose files are those of a committed ``--run-files``; and for all its replicates. Anything else
+is ``diagnostic``, with the reasons, also if it is consistent in itself. ``scoring.json`` records the inputs with their
 checksums, the run, the settings and the replicates.
 
 Writes ``nodes.tsv``, ``genera.tsv``, ``trees.tsv``, ``species.tsv`` (the unit that stands for each species),
@@ -279,7 +279,7 @@ def shared_species(tree: dendropy.Tree, mapping: Path, in_run: set[str], placed:
         elif len(labels_of) > 1 and frozenset(labels_of) not in clade:
             left_out["not_a_clade"] += 1
         else:
-            unit = out[labels_of[0]] = min(pure, key=lambda u: (-pure[u], u))
+            unit = out[labels_of[0]] = min(pure, key=lambda u: (-(share[u][0] if share else pure[u]), u))
             species_of[unit] = species, (rows[0].get("col_name") or rows[0]["name"]).split()[0]
     return out, species_of, left_out
 
@@ -585,7 +585,7 @@ def about_scoring(args: argparse.Namespace, run: Run, numbers: list[int], chosen
         not_official.append("the scripts are not those of a commit")
     manifest = json.loads(args.manifest.read_text()) if args.manifest else {}
     if args.run_files:
-        found, listed_files = run_files(run.out, args.manifest), json.loads(args.run_files.read_text())
+        found, listed_files = run_files(run.out, args.manifest, run.backbone), json.loads(args.run_files.read_text())
         wrong = sorted(name for name in found["files"].keys() | listed_files["files"].keys()
                        if found["files"].get(name) != listed_files["files"].get(name))
         if found["manifest_sha256"] != listed_files["manifest_sha256"] or wrong:
