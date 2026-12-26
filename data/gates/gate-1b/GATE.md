@@ -84,10 +84,18 @@ These carry metrics 2a to 2c of Gate 1 over to the arms.
 - Reported, per value: how many of the collapsed clades are recovered exactly, out of all collapsed and out of those that are a taxon at a rank the value uses; how many clades are created that the uncollapsed backbone contradicts; and how many affected genera get a new parent.
 - Nodes that the option creates where the synthesis itself has no resolution cannot be verified. They are counted separately and are in neither percentage.
 
+*Which nodes are tested* (added on 25 December 2026 after the review of [#261](https://github.com/naturalis/timegraft/pull/261), before any backbone of this test was built or scored on real data). A collapsed clade can fall to a node that was unresolved already, so the place of a new node does not tell the two apart. The backbone is therefore also built from the intact synthesis with each value, as a control.
+
+- A new node whose genera are also joined by the option in the control resolves a polytomy of the synthesis itself. It is not verifiable, also where a collapsed clade fell to that same polytomy.
+- Every other new node exists because something was collapsed, since that is the only difference from the control. It is tested against every clade of the uncollapsed backbone, also where it holds only part of a collapsed clade, or that and genera from elsewhere. How many of these hang from a node that no collapsed clade fell to is reported.
+- A drawn clade that is still in the collapsed backbone without the option was not taken away. It is left out of the collapsed clades and its genera out of the affected ones, and its number is reported. This happens because a genus that the synthesis does not hold is attached to one of its nodes, and moves when that node is removed. Another node can then have the same genera. In the topologies of the ten draws on the archived Iberian data it is 0 to 2 of 113 clades per seed, and 1 to 9 other clades differ. These other differences are reported per seed as well.
+- The test is inconclusive with fewer than ten seeds, with a seed in which no genus has another stem to recover, or if no node is tested.
+
 **#151, two genera under one name.** Each of 50 pairs of genera is presented as one genus, with five seeds.
 
 - *Eligible genera:* each is a node of the synthesis, with at least two BINs and at least one sampled species in the synthesis.
 - *Eligible pairs:* the two do not form one clade among the genera of the run. The smallest clade of the synthesis that holds the sampled species of both also holds a species of a third genus of the run, and a node supported by at least one published phylogeny holds all placed species of one of the two and a species of a third genus, and none of the other. Sister genera, which could rightly be one genus, are therefore no positives.
+- *Evidence* (made explicit on 25 December 2026 after the review of [#261](https://github.com/naturalis/timegraft/pull/261), before any pair was scored): the supported node is checked against the places of all sampled species of both genera, so a single stray species of the other genus inside it rules it out. The species of a third genus has to be a species in the synthesis. A genus that the synthesis has as a tip without species is not enough for a positive, but it does keep a pair from being a control.
 - *Draw:* 25 pairs within one family, and 25 within one order but of different families, since distant pairs would be too easy. A genus is in one pair at most per seed. If one kind runs short, the other fills up. With fewer than 30 pairs in a seed the test is inconclusive, and #151 is not adopted on it.
 - *Negative controls:* up to 50 other pairs whose sampled species do form one clade among the genera of the run. They are merged in the same way, and the right answer is one graft unit.
 - *How they are merged:* in a copy of the records and of the taxonomy, both genera are replaced by one genus with a neutral name and a new identifier, and their species get neutral names in random order. The species keep their identifiers, which tie them to the synthesis, so that the published evidence is what it was. The original genus of each BIN is written to a separate file that only the scoring reads. Re-anchoring and the look-up of names in ChecklistBank are off in this test, in all its runs, since they would test the resolution of names.
@@ -97,7 +105,10 @@ Each original genus is matched to one graft unit, one to one, so that the number
 - Pass: at least 95% of all BINs of the pairs are recovered, pooled over seeds. A BIN that is missing from the graft units counts as not recovered.
 - Pass: no negative control is divided, and neither is any genus outside the pairs that is a node of the synthesis.
 - Pass: the median absolute log error of the stem ages of the BINs of the pairs, against the run with the true names, is lower with the option than without in every seed.
+- A BIN whose graft unit has no place in the backbone counts as not recovered, and as further from the truth than any age. With fewer than five seeds the test is inconclusive.
 - Reported: recovery by kind of pair, and separately for BINs assigned by their species and by their nearest neighbour.
+
+**How both tests are run** (added on 25 December 2026 after the review of [#261](https://github.com/naturalis/timegraft/pull/261)). `runs/run_known.py` keeps three stages apart. *Prepare* draws the cases. *Collect* lets TimeTree and ChecklistBank answer what the cache lacks, scores nothing, and its backbones are never judged. *Judge* builds every backbone again from the locked cache, where a missing answer stops the run, and only then scores. It refuses to start unless the cases and the checksum of the cache are committed under `pinned/` and the code is that with which the cases were drawn.
 
 ### The calibration trees (rule 6)
 
