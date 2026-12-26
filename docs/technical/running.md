@@ -289,6 +289,15 @@ They are matched to units or placed on the point tree and every replicate as the
 | `replicates.tsv.gz` | Every value on every replicate |
 | `sample_tips.tsv` | The abundance per sample and tip of the tree that the measures are of: `sample`, `unit_id`, `abundance` |
 
+**With and without the weaker parts.** `--modes` adds `modes.tsv` ([#265](https://github.com/naturalis/timegraft/issues/265)): the same samples measured in several ways, on every replicate, to see whether a pattern rests on the tree and on which part of it. It has the columns of `diversity.tsv` and two more, which are crossed so that ways can be compared on the same taxa:
+
+| Column | Values |
+| --- | --- |
+| `taxa` | `all`: everything of the samples that is in the tree. `grafted`: only units of the genus subtrees, and ASVs that match one, without anything placed by similarity |
+| `tree` | `full`: the trees as they are. `polytomy`: every genus of two units or more is a polytomy at its own crown age, with what was placed inside it, and the tree above is unchanged. `none`: no tree, with `richness`, `bray_curtis` (of the shares of the abundance) and `jaccard` (of presence), which have a `point` value only |
+
+A sample without any grafted unit has no rows for `grafted`. The trees then have to hold every grafted unit of the genera concerned, so this takes longer.
+
 The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample with a single unit in the tree has a PD (the path from that unit to the root) but no MPD. A sample without any unit in the tree has no result. Its coverage and its missing units are reported in any case. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
 
 VPD, Rao's quadratic entropy and Dnn are not computed here: established R packages have them, and `timegraft.subtree` writes the trees those packages read.

@@ -21,7 +21,7 @@ python -m timegraft.case_study convert feature_table.tsv --fasta rep_seqs.fasta 
 python -m timegraft.case_study check CASE --design cbma --genera genera.txt
 # 3. map the ASVs onto a finished tree set, which is only read, and measure diversity with intervals
 python -m timegraft.sample_pd results/RUN --manifest manifest.json --asvs CASE/asvs.fasta \
-    --asv-table CASE/asv_table.tsv --out DIVERSITY
+    --asv-table CASE/asv_table.tsv --modes --out DIVERSITY
 # 4. can the tree make a difference? (criterion 2 of the plan)
 python -m timegraft.case_study share CASE DIVERSITY
 # 5. do the positions differ in what their samples consist of, and not only in what lives there?

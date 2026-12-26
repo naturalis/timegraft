@@ -26,7 +26,7 @@ replicates:
 EOF
 snakemake --cores "$cores" --quiet rules --configfile config/config.yaml "$work/overlay.yaml"
 python -m timegraft.sample_pd "$work/run" --configfile config/config.yaml "$work/overlay.yaml" --out "$work/diversity" \
-    --asvs "$work/case/asvs.fasta" --asv-table "$work/case/asv_table.tsv" --threads "$cores"
+    --asvs "$work/case/asvs.fasta" --asv-table "$work/case/asv_table.tsv" --threads "$cores" --modes
 python -m timegraft.case_study share "$work/case" "$work/diversity"
 python -m timegraft.case_study positions "$work/case" "$work/diversity"
 echo "diversity with intervals: $work/diversity/diversity.tsv"
