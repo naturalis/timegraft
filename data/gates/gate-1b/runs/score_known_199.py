@@ -65,6 +65,13 @@ class Backbone:
         return node
 
 
+def log_error(age: float, true: float, genus: str) -> float:
+    """Absolute log error of a stem age; refuses an age that is no age."""
+    if not all(math.isfinite(a) and a > 0 for a in (age, true)):
+        raise SystemExit(f"the stem of {genus} has an age of {age}, and {true} in the true backbone")
+    return abs(math.log(age / true))
+
+
 def contradicts(clade: frozenset, others) -> bool:
     return any(clade & o and clade - o and o - clade for o in others)
 
@@ -83,7 +90,7 @@ def score(truth: Backbone, control: Backbone, off: Backbone, on: Backbone, colla
     affected = sorted(g for g, node in truth.above.items() if truth.clade[node] in lost)
 
     def error(arm: Backbone) -> float:
-        return median(abs(math.log(arm.stem[g] / truth.stem[g])) for g in affected) if affected else math.nan
+        return median(log_error(arm.stem[g], truth.stem[g], g) for g in affected) if affected else math.nan
 
     before = set(control.added.values())
     tested = {n: c for n, c in on.added.items() if c not in before}
@@ -124,7 +131,7 @@ def taxa_of(taxonomy: Taxonomy, genera, mode: str) -> set[frozenset]:
     return {frozenset(g) for g in held.values()}
 
 
-def score_all(a0: Path, cases: Path, built: Path, out: Path, seeds, taxonomy: Path) -> dict:
+def score_all(a0: Path, cases: Path, built: Path, out: Path, seeds, taxonomy: Path, trial: bool = False) -> dict:
     """Judge the backbones in ``built`` on the ``cases``, which were drawn from the backbone ``a0``."""
     truth = Backbone(built / "true/off")
     drawn_from = Backbone(a0)
@@ -140,8 +147,10 @@ def score_all(a0: Path, cases: Path, built: Path, out: Path, seeds, taxonomy: Pa
         found = [{"mode": mode, "seed": s, **score(
             truth, control, off[s], Backbone(built / f"seed_{s:02d}/{mode}"), collapsed[s], taxa)} for s in seeds]
         values[mode] = judge(found)
+        if trial:
+            values[mode]["verdict"] = f"trial, not judged: {values[mode]['verdict']}"
         per_seed += [{**r, "error_off": f"{r['error_off']:.4f}", "error_on": f"{r['error_on']:.4f}"} for r in found]
     write_tsv(out / "known_199_seeds.tsv", per_seed, SEED_COLUMNS)
     write_tsv(out / "known_199.tsv", [{**v, "mode": m} for m, v in values.items()], COLUMNS)
-    verdicts = {v["verdict"] for v in values.values()}
+    verdicts = {v["verdict"].removeprefix("trial, not judged: ") for v in values.values()}
     return {"verdict": next(v for v in ("pass", "inconclusive", "fail") if v in verdicts), "values": values}

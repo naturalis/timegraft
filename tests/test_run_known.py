@@ -69,8 +69,9 @@ class Bench:
         held = subprocess.run(["sha256sum", cache or self.work / "locked_cache.json"], capture_output=True, text=True)
         (self.pinned / "cache.sha256").write_text(held.stdout)
 
-    def judge(self, cache=None):
-        return self.run("judge", "--cache", cache or self.work / "locked_cache.json", "--pinned", self.pinned)
+    def judge(self, cache=None, start=None):
+        return self.run("judge", "--cache", cache or self.work / "locked_cache.json", "--pinned", self.pinned,
+                        "--start", start or self.start)
 
     def verdict(self):
         path = self.work / f"known_{self.test}.json"
@@ -130,6 +131,13 @@ def test_nothing_is_scored_before_the_cache_is_locked_and_nothing_online_is_judg
     done = bench.judge()
     assert done.returncode and "is not the pinned cache" in done.said and not (bench.work / "judged").exists()
 
+    # a locked cache with another answer than the one it started from
+    other = bench.folder / "other.json"
+    other.write_text(json.dumps({k: {**v, "age": 1.0} for k, v in locked.items()}))
+    bench.pin()
+    done = bench.judge(start=other)
+    assert done.returncode and "lost or changed" in done.said and bench.verdict() is None
+
     # what was built online is not judged, also not where it looks finished
     bench.pin()
     for tree in (bench.work / "collect").rglob("backbone.tre"):
@@ -139,6 +147,7 @@ def test_nothing_is_scored_before_the_cache_is_locked_and_nothing_online_is_judg
     verdict = bench.verdict()
     assert verdict["verdict"].startswith("trial") and "inconclusive" in verdict["verdict"]  # one seed is not ten
     family = verdict["values"]["family"]
+    assert all(r["verdict"].startswith("trial") for r in read_tsv(bench.work / "known_199.tsv"))
     assert (family["collapsed"], family["recovered_taxa"], family["share_compatible"]) == (2, 2, 1.0)
     assert family["seeds_better"] == 1 and family["off_mismatches"] == 0
 
@@ -176,7 +185,8 @@ def test_a_judged_run_takes_the_declared_cohort_only(bench_199):
 @pytest.mark.skipif(shutil.which("vsearch") is None, reason="vsearch not installed")
 def test_two_genera_under_one_name(data):  # noqa: F811
     """The pairs of the made-up family: every genus back, the option on only where it is to be."""
-    write_tsv(data / "A0/backbone/node_ages.tsv", [], ["node"])
+    for name in ("node_ages.tsv", "backbone.tre", "metadata.json"):  # only the test of #199 reads them
+        (data / "A0/backbone" / name).write_text("")
     clade = {g: f"(ott{u}0,ott{u}1)ott{u}" for g, u in UID.items()}
     (data / "otol/opentree16.1/labelled_supertree.tre").write_text(
         "((({Pa},{Ra},{Va})pr,({Qa},{Sa},{Wa})qs)pqrs,({Ta},{Ua})tu,{Za})ott3;".format(**clade))
@@ -200,3 +210,18 @@ def test_two_genera_under_one_name(data):  # noqa: F811
     settings = {a: json.loads((seed / a / "provenance.json").read_text())["made_from"]["set"] for a in ("off", "on")}
     assert "backbone_build.graft_units.mode=phylogeny" in settings["on"]
     assert "backbone_build.graft_units.mode=off" in settings["off"]
+
+
+def test_the_judged_run_starts_from_the_cache_of_gate_1(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(RUNS))
+    import run_known
+
+    start, locked = tmp_path / "start.json", tmp_path / "locked.json"
+    start.write_text('{"a": 1}')
+    locked.write_text('{"a": 1, "b": 2}')
+    with pytest.raises(SystemExit, match=r"not the starting cache of GATE\.md"):
+        run_known.check_start(start, locked, trial=False)
+    monkeypatch.setattr(run_known, "START", run_known.sha(start))
+    run_known.check_start(start, locked, trial=False)
+    monkeypatch.undo()
+    assert run_known.START in (REPO / "data/gates/gate-1b/GATE.md").read_text()

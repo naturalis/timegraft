@@ -12,13 +12,11 @@ from __future__ import annotations
 
 import math
 import random
-import runpy
 import sys
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 from statistics import median
-from types import SimpleNamespace
 
 import dendropy
 import numpy as np
@@ -28,7 +26,9 @@ REPO = HERE.parents[3]
 sys.path[:0] = [str(REPO / "src"), str(REPO / "data/iberia/consistency/benchmark")]
 
 from backbone import settings_for  # noqa: E402
-from timegraft.graftunits import check, genus_name, rename, species_of_units  # noqa: E402
+from graft_inputs import divide  # noqa: E402
+from score_known_199 import log_error  # noqa: E402
+from timegraft.graftunits import check, genus_name, species_of_units  # noqa: E402
 from timegraft.otol_static import SynthTree, Taxonomy, synthesis_support  # noqa: E402
 from timegraft.seqio import read_tsv, write_tsv  # noqa: E402
 
@@ -264,20 +264,8 @@ def make(a0: Path, otol: Path, out: Path, seeds: int) -> dict:
 
 def split(folder: Path, out: Path, otol: Path, threads: int) -> None:
     """Divide the genera of the seed in ``folder``; writes the units as the backbone wants them to ``out``."""
-    synth, annotations, _, cfg = otol_files(otol)
-    out.mkdir(parents=True, exist_ok=True)
-    runpy.run_path(str(REPO / "workflow/scripts/split_genera.py"), init_globals={"snakemake": SimpleNamespace(
-        input=SimpleNamespace(records=str(folder / "merged/filtered.tsv"), synth=str(synth),
-                              taxonomy=str(folder / "taxonomy.tsv"), annotations=str(annotations)),
-        output=SimpleNamespace(records=str(out / "filtered.tsv"), units=str(out / "graft_units.tsv"),
-                               members=str(out / "graft_unit_members.tsv")),
-        params=SimpleNamespace(src=str(REPO / "src"), context=cfg["backbone_build"].get("context"),
-                               max_records=cfg["max_records_per_unit"], genus_agreement=cfg["genus_agreement"],
-                               rule=cfg["markers"][cfg["marker"]].get("representative", "medoid"),
-                               placement=cfg["markers"][cfg["marker"]]["placement"]),
-        log=[str(out / "split_genera.log")], threads=threads)})
-    reps = read_tsv(folder / "merged/representatives.tsv")
-    write_tsv(out / "representatives.tsv", rename(reps, read_tsv(out / "graft_unit_members.tsv")), list(reps[0]))
+    divide(REPO, folder / "merged/filtered.tsv", folder / "merged/representatives.tsv", folder / "taxonomy.tsv", otol,
+           out, settings_for(str(REPO)), threads)
     write_tsv(out / "screened.tsv", [], ["unit_id", "genus", "best_other_genus"])
 
 
@@ -328,11 +316,14 @@ def checked(folder: Path, split_folder: Path) -> tuple[list[dict], dict[str, dic
         wrong.append("the divided representatives are not those of the merged genera")
     if any(genus_name(name) != merged.get(unit) for unit, name in unit_of.items()):
         wrong.append("a BIN is in a graft unit of another genus")
-    if len({m["unit_id"] for m in members}) != len(members) or any(
-            unit_of.get(m["unit_id"], m["graft_unit"]) != m["graft_unit"] for m in members):
+    table = read_tsv(split_folder / "graft_units.tsv")
+    listed = {r["graft_unit"] for r in table}
+    # every BIN of a divided genus is a member once, and no other: else how it was assigned is reported wrongly
+    if len({m["unit_id"] for m in members}) != len(members) or {m["unit_id"]: m["graft_unit"] for m in members} != {
+            u: name for u, name in unit_of.items() if name in listed}:
         wrong.append("the members of the graft units are not those of the representatives")
     try:
-        check(read_tsv(split_folder / "graft_units.tsv"), unit_of)
+        check(table, unit_of)
     except ValueError as error:
         wrong.append(str(error))
     if wrong:
@@ -368,8 +359,8 @@ def score_seed(folder: Path, built: Path, true: dict[str, float], in_synthesis: 
             for key in ("", f"_{pair['kind']}", f"_by_{by}"):
                 row[f"units{key}"] += 1
                 row[f"recovered{key}"] += unit in good and placed
-            errors["off"].append(abs(math.log(off[pair["name"]] / true[genus])))
-            errors["on"].append(abs(math.log(on[units[unit]] / true[genus])) if placed else math.inf)
+            errors["off"].append(log_error(off[pair["name"]], true[genus], genus))
+            errors["on"].append(log_error(on[units[unit]], true[genus], genus) if placed else math.inf)
     values = {k: median(v) if v else math.nan for k, v in errors.items()}  # no pair at all: inconclusive
     return {**dict.fromkeys(SEED_COLUMNS, 0), **row, "pairs": row["pairs_family"] + row["pairs_order"],
             "controls": row["pairs_control"], "clades_divided": len(divided & in_synthesis),

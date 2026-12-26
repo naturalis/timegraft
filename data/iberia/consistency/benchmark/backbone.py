@@ -7,7 +7,7 @@ Settings are ``backbone_build`` of ``config/config.yaml`` and ``config/iberia.ya
 with the overlays on top (e.g. ``legacy.yaml``) and then the ``--set`` values. ``--units`` holds
 ``representatives.tsv``, ``filtered.tsv`` and ``screened.tsv``. ``--taxonomy`` replaces the OTT taxonomy
 (for injected errors) and ``--synth`` the synthesis tree; ``--graft-units`` is ``units/graft_units.tsv`` of a run with
-divided genera (#151). ``--offline`` points the proxies at a closed port, so that any request fails.
+divided genera (#151), by default the one in ``--units`` if there is one. ``--offline`` points the proxies at a closed port, so that any request fails.
 """
 
 import argparse
@@ -72,6 +72,8 @@ def main():
     settings = dict(cfg["backbone_build"])
     settings["cache"] = args.cache
     out, units = Path(args.out), Path(args.units)
+    if not args.graft_units and (units / "graft_units.tsv").exists():
+        args.graft_units = str(units / "graft_units.tsv")
     out.mkdir(parents=True, exist_ok=True)
     synthesis, taxonomy = settings.get("synthesis", "opentree16.1"), settings.get("taxonomy", "ott3.7.3")
     overrides = (settings.get("reanchor") or {}).get("overrides") or []

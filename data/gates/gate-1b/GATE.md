@@ -119,6 +119,49 @@ The targets are fixed before any arm is scored. They come from the six COI calib
 - Pass: the arm recovers at least as many calibration clades as A0. A clade is recovered when the common ancestor of its BINs holds none of the other shared BINs of that tree.
 - Reported: the number of targets, of changed targets, and of clades gained and lost, per tree.
 
+### The release gate with divided genera (rule 3)
+
+Added on 25 December 2026 after the review of [#260](https://github.com/naturalis/timegraft/pull/260), before any arm was built or scored. Only counts of divided genera on the Iberian records were known. The metrics and thresholds of the release gate stay as they are. This section fixes what a "genus" in them is when the default arm divides genera, since pairing by name would compare one part with the whole genus and leave the other parts out.
+
+**Three levels.** The *biological genus* is the name before any division. Its *graft units* are the parts it has in one run, and a genus that is not divided is one graft unit. The *BINs* of each graft unit are those in `units/representatives.tsv`. Graft units of two runs correspond where they share a BIN, and a whole genus corresponds to all graft units of that name. `evaluate.py` writes the correspondence to `graft_unit_pairs.tsv` and `graft_unit_bins.tsv`.
+
+**Two rules.** A metric that counts genera counts biological genera, and a divided genus is as its worst part. A metric over a distribution of ages takes every graft unit as one item, since each has a stem, a place and a crown of its own.
+
+| Metrics | With divided genera |
+| --- | --- |
+| 0 | Unchanged. The full run of legacy and the legacy arm have whole genera, and the evaluation refuses them otherwise |
+| 1a | The company of the genus is taken at the smallest clade with all its BINs and one of another genus. Other parts of the genus are no company |
+| 1b, 1c, 1h, 1k | An injected genus counts as flagged only if all its parts are, and as having two checks if any part has |
+| 1d, 1i, 1l | A genus is back in its own class only if every part is in the backbone, in company of that class only. Other parts of the genus are no company |
+| 1e | A genus counts once, if any of its parts is flagged |
+| 1f, 1j, 1m | The largest factor over all corresponding graft units of the run with and without the error. A part that only one of the two backbones has counts as outside every threshold, also where the genus has lost all its parts |
+| 1g | A genus counts once, if the stem of any part moved. A part that only one backbone has counts as moved, also where the genus has lost all its parts. A divided genus is left out only if neither backbone has any part of it |
+| 1n | The largest factor over the parts, where both runs divide the genus in the same way. Otherwise the ages compared are those of the most recent common ancestor, in `grafted.tre` of each run, of all BINs of the genus in both trees, as for G2.3 below |
+| 2a to 2c, 4a, 4b | Unchanged: they are about nodes of one backbone at a time |
+| 3a to 3d, 8a, 8c | A genus counts once, if any of its parts has the property |
+| 5a to 5f | Unchanged: both backbones of a comparison have the same graft units, which the evaluation checks. Every graft unit is one item |
+| 6a, 1o, 6e, 6f | Samples are drawn by biological genus, so they are the samples drawn without the option |
+| 6b | Every part is compared with the whole genus of legacy and is a stem of its own. A clade with all parts of a genus matches one with the genus. A clade with only some of them matches none, and that is recorded as the cause `divided`. A part that only one of the two backbones has counts as a changed stem that is not traced, also where the genus has lost all its parts |
+| 6c | Samples are of biological genera. In the default arm a genus stands for all its parts |
+| 7a to 7f | Unchanged |
+| 8b | Unchanged: it counts BINs |
+
+**The experiments.** The legacy arm gets the same BINs with the names of the whole genera, and their records have to equal `units/filtered_by_genus.tsv`. The genera with an injected error, and those that are dropped, are drawn by biological genus, once for all arms (see below). A dropped genus loses all its parts. An injected error is one of the taxonomy, which the division reads too. So the genera are divided and screened again for each injected taxonomy, and the results are compared through the BINs.
+
+**Refused.** The evaluation stops if the tables of graft units, their members and the representatives disagree, if a backbone or a downstream run was not made from the units it is paired with, or if an injected run was not divided again.
+
+**One set of cases, one locked cache** (added on 26 December 2026 after the review of [#262](https://github.com/naturalis/timegraft/pull/262), before any arm was built or scored; metrics and thresholds are unchanged). A genus that is one tip in one arm and several in another can differ in whether an error can be injected in it, and equal names do not show that two runs divided a genus in the same way. Therefore:
+
+- *The cases are those of A0.* The genera with an injected error, the taxa they are merged into and the genera that are dropped are drawn once, from the backbone of A0, and used in every arm. Their checksums are committed as `pinned/release_gate.json` before any arm is judged. The script refuses to draw from a table with graft units.
+- *Every result says what it was made from.* Next to each build, screening, division and downstream run, `inputs.json` has the checksums of the units, taxonomy, synthesis, cache and configuration it read, the command, the code, and the files it wrote. The evaluation computes from the benchmark itself what each should have been made from, and stops at the first that differs, whatever the names and numbers of the graft units. This also applies when the full run divided no genus but the option was on. The subsets are compared BIN by BIN with the genera that their seed draws.
+- *Collecting and judging are separate*, as for the known-answer tests. Any run of an arm without `judged` may ask TimeTree and ChecklistBank, and only collects answers. For A0, which has no configuration of its own, this is said with `collect`. Its figures go to `metrics_not_judged.tsv`, and its decision says that it is not one.
+- *A judged run* (`run_experiments.sh ... judged`) starts in a new folder. It refuses to start unless the checksum of the cache and the cases are committed under `pinned/`, the cache holds every answer of the starting cache unchanged, the code is committed, and the full run of the arm is itself a judged one. Every step then runs without network access, and a missing answer stops it. The only other caches are the perturbed ones of metrics 5 and 6, which the evaluation derives again from the locked cache.
+
+- *The full run of the arm* is made by `provenance.py full` in a new checkout, from a copy of the locked cache and without network access. It records what the run started from, its command, code and configuration, and the checksums of all it left, with its time and memory. That the cache is the locked one at the end is not enough, as a run that collected the last answers ends with it too. The full run of legacy and the result of the test suite are bound as they are when the judged run is opened.
+- *A verdict does not outlive its evidence.* `evaluate.py` removes the verdict of an earlier call before it checks anything, and writes `judged.json` last. Only version 3 of the release gate can judge an arm.
+
+Rule 3 is judged only on runs for which `evaluate.py` writes `"judged": true` in `judged.json`, for A0 as for the other arms.
+
 ## Outcomes
 
 | #199 | #151 | C | Candidate for release |
