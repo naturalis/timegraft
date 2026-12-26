@@ -259,6 +259,39 @@ With samples (`samples`, or `asvs` and `asv_table`) and `replicates.n` > 0, the 
 
 and the stem positions drawn in `replicates/draws/placement.tsv`. The tables are in long format, one table per measure with a replicate column, so that tools reading a tree set's diversity (#133) need no other structure. With no source on, every replicate's value is the point value. How wide the intervals are on the Iberian reference run, and which source matters for which kind of sample: [results](../science/results/2026-12-tree-set-diversity.md).
 
+### Diversity of other samples
+
+`timegraft.sample_pd` ([#65](https://github.com/naturalis/timegraft/issues/65)) computes the same measures, with the same intervals, for samples that were not part of the run:
+
+```bash
+PYTHONPATH=src python -m timegraft.sample_pd results/bold_coi_1 --table samples.tsv --out results/sample_pd \
+    --manifest results/bold_coi_1/manifest.json --records resources/bold/records.tsv
+```
+
+`samples.tsv` is tab-separated: long, with the columns `sample`, `unit_id` and optionally `abundance` (1 without it), or wide, with `unit_id` as its first column and one column of abundances per sample. A table that starts with `unit_id` and has a column `sample` can be read both ways, so it is refused until `--format long` or `--format wide` says which it is. The other options are those of `timegraft.subtree`, which provides the trees; as there, `--configfile` is for a run without a manifest, and a folder with earlier results is refused.
+
+Sequences instead of units go onto a finished run in the same way, without a new run and without writing in its folder:
+
+```bash
+PYTHONPATH=src python -m timegraft.sample_pd results/bold_coi_1 --asvs asvs.fasta --asv-table asv_table.tsv \
+    --out results/my_samples --threads 8 --manifest results/bold_coi_1/manifest.json
+```
+
+They are matched to units or placed on the point tree and every replicate as the workflow does with `asvs` and `asv_table`, with the same results. `placements.tsv` says where each went, and the other tables name ASVs where they say units. `--trees` writes the trees of the samples' tips as well (`point.tre`, and `replicates.tre` with one tree per line), for other tools. `sample_tips.tsv` is the table that goes with them. The root edge of these trees is the path from the samples' common ancestor to the root of the whole tree. It counts in PD, UniFrac and PhyloSor here. Check how another program treats a root edge before comparing its values with these.
+
+| File | Content |
+| --- | --- |
+| `diversity.tsv` | Per measure and sample (or pair: `sample_b`): the `point` value, and the `median` and 95% interval (`lower`, `upper`) over the replicates |
+| `pd_ranks.tsv` | Per pair of samples, the share of replicates in which each has more PD than the other |
+| `coverage.tsv` | Per sample, how many of its units and how much of its abundance is in the tree |
+| `missing.tsv` | Every unit of every sample that is not in the tree, its share of the abundance, and why it is not |
+| `replicates.tsv.gz` | Every value on every replicate |
+| `sample_tips.tsv` | The abundance per sample and tip of the tree that the measures are of: `sample`, `unit_id`, `abundance` |
+
+The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample with a single unit in the tree has a PD (the path from that unit to the root) but no MPD. A sample without any unit in the tree has no result. Its coverage and its missing units are reported in any case. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
+
+VPD, Rao's quadratic entropy and Dnn are not computed here: established R packages have them, and `timegraft.subtree` writes the trees those packages read.
+
 ## Quality report
 
 `timegraft.quality` ([#153](https://github.com/naturalis/timegraft/issues/153)) checks a finished run from its output folder. It only reads that folder, asks no web service and does not start the workflow, so it can be run on the outputs of a frozen build:
