@@ -8,6 +8,9 @@ from pathlib import Path
 
 import pytest
 
+from test_sample_pd import long, measure, table
+from test_subtree import run as finished  # noqa: F401  (a fixture)
+
 SCRIPT = Path(__file__).parents[1] / "examples/sample_diversity.R"
 
 
@@ -25,8 +28,10 @@ TIPS = [("01", "BOLD:AAA0001", 1), ("01", "b_1", 1), ("01", "c", 2), ("s2", "c",
 MPD = {"01": 14 / 3, "s2": 4, "s3": "nan"}
 
 
-def folder(path: Path, mpd=MPD, tips=TIPS) -> Path:
+def folder(path: Path, mpd=MPD, tips=TIPS, point=None) -> Path:
     (path / "point.tre").write_text(POINT)
+    (path / "diversity.tsv").write_text("metric\tsample\tsample_b\tpoint\tmedian\n" + "".join(
+        f"mpd\t{s}\t\t{'' if v == 'nan' else v}\t0\n" for s, v in (point or mpd).items()))
     (path / "replicates.tre").write_text(POINT + DOUBLE)
     (path / "sample_tips.tsv").write_text(
         "\n".join("\t".join(map(str, r)) for r in [("sample", "unit_id", "abundance"), *tips]) + "\n")
@@ -77,6 +82,14 @@ def test_values_worked_out_by_hand(tmp_path):
 
 def test_what_does_not_belong_together_is_refused(tmp_path):
     for name, change, message in (("mpd", {"mpd": {**MPD, "s2": 4.1}}, "MPD differs"),
+                                  ("point", {"point": {**MPD, "01": 4.6}}, "1 of 3 values of diversity.tsv"),
+                                  ("point_nan", {"point": {**MPD, "s3": 1}}, "1 of 3 values of diversity.tsv"),
+                                  ("fewer", {"mpd": {k: MPD[k] for k in ("01", "s2")}}, "one MPD for every"),
+                                  ("fewer_nan", {"mpd": {k: MPD[k] for k in ("01", "s2")}, "point": MPD},
+                                   "replicates.tsv.gz does not have one MPD for every"),
+                                  ("more", {"mpd": {**MPD, "s4": "nan"}, "point": MPD}, "one MPD for every"),
+                                  ("zero", {"tips": [*TIPS[:-1], ("s3", "d", 0)]}, "not above 0"),
+                                  ("twice", {"tips": [*TIPS, TIPS[-1]]}, "a tip twice"),
                                   ("tips", {"tips": TIPS[:-3]}, "tips of a tree"),
                                   ("empty", {"tips": []}, "no sample has a tip")):
         (tmp_path / name).mkdir()
@@ -123,3 +136,46 @@ def test_samples_that_share_one_tip(tmp_path):
         rows = {(r["metric"], r["sample_b"]): r["median"] for r in csv.DictReader(handle, delimiter="\t")}
     assert rows["vpd", ""] == "NA"
     assert [rows[m, "s3"] for m in ("rao_h", "dnn", "dnn_weighted")] == ["0", "0", "0"]
+
+
+@pytest.mark.parametrize("point, replicate", [("e:5;", "d:5;"), ("d:5;", "e:5;"), ("d:5", "d:5;"), ("(d:5;", "d:5;"),
+                                              ("d:5;", "(d:1,e:1):4;")])
+def test_a_tree_of_one_tip_is_checked_too(tmp_path, point, replicate):
+    folder(tmp_path, mpd={"s2": "nan", "s3": "nan"}, tips=[("s2", "d", 1), ("s3", "d", 7)])
+    (tmp_path / "point.tre").write_text(f"{point}\n")
+    (tmp_path / "replicates.tre").write_text(f"d:5;\n{replicate}\n")
+    assert run(tmp_path).returncode and not (tmp_path / "diversity_r.tsv").exists()
+
+
+def test_names_that_look_like_something_else(tmp_path):
+    """A sample NA, samples that differ in case, whose order depends on the locale in R, and tips named by numbers."""
+    tree = "((001:1,1:1):2,(NA:2,1e3:2):1):5;\n"
+    tips = [("B", "001", 1), ("B", "1", 1), ("NA", "NA", 1), ("NA", "1e3", 1), ("a", "001", 1), ("a", "NA", 1)]
+    folder(tmp_path, mpd={"B": 2, "NA": 4, "a": 6}, tips=tips)
+    (tmp_path / "point.tre").write_text(tree)
+    (tmp_path / "replicates.tre").write_text(tree + tree.replace("1:1", "1:2").replace("2,(", "4,(").replace(
+        ":2,1e3:2):1", ":4,1e3:4):2"))
+    done = run(tmp_path)
+    assert done.returncode == 0, done.stderr
+    with open(tmp_path / "diversity_r.tsv") as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t"))
+    assert {(r["sample"], r["sample_b"]) for r in rows} == {
+        ("B", ""), ("NA", ""), ("a", ""), ("B", "NA"), ("B", "a"), ("NA", "a")}
+    got = {r["sample"]: float(r["point"]) for r in rows if r["metric"] == "rao_d"}
+    assert got == {"B": 0.5, "NA": 1, "a": 1.5}
+
+
+def test_small_abundances_from_the_export_to_r(finished):  # noqa: F811
+    """A3 and A4 have their ancestor at 1 Ma; with weights of 0.3 and 0.7 Rao's D is 0.42, however small they are."""
+    rows = [("NA", "A3", 0.0000006), ("NA", "A4", 0.0000014), ("b", "A3", 1 / 3), ("b", "E1", 2 / 3), ("B", "A1", 1e-9),
+            ("B", "A3", 3e-9)]
+    assert measure(finished, long(rows), "--trees") == 0
+    tips = {(r["sample"], r["unit_id"]): float(r["abundance"]) for r in table(finished / "pd/sample_tips.tsv")}
+    assert tips == {(s, u): a for s, u, a in rows}
+    done = run(finished / "pd")
+    assert done.returncode == 0, done.stderr
+    ours = table(finished / "pd/diversity_r.tsv")
+    rao = {r["sample"]: float(r["point"]) for r in ours if r["metric"] == "rao_d"}
+    assert rao == pytest.approx({"NA": 0.42, "b": 2 * 2 / 9 * 70, "B": 2 * 3 / 16 * 4}, rel=1e-4)
+    theirs = {(r["sample"], r["sample_b"]) for r in table(finished / "pd/diversity.tsv")}
+    assert {(r["sample"], r["sample_b"]) for r in ours} == theirs                # each pair the same way round
