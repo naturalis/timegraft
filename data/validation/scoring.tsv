@@ -1,0 +1,31 @@
+id	part	set	phylum	file	schema	unit_ma
+cand02		calibration	Arthropoda	trees/cand02/Manticorini_time_tree.tre	nexus	1
+cand03		test	Arthropoda	trees/cand03/lathrobium_dated_r1.nwk	newick	100
+cand08		test	Arthropoda	trees/cand08/BEAST_2_tree_for_BioGeoBEARS.newick	newick	1
+cand10		calibration	Arthropoda	trees/cand10/Figtree_run1.tre	nexus-utree	100
+cand16		test	Chordata	trees/cand16/Gobiiformes270UCE10combined.con	nexus	1
+cand17		calibration	Chordata	trees/cand17/alestidae-MCC.tre	nexus	1
+cand29	backbone_div_fbd	test	Arthropoda	trees/cand29/backbone_div_fbd.tree	nexus	1
+cand29	cicadettinae	test	Arthropoda	trees/cand29/cicadettinae.tree	nexus	1
+cand29	other_cicadinae	test	Arthropoda	trees/cand29/other_cicadinae.tree	nexus	1
+cand29	tacuini	test	Arthropoda	trees/cand29/tacuini.tree	nexus	1
+cand29	tettigomyiinae	test	Arthropoda	trees/cand29/tettigomyiinae.tree	nexus	1
+cand29	tibicininae	test	Arthropoda	trees/cand29/tibicininae.tree	nexus	1
+cand30		test	Arthropoda	trees/cand30/Acer_FigTree_Long.tre	nexus-utree	100
+cand31		test	Arthropoda	trees/cand31/BI_reduced90.tre	nexus	1
+cand33		test	Arthropoda	trees/cand33/FigTree_DivergenceTimes.tre	nexus-utree	100
+cand35		test	Annelida	trees/cand35/75-noHap-allsites-chain1.chronogram.tre	newick	1
+cand37		test	Echinodermata	trees/cand37/Ophiojura_79taxa_BEAST_MCCtree.tre	nexus	1
+cand39		test	Arthropoda	trees/cand39/mcmc_correlated.tre	nexus-utree	100
+cand40		test	Arthropoda	trees/cand40/FigTree_C80_run1.tre	nexus-utree	100
+cand41		test	Arthropoda	trees/cand41/Phas_beast.61.all.me.reduced.tre	nexus	1
+cand42		test	Arthropoda	trees/cand42/dating_analyses_1.tre	nexus-utree	100
+cand43		calibration	Arthropoda	trees/cand43/NER_TIME_output.tre	nexus-utree	100
+cand44		test	Arthropoda	trees/cand44/FigTree_AA_BSS1.tre	nexus-utree	1
+cand46		calibration	Arthropoda	trees/cand46/mcmctree_nt123_125M.nex	nexus-utree	100
+cand47		test	Arthropoda	trees/cand47/UCE-50-best-CP_MCC_tree.tre	nexus	1
+cand48		test	Arthropoda	trees/cand48/FigTree.skewnormal.01.tre	nexus-utree	100
+cand49		calibration	Arthropoda	trees/cand49/Cucujiformia_134tips_dated_tree_Ma.nwk	newick	1
+cand50		test	Chordata	trees/cand50/50RELEC_50UCE_BEAST2_50mil_10burn.tre	nexus	1
+cand36		test	Cnidaria	trees/cand36/MCC.withlabs.final.nex	nexus	1
+cand56		test	Mollusca	trees/cand56/SData6.5_Final_Neo900_mcmctree_dated.tre	nexus-utree	1
