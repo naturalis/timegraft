@@ -23,11 +23,14 @@ is so for all samples, the tables of results have a header only, and the coverag
 With ``--asvs`` and ``--asv-table`` (columns ``sample``, ``asv_id``, ``reads``) the samples are of sequences instead of
 units. They are matched to units of the tree, or placed on it, as the workflow's ``place_asvs`` does it, and replayed
 on every replicate as ``treeset_diversity`` does. The tables then speak of ASVs where they say units, and
-``placements.tsv`` says where each went.
+``placements.tsv`` says where each went. A name may not differ from another, or from a unit or genus of the run, only
+in upper and lower case.
 
 Writes ``diversity.tsv`` (per measure and sample or pair of samples: the value on the point tree, the median and the
-95% interval), ``pd_ranks.tsv``, ``coverage.tsv``, ``missing.tsv`` and ``replicates.tsv.gz`` (every value).
-With ``--trees`` also ``point.tre`` and ``replicates.tre`` (one per line), the trees of the samples' tips.
+95% interval), ``pd_ranks.tsv``, ``coverage.tsv``, ``missing.tsv``, ``replicates.tsv.gz`` (every value) and
+``sample_tips.tsv`` (the abundance of every tip per sample, as measured). With ``--trees`` also ``point.tre`` and
+``replicates.tre`` (one per line), the trees of those tips. The length of a tree's root edge is the path to the root of
+the whole tree, which counts in PD, UniFrac and PhyloSor here and is not read by every other program.
 """
 
 from __future__ import annotations
@@ -38,7 +41,7 @@ import gzip
 import logging
 import math
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -56,9 +59,10 @@ log = logging.getLogger(__name__)
 COVERAGE_COLUMNS = ("sample", "units", "units_in_tree", "units_share", "abundance", "abundance_in_tree",
                     "abundance_share")
 MISSING_COLUMNS = ("sample", "unit_id", "abundance", "abundance_share", "reason")
+TIP_COLUMNS = ("sample", "unit_id", "abundance")
 VALUE_COLUMNS = ("metric", "sample", "sample_b", "replicate", "value")
 PRODUCTS = ("diversity.tsv", "pd_ranks.tsv", "replicates.tsv.gz", "coverage.tsv", "missing.tsv",
-            "placements.tsv", "point.tre", "replicates.tre")
+            "placements.tsv", "sample_tips.tsv", "point.tre", "replicates.tre")
 
 
 def read_table(path: Path, form: str | None = None) -> dict[str, dict[str, float]]:
@@ -115,8 +119,15 @@ def read_asvs(fasta: Path, table: Path) -> tuple[list[tuple[str, str]], dict[str
     """The sequences, and sample -> ASV -> reads. ``timegraft.case_study check`` looks at both far more closely."""
     asvs = list(read_fasta(fasta))
     names = {name for name, _ in asvs}
+    spelled: dict[str, str] = {}
+    for name, _ in asvs:
+        other = spelled.setdefault(name.lower(), name)
+        if other != name:
+            raise ValueError(f"{fasta}: {name} and {other} differ only in upper and lower case, which is one name to "
+                             "the tree")
     if len(names) != len(asvs):
-        raise ValueError(f"{fasta}: a name occurs twice")
+        twice = next(name for name, n in Counter(name for name, _ in asvs).items() if n > 1)
+        raise ValueError(f"{fasta}: {twice} occurs twice")
     samples: dict[str, dict[str, float]] = defaultdict(dict)
     for line, row in enumerate(read_tsv(table), 2):
         try:
@@ -139,16 +150,19 @@ def map_asvs(run: Run, tree: dendropy.Tree, asvs: list[tuple[str, str]], threads
     """The rows of ``placements.tsv``, with the ASVs that match no unit placed on ``tree``: what the workflow's rule
     ``place_asvs`` does, from the output folder of a run that was not given the ASVs."""
     in_tree = tips(tree)
-    clash = sorted(in_tree & {name for name, _ in asvs})
+    unit_genus = {r["unit_id"]: r["genus"] for r in read_tsv(run.out / "units/representatives.tsv")}
+    # a tree's namespace ignores case, and that of a replicate has the genera of the backbone too: an ASV with such a
+    # name would get the spelling that is there
+    taken = {name.lower(): name for name in {*unit_genus.values(), *unit_genus, *in_tree} if name}
+    clash = sorted(f"{name} ({taken[name.lower()]})" for name, _ in asvs if name.lower() in taken)
     if clash:
-        raise ValueError(f"ASVs have the names of units: {', '.join(clash[:5])}")
+        raise ValueError(f"ASVs have the names of units or genera, upper and lower case aside: {', '.join(clash[:5])}")
     cfg = run.placement
     record_unit, refs = {}, []
     for r in rows(run.out / "units/filtered.tsv", ("record_id", "unit_id", "sequence")):
         if r["unit_id"] in in_tree:
             record_unit[r["record_id"]] = r["unit_id"]
             refs.append((r["record_id"], r["sequence"]))
-    unit_genus = {r["unit_id"]: r["genus"] for r in read_tsv(run.out / "units/representatives.tsv")}
     hits = vsearch_hits(asvs, refs, min_identity=cfg["place_identity"], query_cov=cfg.get("query_cov", 0.9),
                         maxaccepts=cfg.get("maxaccepts", 20), threads=threads)
     found = classify(hits, [name for name, _ in asvs], record_unit, unit_genus, in_tree, cfg["match_identity"])
@@ -218,6 +232,9 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
                 found_in = on_tips.setdefault(sample, {})
                 found_in[tip_of[unit]] = found_in.get(tip_of[unit], 0.0) + amount
     samples = on_tips
+    write_rows(out / "sample_tips.tsv", [{"sample": s, "unit_id": tip, "abundance": a}
+                                         for s, found_in in sorted(samples.items())
+                                         for tip, a in sorted(found_in.items())], TIP_COLUMNS)
     keep = {u for units in samples.values() for u in units}
     trees = {name: out / f"{name}.tre" for name in ("point", "replicates")} if args.trees else {}
     for path in trees.values():
@@ -227,8 +244,12 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
         write_rows(out / "pd_ranks.tsv", [], treeset.RANK_COLUMNS)
         with RowWriter(out / "replicates.tsv.gz", VALUE_COLUMNS):
             return
-    placements = [p for p in placements if p["tip"] in keep and p["status"] != "matched"]
-    placed = {p["tip"] for p in placements}
+    placements = [p for p in placements if p["status"] not in ("matched", "unplaced")]
+    placed = {p["tip"] for p in placements} & keep
+    if run.placement.get("height", "rate") == "rate":
+        # an ASV joins at an age that follows from its identity alone, so those of no sample make no difference. With
+        # height: terminal each shortens the edge that the next one joins, so all are replayed, in their order
+        placements = [p for p in placements if p["tip"] in keep]
     # what a replicate has to hold: the units of the samples, and those that the placed ASVs are anchored to
     wanted = (keep - placed) | {u for p in placements for u in p["unit_id"].split(";")}
     log.info("%d samples, %d tips in the tree, %d of them placed ASVs; %d units or ASVs not in it", len(samples),

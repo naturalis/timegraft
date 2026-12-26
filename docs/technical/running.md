@@ -277,7 +277,7 @@ PYTHONPATH=src python -m timegraft.sample_pd results/bold_coi_1 --asvs asvs.fast
     --out results/my_samples --threads 8 --manifest results/bold_coi_1/manifest.json
 ```
 
-They are matched to units or placed on the point tree and every replicate as the workflow does with `asvs` and `asv_table`, with the same results. `placements.tsv` says where each went, and the other tables name ASVs where they say units. `--trees` writes the trees of the samples' tips as well (`point.tre`, and `replicates.tre` with one tree per line), for other tools.
+They are matched to units or placed on the point tree and every replicate as the workflow does with `asvs` and `asv_table`, with the same results. `placements.tsv` says where each went, and the other tables name ASVs where they say units. `--trees` writes the trees of the samples' tips as well (`point.tre`, and `replicates.tre` with one tree per line), for other tools. `sample_tips.tsv` is the table that goes with them. The root edge of these trees is the path from the samples' common ancestor to the root of the whole tree. It counts in PD, UniFrac and PhyloSor here. Check how another program treats a root edge before comparing its values with these.
 
 | File | Content |
 | --- | --- |
@@ -286,6 +286,7 @@ They are matched to units or placed on the point tree and every replicate as the
 | `coverage.tsv` | Per sample, how many of its units and how much of its abundance is in the tree |
 | `missing.tsv` | Every unit of every sample that is not in the tree, its share of the abundance, and why it is not |
 | `replicates.tsv.gz` | Every value on every replicate |
+| `sample_tips.tsv` | The abundance per sample and tip of the tree that the measures are of: `sample`, `unit_id`, `abundance` |
 
 The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample with a single unit in the tree has a PD (the path from that unit to the root) but no MPD. A sample without any unit in the tree has no result. Its coverage and its missing units are reported in any case. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
 

@@ -10,8 +10,8 @@ from test_subtree import REPO, manifest, run  # noqa: F401  (run is a fixture)
 from timegraft import treeset
 from timegraft.replicates import iter_rows
 from timegraft.rooting_diagnostics import load_config
-from timegraft.sample_pd import main, read_asvs, read_table
-from timegraft.seqio import read_tsv
+from timegraft.sample_pd import main, map_asvs, read_asvs, read_table
+from timegraft.seqio import read_fasta, read_tsv
 from timegraft.subtree import Run
 
 TABLE = [("s1", "A1", 5), ("s1", "A9", 3), ("s1", "N5", 2), ("s2", "N3", 1), ("s2", "E1", 1), ("s2", "D9", 6),
@@ -170,6 +170,20 @@ def test_asv_tables_are_checked(tmp_path):
             read_asvs(fasta, path)
 
 
+def test_names_that_differ_only_in_case_are_refused(run, tmp_path):  # noqa: F811
+    """The tree's namespace takes them for one name, and a tip would get the other spelling."""
+    fasta, path = tmp_path / "a.fasta", tmp_path / "t.tsv"
+    path.write_text("sample\tasv_id\treads\ns1\tx\t3\n")
+    for names, message in ((("x", "x"), "x occurs twice"), (("x", "X"), "X and x differ only in upper and lower case")):
+        fasta.write_text("".join(f">{name}\nACGT\n" for name in names))
+        with pytest.raises(ValueError, match=message):
+            read_asvs(fasta, path)
+    loaded = Run(run / "run", load_config([str(run / "config.yaml")]))
+    for name, there in (("A1", "A1"), ("a1", "A1"), ("AUS", "Aus"), ("n3", "N3")):
+        with pytest.raises(ValueError, match=rf"names of units or genera.*: {name} \({there}\)"):
+            map_asvs(loaded, loaded.point(), [("ok", "ACGT"), (name, "ACGT")], 1)
+
+
 def test_tables_are_checked(tmp_path):
     path = tmp_path / "t.tsv"
     path.write_text("sample\tunit_id\ns1\tA1\ns1\tA1\ns1\tA2\n")
@@ -224,8 +238,18 @@ def test_the_results_are_those_of_the_workflow(tmp_path):
 @pytest.mark.parametrize("height", ["rate", "terminal"])
 def test_asvs_on_a_finished_run_are_those_of_the_workflow(tmp_path, height):
     """One run is given the ASVs and the other is not; mapping them onto the second changes nothing in its folder and
-    gives the placements, tables and intervals of the first."""
-    toy = REPO / "tests/data/toy"
+    gives the placements, tables, intervals and values per replicate of the first."""
+    toy = tmp_path / "samples"
+    toy.mkdir()
+    asvs = dict(read_fasta(REPO / "tests/data/toy/asvs.fasta"))
+    anchor = next(r["sequence"] for r in read_tsv(REPO / "tests/data/toy/records.tsv")
+                  if r["unit_id"] == "BOLD:AAA0008")
+    # asv_03 goes next to AAA0008. Two more go there before it, one that no sample has and one with 0 reads. With
+    # height: terminal each halves the edge that the next one joins. The unit itself is in a sample too
+    asvs = {"asv_00": asvs["asv_03"], "asv_zero": asvs["asv_03"], **asvs, "asv_unit": anchor}
+    (toy / "asvs.fasta").write_text("".join(f">{name}\n{sequence}\n" for name, sequence in asvs.items()))
+    (toy / "asv_table.tsv").write_text((REPO / "tests/data/toy/asv_table.tsv").read_text()
+                                       + "estuary_1\tasv_zero\t0\nestuary_1\tasv_unit\t10\n")
     sources = ("backbone_polytomies", "genus_crowns", "genus_roots", "genus_rate", "placement_stems")
     runs = {"with": (str(toy / "asvs.fasta"), str(toy / "asv_table.tsv")), "without": (None, None)}
     for name, (asvs, asv_table) in runs.items():
@@ -255,6 +279,20 @@ def test_asvs_on_a_finished_run_are_those_of_the_workflow(tmp_path, height):
         assert [a[k] for k in keys] == [b[k] for k in keys]
         for column in a.keys() - set(keys):
             assert float(a[column]) == pytest.approx(float(b[column]), rel=2e-5, abs=1e-5)
+    where = {r["asv_id"]: r for r in table(tmp_path / "pd/placements.tsv")}
+    assert {where[a]["unit_id"] for a in ("asv_00", "asv_zero", "asv_03", "asv_unit")} == {"BOLD:AAA0008"}
+    ours = {(r["metric"], r["sample"], r["sample_b"], r["replicate"]): float(r["value"])
+            for r in table(tmp_path / "pd/replicates.tsv.gz")}
+    n = 0
+    for metric in (*treeset.ALPHA_METRICS, *treeset.BETA_METRICS):
+        for r in table(tmp_path / f"with/replicates/diversity/{metric}.tsv.gz"):
+            key = (metric, r.get("sample") or r["sample_a"], r.get("sample_b", ""), r["replicate"])
+            assert ours[key] == pytest.approx(float(r["value"]), rel=2e-5, abs=1e-5, nan_ok=True)
+            n += 1
+    assert n == len(ours) > 0
+    tips = {(r["sample"], r["unit_id"]): float(r["abundance"]) for r in table(tmp_path / "pd/sample_tips.tsv")}
+    assert tips == {(r["sample"], r["unit_id"]): float(r["abundance"])
+                    for r in table(tmp_path / "with/placement/sample_tips.tsv") if float(r["abundance"])}
     assert len((tmp_path / "pd/point.tre").read_text().splitlines()) == 1
     assert len((tmp_path / "pd/replicates.tre").read_text().splitlines()) == 4
     missing = {r["unit_id"]: r["reason"] for r in table(tmp_path / "pd/missing.tsv")}
