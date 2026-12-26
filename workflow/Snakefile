@@ -19,6 +19,11 @@ from timegraft.replicates import Settings as ReplicateSettings, label as replica
 REPLICATES = ReplicateSettings.from_config(config.get("replicates"))
 SHARDS = list(range(int(config["n_shards"])))
 BUILD_BACKBONE = bool(config.get("backbone_build", {}).get("enabled"))
+# genera that a published phylogeny shows not to be one clade, grafted in parts (#151)
+from timegraft.graftunits import normalise_mode as graft_units_mode  # noqa: E402
+
+GRAFT_UNITS = BUILD_BACKBONE and graft_units_mode(
+    (config["backbone_build"].get("graft_units") or {}).get("mode", "off")) != "off"
 BCDM = config.get("bcdm") or {}
 UNITE = config.get("unite") or {}  # a UNITE release as the source of records (#113)
 if BCDM.get("path") and UNITE.get("path"):

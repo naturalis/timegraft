@@ -6,7 +6,7 @@ rule place_asvs:
         tree=rules.place_units.output.tree,
         asvs=config.get("asvs") or [],
         asv_table=config.get("asv_table") or [],
-        records=rules.filter_records.output.kept,
+        records=KEPT,
         reps=rules.representatives.output.reps,
     output:
         tree=f"{OUT}/placement/timegraft_placed.tre",

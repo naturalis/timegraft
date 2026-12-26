@@ -88,6 +88,15 @@ class Backbone:
             node = self.parent.get(node)
 
 
+def refuse_graft_units(names, what):
+    """Stop where a genus is divided into graft units (#151): the analyses of single issues pair genera by name, so they
+    would compare a part of the genus with the whole and leave the other parts out. ``evaluate.py`` does not."""
+    parts = sorted(n for n in names if "~" in n)
+    if parts:
+        raise SystemExit(f"{what} has {len(parts)} graft units of divided genera ({', '.join(parts[:3])}), which this "
+                         f"analysis cannot compare (#257)")
+
+
 def rows_by_node(tree, rows):
     """The row of node_ages.tsv (a list, as :func:`read` gives it) of every internal node of its backbone."""
     from timegraft.backbone import names_in_table  # only here: the other parts are used without timegraft installed
