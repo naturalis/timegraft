@@ -9,6 +9,7 @@ The documentation has three parts.
 | [Installation](technical/installation.md) | Python package, Snakemake, external tools, conda |
 | [Configuration](technical/configuration.md) | The configuration file: inputs, marker plug-ins, every setting |
 | [Running and outputs](technical/running.md) | Running the workflow, the Snakemake DAG, output files, run times |
+| [Guide to the BOLD COI research preview](technical/preview-guide.md) | For its first users: your own samples on the tree set, reading the results, limits (draft) |
 | [Constants register](technical/constants.md) | Every numeric setting: value, origin, whether it was set before or after the first Iberian results, and whether it shapes the tree |
 | [Licences and rights](technical/licences.md) | The terms of each source (TimeTree, Open Tree of Life, UNITE, Catalogue of Life, BOLD), what the repository holds from TimeTree, the licence of outputs, and the fallback |
 | [Evidence and provenance](technical/provenance.md) | The evidence kept with the backbone, the TimeTree cache format, and a migration note for code that reads the outputs |
