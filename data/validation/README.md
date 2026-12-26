@@ -24,6 +24,9 @@ This directory holds the candidate trees that timegraft will be scored against (
 | `calibrations/<id>.tsv`, `calibrations/summary.tsv` | Per-node results of that comparison |
 | `trees/<id>/calibrations.tsv` | Calibrations transcribed from a paper or from a deposited input file the comparison cannot read, with their source (#176) |
 | `scripts/gate0_metric1.py` | Counts Gate 0 metrics 1a, 1b, 2a and 2b from these records |
+| `scoring.tsv` | The dated COI trees as `score_trees.py` reads them: file, format, time unit in Ma, and the set and phylum of `split.tsv` |
+| `scripts/score_trees.py` | Scores a run against these trees: Gate 2 metrics G2.1 to G2.3 (#157 to #159), see Scoring below |
+| `inventory.tsv`, `scripts/scoring_inventory.py` | The inputs of the scoring with their checksums, and the candidates that are declared but have no tree to score |
 | `scan/` | Scripts and results of the repository scan: every deposit found, its freshness and what was decided |
 | `split.tsv` | Calibration and test sets, with the reason per tree (approved 1 December 2026; fixed in the Gate 0 file) |
 
@@ -198,6 +201,61 @@ What the scan showed:
 - **Preprints count.** The tinamou study (cand51) is absent under its published title, but its 2024 preprint, under another title, is an input of synthesis 16.1; the check flagged it as possible by author and year. It fails the criterion and is tier C. A preprint under the same title as its article is caught by the title match; one under another title is caught only if the first author and year match, so the remaining risk is a preprint retitled and from an earlier year.
 - **Older trees get the extra check.** 15 of the new candidates in tiers A, B and P were published before synthesis 16.1 was built, and their ages are compared with TimeTree's before scoring, as for the earlier ones.
 - **Most new candidates are tier B.** Their dated matrices are known from the deposits, but calibrations and tip counts still have to be read from the papers. Three are tier A (cand30 hemipteroids, cand33 Odonata, cand37 Ophiuroidea). One, cand34, turned out to be calibrated only on cand33's ages and is tier C.
+
+## Scoring
+
+`scripts/score_trees.py` computes the metrics that `data/gates/gate-1/GATE.md` fixes for Gate 2, from the folder of a finished run, which it only reads. **The test trees have not been scored.** The script takes the calibration set unless it is given `--set test`, which is for a release.
+
+```bash
+export PYTHONPATH=src
+SCORE="python data/validation/scripts/score_trees.py"
+# once, when a build has ended: what its files are, to be committed
+python data/validation/scripts/run_files.py RUN RUN_MANIFEST > RUN_FILES
+# G2.1 and G2.3, over all units of the run
+$SCORE RUN --manifest RUN_MANIFEST --run-files RUN_FILES --set test --out SCORES
+# the report with placed BINs
+$SCORE RUN --manifest RUN_MANIFEST --run-files RUN_FILES --set test --placed --out SCORES_PLACED
+# G2.2: both runs over the units that both have, the legacy run first
+$SCORE LEGACY --manifest LEGACY_MANIFEST --run-files LEGACY_FILES --set test --shared-with RUN --replicates none --out SCORES_LEGACY
+$SCORE RUN --manifest RUN_MANIFEST --run-files RUN_FILES --set test --shared-with LEGACY --legacy SCORES_LEGACY --out SCORES_G2.2
+```
+
+`RUN` and `LEGACY` are output folders of a run and of the same records built with [`legacy.yaml`](../iberia/consistency/benchmark/legacy.yaml). A manifest names the seeds of a tree set, so the legacy run needs at least one replicate (`replicates.n: 1`) for its scores to count. A run without a manifest takes `--configfile` with the files it was built with, and its scores are diagnostic.
+
+Whether a verdict is one of Gate 2 is in the column `standing` of `verdict.tsv`. It is `official` only if all of this holds, and otherwise `diagnostic`, with the reasons:
+
+- the whole declared test set of this repository, with `scoring.tsv`, `split.tsv`, `inventory.tsv` and `bin_names.tsv` as they are in the commit that is checked out, not only in the working tree; a set somewhere else is diagnostic, however consistent;
+- scripts without uncommitted changes;
+- a run known by its manifest, whose files have the checksums of a committed `run_files.json`. The manifest alone names the settings, records and seeds, and two builds can share those;
+- all replicates;
+- for G2.2, a comparison made as above.
+
+Nothing in the script stops a second scoring of the test set; that it is scored once per release is a rule.
+
+| File | Content |
+| --- | --- |
+| `nodes.tsv` | Per node of a dated tree: its age, that of the same species' common ancestor in the run, the source of that age, whether the node matches, and the interval over the replicates |
+| `genera.tsv` | Per genus with at least five shared species: the quartet distance of timegraft, of the star (B1) and of 100 random trees (B2), with patristic correlations. A genus divided into graft units (#151) is one genus, by the [mapping of Gate 1b](../gates/gate-1b/GATE.md#the-independent-test-trees) |
+| `trees.tsv` | Per dated tree: the species shared and why others were left out, and the clade distance (normalised Robinson-Foulds), whole and with one species per genus |
+| `summary.tsv` | Error factor, ratio and coverage by source, phylum, age class, tree and `pinned` (calibrated where TimeTree agrees), over the matching nodes and over all |
+| `species.tsv` | The BIN that stands for each species |
+| `pairs.tsv` | For G2.2, per source of an age: the nodes compared with the legacy run, and how many were not and why (no such node there, other species or BINs, no match there) |
+| `scoring.json` | What was scored: checksums of the dated trees, mappings, run and scripts, the settings, the replicates, and the declared trees that are not among them |
+| `verdict.tsv` | G2.1 to G2.3 against their criteria, and their standing |
+
+G2.2 compares a node only if it has the same species, represented by the same BINs, in both runs and matches in both. Scores that were made from other dated trees, mappings or units of time, or by another version of the scripts, are refused.
+
+`bin_names.tsv` has the species names in every BIN of the mappings with their numbers of records, counted by `scripts/bin_names.py` from the BOLD package the mappings were made with. Both sides of "more than half" come from it, by one rule for what a name is (at the top of that script): short epithets count, placeholders such as `Aus sp. 1` do not. The script and the scorer refuse counts that do not give those of the mappings exactly, as from another package; `bin_names.json` has the package's checksum. A synonym that BOLD uses and the mapping does not know counts as another species, so the rule errs towards leaving a BIN out. **The table is not made yet:** the package is on srv-0002, where the BOLD build is running. Until it is committed every score is `diagnostic`.
+
+`inventory.tsv` is the list of what is scored, committed before any test tree is: per tree of `scoring.tsv` the checksums of the tree, its mapping, its calibrations and `bin_names.tsv`. It also names the COI candidates of `split.tsv` that are **not** scored because no dated tree is in hand: for the test set cand01, cand04, cand11, cand12, cand14, cand15 and cand32. `python data/validation/scripts/scoring_inventory.py` writes it again after a change that is meant, for example when one of those trees arrives. cand29 comes as six trees that overlap, so a split that two of them hold counts twice in G2.1 and G2.2; a genus counts once in G2.3.
+
+**Decision (25 December 2026, Rutger Vos), before any dated tree was scored:** "the matching node" of G2.1 and G2.2 is a node with the same shared species in both trees. Only these nodes decide; the figures over all nodes are reported next to them. How species, nodes and sources are matched is at the top of the script.
+
+**Decisions (26 December 2026, Rutger Vos), before any dated tree was scored:**
+
+1. **Which BIN stands for a species.** Only a BIN in which more than half of the records with a species name have that species' name; of those, the one with most of its records. A species without such a BIN is left out (`mixed_unit` in `trees.tsv`). A BIN that two species of one dated tree share still stands for neither.
+2. **Placed BINs.** The verdicts are on `grafted.tre`. BINs that did not fit their genus are placed afterwards and are not in it, and its genera are clades by construction, so this can flatter the run. Two reports go next to the verdicts: the scores of `timegraft.tre` (`--placed`), and per dated tree the number of genera that are not clades in it and in the run.
+3. **Unresolved quartets** (G2.3). A quartet that the run leaves unresolved does not contradict the dated tree. It costs 2/3, what a guess among the three splits costs on average, so that resolving nothing earns nothing. Quartets that the dated tree leaves unresolved do not count.
 
 ## Tip mappings
 

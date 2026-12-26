@@ -220,6 +220,32 @@ snakemake --cores 8 --use-conda --configfile config/config.yaml config/iberia.ya
 
 The first two read the calibrations and interpolated positions of the built backbone (`backbone/node_ages.tsv`), so they need `backbone_build.enabled`; with a given backbone only `backbone_polytomies` can be used. What each draws is in [provenance](provenance.md#tree-sets-draws-and-seeds). The genus sources of [#144](https://github.com/naturalis/timegraft/issues/144) are `genus_crowns` (crown ages between their bounds, or around TimeTree's), `genus_roots` (one of the other plausible roots of a genus) and `genus_rate` (one factor on the substitution rate per replicate). With `tree: ml`, `genus_topologies` ([#149](https://github.com/naturalis/timegraft/issues/149)) draws one of each genus's bootstrap trees. Genus crowns always follow the replicate's own stem, whichever sources are on. `placement_stems` (#146) draws where along its genus's stem a unit placed there after grafting branches off. By default (`replicates.stem_floor`) no backbone draw gives a genus a stem younger than its crown's lower bound allows, so the backbone draws wait for the genus step.
 
+### Subtrees for a list of taxa
+
+`timegraft.subtree` ([#163](https://github.com/naturalis/timegraft/issues/163)) writes the point tree and the replicates pruned to a list of taxa, with the units placed after grafting on every replicate:
+
+```bash
+PYTHONPATH=src python -m timegraft.subtree results/bold_coi_1 --taxa taxa.txt --out results/subtree \
+    --manifest results/bold_coi_1/manifest.json --records resources/bold/records.tsv
+```
+
+`taxa.txt` holds one unit, genus or species per line; species need `--records`, the record table the run read. `--replicates` takes `all` (the default), `none` or numbers such as `1,2,5-10`. The output folder of the run is only read.
+
+Placed units get their ages from the run's settings. `--manifest`, the `manifest.json` of a build ([#152](https://github.com/naturalis/timegraft/issues/152)), gives those the build was made with, and the tree set and the record table must have the checksums in it. For a run without a manifest, `--configfile config/config.yaml config/iberia.yaml` takes the files the run was built with, in the same order. A `replicates` block that does not fit the run's seeds and rate draws is then refused, but another difference, such as in `placement` or in `placement_stems`, cannot be seen: it would give the placed units other ages. The command warns of that, and `trees.tsv` says `unverified` under `settings`.
+
+| File | Content |
+| --- | --- |
+| `point.tre` | The pruned point tree (`timegraft.tre`) |
+| `replicates.tre` | The pruned replicates, one per line; with `--nexus` both files are written as `.nex` too |
+| `trees.tsv` | Per tree: its line, the number of tips, the age of its root, the length of its root edge, and whether the settings were those of a `manifest` or `unverified` |
+| `taxa.tsv` | One row per name and unit: what the name matched (`unit`, `genus`, `species`), whether the unit is in the tree, and if not, why |
+
+A name or unit that is not in the tree is an error; `--allow-missing` leaves it out instead, and `taxa.tsv` lists it either way. A single unit gives a tree of one tip on the path to the root. The files appear together once all are complete, and nothing but `taxa.tsv` is left of a call that failed. A folder that already holds the trees of an earlier call is refused. A placed unit that is in the point tree and cannot be placed on a replicate is always an error.
+
+**The root edge.** The taxa may meet well below the root of the whole tree. The length of the subtree's root edge is the distance between the two roots. Faith's PD, UniFrac and PhyloSor count the path to the root, so a tool that ignores the root edge gives other values on the subtree than on the whole tree; MPD does not depend on it.
+
+**What is assembled.** Only the units that decide where the listed ones stand are put on each replicate's backbone: their nearest units if they were placed, and for a unit on the stem of its genus also that genus and whatever was placed on the same edge. The trees are those of assembling every replicate whole and pruning it afterwards, which `--whole` does. Where a unit of such a genus joined at exactly the same age as another, rounding decides which is above, and that replicate is assembled whole (the log says so). So is a replicate for which the listed taxa need more than a quarter of all units, or whose backbone holds Newick that only the full reader understands. The two ways agree to the 6 decimals crown ages are stored with: ages and depths, and every clade whose stem is longer than that. With `height: terminal` (ITS) placed units join at a fraction of an edge whose length depends on every other unit, so every replicate is assembled whole. On synthetic parts of the size of a BOLD release (1.3 million units, 300 taxa) a replicate takes about 5 seconds and 1.1 GB, against 95 seconds and 2.5 GB whole.
+
 ### Diversity across a tree set
 
 With samples (`samples`, or `asvs` and `asv_table`) and `replicates.n` > 0, the rule `treeset_diversity` ([#146](https://github.com/naturalis/timegraft/issues/146)) assembles every replicate tree, places on it again everything the point run placed after grafting (units without a usable genus or set aside, then the ASVs), at the age each would get in that replicate (the replicate's own rate; a unit on its genus's stem halfway, or anywhere along it with `placement_stems`), and computes the measures of the point diversity step on it. It writes, in `replicates/diversity/`:
@@ -232,6 +258,80 @@ With samples (`samples`, or `asvs` and `asv_table`) and `replicates.n` > 0, the 
 | `pd_ranks.tsv` | Per pair of samples, the share of replicates in which each has more PD than the other (`share_a_greater`, `share_b_greater`; ties within 10⁻⁹ in neither) |
 
 and the stem positions drawn in `replicates/draws/placement.tsv`. The tables are in long format, one table per measure with a replicate column, so that tools reading a tree set's diversity (#133) need no other structure. With no source on, every replicate's value is the point value. How wide the intervals are on the Iberian reference run, and which source matters for which kind of sample: [results](../science/results/2026-12-tree-set-diversity.md).
+
+### Diversity of other samples
+
+`timegraft.sample_pd` ([#65](https://github.com/naturalis/timegraft/issues/65)) computes the same measures, with the same intervals, for samples that were not part of the run:
+
+```bash
+PYTHONPATH=src python -m timegraft.sample_pd results/bold_coi_1 --table samples.tsv --out results/sample_pd \
+    --manifest results/bold_coi_1/manifest.json --records resources/bold/records.tsv
+```
+
+`samples.tsv` is tab-separated: long, with the columns `sample`, `unit_id` and optionally `abundance` (1 without it), or wide, with `unit_id` as its first column and one column of abundances per sample. A table that starts with `unit_id` and has a column `sample` can be read both ways, so it is refused until `--format long` or `--format wide` says which it is. The other options are those of `timegraft.subtree`, which provides the trees; as there, `--configfile` is for a run without a manifest, and a folder with earlier results is refused.
+
+Sequences instead of units go onto a finished run in the same way, without a new run and without writing in its folder:
+
+```bash
+PYTHONPATH=src python -m timegraft.sample_pd results/bold_coi_1 --asvs asvs.fasta --asv-table asv_table.tsv \
+    --out results/my_samples --threads 8 --manifest results/bold_coi_1/manifest.json
+```
+
+They are matched to units or placed on the point tree and every replicate as the workflow does with `asvs` and `asv_table`, with the same results. `placements.tsv` says where each went, and the other tables name ASVs where they say units. `--trees` writes the trees of the samples' tips as well (`point.tre`, and `replicates.tre` with one tree per line), for other tools. `sample_tips.tsv` is the table that goes with them. The root edge of these trees is the path from the samples' common ancestor to the root of the whole tree. It counts in PD, UniFrac and PhyloSor here. Check how another program treats a root edge before comparing its values with these.
+
+| File | Content |
+| --- | --- |
+| `diversity.tsv` | Per measure and sample (or pair: `sample_b`): the `point` value, and the `median` and 95% interval (`lower`, `upper`) over the replicates |
+| `pd_ranks.tsv` | Per pair of samples, the share of replicates in which each has more PD than the other |
+| `coverage.tsv` | Per sample, how many of its units and how much of its abundance is in the tree |
+| `missing.tsv` | Every unit of every sample that is not in the tree, its share of the abundance, and why it is not |
+| `replicates.tsv.gz` | Every value on every replicate |
+| `sample_tips.tsv` | The abundance per sample and tip of the tree that the measures are of: `sample`, `unit_id`, `abundance` |
+
+The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample with a single unit in the tree has a PD (the path from that unit to the root) but no MPD. A sample without any unit in the tree has no result. Its coverage and its missing units are reported in any case. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
+
+VPD, Rao's quadratic entropy and Dnn are not computed here: established R packages have them, and `timegraft.subtree` writes the trees those packages read.
+
+## Quality report
+
+`timegraft.quality` ([#153](https://github.com/naturalis/timegraft/issues/153)) checks a finished run from its output folder. It only reads that folder, asks no web service and does not start the workflow, so it can be run on the outputs of a frozen build:
+
+```bash
+PYTHONPATH=src python -m timegraft.quality data/iberia/records.tsv.gz results/iberia --out results/quality_iberia --replicates 100
+```
+
+The first argument is the record table the run read. `--backbone` names the backbone of a run that was given one instead of building it, `--genera-report` the `genera.tsv` of a build's `genera_report.py`, and `--baseline` names the `quality_classes.tsv` of the Iberian reference run, to judge the flag rates by. One of four options says how many replicates there should be, because a replicate that is missing from every table leaves no trace in the output folder:
+
+| Option | Use |
+| --- | --- |
+| `--manifest manifest.json` | A release: the number of replicates is the one the build was configured for, and `replicates/seeds.tsv` and the record table must have the checksums in the manifest |
+| `--replicates R` | A run without a manifest: replicates 1 to R must be there, and no others |
+| `--exploratory` | The number is taken from the run itself. The report says that it is not a release validation |
+| `--point-only` | A run without a tree set. The report says that no replicate was checked; a run that does have a tree set is refused |
+
+The exit status is 0 if every check passes, 1 if one fails, and 2 if a file is missing or malformed; in that last case nothing is written.
+
+| File | Content |
+| --- | --- |
+| `quality_report.md` | The checks, the number of units per status and the reasons, for reading |
+| `quality_report.tsv` | One row per check: `check`, `result` (`pass`, `fail` or, with `--exploratory`, `not verified`), `value`, `detail` (examples of what failed) |
+| `quality_classes.tsv` | One row per class, with rows for backbone nodes that span classes and for the whole run: units, where the ages of backbone nodes and genus crowns come from, the counts and rates of the flags, and `flagged` |
+| `quality_units.tsv.gz` | One row per unit of the records: `unit_id`, `genus`, `status`, `reason` |
+
+`grafted.tre` and `timegraft.tre` hold different tips, and the report counts them apart. A unit is `grafted` (a tip of `grafted.tre`, and so of every replicate), `placed` (a tip of `timegraft.tre` only, put there after grafting; no replicate stores it), `not_placed` (the placement step found no place for it), `not_in_backbone` (its genus is listed as missing from the backbone, and is), `rejected` (every one of its records was, by its identifier) or `unaccounted`. An `unaccounted` unit fails the report. The replicates are checked from their stored parts: no unit may be in the parts of two genera, and each must hold every genus of the backbone, and every genus subtree with the same tips as in the point tree. Each replicate backbone must also hold every clade of the point backbone, with all tips equally far from the root, and the median over the backbone's nodes of the median replicate age over the point age must lie between 0.95 and 1.05, as in metric 2c (iii) of [Gate 1](../../data/gates/gate-1/GATE.md). The same ratio for genus crowns is reported and not judged.
+
+The files in `replicates/` must be exactly those of the replicates and shards, since assembling a replicate reads any genus table it finds there; replicate numbers must be written as assembling compares them (`1`, not `01`); every tree must be well-formed Newick with branch lengths; and every crown age must be a number. Whether a stored crown age equals the depth of its subtree is not checked.
+
+The flag rates are those of metric G2.4 of Gate 2, fixed in the same file, counted per 1,000 units of a class:
+
+| Rate | Counts |
+| --- | --- |
+| `genera_flagged` | Genera whose placement was flagged (`concordance_flag` `flag`) or moved (`placement_action` `reanchored`) |
+| `units_set_aside` | Units with a genus that a screen set aside (reasons `screen_*`); not units whose records name conflicting genera |
+| `crowns_demoted` | TimeTree crowns demoted to an upper bound (`crown_plausibility` `implausible`) |
+| `timetree_flagged` | TimeTree answers for backbone nodes that date another node (`timetree_node_check` `wider`, `narrower`, `overlap` or `mismatch`), that the node check did not use as they were, or that are outliers of the fit; and crowns not used because they are too young (`implausible_young`) |
+
+As G2.4 is written, the rates (`_rate`) are per 1,000 units of the class, and classes with at least 1,000 units are judged (`flagged`), from the counts and not from the rounded rates in the table. Only units with a genus can be flagged, and more than half of the BINs of BOLD have none, which lowers these rates against those of the Iberian run. The report therefore also gives the rates per 1,000 units with a genus (`_rate_with_genus`) and what the same rule would flag by them (`flagged_with_genus`). These are for information and decide nothing. Units whose records name conflicting genera were set aside by no screen; they are counted in `units_genus_conflict` and in no rate. A flagged class does not fail the report: G2.4 asks for its cause to be recorded.
 
 ## Run times
 

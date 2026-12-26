@@ -13,6 +13,7 @@ logging.basicConfig(filename=snakemake.log[0], level=logging.INFO, format="%(mes
 
 from timegraft.backbone import read_backbone
 from timegraft.calibrate import read_crown_table
+from timegraft.graftunits import known_crowns
 from timegraft.replicates import (DRAW_COLUMNS, GENUS_COLUMNS, GenusContext, RowWriter, Settings, rate_factor,
                                   replicate_genus)
 from timegraft.seqio import read_tsv
@@ -27,8 +28,10 @@ topologies = defaultdict(list)
 for row in read_tsv(snakemake.input.topologies):
     topologies[row["genus"]].append(row)
 known = read_crown_table(snakemake.input.crown_ages) if snakemake.input.crown_ages else {}
-context = GenusContext(dict(snakemake.params.crown_cfg), known)
 backbones = {int(Path(p).stem): p for p in snakemake.input.backbones}
+if known:
+    known = known_crowns(known, [t.taxon.label for t in read_backbone(min(backbones.values())).leaf_node_iter()])
+context = GenusContext(dict(snakemake.params.crown_cfg), known)
 n_draws = 0
 with RowWriter(snakemake.output.genus, GENUS_COLUMNS) as genus_out, \
         RowWriter(snakemake.output.draws, DRAW_COLUMNS) as draws_out:

@@ -492,11 +492,6 @@ def truncated_lognormal(rng: random.Random, central: float, sigma: float, low: f
     return min(max(central * math.exp(sigma * z), low), high)
 
 
-def _node_names(tree) -> dict:
-    """The names node_ages.tsv gives the nodes of the backbone: n<i> in preorder, leaves included."""
-    return {node: f"n{i}" for i, node in enumerate(tree.preorder_node_iter())}
-
-
 def _ages(tree) -> dict:
     age = {}
     for node in tree.postorder_node_iter():
@@ -525,6 +520,7 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
     ages around it).
     """
     from timegraft import agefit
+    from timegraft.backbone import names_in_table
     from timegraft.backbone_build import interpolate
 
     draws = Draws(settings, replicate, "backbone")
@@ -533,7 +529,7 @@ def replicate_backbone(settings: Settings, replicate: int, backbone: "dendropy.T
     if not any(on.values()):
         return tree, draws.rows
     options = dict(options or {})
-    names = _node_names(tree)
+    names = names_in_table(tree, nodes)
     age = _ages(tree)
     redo = on["backbone_timetree"] or on["backbone_interpolation"]
     # the nodes whose ages are kept or refitted; every other internal node is interpolated below
