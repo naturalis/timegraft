@@ -305,11 +305,13 @@ def test_cores_are_no_reason_to_make_a_result_again(prov):
 def test_no_step_that_makes_a_result_uses_a_script_left_out_of_the_code(prov):
     """A change in the scripts that only read results rebuilds nothing, so no other script may import them."""
     readers = {name.removesuffix(".py") for name in prov.READERS}
-    for path in BENCH.glob("*.py"):
-        if path.name not in prov.READERS:
-            used = {n for line in path.read_text().splitlines() for n in line.replace(",", " ").split()
-                    if line.lstrip().startswith(("import ", "from "))}
-            assert not used & readers, path.name
+    scripts = "".join((BENCH / name).read_text() for name in ("run_experiments.sh", "run_downstream.sh"))
+    steps = [p for p in BENCH.glob("*.py") if f"$H/{p.name}" in scripts]
+    assert len(steps) == 9 and not {p.name for p in steps} & set(prov.READERS)
+    for path in steps:
+        used = {n for line in path.read_text().splitlines() for n in line.replace(",", " ").split()
+                if line.lstrip().startswith(("import ", "from "))}
+        assert not used & readers, path.name
 
 
 def test_the_pinned_start_is_the_one_in_the_rules(prov):
