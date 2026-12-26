@@ -9,12 +9,16 @@ and the log of its attempts. Called by run_build.sh; every command exits 2 with 
                                                                compare and exit 2 on any difference
     python build_state.py records STATE RECORDS                write the records' checksum (after a complete
                                                                ingest), or check it on a resume
-    python build_state.py sort-records UNSORTED SORTED KEPT    the record table sorted, as logical records (a
+    python build_state.py sort-records UNSORTED SORTED KEPT [DROPPED.tsv]
+                                                               the record table sorted, as logical records (a
                                                                quoted field may hold a tab or a newline):
                                                                the header must be the converter's, every
                                                                record must have its ten fields, and there must
                                                                be exactly KEPT records (the ingest's count);
-                                                               SORTED is written only if all of that holds
+                                                               records whose sequence holds a letter that is
+                                                               not a nucleotide code (IUPAC, or a gap) are left
+                                                               out and listed in DROPPED.tsv; SORTED is written
+                                                               only if all of that holds
     python build_state.py attempt STATE WORK start|end [EXIT]  append to STATE/attempts.jsonl: when, WORK, the
                                                                cache at that moment, and at the end the exit
                                                                status and WORK/run.json
@@ -69,9 +73,13 @@ RECORD_COLUMNS = ["record_id", "unit_id", "genus", "family", "order", "class", "
                   "sequence"]  # timegraft.bcdm.OUT_COLUMNS at gate-1
 
 
-def sort_records(unsorted: Path, target: Path, kept: int) -> dict:
-    """Sort the ingest's table by its records' fields (bytewise, UTF-8), checking it on the way; write it with
-    the converter's own dialect to a temporary file and rename it to ``target`` only at the end."""
+NUCLEOTIDES = set("ACGTURYKMSWBDHVN-.")  # IUPAC codes and gaps; MAFFT refuses anything else (#152: 'I')
+
+
+def sort_records(unsorted: Path, target: Path, kept: int, dropped: Path | None = None) -> dict:
+    """Sort the ingest's table by its records' fields (bytewise, UTF-8), checking it on the way; leave out the
+    records whose sequence is not nucleotide codes, listing them in ``dropped``; write the rest with the
+    converter's own dialect to a temporary file and rename it to ``target`` only at the end."""
     csv.field_size_limit(sys.maxsize)
     if not unsorted.is_file():
         die(f"{unsorted} not found")
@@ -88,14 +96,29 @@ def sort_records(unsorted: Path, target: Path, kept: int) -> dict:
         physical = reader.line_num
     if len(records) != kept:
         die(f"{unsorted}: {len(records)} records, but the ingest reported kept={kept}")
+    seq = RECORD_COLUMNS.index("sequence")
+    bad = [row for row in records if not set(row[seq].upper()) <= NUCLEOTIDES]
+    if bad:
+        records = [row for row in records if set(row[seq].upper()) <= NUCLEOTIDES]
     records.sort(key=lambda row: [f.encode("utf-8") for f in row])
+    if dropped is not None:
+        bad.sort(key=lambda row: [f.encode("utf-8") for f in row])
+        with open(dropped, "w", newline="", encoding="utf-8") as fh:
+            writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
+            writer.writerow(["record_id", "unit_id", "genus", "phylum", "letters"])
+            for row in bad:
+                letters = "".join(sorted(set(row[seq].upper()) - NUCLEOTIDES))
+                writer.writerow([row[0], row[1], row[2], row[RECORD_COLUMNS.index("phylum")], letters])
+    elif bad:
+        die(f"{unsorted}: {len(bad)} records hold letters that are not nucleotide codes, and no DROPPED file was given")
     tmp = target.with_name(target.name + ".tmp")
     with open(tmp, "w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
         writer.writerow(RECORD_COLUMNS)
         writer.writerows(records)
     tmp.rename(target)
-    return {"records": len(records), "physical_lines": physical, "multiline_records": physical - 1 - len(records)}
+    return {"records": len(records), "dropped_not_nucleotides": len(bad), "physical_lines": physical,
+            "extra_physical_lines": physical - 1 - len(records) - len(bad)}
 
 
 def merge(a: dict, b: dict) -> dict:
@@ -180,7 +203,8 @@ def main(argv: list[str]) -> None:
         else:
             print("records unchanged")
     elif cmd == "sort-records":
-        print(json.dumps(sort_records(Path(args[0]), Path(args[1]), int(args[2]))))
+        print(json.dumps(sort_records(Path(args[0]), Path(args[1]), int(args[2]),
+                                      Path(args[3]) if len(args) > 3 else None)))
     elif cmd == "attempt":
         state, work, phase = Path(args[0]), Path(args[1]), args[2]
         cfg_cache = Path("resources/api_cache.json")

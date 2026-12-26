@@ -35,6 +35,11 @@ expect "complete build" 0 "^done:" bash $L toy "$SCRATCH/w_complete" 4 "$SCRATCH
 [ -s $OUT/replicates/trees/001.tre ] && [ ! -e $OUT/replicates/trees/002.tre ] && pass "only replicate 001 assembled" || fail "only replicate 001 assembled"
 [ "$(jq_py $OUT/manifest.json 'd["run"]["assemble_one_replicate"]["returncode"]')" = 0 ] && pass "assembly cost recorded" || fail "assembly cost recorded"
 [ -s $OUT.build/cache_start.json.gz ] && [ -s $OUT.build/cache_end.json.gz ] && pass "cache snapshots kept" || fail "cache snapshots kept"
+! grep -q "Corallina" $OUT/genera.tsv && ! grep -q "ALGA1" resources/bold_toy/records.tsv && pass "non-animal phylum left out" || fail "non-animal phylum left out"
+grep -q "^BADI1	" $OUT.build/dropped_records.tsv && ! grep -q "^BADI1	" resources/bold_toy/records.tsv \
+  && pass "sequence with a non-nucleotide letter left out and listed" || fail "sequence with a non-nucleotide letter left out and listed"
+[ "$(jq_py $OUT/manifest.json 'd["inputs"]["records_dropped_not_nucleotides"]["record_ids"]')" = "['BADI1']" ] \
+  && pass "dropped record in the manifest" || fail "dropped record in the manifest"
 M1=$(sha256sum $OUT.build/assemble_001.json | cut -d' ' -f1)
 expect "report-only retry after a complete build" 0 "^done:" env RESUME=1 bash $L toy "$SCRATCH/w_retry" 4 "$SCRATCH/cache.json"
 [ "$(sha256sum $OUT.build/assemble_001.json | cut -d' ' -f1)" = "$M1" ] && [ ! -e "$SCRATCH/w_retry/assemble_001.json" ] \
@@ -42,7 +47,7 @@ expect "report-only retry after a complete build" 0 "^done:" env RESUME=1 bash $
 python - resources/bold_toy/records.tsv "$SCRATCH/w_complete/ingest.txt" <<'PY' && pass "records sorted, all kept records present" || fail "records sorted, all kept records present"
 import csv, re, sys
 rows = list(csv.reader(open(sys.argv[1], newline=""), delimiter="\t"))
-kept = int(re.search(r"kept=(\d+)", open(sys.argv[2]).read()).group(1))
+kept = int(re.search(r"kept=(\d+)", open(sys.argv[2]).read()).group(1)) - 1   # less the record with an 'I'
 body = rows[1:]
 sys.exit(0 if rows[0][0] == "record_id" and len(body) == kept and body == sorted(body, key=lambda r: [f.encode() for f in r]) else 1)
 PY

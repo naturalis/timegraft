@@ -6,8 +6,9 @@
 #   bash data/builds/bold-coi-1/run_build.sh bold WORK CORES PACKAGE.parquet CACHE.json OTOL_DIR CACHE_SHA256
 #
 # toy:  every step below on the toy data (a BCDM table made from tests/data/toy/records.tsv, 5 replicates).
-# bold: the build: the records cut from the BOLD package (COI-5P, at most ten records per BIN, as the Iberian
-#       records Gate 1 judged), the point tree and the tree set of 100 replicates at the frozen settings
+# bold: the build: the records cut from the BOLD package (COI-5P, animal phyla only (animal_phyla.txt), at
+#       most ten records per BIN, as the Iberian records Gate 1 judged; records whose sequence is not nucleotide
+#       codes left out and listed in OUT.build/dropped_records.tsv), the point tree and the tree set of 100 replicates at the frozen settings
 #       (config/config.yaml, config/iberia.yaml, bold.yaml), timed as a whole (monitor.py) and per job.
 # The tree set is kept as its parts (replicate backbones and genus tables), from which any replicate is
 # assembled on demand; one replicate (001) is assembled at the end, alone and timed, to measure that cost.
@@ -91,9 +92,16 @@ with open(src, newline="") as fh, open(dst, "w", newline="") as out:
     w = csv.writer(out, delimiter="\t", lineterminator="\n")
     w.writerow(head)
     for r in csv.DictReader(fh, delimiter="\t"):
-        w.writerow([r["record_id"], r["unit_id"], r.get("phylum") or "None", r.get("class") or "None",
+        w.writerow([r["record_id"], r["unit_id"], r.get("phylum") or "Arthropoda", r.get("class") or "None",
                     r.get("order") or "None", r.get("family") or "None", "None", r.get("genus") or "None",
                     "None", "None", "COI-5P", r["sequence"]])
+        last = r
+    # one record of a red alga, which the phylum filter leaves out, and one with a letter that is not a
+    # nucleotide code, which the sort leaves out (both seen in the BOLD build of 25 December 2026)
+    w.writerow(["ALGA1", "BOLD:ALG0001", "Rhodophyta", "Florideophyceae", "Corallinales", "Corallinaceae",
+                "None", "Corallina", "None", "None", "COI-5P", last["sequence"]])
+    w.writerow(["BADI1", last["unit_id"], "Arthropoda", "None", "None", last.get("family") or "None", "None",
+                last.get("genus") or "None", "None", "None", "COI-5P", "I" + last["sequence"][1:]])
 EOF
   mv "$PACKAGE.tmp" "$PACKAGE"
 fi
@@ -104,7 +112,8 @@ if [ "$RESUME" = 1 ] && [ -f "$STATE/records.json" ]; then
   step records $BS records "$STATE" "$RECORDS"
 else
   rm -f "$RECORDS" "$RECORDS.partial" "$RECORDS.unsorted"
-  step ingest env PYTHONPATH=src python -m timegraft.bcdm "$PACKAGE" "$RECORDS.unsorted" --marker COI-5P --max-per-unit 10
+  step ingest env PYTHONPATH=src python -m timegraft.bcdm "$PACKAGE" "$RECORDS.unsorted" --marker COI-5P --max-per-unit 10 \
+      --taxon "phylum=@$HERE/animal_phyla.txt"
   # the ingest writes the records in no fixed order (DuckDB on a parquet package), so the same package gives
   # differently ordered tables from run to run; sorted by their fields (bytewise), the table is the same each
   # time. The sort reads logical records, checks the header, the fields of each and their number against the
@@ -112,7 +121,7 @@ else
   KEPT=$(grep -o 'kept=[0-9]*' "$WORK/ingest.txt" | head -n 1 | cut -d= -f2)
   if [ -z "$KEPT" ]; then echo "STOP: no kept= count in $WORK/ingest.txt"; exit 1; fi
   if [ "${BUILD_TEST_FAULT:-}" = sort ]; then printf 'broken\n' >> "$RECORDS.unsorted"; fi  # test_launcher.sh only
-  step sort $BS sort-records "$RECORDS.unsorted" "$RECORDS.partial" "$KEPT"
+  step sort $BS sort-records "$RECORDS.unsorted" "$RECORDS.partial" "$KEPT" "$STATE/dropped_records.tsv"
   rm -f "$RECORDS.unsorted"
   mv "$RECORDS.partial" "$RECORDS"
   step records $BS records "$STATE" "$RECORDS"

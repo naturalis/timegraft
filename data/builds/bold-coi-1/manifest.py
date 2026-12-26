@@ -79,6 +79,15 @@ def attempts(state: Path) -> list[dict]:
     return runs
 
 
+def dropped_records(path: Path) -> dict | None:
+    """The records the sort left out because their sequence is not nucleotide codes."""
+    if not path.is_file():
+        return None
+    lines = path.read_text().splitlines()[1:]
+    return {"path": str(path), "sha256": sha256(path), "count": len(lines),
+            "record_ids": [line.split("\t")[0] for line in lines]}
+
+
 def snapshot(path: Path) -> dict | None:
     return {"path": str(path), "sha256": sha256(path)} if path.is_file() else None
 
@@ -117,6 +126,9 @@ def manifest(work: Path, out: Path, state: Path, configs: list[Path]) -> dict:
         "inputs": {
             "bold_package": package,
             "records": records,
+            "phyla_kept": {"path": "data/builds/bold-coi-1/animal_phyla.txt",
+                           "names": Path("data/builds/bold-coi-1/animal_phyla.txt").read_text().split()},
+            "records_dropped_not_nucleotides": dropped_records(state / "dropped_records.tsv"),
             "backbone": identity["backbone"],
             "catalogue_of_life": {"checklistbank_dataset": (bb.get("col") or {}).get("release")},
         },
