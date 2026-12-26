@@ -8,6 +8,7 @@ import json
 import random
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import dendropy
@@ -17,6 +18,9 @@ import yaml
 from timegraft import subtree, treeset
 from timegraft.replicates import DRAW_COLUMNS, Settings, assemble, derive_seed, iter_rows, rate_factor, write_rows
 from timegraft.subtree import Edges, Run, Unreadable, cut, main, numbers_of, prune, tips
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "data/builds/bold-coi-1"))
+import build_state  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 BACKBONE = "(((Aus:10,Bus:10):20,(Cus:12,Dus:12):18):40,Eus:70);"
@@ -80,11 +84,16 @@ def call(run, names, *extra, out="sub", settings=None):
                  *(settings or ["--configfile", str(run / "config.yaml")])])
 
 
-def manifest(run, records=None):
-    """The part of a build's manifest that is read, for the run as it is now."""
+def manifest(run, records=None, build_1=False):
+    """The part of a build's manifest that is read, for the run as it is now; ``build_1`` pins the records as the
+    launcher of build 1 of the BOLD tree set does."""
     sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    pinned = {"sha256": sha(records) if records else "none"}
+    if build_1:
+        (run / "dropped_records.tsv").write_text("record_id\tunit_id\tgenus\tphylum\tletters\n")
+        pinned = build_state.records_state(records, run / "dropped_records.tsv")
     (run / "manifest.json").write_text(json.dumps({
-        "inputs": {"records": {"sha256": sha(records) if records else "none"}},
+        "inputs": {"records": pinned},
         "configuration": {"effective": yaml.safe_load((run / "config.yaml").read_text()),
                           "seeds": {"seeds_tsv_sha256": sha(run / "run/replicates/seeds.tsv")}}}))
     return ["--manifest", str(run / "manifest.json")]
@@ -236,11 +245,12 @@ def test_a_malformed_record_table_is_an_error(run, capsys, text, message):
     assert message in capsys.readouterr().err and not (run / "sub/point.tre").exists()
 
 
-def test_the_manifest_of_the_build_gives_the_settings(run, capsys):
+@pytest.mark.parametrize("build_1", (False, True))
+def test_the_manifest_of_the_build_gives_the_settings(run, capsys, build_1):
     records = run / "records.tsv"
     write_rows(records, [{"unit_id": "A9", "species": "Aus bus"}, {"unit_id": "B1", "species": "Bus bus"}],
                ("unit_id", "species"))
-    given = manifest(run, records)
+    given = manifest(run, records, build_1)
     assert call(run, ["Aus"], out="config") == 0
     # another setting that no seed or rate draw shows: the configuration is taken at its word, and says so
     path = run / "config.yaml"

@@ -4,9 +4,9 @@
 
 A manifest names the settings, the records and the seeds of a build, but not its results, and two builds can have the
 same seeds. Run this when a build has ended, before anything else is done in its folder, and commit the result. A
-backbone that the build did not make itself (``backbone_build.enabled: false``) is outside its folder and is listed as
-``configured backbone``. ``score_trees.py --run-files`` then checks the folder against it; without it no verdict is
-official. Only reads.
+backbone that the build was given (``backbone_build.enabled: false``) is listed by its place in the folder of the run,
+or as ``configured backbone`` if it is outside it. ``score_trees.py --run-files`` then checks the folder against it;
+without it no verdict is official. Only reads.
 """
 
 from __future__ import annotations
@@ -36,8 +36,8 @@ def run_files(out: Path, manifest: Path, backbone: Path) -> dict:
     files = {str(p.relative_to(out)): sha256(p) for p in sorted(p for pattern in READ for p in out.glob(pattern))}
     if not backbone.is_file():
         raise SystemExit(f"no backbone {backbone}")
-    if not backbone.resolve().is_relative_to(out.resolve()):
-        files["configured backbone"] = sha256(backbone)
+    place, folder = backbone.resolve(), out.resolve()
+    files[str(place.relative_to(folder)) if place.is_relative_to(folder) else "configured backbone"] = sha256(backbone)
     return {"manifest_sha256": sha256(manifest), "files": files}
 
 

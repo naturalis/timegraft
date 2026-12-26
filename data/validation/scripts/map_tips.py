@@ -48,7 +48,7 @@ from pathlib import Path
 
 sys.path[:0] = ['src', str(Path(__file__).resolve().parent)]
 import dendropy  # noqa: E402
-from scoring_inventory import sha256  # noqa: E402
+from scoring_inventory import read as read_table, sha256  # noqa: E402
 
 from timegraft.col import ChecklistBank, resolve_name  # noqa: E402
 from timegraft.webapi import ApiError, JsonCache, request_json  # noqa: E402
@@ -580,6 +580,27 @@ def map_tree(cid, spec, base, clb, gbif, bins_source):
     return rows
 
 
+def write_whole(path, fields, rows):
+    """A table that is there whole or not at all: an interrupted run leaves the old file."""
+    part = path.with_suffix('.part')
+    with open(part, 'w', newline='') as fh:
+        w = csv.DictWriter(fh, fieldnames=fields, delimiter='\t', lineterminator='\n', extrasaction='ignore')
+        w.writeheader()
+        w.writerows(rows)
+    part.replace(path)
+
+
+def write_mapping(out, rows, about):
+    """Write a mapping and then its row ``about`` in ``summary.tsv``, with the checksum of the mapping: after an
+    interruption between the two, the checksum shows that the row is of an earlier mapping."""
+    path = out / f"{about['id']}.tsv"
+    write_whole(path, COLUMNS, rows)
+    summary = out / 'summary.tsv'
+    old = {r['id']: r for r in read_table(summary)} if summary.exists() else {}
+    old[about['id']] = {**about, 'mapping_sha256': sha256(path)}
+    write_whole(summary, [*about, 'mapping_sha256'], [old[k] for k in sorted(old)])
+
+
 def main():
     global TREES_DIR
     base = Path(sys.argv[1])
@@ -612,14 +633,9 @@ def main():
     else:
         source, digest = gbif, ''
         label = 'GBIF iBOL dataset (subset of BOLD public records; lower bound)'
-    summary = []
     for cid, spec in chosen.items():
         rows = map_tree(cid, spec, base, clb, gbif, source)
         cache.save()
-        with open(out / f'{cid}.tsv', 'w', newline='') as fh:
-            w = csv.DictWriter(fh, fieldnames=COLUMNS, delimiter='\t', lineterminator='\n')
-            w.writeheader()
-            w.writerows(rows)
         n = len(rows)
         sp = sum(r['name_rank'] == 'species' for r in rows)
         col = sum(bool(r['col_id']) for r in rows)
@@ -627,25 +643,16 @@ def main():
         single = sum(r['n_units'] == 1 for r in rows)
         ing = [r for r in rows if r['ingroup'] == 'yes']
         ing_mapped = sum(r['mapped'] == 'yes' for r in ing)
-        summary.append(dict(id=cid, marker=spec['marker'], tips=n, species_tips=sp, col_resolved=col,
-                            mapped=mapped, single_unit=single, mapping_rate=f'{mapped / n:.2f}',
-                            ingroup_tips=len(ing), ingroup_mapped=ing_mapped,
-                            ingroup_rate=f'{ing_mapped / len(ing):.2f}' if ing else '',
-                            col_release=clb.key,
-                            unit_source=label if spec['marker'] == 'COI' else 'GBIF UNITE checklist (UNITE 10 SHs)',
-                            unit_source_sha256=digest if spec['marker'] == 'COI' else ''))
+        write_mapping(out, rows, dict(
+            id=cid, marker=spec['marker'], tips=n, species_tips=sp, col_resolved=col,
+            mapped=mapped, single_unit=single, mapping_rate=f'{mapped / n:.2f}',
+            ingroup_tips=len(ing), ingroup_mapped=ing_mapped,
+            ingroup_rate=f'{ing_mapped / len(ing):.2f}' if ing else '',
+            col_release=clb.key,
+            unit_source=label if spec['marker'] == 'COI' else 'GBIF UNITE checklist (UNITE 10 SHs)',
+            unit_source_sha256=digest if spec['marker'] == 'COI' else ''))
         print(f'{cid}: {n} tips, {sp} named to species, {col} in COL XR, {mapped} with a '
               f'{"BIN" if spec["marker"] == "COI" else "SH"} ({single} with exactly one)', flush=True)
-    path = out / 'summary.tsv'
-    old = {}
-    if path.exists():
-        old = {r['id']: r for r in csv.DictReader(open(path), delimiter='\t')}
-    old.update({r['id']: r for r in summary})
-    fields = list(summary[0]) if summary else []
-    with open(path, 'w', newline='') as fh:
-        w = csv.DictWriter(fh, fieldnames=fields, delimiter='\t', lineterminator='\n', extrasaction='ignore')
-        w.writeheader()
-        w.writerows(old[k] for k in sorted(old))
 
 
 if __name__ == '__main__':

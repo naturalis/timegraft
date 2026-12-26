@@ -225,10 +225,11 @@ $SCORE RUN --manifest RUN_MANIFEST --run-files RUN_FILES --set test --shared-wit
 Whether a verdict is one of Gate 2 is in the column `standing` of `verdict.tsv`. It is `official` only if all of this holds, and otherwise `diagnostic`, with the reasons:
 
 - the whole declared test set of this repository, with `scoring.tsv`, `split.tsv`, `inventory.tsv` and `bin_names.tsv` as they are in the commit that is checked out, not only in the working tree; a set somewhere else is diagnostic, however consistent;
+- one BOLD package behind everything: by the committed `mappings/summary.tsv` every COI mapping, as it is now (`mapping_sha256`), was made with the package of `bin_names.json` (`unit_source_sha256`), and by its manifest so was the run (`inputs.bold_package`);
 - scripts without uncommitted changes;
 - a run known by its manifest, whose files have the checksums of a committed `run_files.json`. The manifest alone names the settings, records and seeds, and two builds can share those;
 - all replicates;
-- for G2.2, a comparison made as above.
+- for G2.2, a comparison made as above, with a legacy run whose manifest also names its BOLD package and the same records as this one.
 
 Nothing in the script stops a second scoring of the test set; that it is scored once per release is a rule.
 
@@ -245,10 +246,10 @@ Nothing in the script stops a second scoring of the test set; that it is scored 
 
 G2.2 compares a node only if it has the same species, represented by the same BINs, in both runs and matches in both. Scores that were made from other dated trees, mappings or units of time, or by another version of the scripts, are refused.
 
-`bin_names.tsv` has the species names in every BIN of the mappings with their numbers of records, counted by `scripts/bin_names.py` from the BOLD package the mappings were made with. Both sides of "more than half" come from it, by one rule for what a name is (at the top of that script): short epithets count, placeholders such as `Aus sp. 1` do not. The script refuses another package than the one in `mappings/summary.tsv` (`unit_source_sha256`), and both it and the scorer refuse counts that do not give those of the mappings exactly. A synonym that BOLD uses and the mapping does not know counts as another species, so the rule errs towards leaving a BIN out. **The table is not made yet:** the package is on srv-0002, where the BOLD build is running. Until it is committed every score is `diagnostic`. The steps, in this order, once the build has ended:
+`bin_names.tsv` has the species names in every BIN of the mappings with their numbers of records, counted by `scripts/bin_names.py` from the BOLD package the mappings were made with. Both sides of "more than half" come from it, by one rule for what a name is (at the top of that script): short epithets count, placeholders such as `Aus sp. 1` do not. The script refuses another package than the one in `mappings/summary.tsv` (`unit_source_sha256`), a mapping without exactly one row there, and a mapping that has changed since its row was written (`mapping_sha256`), as after an interrupted `map_tips.py`. Both it and the scorer refuse counts that do not give those of the mappings exactly. A synonym that BOLD uses and the mapping does not know counts as another species, so the rule errs towards leaving a BIN out. **The table is not made yet:** the package is on srv-0002, where the BOLD build is running. Until it is committed every score is `diagnostic`. The steps, in this order, once the build has ended:
 
 1. `map_tips.py data/validation CACHE --bcdm PACKAGE`. The mappings of 3 December do not record the package's checksum. They also miss records under the accepted name for a few tips: where COL gives a subgenus (`Bembidion (Plataphus) ...`) or has the tree's name as a synonym. Both are fixed in the script.
-2. `bin_names.py PACKAGE`.
+2. `bin_names.py PACKAGE`. It refuses until step 1 has ended for every tree.
 3. `scoring_inventory.py`, and commit the mappings, the table and the inventory together.
 
 

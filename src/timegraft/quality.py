@@ -299,14 +299,23 @@ def account(records: Path, out: Path, backbone: Path) -> tuple[list[dict], list[
     return table, checks
 
 
+def records_sha256(manifest: dict) -> str:
+    """The checksum of the record table that a build read, by its manifest; empty if it is not there. A manifest pins
+    the table itself or, since build 1 of the BOLD tree set, a ``records.json`` with that table, the records left out
+    and the counts."""
+    pinned = (manifest.get("inputs") or {}).get("records") or {}
+    pinned = pinned["records"] or {} if "records" in pinned else pinned
+    return pinned.get("sha256") or ""
+
+
 def read_manifest(path: Path) -> tuple[int, str, str]:
     """The number of replicates a build was configured for, and the checksums of its ``replicates/seeds.tsv`` and of
     the record table it read."""
     try:
         found = json.loads(path.read_text())
         n = found["configuration"]["effective"]["replicates"]["n"]
-        seeds, records = found["configuration"]["seeds"]["seeds_tsv_sha256"], found["inputs"]["records"]["sha256"]
-    except (OSError, ValueError, KeyError, TypeError) as err:
+        seeds, records = found["configuration"]["seeds"]["seeds_tsv_sha256"], records_sha256(found)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
         raise Incomplete(f"{path}: no replicates, seeds and records in it ({err!r})") from err
     if not isinstance(n, int) or n < 1 or not seeds or not records:
         raise Incomplete(f"{path}: {n!r} replicates, seeds {seeds!r}, records {records!r}")
