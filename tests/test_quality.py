@@ -258,6 +258,10 @@ def test_the_manifest_of_the_build_gives_the_number_the_seeds_and_the_records(ru
                                                       "seeds": {"seeds_tsv_sha256": seeds_sha}}}))
         return report(run, size=["--manifest", str(path)])
 
+    assert manifest()[0] == 0
+    (run / "run/manifest.json").write_text(path.read_text().replace('"n": 2', '"n":  2'))
+    assert manifest()[0] == 2                                # the run has its own manifest, and this is another
+    (run / "run/manifest.json").unlink()
     code, checks, _ = manifest()
     assert code == 0 and checks[NUMBER]["result"] == "pass" and checks[NUMBER]["value"] == "2 of 2"
     assert checks[RECORDS]["result"] == "pass"

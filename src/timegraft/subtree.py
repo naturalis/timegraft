@@ -110,7 +110,7 @@ class Run:
             log.warning("the settings are those of --configfile: only the seeds and rate draws of the replicates show "
                         "whether the run was built with them. The manifest of a build (--manifest) settles it")
             return cls(args.outdir, load_config(args.configfile))
-        _, seeds, records = read_manifest(args.manifest)
+        _, seeds, records = read_manifest(args.manifest, args.outdir)
         path = args.outdir / "replicates/seeds.tsv"
         if not path.is_file() or _sha256(path) != seeds:
             raise ValueError(f"{path} is not the one of {args.manifest}: this is another run")

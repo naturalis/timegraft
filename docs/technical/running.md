@@ -329,7 +329,7 @@ The first argument is the record table the run read. `--backbone` names the back
 
 | Option | Use |
 | --- | --- |
-| `--manifest manifest.json` | A release: the number of replicates is the one the build was configured for, and `replicates/seeds.tsv` and the record table must have the checksums in the manifest |
+| `--manifest manifest.json` | A release: the number of replicates is the one the build was configured for, and `replicates/seeds.tsv` and the record table must have the checksums in the manifest. If the output folder has a `manifest.json`, as a build by the launcher does, it must be the same file |
 | `--replicates R` | A run without a manifest: replicates 1 to R must be there, and no others |
 | `--exploratory` | The number is taken from the run itself. The report says that it is not a release validation |
 | `--point-only` | A run without a tree set. The report says that no replicate was checked; a run that does have a tree set is refused |
