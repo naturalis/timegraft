@@ -13,7 +13,7 @@ A divergence time estimate pertains to a specific evolutionary event. It cannot 
 | **Narrower**: demonstrably descended from the target node | A lower-bound constraint |
 | **Incompatible or unresolved**: neither equivalence nor an ancestor–descendant relationship can be established | Neither a direct calibration nor a directional constraint |
 
-**An event is defined by its clade, not by the split between two lineages.** Two nodes represent the same divergence when they are the common ancestor of the same clade. That TimeTree's answer separates the same two lineages as the target node is not enough: if its node also holds a lineage that the Open Tree of Life puts outside the target, it is a wider node.
+**An event is defined by its clade, not by the split between two lineages.** Two nodes represent the same divergence when they are the common ancestor of the same clade. That TimeTree's answer separates the same two lineages as the target node is not enough: if its node holds the whole target clade and also a lineage that the Open Tree of Life puts outside it, it is a wider node.
 
 - Differences in taxon sampling alone do not necessarily imply different evolutionary events, so node correspondence must be assessed carefully.
 - TimeTree ages are themselves uncertain estimates, so directional constraints should generally be formulated probabilistically rather than as hard numerical bounds.
@@ -90,7 +90,7 @@ No gate file changes with this page, and no verdict already given. "Corresponden
 
 In order of how much depends on them.
 
-**1. Defining the event by its clade settles most `wider` answers, and leaves two points.** We ask TimeTree for the common ancestor of genera A and B on either side of a node. Its answer can be read as the age of the split between A and B, whatever else TimeTree puts inside that clade. The definition above rules that reading out: if TimeTree's node also holds genus C, which the Open Tree puts outside, its age is an upper bound.
+**1. Defining the event by its clade settles most `wider` answers, and leaves two points.** We ask TimeTree for the common ancestor of genera A and B on either side of a node. Its answer can be read as the age of the split between A and B, whatever else TimeTree puts inside that clade. The definition above rules that reading out: if TimeTree's node holds the whole target clade and also genus C, which the Open Tree puts outside, its age is an upper bound.
 
 - *How often it matters.* At least 61 of the 97 `wider` answers above were asked only with taxa from within the target node, so the extra genera come from TimeTree's topology and not from our query. On the other reading these could have stayed direct calibrations.
 - *Why it is also the safer reading.* TimeTree [collects the estimates](https://timetree.org/faqs) that compare any member of one side of its node with any member of the other, so the age can rest partly or wholly on the split between A and C. And a clade that holds all taxa of another is at least as old in any one tree, possibly equally old, so an upper bound still holds where the two events turn out to be the same. A direct calibration has no such protection.
