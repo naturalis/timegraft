@@ -405,7 +405,7 @@ PYTHONPATH=src python -m timegraft.genera_check results/bold_coi_1 --genera gene
     --manifest manifest.json --out results/genera_check
 ```
 
-The Open Tree files must have the checksums in the manifest of the build, and the manifest must be that of the run: with files of another release the flags would differ, or vanish, without any sign of it. A build that already used `polytomies.taxonomy` or `graft_units` is refused. For a run without a manifest, `--pins` takes the checksums of the three files as `sha256sum` writes them, together with `--context`, and `inputs.tsv` then says that they were given by hand.
+The Open Tree files must have the checksums in the manifest of the build, and the manifest must be the `manifest.json` in the output folder of the build, or a copy of it: with files of another release the flags would differ, or vanish, without any sign of it. A build that already used `polytomies.taxonomy` or `graft_units` is refused. For a run without a manifest in its output folder, `--pins` takes the checksums of the three files as `sha256sum` writes them, together with `--context`. `inputs.tsv` and `settings.tsv` then say that these were given by hand.
 
 | Flag in `genera.tsv` | Meaning |
 | --- | --- |

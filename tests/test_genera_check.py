@@ -59,11 +59,13 @@ def manifest(build, drop=(), **settings):
     """The part of a build's manifest that is read, for the files as they are now, without the pins in ``drop``."""
     found = {p.relative_to(build / "otol").as_posix(): sha(p) for p in sorted((build / "otol").glob("*/*"))
              if p.name not in drop}
-    (build / "manifest.json").write_text(json.dumps({
+    text = json.dumps({
         "inputs": {"records": {"sha256": "r"}, "backbone": {"otol": {"files": found}}},
         "configuration": {"effective": {"replicates": {"n": 1}, "backbone_build": {
             "enabled": True, "context": "Metazoa", **settings}},
-            "seeds": {"seeds_tsv_sha256": sha(build / "run/replicates/seeds.tsv")}}}))
+            "seeds": {"seeds_tsv_sha256": sha(build / "run/replicates/seeds.tsv")}}})
+    for folder in (build, build / "run"):               # the launcher leaves a copy with the output
+        (folder / "manifest.json").write_text(text)
 
 
 def matched(out, **changes):
@@ -166,9 +168,26 @@ def test_everything_that_is_read_is_recorded(build, monkeypatch):
     found = {r["path"]: r for r in read_tsv(build / "found/inputs.tsv")}
     assert all(r["sha256"] == sha(Path(p)) for p, r in found.items())
     assert {str(p) for p in opened} | {str(build / p) for p in (
-        "manifest.json", "genera.txt", "run/backbone/backbone.tre")} == {
+        "manifest.json", "run/manifest.json", "genera.txt", "run/backbone/backbone.tre", "run/replicates/seeds.tsv")} == {
         p for p, r in found.items() if not r["checked_against"]}
     assert {Path(p).name for p, r in found.items() if r["checked_against"] == "manifest of the build"} == set(OTOL_FILES)
+    assert {(r["setting"], r["value"], r["from"]) for r in read_tsv(build / "found/settings.tsv")} == {
+        (f"backbone_build.{k}", v, "manifest of the build") for k, v in (
+            ("context", "Metazoa"), ("polytomies.taxonomy", "off"), ("graft_units.mode", "off"))}
+
+
+def test_a_manifest_of_another_run_with_the_same_seeds(build, capsys):
+    """The other run used another release of the annotations, and its manifest fits the files that are given."""
+    own = (build / "run/manifest.json").read_text()
+    path = build / "otol/opentree/annotations.json"
+    path.write_text(path.read_text().replace("mrcaxz", "mrcaxx"))
+    manifest(build)
+    other = json.loads((build / "manifest.json").read_text())
+    assert other["configuration"] == json.loads(own)["configuration"]                  # the seeds with it
+    (build / "run/manifest.json").write_text(own)
+    assert run(build)[0] == 2 and "is not the run of" in capsys.readouterr().err
+    (build / "run/manifest.json").unlink()
+    assert run(build, "b")[0] == 2 and "no manifest.json in" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("name, old, new", [
@@ -203,8 +222,13 @@ def test_a_run_without_a_manifest(build, capsys):
     pins = build / "otol.sha256"
     files_of = sorted((build / "otol").glob("*/*"))
     pins.write_text("".join(f"{sha(p)}  resources/{p.name}\n" for p in files_of))
+    assert run(build, "a", pins=("--pins", str(pins), "--context", "Metazoa"))[0] == 2
+    assert "has a manifest.json" in capsys.readouterr().err
+    (build / "run/manifest.json").unlink()
     assert run(build, pins=("--pins", str(pins), "--context", "Metazoa"))[0] == 0
     assert {r["checked_against"] for r in read_tsv(build / "found/inputs.tsv")} == {"", "checksums given by hand"}
+    assert [(r["value"], r["from"]) for r in read_tsv(build / "found/settings.tsv")] == [
+        ("Metazoa", "given by hand"), ("unknown", "not checked"), ("unknown", "not checked")]
     pins.write_text("".join(f"{sha(p)}  {p.name}\n" for p in files_of[1:]))
     assert run(build, "b", pins=("--pins", str(pins), "--context", "Metazoa"))[0] == 2
     assert "not one checksum" in capsys.readouterr().err

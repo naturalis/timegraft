@@ -18,15 +18,16 @@
 
 Reads the output folder of a build that made its own backbone, and three Open Tree files in FOLDER or one folder below
 it: ``labelled_supertree.tre``, ``annotations.json`` and ``taxonomy.tsv``. Other files would give other flags, or none,
-and look just as well, so they must have the checksums in the manifest of the build, which must also be of this run and
-have both options off. ``--pins`` is for a run without a manifest: the three checksums as ``sha256sum`` writes them,
-from whoever made the build. ``inputs.tsv`` then says so. This runs nothing of Gate 1b, changes nothing and asks no web
+and look just as well, so they must have the checksums in the manifest of the build. That has to be the ``manifest.json``
+that the launcher left in OUTDIR, or a copy of it, with both options off: another run can have the same seeds.
+``--pins`` is for a run without a manifest in OUTDIR: the three checksums as ``sha256sum`` writes them, from whoever made
+the build, and its context. ``inputs.tsv`` and ``settings.tsv`` then say so. This runs nothing of Gate 1b, changes nothing and asks no web
 service. A flag says that there is evidence of the weakness, not that the age or the clade is wrong, and the absence of
 one does not say that they are right.
 
 Writes ``genera.tsv``, with a row per genus of the list (and what became of those that are not in the tree);
-``summary.tsv``, the counts for the list next to those for all genera of the build; and ``inputs.tsv``, the checksums of
-all files read. The shares in ``summary.tsv`` are of the genera with grafted BINs and of those BINs, but for the row
+``summary.tsv``, the counts for the list next to those for all genera of the build; ``inputs.tsv``, the checksums of
+all files read; and ``settings.tsv``, the settings of the build that the result depends on. The shares in ``summary.tsv`` are of the genera with grafted BINs and of those BINs, but for the row
 that says how many of the names in the list have any. BINs that were placed on the finished tree, by similarity or on a
 stem, are in none of the counts. The share of the reads or the PD of a sample is another matter. Exit status 0, or 2 if
 something is missing, malformed or not that of the build.
@@ -55,13 +56,16 @@ log = logging.getLogger(__name__)
 GENUS_COLUMNS = ("genus", "status", "bins", "stem_age", "crown_age", "on_polytomy", "siblings", "would_group",
                  "not_one_clade", "parts", "grafted_parts", "bins_elsewhere", "bins_unknown_part", "evidence_nodes",
                  "moved")
-SUMMARY_COLUMNS = ("what", "share_of", "genera", "genera_share", "bins", "bins_share", "all_genera", "all_genera_share", "all_bins",
-                   "all_bins_share")
+SUMMARY_COLUMNS = ("what", "share_of", "genera", "genera_share", "bins", "bins_share", "all_genera", "all_genera_share",
+                   "all_bins", "all_bins_share")
 IN_TREE = ("subtree", "single_unit")
 OTOL_FILES = ("labelled_supertree.tre", "annotations.json", "taxonomy.tsv")
 BUILD_FILES = ("units/representatives.tsv", "units/screened_representatives.tsv", "units/filtered.tsv",
                "genera/missing_from_backbone.tsv", "provenance.tsv", "backbone/backbone.tre", "backbone/genera.tsv",
                "units_placed.tsv")               # all that ``check`` reads of the build
+SEEDS = "replicates/seeds.tsv"
+MANIFEST = "manifest.json"                       # in the output folder, by the launcher of the build
+SETTING_COLUMNS = ("setting", "value", "from")
 INPUT_COLUMNS = ("path", "sha256", "checked_against")
 
 
@@ -87,9 +91,12 @@ def find_otol(folder: Path) -> dict[str, Path]:
 
 def pins_of_manifest(path: Path, out: Path) -> tuple[dict[str, str], str | None]:
     """The checksums of the Open Tree files that the build of the manifest ``path`` used, and its context. The manifest
-    has to be that of the run in ``out``."""
+    has to be the one in ``out``: the seeds alone are the same in every run with that seed and number of replicates."""
+    if not (out / MANIFEST).is_file():
+        raise ValueError(f"no {MANIFEST} in {out}, so nothing says that {path} is of this run: for a run without one, "
+                         "give --pins and --context")
     _, seeds, _ = read_manifest(path)
-    if not (out / "replicates/seeds.tsv").is_file() or _sha256(out / "replicates/seeds.tsv") != seeds:
+    if _sha256(path) != _sha256(out / MANIFEST) or not (out / SEEDS).is_file() or _sha256(out / SEEDS) != seeds:
         raise ValueError(f"{out} is not the run of {path}")
     found = json.loads(path.read_text())
     build = found["configuration"]["effective"].get("backbone_build") or {}
@@ -253,7 +260,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--out must be outside outdir, which is only read")
     try:
         names, otol = read_genera(args.genera), find_otol(args.otol)
-        with publish(args.out, ("summary.tsv", "genera.tsv", "inputs.tsv")) as folder:
+        if args.pins and (args.outdir / MANIFEST).exists():
+            raise ValueError(f"{args.outdir} has a {MANIFEST}: give that with --manifest, and no --pins")
+        with publish(args.out, ("summary.tsv", "genera.tsv", "inputs.tsv", "settings.tsv")) as folder:
             pinned, context = (pins_of_manifest(args.manifest, args.outdir) if args.manifest
                                else (read_pins(args.pins), args.context))
             source = args.manifest or args.pins
@@ -267,7 +276,13 @@ def main(argv: list[str] | None = None) -> int:
             write_rows(folder / "inputs.tsv", [
                 *({"path": p, "sha256": digest, "checked_against": against} for p, digest in digests.items()),
                 *({"path": p, "sha256": _sha256(p)} for p in (
-                    source, args.genera, *(args.outdir / name for name in BUILD_FILES)))], INPUT_COLUMNS)
+                    source, args.genera, *(args.outdir / name for name in (
+                        *BUILD_FILES, *((SEEDS, MANIFEST) if args.manifest else ())))))], INPUT_COLUMNS)
+            write_rows(folder / "settings.tsv", [{"setting": f"backbone_build.{name}", "value": value, "from": where}
+                                                 for name, value, where in (
+                ("context", context, against if args.manifest else "given by hand"),
+                *((name, "off" if args.manifest else "unknown", against if args.manifest else "not checked")
+                  for name in ("polytomies.taxonomy", "graft_units.mode")))], SETTING_COLUMNS)
     except (Incomplete, ValueError, KeyError, TypeError, AttributeError, OSError) as err:
         print(f"ERROR: {type(err).__name__}: {err}", file=sys.stderr)
         return 2
