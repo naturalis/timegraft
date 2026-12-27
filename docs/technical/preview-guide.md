@@ -60,7 +60,10 @@ VPD, Rao's quadratic entropy and Dnn come from an R script that reads the same f
 
 ```bash
 Rscript examples/sample_diversity.R results/mydata
+for way in results/mydata/mode_trees/*; do Rscript examples/sample_diversity.R "$way"; done
 ```
+
+The second line does the same for each of the ways of measuring under point 4 below.
 
 If you have BINs instead of sequences, give `--table` instead of `--asvs` and `--asv-table` ([format](running.md#diversity-of-other-samples)).
 
@@ -81,9 +84,9 @@ Look at the files in this order:
 1. **`where.tsv`: what do my samples consist of?** An ASV can match a BIN with a known genus, match a BIN that was itself only placed by similarity, be placed by itself, or not be in the tree. The first is the firmest. If these shares differ between places, so may PD, whatever lives there. `positions.tsv` compares them.
 2. **`missing.tsv` and `coverage.tsv`: what is left out?** The measures count only what is in the tree.
 3. **`diversity.tsv`: the measures.** `point` is the value on the single best tree, `median`, `lower` and `upper` are over the replicates. `pd_ranks.tsv` says in which share of the replicates one sample has more PD than another.
-4. **`modes.tsv`: does the pattern need the weak parts?** The same samples without anything placed by similarity (`grafted`), with every genus as a polytomy, and without a tree.
+4. **`modes.tsv`: does the pattern need the weak parts?** The same samples without anything placed by similarity (`grafted`), with every genus as a polytomy, and without a tree. To see how much two of these ways differ, subtract their values on the same replicate, in `modes_replicates.tsv.gz`, and look at the spread of the differences. Whether their intervals overlap does not answer that.
 
-A pattern that stays in all modes does not hinge on placements or on relationships within genera. One that appears only with everything included may come from placed sequences. One that Bray-Curtis shows just as well does not need the tree.
+A pattern that stays in all modes does not hinge on placements or on relationships within genera. One that appears only with everything included may come from placed sequences. One that Bray-Curtis shows just as well does not need the tree. Bray-Curtis is here of BINs and ASVs in the tree, not of the ASV table.
 
 ## Limits to keep in mind
 
