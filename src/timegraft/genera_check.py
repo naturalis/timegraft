@@ -1,6 +1,7 @@
 """What two known weaknesses of the backbone mean for a list of genera, on a finished build (#265).
 
-    python -m timegraft.genera_check OUTDIR --genera genera.txt --otol FOLDER --out FOLDER [--context Metazoa]
+    python -m timegraft.genera_check OUTDIR --genera genera.txt --otol FOLDER --out FOLDER
+        (--manifest manifest.json | --pins otol.sha256 --context Metazoa)
 
 - **Old stems (#199).** Where the Open Tree synthesis leaves a node unresolved, all its children hang from it, and
   their stems have the age of that node, which can be far too old. ``on_polytomy`` marks a genus whose stem starts at a
@@ -10,22 +11,31 @@
 - **Forced monophyly (#151).** ``not_one_clade`` marks a genus whose sampled species a published phylogeny in the
   synthesis puts in different clades, together with other genera of the build, by the rule of
   ``backbone_build.graft_units.mode: phylogeny`` (``timegraft.graftunits``). The build grafted it as one clade.
-  ``bins_elsewhere`` counts the BINs whose species is outside the largest part. BINs without a species that the
-  synthesis holds count for the largest part here, so more can be.
+  The evidence is that of all its sampled species (``parts``), also of BINs that were set aside before the grafting.
+  ``grafted_parts`` and ``bins_elsewhere`` are about the grafted BINs only: over how many of the parts they are spread,
+  and how many are outside the part that has most of them. ``bins_unknown_part`` counts the grafted BINs without a
+  species that the synthesis holds. They could be in any part, and are in neither of those two numbers.
 
-Reads the output folder of a build that made its own backbone and three Open Tree files, which must be those of the
-build: ``labelled_supertree.tre``, ``annotations.json`` and ``taxonomy.tsv``, in FOLDER or one folder below it. It runs
-nothing of Gate 1b, changes nothing and asks no web service. A flag says that there is evidence of the weakness, not
-that the age or the clade is wrong, and the absence of one does not say that they are right.
+Reads the output folder of a build that made its own backbone, and three Open Tree files in FOLDER or one folder below
+it: ``labelled_supertree.tre``, ``annotations.json`` and ``taxonomy.tsv``. Other files would give other flags, or none,
+and look just as well, so they must have the checksums in the manifest of the build, which must also be of this run and
+have both options off. ``--pins`` is for a run without a manifest: the three checksums as ``sha256sum`` writes them,
+from whoever made the build. ``inputs.tsv`` then says so. This runs nothing of Gate 1b, changes nothing and asks no web
+service. A flag says that there is evidence of the weakness, not that the age or the clade is wrong, and the absence of
+one does not say that they are right.
 
-Writes ``genera.tsv``, with a row per genus of the list (and what became of those that are not in the tree),
-``summary.tsv``, the counts for the list next to those for all genera of the build, and ``inputs.tsv``, the checksums
-of the files read. Exit status 0, or 2 if something is missing or malformed.
+Writes ``genera.tsv``, with a row per genus of the list (and what became of those that are not in the tree);
+``summary.tsv``, the counts for the list next to those for all genera of the build; and ``inputs.tsv``, the checksums of
+all files read. The shares in ``summary.tsv`` are of the genera with grafted BINs and of those BINs, but for the row
+that says how many of the names in the list have any. BINs that were placed on the finished tree, by similarity or on a
+stem, are in none of the counts. The share of the reads or the PD of a sample is another matter. Exit status 0, or 2 if
+something is missing, malformed or not that of the build.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import re
 import sys
@@ -35,7 +45,7 @@ from pathlib import Path
 from timegraft import graftunits, polytomies
 from timegraft.backbone import read_backbone
 from timegraft.otol_static import SynthTree, Taxonomy, lineage, synthesis_support
-from timegraft.quality import Incomplete, _sha256, rows
+from timegraft.quality import Incomplete, _sha256, read_manifest, rows
 from timegraft.reanchor import lineage_from
 from timegraft.replicates import write_rows
 from timegraft.subtree import publish
@@ -43,11 +53,16 @@ from timegraft.subtree import publish
 log = logging.getLogger(__name__)
 
 GENUS_COLUMNS = ("genus", "status", "bins", "stem_age", "crown_age", "on_polytomy", "siblings", "would_group",
-                 "not_one_clade", "parts", "bins_elsewhere", "evidence_nodes", "moved")
-SUMMARY_COLUMNS = ("what", "genera", "genera_share", "bins", "bins_share", "all_genera", "all_genera_share", "all_bins",
+                 "not_one_clade", "parts", "grafted_parts", "bins_elsewhere", "bins_unknown_part", "evidence_nodes",
+                 "moved")
+SUMMARY_COLUMNS = ("what", "share_of", "genera", "genera_share", "bins", "bins_share", "all_genera", "all_genera_share", "all_bins",
                    "all_bins_share")
 IN_TREE = ("subtree", "single_unit")
 OTOL_FILES = ("labelled_supertree.tre", "annotations.json", "taxonomy.tsv")
+BUILD_FILES = ("units/representatives.tsv", "units/screened_representatives.tsv", "units/filtered.tsv",
+               "genera/missing_from_backbone.tsv", "provenance.tsv", "backbone/backbone.tre", "backbone/genera.tsv",
+               "units_placed.tsv")               # all that ``check`` reads of the build
+INPUT_COLUMNS = ("path", "sha256", "checked_against")
 
 
 def read_genera(path: Path) -> list[str]:
@@ -68,6 +83,47 @@ def find_otol(folder: Path) -> dict[str, Path]:
             raise ValueError(f"{folder}: {len(paths)} files {name} in it or one folder below, and one is needed")
         found[name] = paths[0]
     return found
+
+
+def pins_of_manifest(path: Path, out: Path) -> tuple[dict[str, str], str | None]:
+    """The checksums of the Open Tree files that the build of the manifest ``path`` used, and its context. The manifest
+    has to be that of the run in ``out``."""
+    _, seeds, _ = read_manifest(path)
+    if not (out / "replicates/seeds.tsv").is_file() or _sha256(out / "replicates/seeds.tsv") != seeds:
+        raise ValueError(f"{out} is not the run of {path}")
+    found = json.loads(path.read_text())
+    build = found["configuration"]["effective"].get("backbone_build") or {}
+    if not build.get("enabled"):
+        raise ValueError(f"{path}: this build did not make its own backbone")
+    # YAML reads a bare off as false
+    for block, key in (("polytomies", "taxonomy"), ("graft_units", "mode")):
+        value = (build.get(block) or {}).get(key) or "off"
+        if value != "off":
+            raise ValueError(f"{path}: backbone_build.{block}.{key} is {value}, and this check is of builds without it")
+    if "context" not in build:
+        raise ValueError(f"{path}: no backbone_build.context")
+    pinned = ((found["inputs"].get("backbone") or {}).get("otol") or {}).get("files") or {}
+    names = [Path(name).name for name in pinned]
+    if sorted(names) != sorted(OTOL_FILES) or not all(pinned.values()):
+        raise ValueError(f"{path}: not one checksum for each of {', '.join(OTOL_FILES)}")
+    return dict(zip(names, pinned.values())), build["context"]
+
+
+def read_pins(path: Path) -> dict[str, str]:
+    """The checksums of the three files, as ``sha256sum`` writes them."""
+    pinned = [(Path(name).name, digest) for digest, name in
+              re.findall(r"^([0-9a-f]{64}) [ *](.+)$", path.read_text(), flags=re.M)]
+    if sorted(name for name, _ in pinned) != sorted(OTOL_FILES):
+        raise ValueError(f"{path}: not one checksum for each of {', '.join(OTOL_FILES)}, as sha256sum writes them")
+    return dict(pinned)
+
+
+def verify(otol: dict[str, Path], pinned: dict[str, str], source: Path) -> dict[Path, str]:
+    """The checksum of every file, if all are those in ``source``."""
+    found = {name: _sha256(path) for name, path in otol.items()}
+    if wrong := [str(otol[name]) for name in otol if found[name] != pinned[name]]:
+        raise ValueError(f"not the files of the build by {source}: {', '.join(wrong)}")
+    return {otol[name]: digest for name, digest in found.items()}
 
 
 def check(out: Path, otol: dict[str, Path], context: str | None) -> dict[str, dict]:
@@ -119,13 +175,22 @@ def check(out: Path, otol: dict[str, Path], context: str | None) -> dict[str, di
         {g: found for g, found in species.items() if g in genera}, SynthTree(otol["labelled_supertree.tre"]), taxonomy,
         lambda labels: synthesis_support(otol["annotations.json"], labels), lambda queries, refs: {})
     grafted = tips_of(out, table)
-    elsewhere = Counter(m["genus"] for m in members if m["graft_unit"] != m["genus"] and m["unit_id"] in grafted)
+    # the part of a BIN is known by its species only; ``split`` puts the others in the largest part before screening
+    known, unknown = defaultdict(Counter), Counter()
+    for m in members:
+        if m["unit_id"] in grafted:
+            if m["assigned_by"] == "species":
+                known[m["genus"]][m["graft_unit"]] += 1
+            else:
+                unknown[m["genus"]] += 1
     by_genus = defaultdict(list)
     for part in parts:
         by_genus[part["genus"]].append(part)
     for genus in genera:
         found = by_genus[genus]
-        table[genus].update(not_one_clade=bool(found), parts=len(found) or 1, bins_elsewhere=elsewhere[genus],
+        sizes = known[genus].values()
+        table[genus].update(not_one_clade=bool(found), parts=len(found) or 1, grafted_parts=len(sizes) if found else "",
+                            bins_elsewhere=sum(sizes) - max(sizes, default=0), bins_unknown_part=unknown[genus],
                             evidence_nodes=";".join(p["evidence_node"] for p in found if p["evidence_node"]))
     return table
 
@@ -138,7 +203,7 @@ def tips_of(out: Path, table: dict[str, dict]) -> set[str]:
 
 
 def summarise(table: dict[str, dict], names: list[str]) -> list[dict]:
-    """Counts of genera and their BINs, for ``names`` and for all genera, as shares of those in the tree."""
+    """Counts of genera and their grafted BINs, for ``names`` and for all genera of the build."""
     chosen = [table[n] for n in names if n in table]
     everything = list(table.values())
 
@@ -146,17 +211,22 @@ def summarise(table: dict[str, dict], names: list[str]) -> list[dict]:
         hit = [r for r in found if r["status"] in IN_TREE and wanted(r)]
         return len(hit), sum(r[bins] for r in hit)
 
-    out = [{"what": "names in the list", "genera": len(names), "all_genera": len(everything)}]
     whole, whole_all = counts(chosen, lambda r: True), counts(everything, lambda r: True)
+    out = [{"what": "names in the list", "genera": len(names), "all_genera": len(everything)},
+           {"what": "with grafted BINs", "share_of": "names in the list", "genera": whole[0], "bins": whole[1],
+            "genera_share": whole[0] / len(names), "all_genera": whole_all[0], "all_bins": whole_all[1],
+            "all_genera_share": whole_all[0] / len(everything) if everything else ""}]
     for what, wanted, bins in (
-            ("in the tree", lambda r: True, "bins"),
             ("stem starts at a polytomy (#199)", lambda r: r["on_polytomy"], "bins"),
-            ("of these, taxonomy would group it (#199)", lambda r: r["on_polytomy"] and r["would_group"], "bins"),
+            ("of these, taxonomy would group them (#199)", lambda r: r["on_polytomy"] and r["would_group"], "bins"),
             ("not one clade in a published phylogeny (#151)", lambda r: r["not_one_clade"], "bins"),
-            ("of these, BINs outside the largest part (#151)", lambda r: r["bins_elsewhere"], "bins_elsewhere"),
-            ("either: would be grouped, or not one clade",
+            ("of these, BINs outside the part with most of them (#151)", lambda r: r["bins_elsewhere"], "bins_elsewhere"),
+            ("of these, BINs of an unknown part (#151)", lambda r: r["not_one_clade"] and r["bins_unknown_part"],
+             "bins_unknown_part"),
+            ("exposed: stem at a polytomy, or not one clade", lambda r: r["on_polytomy"] or r["not_one_clade"], "bins"),
+            ("candidates for Gate 1b: would be grouped, or not one clade",
              lambda r: r["on_polytomy"] and r["would_group"] or r["not_one_clade"], "bins")):
-        row = {"what": what}
+        row = {"what": what, "share_of": "with grafted BINs"}
         for prefix, (g, b), (of_g, of_b) in (("", counts(chosen, wanted, bins), whole),
                                              ("all_", counts(everything, wanted, bins), whole_all)):
             row |= {f"{prefix}genera": g, f"{prefix}bins": b, f"{prefix}genera_share": g / of_g if of_g else "",
@@ -170,23 +240,35 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("outdir", type=Path, help="output folder of the build, which is only read")
     parser.add_argument("--genera", type=Path, required=True, help="one genus per line")
     parser.add_argument("--otol", type=Path, required=True, help="folder with the Open Tree files of the build")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--manifest", type=Path, help="manifest.json of the build")
+    source.add_argument("--pins", type=Path, help="without a manifest: checksums of the Open Tree files of the build")
     parser.add_argument("--out", type=Path, required=True, help="folder for the results, outside outdir")
-    parser.add_argument("--context", default="Metazoa", help="backbone_build.context of the build (Metazoa)")
+    parser.add_argument("--context", help="with --pins: backbone_build.context of the build, such as Metazoa")
     args = parser.parse_args(argv)
+    if bool(args.pins) != bool(args.context):
+        parser.error("--context goes with --pins; a manifest has it")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     if args.outdir.resolve() in (args.out.resolve(), *args.out.resolve().parents):
         parser.error("--out must be outside outdir, which is only read")
     try:
         names, otol = read_genera(args.genera), find_otol(args.otol)
         with publish(args.out, ("summary.tsv", "genera.tsv", "inputs.tsv")) as folder:
-            table = check(args.outdir, otol, args.context)
+            pinned, context = (pins_of_manifest(args.manifest, args.outdir) if args.manifest
+                               else (read_pins(args.pins), args.context))
+            source = args.manifest or args.pins
+            digests = verify(otol, pinned, source)
+            table = check(args.outdir, otol, context)
             absent = {"status": "not_in_build", "bins": 0}
             write_rows(folder / "genera.tsv", [table.get(n, {"genus": n, **absent}) for n in names], GENUS_COLUMNS)
             found = summarise(table, names)
             write_rows(folder / "summary.tsv", found, SUMMARY_COLUMNS)
-            read = [args.genera, *otol.values(), args.outdir / "backbone/backbone.tre", args.outdir / "provenance.tsv"]
-            write_rows(folder / "inputs.tsv", [{"path": p, "sha256": _sha256(p)} for p in read], ("path", "sha256"))
-    except (Incomplete, ValueError, KeyError, OSError) as err:
+            against = "manifest of the build" if args.manifest else "checksums given by hand"
+            write_rows(folder / "inputs.tsv", [
+                *({"path": p, "sha256": digest, "checked_against": against} for p, digest in digests.items()),
+                *({"path": p, "sha256": _sha256(p)} for p in (
+                    source, args.genera, *(args.outdir / name for name in BUILD_FILES)))], INPUT_COLUMNS)
+    except (Incomplete, ValueError, KeyError, TypeError, AttributeError, OSError) as err:
         print(f"ERROR: {type(err).__name__}: {err}", file=sys.stderr)
         return 2
     for r in found:

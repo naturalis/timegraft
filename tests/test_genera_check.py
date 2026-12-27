@@ -1,11 +1,14 @@
 """The known weaknesses of the backbone in a list of genera (#265)."""
 
+import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
 from test_graftunits import GENUS_ID, SPECIES, files  # noqa: F401  (files is a fixture)
-from timegraft.genera_check import main
+from timegraft import genera_check
+from timegraft.genera_check import OTOL_FILES, main
 from timegraft.replicates import write_rows
 from timegraft.seqio import read_tsv
 
@@ -42,8 +45,25 @@ def build(files):  # noqa: F811
                ("genus", "status", "n_units", "crown_age"))
     matched(out)
     (out / "backbone/backbone.tre").write_text(BACKBONE)
+    write_rows(out / "replicates/seeds.tsv", [{"replicate": 1, "seed": 7}], ("replicate", "seed"))
     (files / "genera.txt").write_text("Xa\nYa\nQa\nRa\nNever\nXa\n\nVa\n")
+    manifest(files)
     return files
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def manifest(build, drop=(), **settings):
+    """The part of a build's manifest that is read, for the files as they are now, without the pins in ``drop``."""
+    found = {p.relative_to(build / "otol").as_posix(): sha(p) for p in sorted((build / "otol").glob("*/*"))
+             if p.name not in drop}
+    (build / "manifest.json").write_text(json.dumps({
+        "inputs": {"records": {"sha256": "r"}, "backbone": {"otol": {"files": found}}},
+        "configuration": {"effective": {"replicates": {"n": 1}, "backbone_build": {
+            "enabled": True, "context": "Metazoa", **settings}},
+            "seeds": {"seeds_tsv_sha256": sha(build / "run/replicates/seeds.tsv")}}}))
 
 
 def matched(out, **changes):
@@ -52,9 +72,9 @@ def matched(out, **changes):
                ("genus", "ott_id", "placement_action", "reanchor_target"))
 
 
-def run(build, out="found"):
+def run(build, out="found", pins=None):
     code = main([str(build / "run"), "--genera", str(build / "genera.txt"), "--otol", str(build / "otol"), "--out",
-                 str(build / out)])
+                 str(build / out), *(pins or ("--manifest", str(build / "manifest.json")))])
     return code, {r["genus"]: r for r in read_tsv(build / out / "genera.tsv")} if code == 0 else {}
 
 
@@ -68,9 +88,10 @@ def test_the_genera_of_a_list(build):
         "Va": "subtree"}
     assert [got["Xa"][c] for c in ("bins", "stem_age", "crown_age", "on_polytomy", "siblings", "would_group")] == [
         "7", "10.000000", "3.000000", "True", "3", "family Xidae"]
-    # one part of 2 with Za, one of 2 with Ya, one loose; six is not in the synthesis and counts for the largest. The
+    # one part of 2 with Za, one of 2 with Ya, one loose; six is not in the synthesis, and one BIN has no species. The
     # BIN that was set aside is of species one, but was not grafted
-    assert [got["Xa"][c] for c in ("not_one_clade", "parts", "bins_elsewhere")] == ["True", "3", "3"]
+    assert [got["Xa"][c] for c in ("not_one_clade", "parts", "grafted_parts", "bins_elsewhere", "bins_unknown_part")] == [
+        "True", "3", "3", "3", "2"]
     assert set(got["Xa"]["evidence_nodes"].split(";")) == {"mrcaxz", "mrcaxy"}
     assert [got["Ya"][c] for c in ("on_polytomy", "siblings", "would_group", "not_one_clade", "parts")] == [
         "False", "1", "", "False", "1"]
@@ -80,17 +101,117 @@ def test_the_genera_of_a_list(build):
 
 def test_the_list_next_to_the_whole_build(build):
     assert run(build)[0] == 0
-    got = {r["what"].split(" (")[0]: r for r in read_tsv(build / "found/summary.tsv")}
+    got = summary(build / "found")
     assert [got["names in the list"][c] for c in ("genera", "all_genera")] == ["6", "8"]
     counts = {k: tuple(int(r[c]) for c in ("genera", "bins", "all_genera", "all_bins")) for k, r in got.items()
               if r["bins"]}
-    assert counts == {"in the tree": (3, 10, 6, 14), "stem starts at a polytomy": (2, 9, 2, 9),
-                      "of these, taxonomy would group it": (2, 9, 2, 9),
+    assert counts == {"with grafted BINs": (3, 10, 6, 14), "stem starts at a polytomy": (2, 9, 2, 9),
+                      "of these, taxonomy would group them": (2, 9, 2, 9),
                       "not one clade in a published phylogeny": (1, 7, 1, 7),
-                      "of these, BINs outside the largest part": (1, 3, 1, 3),
-                      "either: would be grouped, or not one clade": (2, 9, 2, 9)}
+                      "of these, BINs outside the part with most of them": (1, 3, 1, 3),
+                      "of these, BINs of an unknown part": (1, 2, 1, 2),
+                      "exposed: stem at a polytomy, or not one clade": (2, 9, 2, 9),
+                      "candidates for Gate 1b: would be grouped, or not one clade": (2, 9, 2, 9)}
     assert float(got["stem starts at a polytomy"]["bins_share"]) == pytest.approx(0.9)
-    assert len({r["sha256"] for r in read_tsv(build / "found/inputs.tsv")}) == 6
+    # 3 of the 6 names, and 6 of the 8 genera of the build
+    assert [float(got["with grafted BINs"][c]) for c in ("genera_share", "all_genera_share")] == [0.5, 0.75]
+    assert got["with grafted BINs"]["share_of"] == "names in the list" and {
+        r["share_of"] for r in got.values()} == {"", "names in the list", "with grafted BINs"}
+
+
+def summary(folder):
+    return {r["what"].split(" (")[0]: r for r in read_tsv(folder / "summary.tsv")}
+
+
+def test_a_polytomy_that_taxonomy_cannot_resolve_counts_as_exposure(build):
+    """Without a family for Va and Xa, and with a second class, nothing groups Va, which is one clade."""
+    path = build / "otol/ott/taxonomy.tsv"
+    text = path.read_text().replace(f"{GENUS_ID['Va']}\t|\t50\t", f"{GENUS_ID['Va']}\t|\t2\t")
+    path.write_text(text)
+    manifest(build)
+    code, got = run(build)
+    assert code == 0 and [got["Va"][c] for c in ("on_polytomy", "would_group", "not_one_clade")] == ["True", "", "False"]
+    found = summary(build / "found")
+    assert [found[k]["bins"] for k in ("exposed: stem at a polytomy, or not one clade",
+                                       "candidates for Gate 1b: would be grouped, or not one clade")] == ["9", "7"]
+
+
+def test_the_largest_part_is_that_of_the_grafted_bins(build):
+    """Before screening the part of species three and four has most BINs, and among the grafted ones it has the fewest."""
+    out = build / "run"
+    more = [{"unit_id": f"Xa-more-{i}", "genus": "Xa", "species": "Xa three"} for i in range(4)]
+    for name in ("filtered", "representatives", "screened_representatives"):
+        path = out / f"units/{name}.tsv"
+        rows = read_tsv(path)
+        if name == "screened_representatives":
+            rows = [r for r in rows if r["unit_id"] != "Xa-four"]
+        write_rows(path, [*rows, *more], tuple(rows[0]))
+    aside = [{"unit_id": u, "status": "genus_stem"} for u in ("Xa-aside", *(r["unit_id"] for r in more))]
+    write_rows(out / "units_placed.tsv", aside, ("unit_id", "status"))
+    # grafted: one and two beside Ya; three beside Za; five loose; six and the BIN without a species unknown
+    _, got = run(build)
+    assert [got["Xa"][c] for c in ("parts", "grafted_parts", "bins_elsewhere", "bins_unknown_part")] == ["3", "3", "2", "2"]
+
+
+def test_everything_that_is_read_is_recorded(build, monkeypatch):
+    opened = set()
+    original = genera_check.rows
+
+    def noted(path, *args):
+        opened.add(path)
+        return original(path, *args)
+
+    monkeypatch.setattr(genera_check, "rows", noted)
+    assert run(build)[0] == 0
+    found = {r["path"]: r for r in read_tsv(build / "found/inputs.tsv")}
+    assert all(r["sha256"] == sha(Path(p)) for p, r in found.items())
+    assert {str(p) for p in opened} | {str(build / p) for p in (
+        "manifest.json", "genera.txt", "run/backbone/backbone.tre")} == {
+        p for p, r in found.items() if not r["checked_against"]}
+    assert {Path(p).name for p, r in found.items() if r["checked_against"] == "manifest of the build"} == set(OTOL_FILES)
+
+
+@pytest.mark.parametrize("name, old, new", [
+    ("opentree/annotations.json", "mrcaxz", "mrcaxx"), ("opentree/labelled_supertree.tre", "ott103", "ott3103"),
+    ("ott/taxonomy.tsv", "Xidae", "Yidae")])           # the ids of the genera are the same in all
+def test_open_tree_files_of_another_release_are_refused(build, capsys, name, old, new):
+    path = build / "otol" / name
+    text = path.read_text()
+    assert old in text
+    path.write_text(text.replace(old, new))
+    assert run(build)[0] == 2
+    assert "not the files of the build" in (said := capsys.readouterr().err) and path.name in said
+    assert not (build / "found/genera.tsv").exists()
+
+
+def test_the_manifest_has_to_be_that_of_the_build(build, capsys):
+    for i, (change, message) in enumerate((
+            ({"drop": ["annotations.json"]}, "not one checksum for each"), ({"enabled": False}, "its own backbone"),
+            ({"polytomies": {"taxonomy": "all_ranks"}}, "polytomies.taxonomy is all_ranks"),
+            ({"graft_units": {"mode": "phylogeny"}}, "graft_units.mode is phylogeny"))):
+        manifest(build, **change)
+        assert run(build, f"a{i}")[0] == 2 and message in capsys.readouterr().err
+    manifest(build, polytomies={"taxonomy": False}, graft_units={"mode": "off"})
+    assert run(build, "b")[0] == 0
+    write_rows(build / "run/replicates/seeds.tsv", [{"replicate": 1, "seed": 8}], ("replicate", "seed"))
+    assert run(build, "c")[0] == 2 and "is not the run of" in capsys.readouterr().err
+    manifest(build, context="Fungi")                 # which has none of these genera
+    assert run(build, "d")[0] == 2
+
+
+def test_a_run_without_a_manifest(build, capsys):
+    pins = build / "otol.sha256"
+    files_of = sorted((build / "otol").glob("*/*"))
+    pins.write_text("".join(f"{sha(p)}  resources/{p.name}\n" for p in files_of))
+    assert run(build, pins=("--pins", str(pins), "--context", "Metazoa"))[0] == 0
+    assert {r["checked_against"] for r in read_tsv(build / "found/inputs.tsv")} == {"", "checksums given by hand"}
+    pins.write_text("".join(f"{sha(p)}  {p.name}\n" for p in files_of[1:]))
+    assert run(build, "b", pins=("--pins", str(pins), "--context", "Metazoa"))[0] == 2
+    assert "not one checksum" in capsys.readouterr().err
+    for options in (("--pins", str(pins)), ("--context", "Metazoa"),
+                    ("--manifest", str(build / "manifest.json"), "--context", "Metazoa")):
+        with pytest.raises(SystemExit):
+            run(build, "c", pins=options)
 
 
 def test_a_genus_that_was_moved_is_grouped_by_the_taxon_it_was_moved_to(build):
@@ -107,6 +228,7 @@ def test_a_genus_that_was_moved_is_grouped_by_the_taxon_it_was_moved_to(build):
 def test_without_support_from_a_phylogeny_no_genus_is_flagged(build):
     (build / "otol/opentree/annotations.json").write_text(json.dumps(
         {"nodes": {"mrcaxy": {"conflicts_with": {"s": "n"}}}}))
+    manifest(build)
     code, got = run(build)
     assert code == 0 and {r["not_one_clade"] for r in got.values()} == {"False", ""}
 
@@ -118,6 +240,7 @@ def test_what_does_not_fit_is_refused(build, capsys):
     assert run(build)[0] == 0 and run(build)[0] == 2                              # what is there stays
     (build / "run/backbone/genera.tsv").write_text("genus\tott_id\nXa\t100\n")
     assert run(build, "b")[0] == 2 and "lacks 5 genera" in capsys.readouterr().err
+    matched(build / "run")
     (build / "otol/copy").mkdir()
     (build / "otol/copy/taxonomy.tsv").write_text("")
     assert run(build, "c")[0] == 2 and "2 files taxonomy.tsv" in capsys.readouterr().err

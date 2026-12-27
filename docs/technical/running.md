@@ -402,12 +402,20 @@ Settings come from `config/config.yaml` unless other files are given with `--con
 
 ```bash
 PYTHONPATH=src python -m timegraft.genera_check results/bold_coi_1 --genera genera.txt --otol resources/otol \
-    --out results/genera_check
+    --manifest manifest.json --out results/genera_check
 ```
+
+The Open Tree files must have the checksums in the manifest of the build, and the manifest must be that of the run: with files of another release the flags would differ, or vanish, without any sign of it. A build that already used `polytomies.taxonomy` or `graft_units` is refused. For a run without a manifest, `--pins` takes the checksums of the three files as `sha256sum` writes them, together with `--context`, and `inputs.tsv` then says that they were given by hand.
 
 | Flag in `genera.tsv` | Meaning |
 | --- | --- |
 | `on_polytomy` | The stem of the genus starts at a backbone node with more than two children, which the synthesis leaves unresolved, so it can be far too old ([#199](https://github.com/naturalis/timegraft/issues/199)). `siblings` counts the others at that node, and `would_group` names the taxon that `polytomies.taxonomy: all_ranks` would join the genus in, if any |
-| `not_one_clade` | A published phylogeny in the synthesis puts the sampled species of the genus in different clades with other genera, and the build grafted it as one ([#151](https://github.com/naturalis/timegraft/issues/151)). `parts` and `bins_elsewhere` say into how many parts, and how many of its BINs have a species outside the largest |
+| `not_one_clade` | A published phylogeny in the synthesis puts the sampled species of the genus in different clades with other genera, and the build grafted it as one ([#151](https://github.com/naturalis/timegraft/issues/151)). `parts` says how many, by all sampled species. The next columns are of its grafted BINs only: `grafted_parts` over how many parts they are spread, `bins_elsewhere` how many are outside the part that has most of them, and `bins_unknown_part` how many have no species that the synthesis holds, so that their part is unknown |
 
-`status` says what became of a genus that is not in the tree: `not_in_build`, `screened_out`, `not_in_backbone`, or the status in `provenance.tsv`. `summary.tsv` has the counts and `inputs.tsv` the checksums of what was read. A flag is evidence of the weakness and not proof that an age is wrong, and a genus without one is not thereby right. The numbers that decide what follows from the counts are fixed before the tool is run on a case ([#265](https://github.com/naturalis/timegraft/issues/265)).
+`status` says what became of a genus that is not in the tree: `not_in_build`, `screened_out`, `not_in_backbone`, or the status in `provenance.tsv`. `inputs.tsv` has the checksums of everything that was read.
+
+`summary.tsv` has the counts. Its second row says how many of the names in the list have grafted BINs at all; all other shares are of those genera and their grafted BINs. BINs that were placed on the finished tree are not counted, so none of these is a share of the whole tree, nor of the reads or the PD of a sample. Two rows combine the weaknesses:
+
+- `exposed`: the stem starts at a polytomy, or the genus is not one clade. This is what [#265](https://github.com/naturalis/timegraft/issues/265) asks for.
+- `candidates for Gate 1b`: the same, but of the polytomies only those where taxonomy would group the genus, so where the options of Gate 1b could change something.
+ A flag is evidence of the weakness and not proof that an age is wrong, and a genus without one is not thereby right. The numbers that decide what follows from the counts are fixed before the tool is run on a case ([#265](https://github.com/naturalis/timegraft/issues/265)).
