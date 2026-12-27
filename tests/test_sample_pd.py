@@ -1,5 +1,7 @@
 """Diversity of samples by unit abundance on a finished run (#65)."""
 
+import hashlib
+import re
 import shutil
 import subprocess
 
@@ -8,7 +10,7 @@ import yaml
 
 from test_subtree import REPO, manifest, run  # noqa: F401  (run is a fixture)
 from timegraft import treeset
-from timegraft.replicates import iter_rows
+from timegraft.replicates import iter_rows, write_rows
 from timegraft.rooting_diagnostics import load_config
 from timegraft.sample_pd import WHERE, main, map_asvs, read_asvs, read_table, where_they_sit
 from timegraft.seqio import read_fasta, read_tsv
@@ -366,3 +368,23 @@ def test_nothing_is_left_of_a_call_that_fails(run, capsys):  # noqa: F811
     path.write_text(path.read_text().replace("C1;C2", "C8;C9"))
     assert measure(run, long(), "--whole") == 1
     assert "lacks 1 " in capsys.readouterr().err and not list((run / "pd").iterdir())
+
+
+def test_what_counts_as_a_unit(run):  # noqa: F811
+    """A genus that is kept as a tip without units is no unit, and one that was not attempted is not in the tree."""
+    for path in (run / "backbone.tre", run / "run/timegraft.tre", *(run / "run/replicates/backbone").iterdir()):
+        path.write_text(re.sub(r"\b(Eus|E1):([\d.]+)", r"(\1:\2,Gus:\2):0", path.read_text()))
+    config = run / "config.yaml"
+    config.write_text(config.read_text().replace("prune_empty: true", "prune_empty: false"))
+    path = run / "run/units_placed.tsv"
+    placed = list(iter_rows(path))
+    write_rows(path, [*placed, placed[-1] | {"unit_id": "N6", "status": "not_attempted"}], tuple(placed[0]))
+    samples = long([("s1", "Gus", 1), ("s1", "N6", 1), ("s1", "A9", 1), ("s1", "E1", 1)])
+    assert measure(run, samples) == 0
+    assert where(run / "pd/where.tsv") == {"s1": {"grafted_unit": (1, 1), "placed_unit": (1, 1), "not_in_tree": (2, 2)}}
+    assert {r["unit_id"]: r["reason"] for r in table(run / "pd/missing.tsv")} == {
+        "Gus": "a genus without units", "N6": "not_attempted: no_genus"}
+    given, = table(run / "pd/inputs.tsv")
+    assert given == {"input": "table", "sha256": hashlib.sha256((run / "table.tsv").read_bytes()).hexdigest()}
+    write_rows(path, [*placed, placed[-1] | {"unit_id": "N6", "status": "lost"}], tuple(placed[0]))
+    assert measure(run, samples, out="none") == 1
