@@ -1,6 +1,6 @@
 # Which node a divergence time may calibrate
 
-**Methodological decision by Rutger Vos (PI), 27 December 2026.** It holds for every use of a divergence time in timegraft. The first two sections are the decision. The rest is an assessment of what it means for the code and the gates as they are today, and proposes nothing as decided.
+**Methodological decision by Rutger Vos (PI), 27 December 2026.** It holds for every use of a divergence time in timegraft. The first two sections are the decision; the definition of an event by its clade was added by Rutger Vos the same day. The rest is an assessment of what it means for the code and the gates as they are today, and proposes nothing as decided.
 
 ## The principle
 
@@ -12,6 +12,8 @@ A divergence time estimate pertains to a specific evolutionary event. It cannot 
 | **Wider**: demonstrably ancestral to the target node | An upper-bound constraint |
 | **Narrower**: demonstrably descended from the target node | A lower-bound constraint |
 | **Incompatible or unresolved**: neither equivalence nor an ancestor–descendant relationship can be established | Neither a direct calibration nor a directional constraint |
+
+**An event is defined by its clade, not by the split between two lineages.** Two nodes represent the same divergence when they are the common ancestor of the same clade. That TimeTree's answer separates the same two lineages as the target node is not enough: if its node also holds a lineage that the Open Tree of Life puts outside the target, it is a wider node.
 
 - Differences in taxon sampling alone do not necessarily imply different evolutionary events, so node correspondence must be assessed carefully.
 - TimeTree ages are themselves uncertain estimates, so directional constraints should generally be formulated probabilistically rather than as hard numerical bounds.
@@ -88,12 +90,11 @@ No gate file changes with this page, and no verdict already given. "Corresponden
 
 In order of how much depends on them.
 
-**1. "The same event" needs an operational definition where the topologies conflict.** There are two readings, and they can disagree:
+**1. Defining the event by its clade settles most `wider` answers, and leaves two points.** We ask TimeTree for the common ancestor of genera A and B on either side of a node. Its answer can be read as the age of the split between A and B, whatever else TimeTree puts inside that clade. The definition above rules that reading out: if TimeTree's node also holds genus C, which the Open Tree puts outside, its age is an upper bound.
 
-- *The same split.* The backbone node separates genera A and B. We ask TimeTree for the common ancestor of A and B, so its answer estimates when A and B split, whatever else TimeTree puts inside that clade.
-- *The same clade.* TimeTree's node also holds genus C, which the Open Tree puts outside. The node is then wider, and its age an upper bound.
-
-The node check uses the second reading. It is not a rare case: at least 61 of the 97 `wider` answers above were asked only with taxa from within the target node, so the extra genera come from TimeTree's topology and not from our query. The second reading is the safer one. TimeTree [collects the estimates](https://timetree.org/faqs) that compare any member of one side of its node with any member of the other, so the age can rest partly or wholly on the split between A and C. It also costs little if it is wrong: a clade that holds all taxa of another is at least as old in any one tree, and may be equally old, so an upper bound still holds where the two events turn out to be the same. A direct calibration has no such protection. The proposal is therefore to define the event by the clade among the taxa both sources hold, and to let doubt between "exact" and "directional" fall on the directional side.
+- *How often it matters.* At least 61 of the 97 `wider` answers above were asked only with taxa from within the target node, so the extra genera come from TimeTree's topology and not from our query. On the other reading these could have stayed direct calibrations.
+- *Why it is also the safer reading.* TimeTree [collects the estimates](https://timetree.org/faqs) that compare any member of one side of its node with any member of the other, so the age can rest partly or wholly on the split between A and C. And a clade that holds all taxa of another is at least as old in any one tree, possibly equally old, so an upper bound still holds where the two events turn out to be the same. A direct calibration has no such protection.
+- *Still to be set.* Clades can only be compared on the taxa both sources hold, since a difference in sampling alone is not another event. How doubt between "exact" and "directional" is treated is open; the proposal is to use the bound, for the reason just given.
 
 One condition remains: all of this takes the backbone as true. Where the Open Tree is wrong and TimeTree right, the target event never took place, and no treatment of the age repairs that.
 
@@ -123,7 +124,7 @@ The plausibility test against the barcodes catches gross cases only. It tests th
 
 ## Open decisions
 
-- The definition of "the same event" (1) and the standard of evidence for it (2).
+- The standard of evidence for the same clade (2), and whether doubt between exact and directional is treated as a bound (1).
 - Whether crown ages (4) are brought into line together with the backbone or later.
 - The place in the plan. Gate 1b judges [#199](https://github.com/naturalis/timegraft/issues/199) and [#151](https://github.com/naturalis/timegraft/issues/151) on backbones dated with `report`. If the calibrations change afterwards, its results on ages may have to be checked again before a public release.
 - The [manuscript](../manuscript/manuscript.md) describes the pipeline as it is, with every answer used directly. Its methods and limitations should state the principle and how far the released trees follow it.
