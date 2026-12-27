@@ -290,6 +290,23 @@ They are matched to units or placed on the point tree and every replicate as the
 | `replicates.tsv.gz` | Every value on every replicate |
 | `sample_tips.tsv` | The abundance per sample and tip of the tree that the measures are of: `sample`, `unit_id`, `abundance` |
 
+**With and without the weaker parts.** `--modes` adds `modes.tsv` ([#265](https://github.com/naturalis/timegraft/issues/265)): the same samples measured in several ways, on every replicate, to see whether a pattern rests on the tree and on which part of it. It has the columns of `diversity.tsv` and two more, which are crossed so that ways can be compared on the same taxa:
+
+| Column | Values |
+| --- | --- |
+| `taxa` | `all`: everything of the samples that is in the tree. `grafted`: only units of the genus subtrees, and ASVs that match one, without anything placed by similarity |
+| `tree` | `full`: the trees as they are. `polytomy`: every genus of two units or more is a polytomy at its own crown age, with what was placed inside it, and the tree above is unchanged. `none`: no tree, with `richness`, `bray_curtis` (of the shares of the abundance) and `jaccard` (of presence), which have a `point` value only. They are of the tips that the samples have in the tree, not of the ASV table: ASVs that match one unit are one tip, and what is not in the tree is left out |
+
+`modes_replicates.tsv.gz` has every value on every replicate in the four ways with a tree. Compare two ways by the difference between their values on the same replicate, and take the median and the interval of those differences. Whether the intervals in `modes.tsv` overlap says little, as both ways move with the same trees.
+
+With `--trees` as well, `mode_trees` has a folder for each of these ways (`all_full`, `all_polytomy`, `grafted_full`, `grafted_polytomy`), with its own trees, tips and values, so that the R script below gives VPD, Rao's quadratic entropy and Dnn for each:
+
+```bash
+for way in results/my_samples/mode_trees/*; do Rscript examples/sample_diversity.R "$way"; done
+```
+
+A sample without any grafted unit has no rows for `grafted`: its measures are not defined, which is not the same as zero. `where.tsv` shows it, with 0 for `grafted_unit`. The trees then have to hold every grafted unit of the genera concerned, so this takes longer.
+
 The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample with a single unit in the tree has a PD (the path from that unit to the root) but no MPD. A sample without any unit in the tree has no result. Its coverage and its missing units are reported in any case. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
 
 VPD, Rao's quadratic entropy (within samples and between them) and Dnn come from an R script that reads the results of `sample_pd` made with `--trees`, and needs only the package `ape`:
@@ -298,7 +315,7 @@ VPD, Rao's quadratic entropy (within samples and between them) and Dnn come from
 Rscript examples/sample_diversity.R results/my_samples
 ```
 
-It computes them on the point tree and on every replicate, and writes `diversity_r.tsv` with the columns of `diversity.tsv`, so with a median and a 95% interval. The top of the script says what each measure is; Rao's takes the age of the common ancestor as the distance, and the others the path between two tips, which is twice that. It also computes MPD, and stops if that differs from timegraft's on the point tree or any replicate, as then trees and tables do not belong together. That is a sanity check and no proof: other trees can have the same MPD. The distances between all tips of the samples are held in memory at once, which grows with the square of their number: about 0.8 GB per copy for 10,000 tips, with a few copies. The values are those of `picante` (`raoD`, `comdistnt`) and of Lambda+ in `vegan`, which a test checks. For another measure, `point.tre`, `replicates.tre` and `sample_tips.tsv` are what other packages need.
+It computes them on the point tree and on every replicate, and writes `diversity_r.tsv` with the columns of `diversity.tsv`, so with a median and a 95% interval, and `diversity_r_replicates.tsv.gz` with the value on every replicate. The top of the script says what each measure is; Rao's takes the age of the common ancestor as the distance, and the others the path between two tips, which is twice that. It also computes MPD, and stops if that differs from timegraft's on the point tree or any replicate, as then trees and tables do not belong together. That is a sanity check and no proof: other trees can have the same MPD. The distances between all tips of the samples are held in memory at once, which grows with the square of their number: about 0.8 GB per copy for 10,000 tips, with a few copies. The values are those of `picante` (`raoD`, `comdistnt`) and of Lambda+ in `vegan`, which a test checks. For another measure, `point.tre`, `replicates.tre` and `sample_tips.tsv` are what other packages need.
 
 ## Quality report
 

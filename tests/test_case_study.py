@@ -448,5 +448,7 @@ def test_the_dry_run(tmp_path):
         "congeners": "0", "placed": "2", "either": "2", "matched, several genera": "0", "matched, no genus": "0",
         "not in the tree": "1"}
     assert (tmp_path / "dry/diversity/diversity.tsv").is_file()
+    assert {(r["taxa"], r["tree"]) for r in iter_rows(tmp_path / "dry/diversity/modes.tsv")} == {
+        (taxa, tree) for taxa in ("all", "grafted") for tree in ("full", "polytomy", "none")}
     assert {r["where"] for r in iter_rows(tmp_path / "dry/case/positions.tsv") if float(r["median"])} == {
         "grafted_unit", "placed_asv", "not_in_tree"}

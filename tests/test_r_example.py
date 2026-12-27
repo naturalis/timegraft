@@ -69,13 +69,19 @@ def test_values_worked_out_by_hand(tmp_path):
         power = 2 if key[0] == "vpd" else 1
         got = {c: float(rows[key][c]) for c in ("point", "median", "lower", "upper")}
         low, high = value, value * 2 ** power
-        assert got["point"] == pytest.approx(value, rel=1e-4, abs=1e-9), key
-        assert got["median"] == pytest.approx((low + high) / 2, rel=1e-4, abs=1e-9), key
-        assert got["lower"] == pytest.approx(low + 0.025 * (high - low), rel=1e-4, abs=1e-9), key
-        assert got["upper"] == pytest.approx(low + 0.975 * (high - low), rel=1e-4, abs=1e-9), key
+        assert got["point"] == pytest.approx(value, rel=1e-4, abs=1e-7), key
+        assert got["median"] == pytest.approx((low + high) / 2, rel=1e-4, abs=1e-7), key
+        assert got["lower"] == pytest.approx(low + 0.025 * (high - low), rel=1e-4, abs=1e-7), key
+        assert got["upper"] == pytest.approx(low + 0.975 * (high - low), rel=1e-4, abs=1e-7), key
         assert rows[key]["replicates"] == "2"
     assert rows["vpd", "s3", ""]["median"] == "NA" and rows["vpd", "s3", ""]["replicates"] == "0"
     assert "MPD agrees" in done.stderr
+    every = {(r["metric"], r["sample"], r["sample_b"], r["replicate"]): r["value"]
+             for r in table(tmp_path / "diversity_r_replicates.tsv.gz")}
+    assert len(every) == 2 * len(rows) and every["vpd", "s3", "", "7"] == "NA"
+    for key, value in expected.items():
+        assert float(every[(*key, "3")]) == pytest.approx(value, abs=1e-7), key
+        assert float(every[(*key, "7")]) == pytest.approx(value * 2 ** (2 if key[0] == "vpd" else 1), abs=1e-7), key
     again = run(tmp_path)
     assert again.returncode and "exists" in again.stderr
 

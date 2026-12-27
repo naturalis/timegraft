@@ -3,7 +3,9 @@
 #   Rscript examples/sample_diversity.R FOLDER [OUT]
 #
 # FOLDER holds the results of `python -m timegraft.sample_pd ... --trees`: point.tre, replicates.tre, sample_tips.tsv,
-# diversity.tsv and replicates.tsv.gz. OUT (default FOLDER/diversity_r.tsv) has the columns of diversity.tsv, and must not exist.
+# diversity.tsv and replicates.tsv.gz; or one of the folders in mode_trees, with --modes. OUT (default
+# FOLDER/diversity_r.tsv) has the columns of diversity.tsv. The values on every replicate go next to it, in a file with
+# _replicates.tsv.gz for .tsv (diversity_r_replicates.tsv.gz) and the columns of replicates.tsv.gz. Neither may exist.
 # Needs the package ape (conda-forge: r-ape). The test compares the values with those of picante and vegan.
 #
 # metric         what it is                                                                     distance
@@ -98,7 +100,8 @@ number <- function(text, where) {
 }
 
 main <- function(folder, out = file.path(folder, "diversity_r.tsv")) {
-  if (file.exists(out)) stop(out, " exists")
+  every <- paste0(sub("\\.tsv$", "", out), "_replicates.tsv.gz")
+  for (path in c(out, every)) if (file.exists(path)) stop(path, " exists")
   # all as text, as a sample may be called NA and a tip 001
   read <- function(name) read.delim(file.path(folder, name), quote = "", comment.char = "", check.names = FALSE,
                                     colClasses = "character", na.strings = character())
@@ -134,6 +137,11 @@ main <- function(folder, out = file.path(folder, "diversity_r.tsv")) {
   q <- apply(values, 1, function(v) if (all(is.na(v))) rep(NA, 3) else quantile(v, c(0.5, 0.025, 0.975), na.rm = TRUE))
   table <- data.frame(point[c("metric", "sample", "sample_b")], signif(data.frame(point = point$value,
                       median = q[1, ], lower = q[2, ], upper = q[3, ]), 6), replicates = rowSums(!is.na(values)))
+  long <- data.frame(point[rep(seq_len(nrow(point)), length(replicates)), c("metric", "sample", "sample_b")],
+                     replicate = rep(replicates, each = nrow(point)), value = signif(as.vector(values), 10))
+  handle <- gzfile(every, "w")
+  write.table(long[long$metric != "mpd", ], handle, sep = "\t", quote = FALSE, row.names = FALSE)
+  close(handle)
   write.table(table[table$metric != "mpd", ], out, sep = "\t", quote = FALSE, row.names = FALSE)
   message(length(trees), " replicates, ", nrow(comm), " samples, ", ncol(comm), " tips; MPD agrees. Written: ", out)
 }
