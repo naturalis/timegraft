@@ -50,7 +50,7 @@ from timegraft import treeset
 from timegraft.backbone import read_backbone
 from timegraft.graftunits import genus_name
 from timegraft.placement import TreeIndex, placement_rate
-from timegraft.quality import Incomplete, _sha256, read_manifest, rows
+from timegraft.quality import IN_TREE, NOT_PLACED, Incomplete, _sha256, read_manifest, rows
 from timegraft.replicates import (GENUS_COLUMNS, Settings, assemble_parts, derive_seed, iter_rows, newick,
                                   partition_genus_tables, rate_factor, read_parts, write_rows)
 from timegraft.rooting_diagnostics import load_config
@@ -124,6 +124,12 @@ class Run:
             raise ValueError(f"{self.out / 'replicates'} holds a tree set, and by the configuration there is none "
                              "(replicates.n is 0): give the configuration of the run, or --replicates none")
         return numbers_of(text, self.settings.n)
+
+    def placed_units(self) -> set[str]:
+        """The units that were put on the tree after grafting, by similarity or on the stem of their genus."""
+        if strange := {r["status"] for r in self.placements} - {*IN_TREE, *NOT_PLACED}:
+            raise ValueError(f"units_placed.tsv has a status that is not known here: {', '.join(sorted(strange))}")
+        return {r["unit_id"] for r in self.placements if r["status"] in IN_TREE}
 
     def point(self) -> dendropy.Tree:
         return _read(self.out / "timegraft.tre")

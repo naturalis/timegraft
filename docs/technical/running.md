@@ -285,6 +285,8 @@ They are matched to units or placed on the point tree and every replicate as the
 | `pd_ranks.tsv` | Per pair of samples, the share of replicates in which each has more PD than the other |
 | `coverage.tsv` | Per sample, how many of its units and how much of its abundance is in the tree |
 | `missing.tsv` | Every unit of every sample that is not in the tree, its share of the abundance, and why it is not |
+| `where.tsv` | Per sample and kind of place (`where`), the number and share of its units or ASVs and of its abundance: `grafted_unit` (a unit of a genus subtree, or an ASV that matches one), `placed_unit` (a unit that was itself placed after grafting, or an ASV that matches one), `ambiguous` (an ASV equally near to several units), `placed_asv` (an ASV placed below the matching identity) and `not_in_tree`. The five add up to the sample |
+| `inputs.tsv` | The SHA-256 checksums of the tables and sequences that were given, by the name of their option |
 | `replicates.tsv.gz` | Every value on every replicate |
 | `sample_tips.tsv` | The abundance per sample and tip of the tree that the measures are of: `sample`, `unit_id`, `abundance` |
 
