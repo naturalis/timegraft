@@ -10,6 +10,7 @@ from timegraft.case_study import check, convert, find_placements, main, position
 from timegraft.quality import _sha256
 from timegraft.replicates import iter_rows, write_rows
 from timegraft.sample_pd import INPUT_COLUMNS, WHERE_COLUMNS, where_they_sit
+from timegraft.seqio import write_fasta
 
 REPO = Path(__file__).resolve().parents[1]
 OPEN = "ATGGCACTA" * 12                    # no TAA or TAG in its first frame
@@ -307,6 +308,7 @@ def mapped(tmp_path, samples, positions_of=None, columns=()):
               for s, kinds in samples.items()}
     write_rows(case / "asv_table.tsv", [{"sample": s, "asv_id": a, "reads": n} for s, asvs in placed.items()
                                         for a, n in asvs], ("sample", "asv_id", "reads"))
+    write_fasta(case / "asvs.fasta", [(a, OPEN) for asvs in placed.values() for a, _ in asvs])
     tips = {a: "N" if a.startswith("placed_unit") else "A" for asvs in placed.values() for a, _ in asvs
             if not a.startswith("not_in_tree")}
     status = {"ambiguous": "matched_ambiguous", "placed_asv": "placed"}
@@ -319,7 +321,8 @@ def mapped(tmp_path, samples, positions_of=None, columns=()):
 
 
 def sign(case, diversity):
-    write_rows(diversity / "inputs.tsv", [{"input": "asv_table", "sha256": _sha256(case / "asv_table.tsv")}], INPUT_COLUMNS)
+    write_rows(diversity / "inputs.tsv", [{"input": name, "sha256": _sha256(case / file)} for name, file in (
+        ("asvs", "asvs.fasta"), ("asv_table", "asv_table.tsv"))], INPUT_COLUMNS)
 
 
 def test_positions_are_compared_by_what_their_samples_consist_of(tmp_path, capsys):
@@ -364,6 +367,8 @@ def changed(path, column, value, row=0):
     ("units_share", "-0.5", "not a number"), ("units_share", "nan", "not a number"), ("units_share", "inf", "not a number"),
     ("units_share", "1.5", "not that of its numbers"), ("units_share", "0.4", "not that of its numbers"),
     ("abundance_share", "", "not that of its numbers"), ("units", "2", "do not add up"), ("abundance", "4", "do not add up"),
+    ("abundance", "3.5", "1 ASVs with"), ("units", "4", "4 ASVs with"),
+    ("abundance", "0", "1 ASVs with"),
     ("units", "0", "0 ASVs with"), ("units", "x", "not a number"), ("units", "1.5", "1.5 ASVs"), ("abundance", "nan", "not a"),
     ("where", "elsewhere", "not one of"), ("where", "placed_unit", "again for a"), ("sample", "x", "not in asv_table")])
 def test_shares_that_are_not_right(tmp_path, column, value, message):
@@ -371,6 +376,13 @@ def test_shares_that_are_not_right(tmp_path, column, value, message):
     assert positions(case, diversity)
     changed(diversity / "where.tsv", column, value)
     with pytest.raises(ValueError, match=message):
+        positions(case, diversity)
+
+
+def test_a_share_just_above_one(tmp_path):
+    case, diversity = mapped(tmp_path, {"a": {"grafted_unit": [3]}})
+    changed(diversity / "where.tsv", "units_share", "1.000001")
+    with pytest.raises(ValueError, match="not that of its numbers"):
         positions(case, diversity)
 
 
@@ -386,7 +398,23 @@ def test_results_of_other_data(tmp_path):
     changed(case / "asv_table.tsv", "asv_id", "another")
     with pytest.raises(ValueError, match="was not made from asv_table.tsv"):
         positions(case, diversity)
-    (diversity / "inputs.tsv").unlink()
+
+
+def test_results_of_other_sequences(tmp_path):
+    """The same table, byte for byte: another sequence under a name can sit elsewhere in the tree."""
+    case, diversity = mapped(tmp_path, {"a": {"grafted_unit": [3, 1]}})
+    fasta, inputs = case / "asvs.fasta", diversity / "inputs.tsv"
+    text, signed = fasta.read_text(), inputs.read_text()
+    fasta.write_text(text.replace(OPEN, OTHER, 1))
+    with pytest.raises(ValueError, match="was not made from asvs.fasta"):
+        positions(case, diversity)
+    fasta.write_text(text)
+    assert positions(case, diversity)
+    for lines in (signed + signed.splitlines(keepends=True)[1], "".join(signed.splitlines(keepends=True)[::2])):
+        inputs.write_text(lines)                     # twice, or not at all
+        with pytest.raises(ValueError, match="was not made from asvs.fasta"):
+            positions(case, diversity)
+    inputs.unlink()
     with pytest.raises(OSError):
         positions(case, diversity)
 

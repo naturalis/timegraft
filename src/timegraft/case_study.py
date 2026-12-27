@@ -27,8 +27,8 @@ that ``timegraft.sample_pd --asvs`` wrote, or the output folder of a run that wa
 ``share.tsv`` in ``FOLDER`` or ``--out``, never in the folder it reads from.
 
 ``positions`` compares the positions by what their libraries consist of (#265), from the ``where.tsv`` in the folder that
-``timegraft.sample_pd --asvs`` wrote for the same ``asv_table.tsv``. It makes sure of that by the checksum of the table,
-and by the ASVs and reads of every library. It gives the median, lowest and highest share over the libraries of a
+``timegraft.sample_pd --asvs`` wrote for the same ``asvs.fasta`` and ``asv_table.tsv``. It makes sure of that by their
+checksums, and by the ASVs and reads of every library. It gives the median, lowest and highest share over the libraries of a
 position of ASVs that are units of a genus subtree, are units that were only placed, and so on. Where these differ
 between positions, so may PD, whatever lives there. It writes ``positions.tsv`` where ``share`` writes, and judges
 nothing. The shares describe libraries, which are not all replicates, so they are not to be tested as such:
@@ -556,7 +556,7 @@ def shares_of(where: Path, reads: dict[str, dict[str, int]]) -> dict[str, dict[s
         if r["where"] in amounts[r["sample"]]:
             raise ValueError(f"{row}: {r['where']} again for {r['sample']}")
         asvs, amount = _amount(r["units"], row), _amount(r["abundance"], row)
-        if asvs != int(asvs) or (asvs > 0) != (amount > 0):
+        if asvs != int(asvs) or amount != int(amount) or amount < asvs or amount and not asvs:
             raise ValueError(f"{row}: {r['units']} ASVs with {r['abundance']} reads")
         amounts[r["sample"]][r["where"]] = asvs, amount
         said[r["sample"], r["where"]] = r["units_share"], r["abundance_share"]
@@ -573,7 +573,8 @@ def shares_of(where: Path, reads: dict[str, dict[str, int]]) -> dict[str, dict[s
         for kind in WHERE:
             for i, text in enumerate(said[sample, kind]):
                 right = shares[sample][kind][i] if total[0] else None
-                if text if right is None else not text or not abs(_amount(text, str(where)) - right) <= 2e-6:
+                if text if right is None else not text or _amount(text, str(where)) > 1 or (
+                        abs(float(text) - right) > 2e-6):
                     raise ValueError(f"{where}: share {text!r} of {kind} for {sample} is not that of its numbers")
     return shares
 
@@ -588,9 +589,10 @@ def positions(folder: Path, diversity: Path) -> list[dict]:
     reads = reads_per_sample(folder)
     if unknown := sorted(reads.keys() - {r["sample"] for r in rows}):
         raise ValueError(f"samples.tsv lacks samples of asv_table.tsv: {_some(unknown)}")
-    given = {r["input"]: r["sha256"] for r in _columns(diversity / "inputs.tsv", INPUT_COLUMNS)}
-    if given.get("asv_table") != _sha256(folder / "asv_table.tsv"):
-        raise ValueError(f"{diversity} was not made from asv_table.tsv as it is now: run timegraft.sample_pd again")
+    given = _columns(diversity / "inputs.tsv", INPUT_COLUMNS)
+    for name, file in (("asv_table", "asv_table.tsv"), ("asvs", "asvs.fasta")):
+        if [r["sha256"] for r in given if r["input"] == name] != [_sha256(folder / file)]:
+            raise ValueError(f"{diversity} was not made from {file} as it is now: run timegraft.sample_pd again")
     shares = shares_of(diversity / "where.tsv", reads)
     at: dict[float | str, list[dict[str, str]]] = defaultdict(list)
     for r in rows:
