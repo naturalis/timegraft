@@ -132,16 +132,17 @@ Done: the epic closed on 25 December 2026, after Gate 1 passed for COI ([report]
 | [#123](https://github.com/naturalis/timegraft/issues/123) | E3.8 Node check: use TimeTree answers that date another node without making ages depend on the sample |
 | [#152](https://github.com/naturalis/timegraft/issues/152) | E3.1 BOLD at scale: ingest, filtering and a sharded build on the bare-metal nodes |
 | [#153](https://github.com/naturalis/timegraft/issues/153) | E3.2 A quality report with every release, and feedback to the sources |
+| [#265](https://github.com/naturalis/timegraft/issues/265) | Acceptance test and handover of the BOLD COI research preview |
 | [#154](https://github.com/naturalis/timegraft/issues/154) | E3.3 Release packaging: versions, DOIs, stable identifiers, metadata |
-| [#199](https://github.com/naturalis/timegraft/issues/199) | Resolve backbone polytomies by taxonomy where the synthesis is unresolved (from part 3; COI milestone) |
-| [#151](https://github.com/naturalis/timegraft/issues/151) | E2.4 Graft units for genera that are not natural groups (from part 3; COI milestone) |
+| [#199](https://github.com/naturalis/timegraft/issues/199) | Resolve backbone polytomies by taxonomy where the synthesis is unresolved (from part 3; Gate 1b) |
+| [#151](https://github.com/naturalis/timegraft/issues/151) | E2.4 Graft units for genera that are not natural groups (from part 3; Gate 1b) |
 | [#201](https://github.com/naturalis/timegraft/issues/201) | Fungal ITS, continued: coarse placement, screening calibration and long branches (from part 3; deferred with [#155](https://github.com/naturalis/timegraft/issues/155)) |
 | [#155](https://github.com/naturalis/timegraft/issues/155) | E3.4 UNITE at scale: an ITS backbone with honest intervals |
 | [#156](https://github.com/naturalis/timegraft/issues/156) | E3.5 Upkeep: a rebuild for every BOLD and UNITE release |
 
 [#83](https://github.com/naturalis/timegraft/issues/83), [#118](https://github.com/naturalis/timegraft/issues/118) and [#123](https://github.com/naturalis/timegraft/issues/123) change how trees are built and are settled before Gate 1.
 
-[#199](https://github.com/naturalis/timegraft/issues/199) and then [#151](https://github.com/naturalis/timegraft/issues/151) are in the current COI milestone ([BOLD COI research preview](https://github.com/naturalis/timegraft/milestone/1); decision of 25 December 2026). Neither is specific to ITS. [#199](https://github.com/naturalis/timegraft/issues/199) deals with backbone nodes the synthesis leaves unresolved, which give the genera attached there artefactually old stems. [#151](https://github.com/naturalis/timegraft/issues/151) stops forcing every genus to be one clade, so that genera are partitions for the computation and not a biological constraint.
+[#199](https://github.com/naturalis/timegraft/issues/199) and then [#151](https://github.com/naturalis/timegraft/issues/151) are settled in Gate 1b ([#257](https://github.com/naturalis/timegraft/issues/257)), which has [its own milestone](https://github.com/naturalis/timegraft/milestone/2): the [BOLD COI research preview](https://github.com/naturalis/timegraft/milestone/1) does not wait for it, but what both mean for the genera of its first user is checked before it is handed over ([#265](https://github.com/naturalis/timegraft/issues/265); decision of 26 December 2026). Neither is specific to ITS. [#199](https://github.com/naturalis/timegraft/issues/199) deals with backbone nodes the synthesis leaves unresolved, which give the genera attached there artefactually old stems. [#151](https://github.com/naturalis/timegraft/issues/151) stops forcing every genus to be one clade, so that genera are partitions for the computation and not a biological constraint.
 
 - The first BOLD build ([#152](https://github.com/naturalis/timegraft/issues/152)) finishes unchanged on the settings frozen at Gate 1 and is the reference.
 - Both issues are developed and evaluated separately from it, and their effects on topology, divergence times, placement and phylogenetic diversity are quantified.
@@ -179,7 +180,8 @@ The plan for both cases, fixed before any case-study data is seen, is in [case s
 
 | Issue | Topic |
 | --- | --- |
-| [#185](https://github.com/naturalis/timegraft/issues/185) | E6.0 Case-study data intake: CBMA samples and eDentity subproject |
+| [#185](https://github.com/naturalis/timegraft/issues/185) | E6.0 CBMA data intake: samples, genus list and terms |
+| [#266](https://github.com/naturalis/timegraft/issues/266) | E6.0b eDentity data intake: subproject, samples and taxon list |
 | [#169](https://github.com/naturalis/timegraft/issues/169) | E6.1 CBMA case study: coastal and aquatic meiofauna, COI |
 | [#170](https://github.com/naturalis/timegraft/issues/170) | E6.2 eDentity case study: soil fungi, ITS |
 
