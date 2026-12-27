@@ -6,15 +6,18 @@
 The quality report (``timegraft.quality``, #153) checks the parts that a tree set is stored in. This assembles some
 replicates whole, one at a time, with the placed units on them, and checks the trees themselves, and the point tree:
 
-- ``newick``: written out and read again they are one well-formed tree, every edge below the root has a length that is
-  finite and not negative, and all tips are equally far from the root;
+- ``newick``: written out and read again they are one well-formed tree, every edge has a length that is finite and not
+  negative (that of the root may be left out), and all tips are equally far from the root;
 - ``tips``: no tip twice, and exactly the units of the genus subtrees, the genera of one unit and the placed units;
 - ``genus_crowns``: the common ancestor of the units of every genus subtree has the crown age that is stored next to it,
   or, where that does not fit under the genus's stem in this replicate, the age it is scaled down to;
 - ``stored_crowns``: that crown age is the depth of the stored subtree;
-- ``backbone_ages``: every node of the backbone has the same age in the tree;
+- ``backbone_ages``: every node of the backbone has the same age in the tree, down from the start of the root edge;
+- ``backbone_clades``: the tree groups the genera as the backbone does, and in no other way. Edges shorter than the
+  tolerance do not count: they are how a polytomy may be written;
 - ``subtrees``: ``timegraft.subtree`` gives the same tree for a random set of units, up to ``--taxa`` each of the genus
-  subtrees, of those placed by similarity and of those placed on the stem of their genus, as pruning the whole one;
+  subtrees, of those placed by similarity and of those placed on the stem of their genus, as pruning the whole one.
+  Both are first checked as under ``newick`` and ``tips``;
 - ``build_unchanged``: nothing in OUTDIR was written, by name, size and time of modification.
 
 Ages are compared within ``TOLERANCE`` of the height of the tree. Where a placed unit belongs is not checked, only that
@@ -26,7 +29,9 @@ cannot be read or a check had nothing to compare.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import logging
+import math
 import random
 import sys
 from itertools import combinations
@@ -35,9 +40,10 @@ from tempfile import TemporaryDirectory
 from typing import Iterable, Iterator
 
 import dendropy
+from dendropy.utility.error import DataParseError
 
 from timegraft.backbone import read_backbone
-from timegraft.quality import Incomplete, clades, rows, tip_labels
+from timegraft.quality import IN_TREE, NOT_PLACED, Incomplete, clades, rows, tip_labels
 from timegraft.replicates import newick, write_rows
 from timegraft.seqio import read_tsv
 from timegraft.subtree import Run, add_run_arguments, prune
@@ -76,6 +82,46 @@ class Flat:
         while self.last[node] < end:
             node = self.parent[node]
         return self.height - self.depth[node]
+
+    def groups(self, name_of: dict[str, str]) -> dict[int, tuple[float, float, str]]:
+        """The groups of the tree pruned to the tips in ``name_of``, under the names it gives them: for each, the age of
+        its common ancestor, the length of the edge above it in the pruned tree (infinite for all tips together) and
+        its first two names. The key is the same for the same names in any tree."""
+        n = len(self.parent)
+        key, size, some = [0] * n, [0] * n, [()] * n
+        for tip, name in name_of.items():
+            i = self.tip[tip]
+            key[i] = int.from_bytes(hashlib.blake2b(name.encode(), digest_size=16).digest(), "big")
+            size[i], some[i] = 1, (name,)
+        age: dict[int, float] = {}
+        for i in range(n - 1, -1, -1):       # children come after their parent, so the common ancestor is met first
+            if size[i]:
+                age.setdefault(key[i], self.height - self.depth[i])
+            if (up := self.parent[i]) >= 0:
+                key[up] ^= key[i]
+                size[up] += size[i]
+                some[up] = (some[i] + some[up])[:2]
+        above, found = [math.inf] * n, {}
+        for i, up in enumerate(self.parent):
+            if up >= 0:
+                above[i] = above[up] if key[i] == key[up] else age.get(key[up], math.inf)
+            if size[i] > 1:
+                found[key[i]] = (age[key[i]], above[i] - age[key[i]], f"{size[i]} with {' and '.join(some[i])}")
+        return found
+
+
+def unsound(tree: dendropy.Tree) -> tuple[list[str], list[str]]:
+    """The tip labels of ``tree`` as it is written, and what is wrong with its form and its branch lengths."""
+    root = tree.seed_node.edge.length            # counts in PD, and is not looked at by ``clades``
+    wrong = [] if root is None or 0 <= root < math.inf else [f"root edge of length {root}"]
+    labels: list[str] = []
+    try:
+        text = newick(tree)
+        labels = tip_labels(text, dated=True)
+        clades(text)
+    except ValueError as err:
+        wrong.append(str(err))
+    return labels, wrong
 
 
 def genus_parts(paths: Iterable[Path], replicate: int | None = None) -> Iterator[tuple[str, str, float]]:
@@ -119,20 +165,13 @@ def check_tree(report: Report, name: str, tree: dendropy.Tree, backbone: dendrop
     for genus, subtree, crown in several:
         try:
             depth = clades(subtree)[0][2]
-            if abs(depth - crown) > near:
+            if not abs(depth - crown) <= near:
                 wrong.append(f"{genus}: depth {depth:.6g}, crown age {crown:.6g}")
         except ValueError as err:
             wrong.append(f"{genus}: {err}")
     report.add(name, "stored_crowns", len(several), wrong)
 
-    text = newick(tree)
-    labels: list[str] = []
-    wrong = []
-    try:
-        labels = tip_labels(text, dated=True)
-        clades(text)
-    except ValueError as err:
-        wrong = [str(err)]
+    labels, wrong = unsound(tree)
     report.add(name, "newick", len(labels), wrong)
     if wrong:
         return
@@ -154,18 +193,43 @@ def check_tree(report: Report, name: str, tree: dendropy.Tree, backbone: dendrop
             tip = stems.tip[genus]
             crown = limit(crown, stems.depth[tip] - stems.depth[stems.parent[tip]], point_stems.get(genus), cap)
         age = flat.age(units[genus])
-        if abs(age - crown) > near:
+        if not abs(age - crown) <= near:
             wrong.append(f"{genus}: {age:.6g} in the tree, {crown:.6g} expected")
     report.add(name, "genus_crowns", len(several), wrong)
 
-    # the common ancestors of tips next to each other are all the nodes of a tree
+    # the common ancestors of tips next to each other are all the nodes of the backbone; not of the tree, which may have
+    # nodes that the backbone lacks
+    units |= {genus: [genus] for genus in stems.tip.keys() & set(others) - units.keys()}     # kept without units
     filled = [genus for genus, _ in sorted(stems.tip.items(), key=lambda item: item[1]) if genus in units]
     wrong = []
+    if not abs(stems.height - flat.height) <= near:
+        wrong.append(f"start of the root edge: {flat.height:.6g} in the tree, {stems.height:.6g} in the backbone")
     for a, b in zip(filled, filled[1:]):
         there, here = stems.age((a, b)), flat.age((units[a][0], units[b][0]))
-        if abs(there - here) > near:
+        if not abs(there - here) <= near:
             wrong.append(f"{a} and {b}: {here:.6g} in the tree, {there:.6g} in the backbone")
     report.add(name, "backbone_ages", max(len(filled) - 1, 0), wrong)
+
+    # one unit for each genus will do, as the crowns are known to be below the backbone
+    there, here = stems.groups({genus: genus for genus in filled}), flat.groups({units[g][0]: g for g in filled})
+    wrong = []
+    for one, other, only in ((here, there, "is no clade of the backbone"), (there, here, "is no clade of the tree")):
+        wrong += [f"{names}, age {age:.6g}, {only}" for key, (age, edge, names) in one.items()
+                  if key not in other and edge > 2 * near]
+    wrong += [f"{names}: {age:.6g} in the tree, {there[key][0]:.6g} in the backbone"
+              for key, (age, _, names) in here.items() if key in there and not abs(age - there[key][0]) <= near]
+    report.add(name, "backbone_clades", len(here), wrong)
+
+
+def pruned(tree: dendropy.Tree, wanted: set[str], what: str) -> tuple[dendropy.Tree, list[str]]:
+    """``tree`` pruned to ``wanted``, and what is wrong with it: ``differences`` can only compare sound trees."""
+    if lacking := wanted - {leaf.taxon.label for leaf in tree.leaf_node_iter()}:
+        return tree, [f"{what} lacks {len(lacking)} units of the point tree, as {min(lacking)}"]
+    tree = prune(tree, wanted)
+    labels, wrong = unsound(tree)
+    if not wrong and sorted(labels) != sorted(wanted):
+        wrong = [f"{len(labels)} tips for {len(wanted)} units"]
+    return tree, [f"{what}: {w}" for w in wrong]
 
 
 def differences(one: dendropy.Tree, other: dendropy.Tree) -> tuple[int, list[str]]:
@@ -177,11 +241,11 @@ def differences(one: dendropy.Tree, other: dendropy.Tree) -> tuple[int, list[str
     near = TOLERANCE * max(1.0, a.height)
     names = sorted(a.tip)
     wrong = [f"{n}: {a.depth[a.tip[n]]:.6g} and {b.depth[b.tip[n]]:.6g} to the root" for n in names
-             if abs(a.depth[a.tip[n]] - b.depth[b.tip[n]]) > near]
+             if not abs(a.depth[a.tip[n]] - b.depth[b.tip[n]]) <= near]
     pairs = 0
     for x, y in combinations(names, 2):
         pairs += 1
-        if abs(a.age((x, y)) - b.age((x, y))) > near:
+        if not abs(a.age((x, y)) - b.age((x, y))) <= near:
             wrong.append(f"{x} and {y}: {a.age((x, y)):.6g} whole, {b.age((x, y)):.6g} by timegraft.subtree")
     return pairs, wrong
 
@@ -196,7 +260,9 @@ def accept(run: Run, numbers: list[int], taxa: int, seed: int) -> list[dict]:
     report = Report()
     before = state(run.out)
     singles = {r["genus"]: r["unit_id"] for r in read_tsv(run.out / "genera/singles.tsv")}
-    placed = [r["unit_id"] for r in run.placements if r["status"] != "unplaced"]
+    if strange := {r["status"] for r in run.placements} - {*IN_TREE, *NOT_PLACED}:
+        raise ValueError(f"units_placed.tsv has a status that is not known here: {', '.join(sorted(strange))}")
+    placed = [r["unit_id"] for r in run.placements if r["status"] in IN_TREE]
     tables = sorted((run.out / "replicates/genus").glob("shard_*.tsv.gz"))
     point_parts = list(genus_parts(sorted((run.out / "subtrees").glob("shard_*.tsv"))))
     point_backbone = read_backbone(run.backbone)
@@ -223,15 +289,16 @@ def accept(run: Run, numbers: list[int], taxa: int, seed: int) -> list[dict]:
             backbone = read_backbone(run.out / f"replicates/backbone/{r:03d}.tre")
             check_tree(report, f"replicate {r}", tree, backbone, list(genus_parts(tables, r)), singles, placed, point_stems,
                        run.cap_fraction)
-            if wanted <= {leaf.taxon.label for leaf in tree.leaf_node_iter()}:
-                # read again, as a pruned tree still holds the names of all the tips it had
-                whole[r] = dendropy.Tree.get(data=newick(prune(tree, wanted)), schema="newick",
-                                             preserve_underscores=True, rooting="force-rooted")
-            else:
-                report.add(f"replicate {r}", "subtrees", 0, ["the tree lacks units of the point tree"])
+            tree, wrong = pruned(tree, wanted, "the whole tree")
+            if wrong:
+                report.add(f"replicate {r}", "subtrees", 0, wrong)
+            else:       # read again, as a pruned tree still holds the names of all the tips it had
+                whole[r] = dendropy.Tree.get(data=newick(tree), schema="newick", preserve_underscores=True,
+                                             rooting="force-rooted")
     with TemporaryDirectory() as folder:
         for r, tree in run.replicates(whole, Path(folder), wanted):
-            report.add(f"replicate {r}", "subtrees", *differences(whole[r], prune(tree, wanted)))
+            tree, wrong = pruned(tree, wanted, "timegraft.subtree")
+            report.add(f"replicate {r}", "subtrees", *((0, wrong) if wrong else differences(whole[r], tree)))
 
     after = state(run.out)
     report.add("build", "build_unchanged", len(before),
@@ -261,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
         if not numbers:
             raise ValueError("no replicates to check: this needs a run with a tree set")
         found = accept(run, numbers, args.taxa, args.seed)
-    except (Incomplete, ValueError, KeyError, OSError) as err:
+    except (Incomplete, DataParseError, ValueError, KeyError, OSError) as err:
         print(f"ERROR: {type(err).__name__}: {err}", file=sys.stderr)
         return 2
     write_rows(args.out, found, COLUMNS)

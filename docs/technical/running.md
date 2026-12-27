@@ -352,12 +352,13 @@ Without `--replicates` it takes the first, the middle and the last. For a run wi
 
 | Check | What it compares |
 | --- | --- |
-| `newick` | The tree, written out and read again: well-formed, no negative or infinite branch length, all tips equally far from the root. If this fails the checks below are not made for that tree |
+| `newick` | The tree, written out and read again: well-formed, no negative or infinite branch length (the root edge included), all tips equally far from the root. If this fails the checks below are not made for that tree |
 | `tips` | No tip twice, and exactly the units of the genus subtrees, the genera of one unit and the placed units |
 | `stored_crowns` | The crown age stored with each genus subtree, with the depth of that subtree |
 | `genus_crowns` | The age of the common ancestor of a genus's units in the tree, with the stored crown age, or with the age it is scaled down to where the stem of the genus is too short in that replicate |
-| `backbone_ages` | The age of every backbone node in the tree, with its age in the backbone |
-| `subtrees` | The subtree `timegraft.subtree` gives for a random set of units, with the whole tree pruned to them: the age of the common ancestor of every pair, and the distance to the root. `--taxa` (100) units are drawn of each kind: from genus subtrees, placed by similarity, and placed on the stem of their genus |
+| `backbone_ages` | The age of every backbone node in the tree, and of the start of the root edge, with its age in the backbone |
+| `backbone_clades` | How the genera are grouped in the tree, with the clades of the backbone: none is missing and none is added, for instance within a polytomy. Edges shorter than the tolerance do not count |
+| `subtrees` | The subtree `timegraft.subtree` gives for a random set of units, with the whole tree pruned to them: the age of the common ancestor of every pair, and the distance to the root. Both are first checked for branch lengths and tips, as above. `--taxa` (100) units are drawn of each kind: from genus subtrees, placed by similarity, and placed on the stem of their genus |
 | `build_unchanged` | The names, sizes and modification times of all files of the run, before and after |
 
 The exit status is 0 if every check passes, 1 if one fails, and 2 if a file cannot be read or a check had nothing to compare. These checks say that the trees are what the parts say, not that a placement or an age is right.

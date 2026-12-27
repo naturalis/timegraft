@@ -3,14 +3,16 @@
 import csv
 import re
 
+import dendropy
 import pytest
 
-from test_subtree import SUBTREES, manifest, run  # noqa: F401  (run is a fixture)
-from timegraft.acceptance import main
-from timegraft.replicates import iter_rows, write_rows
+from test_subtree import SUBTREES, manifest, read, run  # noqa: F401  (run is a fixture)
+from timegraft import treeset
+from timegraft.acceptance import Flat, main
+from timegraft.replicates import Settings, assemble, iter_rows, write_rows
 from timegraft.subtree import Run
 
-CHECKS = {"newick", "tips", "stored_crowns", "genus_crowns", "backbone_ages", "subtrees"}
+CHECKS = {"newick", "tips", "stored_crowns", "genus_crowns", "backbone_ages", "backbone_clades", "subtrees"}
 
 
 @pytest.fixture
@@ -52,7 +54,8 @@ def test_a_crown_that_is_not_the_depth_of_its_subtree(build):
             row["crown_age"] = "5.9"
     write_rows(path, table, tuple(table[0]))
     code, found = check(build)
-    assert code == 1 and failed(found) == {("replicate 4", "stored_crowns"), ("replicate 4", "newick")}   # its tips end up too low
+    assert code == 1 and failed(found) == {("replicate 4", "stored_crowns"), ("replicate 4", "newick"),
+                                           ("replicate 4", "subtrees")}      # its tips end up too low
     assert "Bus: depth 6, crown age 5.9" in found["replicate 4", "stored_crowns"]["detail"]
 
 
@@ -68,6 +71,15 @@ def lengthen(tree, name, by):
     next(leaf for leaf in tree.leaf_node_iter() if leaf.taxon.label == name).edge.length += by
 
 
+def root_edge(tree, length):
+    tree.seed_node.edge.length = length
+
+
+def twice(tree, name):
+    leaf = next(leaf for leaf in tree.leaf_node_iter() if leaf.taxon.label == name)
+    leaf.parent_node.new_child(taxon=leaf.taxon, edge_length=leaf.edge.length)
+
+
 def drop(tree, name):
     leaf = next(leaf for leaf in tree.leaf_node_iter() if leaf.taxon.label == name)
     tree.prune_taxa([leaf.taxon])
@@ -78,7 +90,15 @@ def drop(tree, name):
     (True, lambda tree: lengthen(tree, "C1", -9), {"newick"}),
     (True, lambda tree: drop(tree, "A2"), {"tips", "subtrees"}),
     (True, lambda tree: stretch(tree, ["C1", "C2"], 0.5), {"genus_crowns", "subtrees"}),
-    (True, lambda tree: stretch(tree, ["A1", "B1"], 0.5), {"backbone_ages", "subtrees"}),
+    (True, lambda tree: stretch(tree, ["A1", "B1"], 0.5), {"backbone_ages", "backbone_clades", "subtrees"}),
+    (True, lambda tree: root_edge(tree, -1), {"newick"}),
+    (True, lambda tree: root_edge(tree, float("nan")), {"newick"}),
+    (True, lambda tree: root_edge(tree, 3), {"backbone_ages", "subtrees"}),
+    (False, lambda tree: root_edge(tree, -1), {"subtrees"}),
+    (False, lambda tree: root_edge(tree, 3), {"subtrees"}),
+    (False, lambda tree: lengthen(tree, "E1", float("nan")), {"subtrees"}),
+    (False, lambda tree: lengthen(tree, "E1", float("inf")), {"subtrees"}),
+    (False, lambda tree: twice(tree, "E1"), {"subtrees"}),
     (False, lambda tree: stretch(tree, ["A1", "B1"], 0.5), {"subtrees"}),
 ])
 def test_faults_in_a_tree_are_found(build, monkeypatch, in_whole, change, expected):
@@ -144,3 +164,81 @@ def test_genera_without_units_are_tips_when_they_are_kept(build):
     config.write_text(config.read_text().replace("prune_empty: true", "prune_empty: false"))
     code, found = check(build)
     assert code == 0 and found["replicate 1", "tips"]["compared"] == "17"
+
+
+def flat_backbone(build):
+    """The same build on a backbone that starts with a polytomy of (Aus, Bus), (Cus, Dus) and Eus."""
+    for path in (build / "backbone.tre", *(build / "run/replicates/backbone").iterdir()):
+        path.write_text("((Aus:10,Bus:10):60,(Cus:12,Dus:12):58,Eus:70);")
+    out = build / "run"
+    tree = assemble(build / "backbone.tre", [out / "replicates/genus/shard_0.tsv.gz"], out / "genera/singles.tsv", 1)
+    treeset.place_replicate(tree, list(iter_rows(out / "units_placed.tsv")),
+                            treeset.genus_units_of(iter_rows(out / "units/screened_representatives.tsv")), Settings(), 0,
+                            rate=0.0115)
+    (out / "timegraft.tre").write_text(tree.as_string(schema="newick", suppress_rooting=True))
+
+
+def group(tree, names, other, age):
+    """The clades of ``names`` and the tip ``other``, which hang on one node, put together at ``age``."""
+    one, two = tree.mrca(taxon_labels=names), next(
+        leaf for leaf in tree.leaf_node_iter() if leaf.taxon.label == other)
+    top = one.parent_node
+    assert top is two.parent_node
+    height = two.edge.length
+    node = dendropy.Node()
+    for child in (one, two):
+        top.remove_child(child)
+        child.edge.length -= height - age
+    top.add_child(node)
+    node.edge.length = height - age
+    for child in (one, two):
+        node.add_child(child)
+
+
+@pytest.mark.parametrize("age, fault", [(65, True), (70, False)])      # at 70 it is the polytomy, written otherwise
+def test_a_clade_that_the_backbone_does_not_have(build, monkeypatch, age, fault):
+    """(Aus, Bus) and Eus together below a polytomy, in the whole and in the partly assembled trees alike. Neighbours in the
+    backbone, Bus and Cus, Dus and Eus, still have their common ancestor at the root, so all their ages are right."""
+    flat_backbone(build)
+    original = Run.replicates
+
+    def faulty(self, *args):
+        for r, tree in original(self, *args):
+            group(tree, ["A1", "B1"], "E1", age)
+            yield r, tree
+
+    monkeypatch.setattr(Run, "replicates", faulty)
+    code, found = check(build, "--replicates", "1,2")
+    assert code == int(fault)
+    assert failed(found) == ({(f"replicate {r}", "backbone_clades") for r in (1, 2)} if fault else set())
+    if fault:
+        assert "age 65, is no clade of the backbone" in found[
+            "replicate 1", "backbone_clades"]["detail"]
+
+
+def test_a_clade_of_the_backbone_that_the_tree_lacks():
+    one, other = (Flat(read(text)) for text in ("(((A:1,B:1):1,C:2):1,D:3);", "((A:2,B:2,C:2):1,D:3);"))
+    names = {n: n for n in "ABCD"}
+    assert len(one.groups(names)) == 3 and len(other.groups(names)) == 2
+    assert not other.groups(names).keys() - one.groups(names).keys()
+    # without C the clade of all three is that of A and B, at the age of their own common ancestor
+    assert sorted(one.groups({n: n for n in "ABD"}).values())[0] == (1, 2, "2 with A and B")
+
+
+def test_units_that_were_not_attempted_are_not_expected(build):
+    path = build / "run/units_placed.tsv"
+    table = list(iter_rows(path))
+    table.append(table[-1] | {"unit_id": "N6", "reason": "too_short", "status": "not_attempted"})
+    write_rows(path, table, tuple(table[0]))
+    code, found = check(build)
+    assert code == 0 and found["replicate 1", "tips"]["compared"] == "16"
+    table[-1]["status"] = "lost"
+    write_rows(path, table, tuple(table[0]))
+    assert main([str(build / "run"), "--out", str(build / "checks.tsv"), "--configfile", str(build / "config.yaml")]) == 2
+
+
+def test_a_point_tree_that_cannot_be_read(build, capsys):
+    path = build / "run/timegraft.tre"
+    path.write_text(path.read_text().replace("E1", "D1"))
+    assert main([str(build / "run"), "--out", str(build / "checks.tsv"), "--configfile", str(build / "config.yaml")]) == 2
+    assert "Duplicate" in capsys.readouterr().err
