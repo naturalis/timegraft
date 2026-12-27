@@ -13,6 +13,8 @@
 # and are separate from this one. Two optional methods are not covered here
 # and need --use-conda: dating.method lsd2 (the build_lsd2 rule compiles LSD2
 # with git, make and a C++ compiler) and dating.method chronos (R and ape).
+# examples/sample_diversity.R (#65) needs R and ape as well: conda install -n
+# timegraft -c conda-forge r-ape (r-picante too, to run its test).
 name: timegraft
 channels:
   - conda-forge

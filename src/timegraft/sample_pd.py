@@ -232,7 +232,7 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
                 found_in = on_tips.setdefault(sample, {})
                 found_in[tip_of[unit]] = found_in.get(tip_of[unit], 0.0) + amount
     samples = on_tips
-    write_rows(out / "sample_tips.tsv", [{"sample": s, "unit_id": tip, "abundance": a}
+    write_rows(out / "sample_tips.tsv", [{"sample": s, "unit_id": tip, "abundance": repr(a)}   # every digit
                                          for s, found_in in sorted(samples.items())
                                          for tip, a in sorted(found_in.items())], TIP_COLUMNS)
     keep = {u for units in samples.values() for u in units}
