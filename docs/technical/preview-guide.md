@@ -6,13 +6,13 @@ For the first users of the preview: how to put your own COI samples on the tree 
 
 ## What it is
 
-A dated tree of the animal BINs in BOLD (package `<BOLD_Public.30-Oct-2026>`), and 100 replicates of it that carry the uncertainty the method can express. It is meant for **exploratory analysis**: finding patterns and seeing whether they depend on the weak parts of the tree. It has not been validated against independent phylogenies, so it is not yet a basis for claims about the ages or relationships themselves.
+A dated tree of the animal BINs in BOLD (package `BOLD_Public.30-Oct-2026`), and 100 replicates of it that carry the uncertainty the method can express. It is meant for **exploratory analysis**: finding patterns and seeing whether they depend on the weak parts of the tree. It has not been validated against independent phylogenies, so it is not yet a basis for claims about the ages or relationships themselves.
 
 | | |
 | --- | --- |
 | Where | srv-0002, `<folder of the build>`; read only |
-| Made with | timegraft at commit `<commit>`; settings and inputs in `<manifest.json>` |
-| Size | `<number>` BINs in `<number>` genera, and `<number>` BINs placed afterwards by similarity |
+| Made with | timegraft at commit `bcbb78e`; settings and inputs in `manifest.json` in the same folder |
+| Size | 1,265,106 of the 1,313,767 BINs: 493,712 in the subtrees of 55,072 genera, 767,388 placed afterwards by similarity and 4,006 on the stem of their genus ([#152](https://github.com/naturalis/timegraft/issues/152#issuecomment-8119474308)) |
 | Quality | `<quality report>`, `<checks of whole trees>`, `<check of your genera>` |
 
 ## What you may use, and take with you
@@ -76,6 +76,8 @@ python -m timegraft.subtree $BUILD --manifest $MANIFEST --taxa taxa.txt --out re
 ```
 
 This gives `point.tre`, `replicates.tre` and `taxa.tsv`, which says what was found. In R, `ape::read.tree("results/mytree/replicates.tre")` reads all replicates. The trees have a root edge, the path to the root of the whole tree, which Faith's PD and UniFrac here include and many programs leave out.
+
+Take a subtree rather than the whole tree where you can. The whole tree is 2,931 levels deep, and programs that read trees by recursion may stop on it. In DendroPy, call `sys.setrecursionlimit(100000)` first; the tools of timegraft do that themselves.
 
 ## Reading the results
 
