@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Dry run of the CBMA case study on made-up data (#185): converts, checks and builds, and measures criterion 2.
+# Dry run of the CBMA case study on made-up data (#185): converts, checks and builds, checks the trees (#265), and
+# measures criterion 2.
 # It tries the path the real data will take, onto a finished tree set, and says nothing about them.
 # From the repository root:
 #   bash data/cbma/dry_run.sh WORK [CORES]
@@ -25,7 +26,9 @@ replicates:
   sources: {backbone_polytomies: true, genus_crowns: true, genus_roots: true, genus_rate: true, placement_stems: true}
 EOF
 snakemake --cores "$cores" --quiet rules --configfile config/config.yaml "$work/overlay.yaml"
+python -m timegraft.acceptance "$work/run" --configfile config/config.yaml "$work/overlay.yaml" --out "$work/tree_checks.tsv"
 python -m timegraft.sample_pd "$work/run" --configfile config/config.yaml "$work/overlay.yaml" --out "$work/diversity" \
-    --asvs "$work/case/asvs.fasta" --asv-table "$work/case/asv_table.tsv" --threads "$cores"
+    --asvs "$work/case/asvs.fasta" --asv-table "$work/case/asv_table.tsv" --trees --threads "$cores" --modes
 python -m timegraft.case_study share "$work/case" "$work/diversity"
+python -m timegraft.case_study positions "$work/case" "$work/diversity"
 echo "diversity with intervals: $work/diversity/diversity.tsv"

@@ -6,8 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from timegraft.case_study import check, convert, find_placements, main, share
+from timegraft.case_study import check, convert, find_placements, main, positions, share
+from timegraft.quality import _sha256
 from timegraft.replicates import iter_rows, write_rows
+from timegraft.sample_pd import INPUT_COLUMNS, WHERE_COLUMNS, where_they_sit
+from timegraft.seqio import write_fasta
 
 REPO = Path(__file__).resolve().parents[1]
 OPEN = "ATGGCACTA" * 12                    # no TAA or TAG in its first frame
@@ -295,6 +298,145 @@ def test_where_placements_are_and_where_the_share_goes(tmp_path):
         find_placements(run)
 
 
+def mapped(tmp_path, samples, positions_of=None, columns=()):
+    """A case and the folder ``sample_pd`` wrote for it. ``samples`` gives the reads of each ASV per sample and kind of
+    place, such as ``{"a": {"grafted_unit": [3, 1]}}``; ``columns`` more columns of samples.tsv."""
+    case, diversity = tmp_path / "case", tmp_path / "diversity"
+    write_rows(case / "samples.tsv", [{"sample": s, "position": "0", **(positions_of or {}).get(s, {})} for s in samples],
+               ("sample", "position", *columns))
+    placed = {s: [(f"{k}_{i}", n) for k, reads in kinds.items() for i, n in enumerate(reads)]
+              for s, kinds in samples.items()}
+    write_rows(case / "asv_table.tsv", [{"sample": s, "asv_id": a, "reads": n} for s, asvs in placed.items()
+                                        for a, n in asvs], ("sample", "asv_id", "reads"))
+    write_fasta(case / "asvs.fasta", [(a, OPEN) for asvs in placed.values() for a, _ in asvs])
+    tips = {a: "N" if a.startswith("placed_unit") else "A" for asvs in placed.values() for a, _ in asvs
+            if not a.startswith("not_in_tree")}
+    status = {"ambiguous": "matched_ambiguous", "placed_asv": "placed"}
+    placements = [{"asv_id": a, "status": status.get(a.rsplit("_", 1)[0], "matched")} for a in tips]
+    write_rows(diversity / "where.tsv", where_they_sit(
+        {s: {a: float(n) for a, n in asvs if n} for s, asvs in placed.items() if asvs}, tips, {"N"}, placements),
+        WHERE_COLUMNS)
+    sign(case, diversity)
+    return case, diversity
+
+
+def sign(case, diversity):
+    write_rows(diversity / "inputs.tsv", [{"input": name, "sha256": _sha256(case / file)} for name, file in (
+        ("asvs", "asvs.fasta"), ("asv_table", "asv_table.tsv"))], INPUT_COLUMNS)
+
+
+def test_positions_are_compared_by_what_their_samples_consist_of(tmp_path, capsys):
+    at = {"a": "100", "b": "100.0", "c": "-20", "d": "-20", "e": "0", "f": "900", "g": "900"}
+    case, diversity = mapped(tmp_path, {
+        "a": {"grafted_unit": [4]}, "b": {"grafted_unit": [1], "placed_unit": [9]},
+        "c": {"grafted_unit": [6], "placed_unit": [1, 1, 0], "placed_asv": [2]}, "d": {"grafted_unit": [0]},
+        "e": {"placed_unit": [5]}, "f": {"placed_unit": [0]}, "g": {}}, {s: {"position": p} for s, p in at.items()})
+    assert main(["positions", str(case), str(diversity), "--out", str(diversity)]) == 2
+    assert main(["positions", str(case), str(diversity)]) == 0
+    got = [r for r in iter_rows(case / "positions.tsv") if r["where"] == "grafted_unit"]
+    assert [(r["share_of"], float(r["position"]), r["libraries"], r["with_reads"],
+             *(float(r[c]) if r[c] else None for c in ("median", "lowest", "highest"))) for r in got] == [
+        ("asvs", -20, "2", "1", .25, .25, .25), ("asvs", 0, "1", "1", 0, 0, 0), ("asvs", 100, "2", "2", .75, .5, 1),
+        ("asvs", 900, "2", "0", None, None, None),              # it shows, and as no zero: g has not even a row of reads
+        ("reads", -20, "2", "1", .6, .6, .6), ("reads", 0, "1", "1", 0, 0, 0), ("reads", 100, "2", "2", .55, .1, 1),
+        ("reads", 900, "2", "0", None, None, None)]
+    assert {r["sampled"] for r in got} == {r["sampled_with_reads"] for r in got} == {""}     # nothing says so
+    assert "asvs\tplaced_unit\t-20: 50.0%, 0: 100.0%, 100.0: 25.0%, 900: no reads" in capsys.readouterr().out
+    assert main(["positions", str(case), str(diversity)]) == 2                    # what is there stays
+
+
+def test_technical_replicates_are_counted_once(tmp_path):
+    """Five libraries of two replicates, one of which has no library with reads."""
+    row = {"site": "farm", "position": "0", "date": "2027-01-18"}
+    of = {s: row | {"replicate": r} for s, r in zip("abcde", ("1", "1.0", "1", "2", "2"))}
+    kinds = {s: {"grafted_unit": [3]} for s in "abc"} | {"d": {"grafted_unit": [0]}, "e": {}}
+    found = positions(*mapped(tmp_path / "one", kinds, of, ("site", "date", "replicate")))
+    assert {(r["libraries"], r["with_reads"], r["sampled"], r["sampled_with_reads"]) for r in found} == {(5, 3, 2, 1)}
+    of["b"] = row | {"replicate": ""}
+    found = positions(*mapped(tmp_path / "two", kinds, of, ("site", "date", "replicate")))
+    assert {(r["sampled"], r["sampled_with_reads"]) for r in found} == {("", "")}
+
+
+def changed(path, column, value, row=0):
+    table = list(iter_rows(path))
+    table[row][column] = value
+    write_rows(path, table, tuple(table[0]))
+
+
+@pytest.mark.parametrize("column, value, message", [
+    ("units_share", "-0.5", "not a number"), ("units_share", "nan", "not a number"), ("units_share", "inf", "not a number"),
+    ("units_share", "1.5", "not that of its numbers"), ("units_share", "0.4", "not that of its numbers"),
+    ("abundance_share", "", "not that of its numbers"), ("units", "2", "do not add up"), ("abundance", "4", "do not add up"),
+    ("abundance", "3.5", "1 ASVs with"), ("units", "4", "4 ASVs with"),
+    ("abundance", "0", "1 ASVs with"),
+    ("units", "0", "0 ASVs with"), ("units", "x", "not a number"), ("units", "1.5", "1.5 ASVs"), ("abundance", "nan", "not a"),
+    ("where", "elsewhere", "not one of"), ("where", "placed_unit", "again for a"), ("sample", "x", "not in asv_table")])
+def test_shares_that_are_not_right(tmp_path, column, value, message):
+    case, diversity = mapped(tmp_path, {"a": {"grafted_unit": [3], "placed_unit": [1]}})
+    assert positions(case, diversity)
+    changed(diversity / "where.tsv", column, value)
+    with pytest.raises(ValueError, match=message):
+        positions(case, diversity)
+
+
+def test_a_share_just_above_one(tmp_path):
+    case, diversity = mapped(tmp_path, {"a": {"grafted_unit": [3]}})
+    changed(diversity / "where.tsv", "units_share", "1.000001")
+    with pytest.raises(ValueError, match="not that of its numbers"):
+        positions(case, diversity)
+
+
+def test_results_of_other_data(tmp_path):
+    """The same sample names, and in the last case the same numbers of ASVs and reads as well."""
+    case, diversity = mapped(tmp_path / "this", {"a": {"grafted_unit": [3, 1]}, "b": {}})
+    other, _ = mapped(tmp_path / "other", {"a": {"grafted_unit": [3, 2]}, "b": {}})
+    with pytest.raises(ValueError, match="was not made from asv_table.tsv"):
+        positions(other, diversity)
+    sign(other, diversity)
+    with pytest.raises(ValueError, match="do not add up"):
+        positions(other, diversity)
+    changed(case / "asv_table.tsv", "asv_id", "another")
+    with pytest.raises(ValueError, match="was not made from asv_table.tsv"):
+        positions(case, diversity)
+
+
+def test_results_of_other_sequences(tmp_path):
+    """The same table, byte for byte: another sequence under a name can sit elsewhere in the tree."""
+    case, diversity = mapped(tmp_path, {"a": {"grafted_unit": [3, 1]}})
+    fasta, inputs = case / "asvs.fasta", diversity / "inputs.tsv"
+    text, signed = fasta.read_text(), inputs.read_text()
+    fasta.write_text(text.replace(OPEN, OTHER, 1))
+    with pytest.raises(ValueError, match="was not made from asvs.fasta"):
+        positions(case, diversity)
+    fasta.write_text(text)
+    assert positions(case, diversity)
+    for lines in (signed + signed.splitlines(keepends=True)[1], "".join(signed.splitlines(keepends=True)[::2])):
+        inputs.write_text(lines)                     # twice, or not at all
+        with pytest.raises(ValueError, match="was not made from asvs.fasta"):
+            positions(case, diversity)
+    inputs.unlink()
+    with pytest.raises(OSError):
+        positions(case, diversity)
+
+
+def test_positions_that_cannot_be_compared(tmp_path):
+    case, diversity = mapped(tmp_path, {"a": {"grafted_unit": [3]}, "b": {"grafted_unit": [2]}, "d": {}})
+    where = diversity / "where.tsv"
+    text = where.read_text()
+    for table, message in ((text[:text.rindex("b\tnot_in_tree")], "not one row of b"),
+                           (text[:text.index("b\t")], "not one row of b")):
+        where.write_text(table)
+        with pytest.raises(ValueError, match=message):
+            positions(case, diversity)
+    where.write_text(text)
+    samples = (case / "samples.tsv").read_text()
+    for table, message in ((samples.replace("b\t0\n", ""), "lacks samples of asv_table.tsv: b"),
+                           (samples.replace("b\t0", "b\t"), "no position for b"), (samples + "a\t0\n", "more than one row")):
+        (case / "samples.tsv").write_text(table)
+        with pytest.raises(ValueError, match=message):
+            positions(case, diversity)
+
+
 @pytest.mark.skipif(shutil.which("snakemake") is None or shutil.which("vsearch") is None,
                     reason="snakemake or vsearch not installed")
 def test_the_dry_run(tmp_path):
@@ -306,3 +448,7 @@ def test_the_dry_run(tmp_path):
         "congeners": "0", "placed": "2", "either": "2", "matched, several genera": "0", "matched, no genus": "0",
         "not in the tree": "1"}
     assert (tmp_path / "dry/diversity/diversity.tsv").is_file()
+    assert {(r["taxa"], r["tree"]) for r in iter_rows(tmp_path / "dry/diversity/modes.tsv")} == {
+        (taxa, tree) for taxa in ("all", "grafted") for tree in ("full", "polytomy", "none")}
+    assert {r["where"] for r in iter_rows(tmp_path / "dry/case/positions.tsv") if float(r["median"])} == {
+        "grafted_unit", "placed_asv", "not_in_tree"}

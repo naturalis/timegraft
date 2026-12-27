@@ -32,7 +32,7 @@ Each case uses a tree pruned to a list of taxa. Until the whole-database tree se
 - **CBMA, COI:** the genera in Jorge's list where his marker column includes COI, curated by him (names cleaned to genera, standardised against the Catalogue of Life eXtended Release, phylum added to anchor homonyms). Genera found only with another marker (probably 18S) are recorded as out of scope, not built. Dry run: the Iberian reference run.
 - **eDentity, ITS:** the fungi of the Dutch species register (Nederlands Soortenregister, NSR; ChecklistBank dataset 2014, 12,509 accepted fungal species), limited to those with a UNITE species hypothesis (SH). The reference unit is the ITS2 part of each SH. Species without an ITS sequence are left out rather than added as polytomies, since the tree is for placing ASVs. Dry run: a build of this scope ([#113](https://github.com/naturalis/timegraft/issues/113)).
 
-Open steps for the ITS scope, done in #185 before the case is committed to:
+Open steps for the ITS scope, done in #266 before the case is committed to:
 
 1. **NSR to UNITE matching.** How many NSR fungal species match an SH by name, how many SHs carry no species name, and how many SHs share an identical ITS2 (SHs are delimited on the full ITS). If too few NSR species match, the scope is reconsidered before any analysis.
 2. **Cutting out ITS2.** At the primer sites, as the AI sequence identification project does, so that reference units and ASVs cover the same stretch; or at the region boundaries with ITSx, as #113 plans. One is chosen and recorded. ITS2 amplicons from ITS3ngs carry almost no 5.8S, so coarse placement on 5.8S ([#113](https://github.com/naturalis/timegraft/issues/113)) does not apply to these data.
@@ -54,7 +54,7 @@ The minimum is the floor that criterion 6 checks: a design below it fails that c
 
 ## Selection criteria
 
-Fixed here before any case-study data is seen. A case, or an eDentity subproject, is used when it meets all of them; where it meets them only in part, #185 records which and why it is used anyway.
+Fixed here before any case-study data is seen. A case, or an eDentity subproject, is used when it meets all of them; where it meets them only in part, its intake issue (#185 for CBMA, #266 for eDentity) records which and why it is used anyway.
 
 1. **A question with an expected direction**, where species-level measures are known to fall short. For CBMA: Jorge's species diversity measures did not separate the positions along the stream well. A phylogenetic hypothesis is that the farm's effluent filters out whole lineages, giving phylogenetic clustering (low MPD for a given richness) below the farm and recovery downstream. A case is useful whether or not this holds, as long as the comparison is fixed before the data are analysed.
 2. **Data where the tree can make a difference**: at least a quarter of the ASVs either belong to a genus that has at least two units, or matched ASVs, in the same sample, or match no genus and are placed. The share is counted per ASV over the whole ASV table, matched and placed against the dry-run tree, before the case is committed to; the same share weighted by reads, and the two parts separately, are reported alongside it. The threshold of a quarter is a convention, set here before any data is seen: with two units per genus, genus crowns already hold 17% of Faith's PD on the Iberian reference run (#135). *Clarified on 26 December 2026 (Rutger Vos), before any data was seen:* an ASV matches no genus when it is below the matching identity (97% for COI) to every unit of the tree, also where its nearest unit makes the genus fairly clear.
@@ -65,7 +65,7 @@ Fixed here before any case-study data is seen. A case, or an eDentity subproject
 
 ### eDentity subprojects
 
-To be filled in with Vincent Merckx in #185, one row per candidate subproject. The number of candidates is not yet known.
+To be filled in with Vincent Merckx in #266, one row per candidate subproject. The number of candidates is not yet known.
 
 | Subproject | Question and expected direction (1) | Share of ASVs in genera with at least two units per sample, or without a genus match; at least a quarter (2) | Terms: embargo, deposit (4) | Used for ITS development? (5) | Design: levels × replicates (6) | Use? |
 | --- | --- | --- | --- | --- | --- | --- |
