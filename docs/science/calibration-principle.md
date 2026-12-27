@@ -48,7 +48,9 @@ How many answers it concerns, on the Iberian data:
 | `overlap`, `mismatch` (no direction) | not told apart then | 11 |
 | `unchecked` | 17 | 5 |
 
-The columns count different things: an answer equal to that of an ancestor is no calibration of its own. In the reference run, 61 of 387 calibrations (16%) carry the age of a wider or narrower node. They are the stem node of 61 of 1,186 genera, with 820 of 23,150 BINs. Interpolated nodes next to them are affected as well, which is not counted here. The figures for the BOLD build are not known yet; its `node_ages.tsv` will give them without a new run.
+The columns count different things: an answer equal to that of an ancestor is no calibration of its own. In the reference run, 61 of 387 calibrations (16%) carry the age of a wider or narrower node. They are the stem node of 61 of 1,186 genera, with 820 of 23,150 BINs. Interpolated nodes next to them are affected as well, which is not counted here.
+
+**The BOLD build** ([#152](https://github.com/naturalis/timegraft/issues/152)) probably has a larger share, but the exact figure is not known yet. Its quality report counts 4,901 flags on TimeTree answers, next to 9,165 backbone nodes and 4,335 genus crowns that TimeTree dates: 36 per 100, against 20 per 100 for the Gate 1 Iberian run counted in the same way (126 over 369 and 257). These counts cannot be compared with the 16% above: they also hold outliers of the fit, crowns that are too young, and flagged answers that no node was dated with. Its `node_ages.tsv` gives the split per outcome without a new run.
 
 What each mode does, against the principle:
 
