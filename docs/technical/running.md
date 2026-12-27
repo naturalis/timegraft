@@ -291,7 +291,13 @@ They are matched to units or placed on the point tree and every replicate as the
 
 The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample with a single unit in the tree has a PD (the path from that unit to the root) but no MPD. A sample without any unit in the tree has no result. Its coverage and its missing units are reported in any case. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
 
-VPD, Rao's quadratic entropy and Dnn are not computed here: established R packages have them, and `timegraft.subtree` writes the trees those packages read.
+VPD, Rao's quadratic entropy (within samples and between them) and Dnn come from an R script that reads the results of `sample_pd` made with `--trees`, and needs only the package `ape`:
+
+```bash
+Rscript examples/sample_diversity.R results/my_samples
+```
+
+It computes them on the point tree and on every replicate, and writes `diversity_r.tsv` with the columns of `diversity.tsv`, so with a median and a 95% interval. The top of the script says what each measure is; Rao's takes the age of the common ancestor as the distance, and the others the path between two tips, which is twice that. It also computes MPD, and stops if that differs from timegraft's on the point tree or any replicate, as then trees and tables do not belong together. That is a sanity check and no proof: other trees can have the same MPD. The distances between all tips of the samples are held in memory at once, which grows with the square of their number: about 0.8 GB per copy for 10,000 tips, with a few copies. The values are those of `picante` (`raoD`, `comdistnt`) and of Lambda+ in `vegan`, which a test checks. For another measure, `point.tre`, `replicates.tre` and `sample_tips.tsv` are what other packages need.
 
 ## Quality report
 
@@ -321,7 +327,7 @@ The exit status is 0 if every check passes, 1 if one fails, and 2 if a file is m
 
 `grafted.tre` and `timegraft.tre` hold different tips, and the report counts them apart. A unit is `grafted` (a tip of `grafted.tre`, and so of every replicate), `placed` (a tip of `timegraft.tre` only, put there after grafting; no replicate stores it), `not_placed` (the placement step found no place for it), `not_in_backbone` (its genus is listed as missing from the backbone, and is), `rejected` (every one of its records was, by its identifier) or `unaccounted`. An `unaccounted` unit fails the report. The replicates are checked from their stored parts: no unit may be in the parts of two genera, and each must hold every genus of the backbone, and every genus subtree with the same tips as in the point tree. Each replicate backbone must also hold every clade of the point backbone, with all tips equally far from the root, and the median over the backbone's nodes of the median replicate age over the point age must lie between 0.95 and 1.05, as in metric 2c (iii) of [Gate 1](../../data/gates/gate-1/GATE.md). The same ratio for genus crowns is reported and not judged.
 
-The files in `replicates/` must be exactly those of the replicates and shards, since assembling a replicate reads any genus table it finds there; replicate numbers must be written as assembling compares them (`1`, not `01`); every tree must be well-formed Newick with branch lengths; and every crown age must be a number. Whether a stored crown age equals the depth of its subtree is not checked.
+The files in `replicates/` must be exactly those of the replicates and shards, since assembling a replicate reads any genus table it finds there; replicate numbers must be written as assembling compares them (`1`, not `01`); every tree must be well-formed Newick with branch lengths; and every crown age must be a number. Whether a stored crown age equals the depth of its subtree is not checked here, but on [whole trees](#checks-of-whole-trees).
 
 The flag rates are those of metric G2.4 of Gate 2, fixed in the same file, counted per 1,000 units of a class:
 
@@ -333,6 +339,30 @@ The flag rates are those of metric G2.4 of Gate 2, fixed in the same file, count
 | `timetree_flagged` | TimeTree answers for backbone nodes that date another node (`timetree_node_check` `wider`, `narrower`, `overlap` or `mismatch`), that the node check did not use as they were, or that are outliers of the fit; and crowns not used because they are too young (`implausible_young`) |
 
 As G2.4 is written, the rates (`_rate`) are per 1,000 units of the class, and classes with at least 1,000 units are judged (`flagged`), from the counts and not from the rounded rates in the table. Only units with a genus can be flagged, and more than half of the BINs of BOLD have none, which lowers these rates against those of the Iberian run. The report therefore also gives the rates per 1,000 units with a genus (`_rate_with_genus`) and what the same rule would flag by them (`flagged_with_genus`). These are for information and decide nothing. Units whose records name conflicting genera were set aside by no screen; they are counted in `units_genus_conflict` and in no rate. A flagged class does not fail the report: G2.4 asks for its cause to be recorded.
+
+## Checks of whole trees
+
+`timegraft.acceptance` ([#265](https://github.com/naturalis/timegraft/issues/265)) assembles some replicates whole, one at a time and with the placed units on them, and checks those trees and the point tree. The quality report reads only the parts they are stored in. It is part of accepting a build before it is handed over:
+
+```bash
+PYTHONPATH=src python -m timegraft.acceptance results/bold_coi_1 --manifest manifest.json \
+    --replicates 1,50,100 --out results/checks_bold_coi_1.tsv
+```
+
+Without `--replicates` it takes the first, the middle and the last. For a run without a manifest, `--configfile` gives the settings, as for `timegraft.subtree`. The output has one row per tree and check, with `status` (`pass`, `fail` or `empty`), the number of things `compared` and examples of what is wrong:
+
+| Check | What it compares |
+| --- | --- |
+| `newick` | The tree, written out and read again: well-formed, no negative or infinite branch length (the root edge included), all tips equally far from the root. If this fails the checks below are not made for that tree |
+| `tips` | No tip twice, and exactly the units of the genus subtrees, the genera of one unit and the placed units |
+| `stored_crowns` | The crown age stored with each genus subtree, with the depth of that subtree |
+| `genus_crowns` | The age of the common ancestor of a genus's units in the tree, with the stored crown age, or with the age it is scaled down to where the stem of the genus is too short in that replicate |
+| `backbone_ages` | The age of every backbone node in the tree, and of the start of the root edge, with its age in the backbone |
+| `backbone_clades` | How the genera are grouped in the tree, with the clades of the backbone: none is missing and none is added, for instance within a polytomy. Edges shorter than the tolerance do not count |
+| `subtrees` | The subtree `timegraft.subtree` gives for a random set of units, with the whole tree pruned to them: the age of the common ancestor of every pair, and the distance to the root. Both are first checked for branch lengths and tips, as above. `--taxa` (100) units are drawn of each kind: from genus subtrees, placed by similarity, and placed on the stem of their genus |
+| `build_unchanged` | The names, sizes and modification times of all files of the run, before and after |
+
+The exit status is 0 if every check passes, 1 if one fails, and 2 if a file cannot be read or a check had nothing to compare. These checks say that the trees are what the parts say, not that a placement or an age is right.
 
 ## Run times
 
