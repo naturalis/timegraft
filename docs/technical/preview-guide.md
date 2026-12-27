@@ -95,6 +95,7 @@ A pattern that stays in all modes does not hinge on placements or on relationshi
 - **Placed sequences are dated too shallow** ([#21](https://github.com/naturalis/timegraft/issues/21)), so they add too little to PD. Compare `all` with `grafted` in `modes.tsv`.
 - **Some stems are far too old**, where the Open Tree of Life leaves a node unresolved ([#199](https://github.com/naturalis/timegraft/issues/199)). A sample with such a genus gets too much PD.
 - **Every genus is one clade in the tree**, also where published phylogenies say otherwise ([#151](https://github.com/naturalis/timegraft/issues/151)).
+- **Some ages belong to another node.** Where TimeTree's tree differs from the Open Tree of Life, its age can be that of an older or younger split than the one it dates here. The build records this (`timetree_node_check` in `backbone/node_ages.tsv`), but uses the age anyway. In an earlier Iberian run this was so for 61 of the 387 backbone nodes dated by TimeTree. The replicates do not cover this error, and crown ages of genera that come from TimeTree are not checked for it.
 - **COI saturates.** Relationships and ages within old genera say little.
 
 `<Which of your genera the fourth and fifth points concern: the result of the check of the genus list.>` The full list is in [assumptions and limitations](../science/limitations.md).
