@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import sys
 from pathlib import Path
 from typing import Iterable, Iterator
 
@@ -11,6 +12,9 @@ RECORD_COLUMNS = ("record_id", "unit_id", "genus", "sequence")
 
 
 def read_tsv(path: str | Path) -> list[dict[str, str]]:
+    # a genus tree in Newick is one field and can be far longer than csv's default limit of 131,072
+    # characters (Megaselia in the BOLD build of #152: 3,345 tips, 184,296 characters)
+    csv.field_size_limit(sys.maxsize)
     with open(path, newline="") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
