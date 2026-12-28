@@ -1,0 +1,16 @@
+check	result	value	detail
+the manifest is that of the run	pass	the manifest.json of the output folder	
+the records are those of the manifest	pass		
+units accounted for	pass	1313767 of 1313767	
+no tip or placement without records	pass	0	
+no unit twice in a tree or in units_placed.tsv	pass	0	
+every rejection is of a record that was read, once	pass	0	
+no genus of missing_from_backbone.tsv is in the backbone	pass	0	
+the tree set has the replicates it should have	pass	100 of 100	
+grafted.tre holds the tips of its parts, each in one part	pass	0	
+the files of the tree set are those of its replicates and shards	pass	100 backbones, 96 genus tables	
+every replicate backbone holds the genera of the point backbone	pass	100 of 100 replicates, 55072 genera	
+every replicate backbone holds the clades of the point backbone	pass	20851 nodes, 0 times missing	
+point backbone ages at the centre of the replicates (Gate 1, 2c iii)	pass	1.0345	median over nodes of the median replicate age over the point age; pass 0.95 to 1.05
+every replicate holds the tips of every genus subtree	pass	3532800 of 3532800	
+genera accounted for	pass	61399 of 61399	
