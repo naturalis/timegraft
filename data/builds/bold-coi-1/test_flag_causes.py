@@ -20,15 +20,17 @@ def run(tmp_path):
     columns = ("node", "source", "timetree_age", "timetree_node_check", "calibration_outlier", "example_genera")
     write_rows(out / "backbone/node_ages.tsv", [dict(zip(columns, r)) for r in (
         ("r", "configured", "", "", "", "Aa;Ba"), ("a", "timetree", "1", "wider", "yes", "Aa;Ab"),
-        ("b", "timetree", "1", "exact", "", "Ba;Bb"))], columns)
+        ("b", "timetree", "1", "match", "", "Ba;Bb"))], columns)
     columns = ("genus", "timetree_crown", "crown_plausibility", "n_units", "crown_basis")
     write_rows(out / "provenance.tsv", [dict(zip(columns, r)) for r in (
         ("Aa", "1", "implausible", 3, "species"), ("Ab", "1", "implausible_young", 2, "species"),
         ("Ba", "1", "plausible", 3, "species"), ("Bb", "", "", 1, ""))], columns)
-    columns = ("genus", "concordance_flag", "placement_action", "lineage_flag", "merged_flag", "neighbour_flag",
-               "flag_rule")
+    columns = ("genus", "concordance_flag", "placement_action")
     write_rows(out / "backbone/genera.tsv", [dict(zip(columns, r)) for r in (
-        ("Aa", "", "", "", "", "", ""), ("Ba", "flag", "", "yes", "", "yes", "two_checks"))], columns)
+        ("Aa", "", ""), ("Ba", "flag", "reanchored"))], columns)
+    columns = ("genus", "lineage_flag", "lineage_split", "merged_flag", "merged_split", "neighbour_flag")
+    write_rows(out / "backbone/concordance.tsv", [dict(zip(columns, r)) for r in (
+        ("Aa", "", "family", "", "", ""), ("Ba", "yes", "class", "", "", "yes"))], columns)
     write_rows(quality / "quality_units.tsv.gz", [
         {"unit_id": "u1", "genus": "Bb", "status": "placed", "reason": "placed: screen_other_genus"},
         {"unit_id": "u2", "genus": "", "status": "placed", "reason": "placed: no_genus"}],
@@ -45,9 +47,9 @@ def test_an_answer_with_two_causes_counts_once(run):
     assert [got["X"][c] for c in ("answers", "wider", "outlier", "gives_age", "flagged", "flagged_gives_age",
                                   "crown_answers", "crown_demoted", "crown_too_young")] == [
         "1", "1", "1", "1", "1", "1", "2", "1", "1"]
-    assert [got[flag_causes.ALL][c] for c in ("answers", "exact", "flagged", "crown_answers")] == ["2", "1", "1", "3"]
+    assert [got[flag_causes.ALL][c] for c in ("answers", "match", "flagged", "crown_answers")] == ["2", "1", "1", "3"]
     causes = {(r["class"], r["flag"]): r["cause"] for r in read_tsv(run[2] / "causes.tsv")}
-    assert causes["Y", "genera_flagged"] == "lineage_flag+neighbour_flag"
+    assert causes["Y", "genera_flagged"] == "lineage (class)+neighbour"
     assert causes["Y", "units_set_aside"] == "screen_other_genus"
 
 
@@ -55,4 +57,15 @@ def test_other_counts_than_the_quality_report_are_refused(run):
     path = run[1] / "quality_classes.tsv"
     path.write_text(path.read_text().replace("\t2\n", "\t3\n"))
     with pytest.raises(ValueError, match="timetree_flagged"):
+        flag_causes.main(*run)
+
+
+@pytest.mark.parametrize("file, old, new, says", [
+    ("backbone/node_ages.tsv", "\tmatch\t", "\texact\t", "no outcome"),
+    ("backbone/concordance.tsv", "Ba\tyes\tclass\t\t\tyes", "Ba\t\t\t\t\t", "no failed check of Ba")])
+def test_what_is_not_understood_is_no_count_of_zero(run, file, old, new, says):
+    path = run[0] / file
+    assert old in path.read_text()
+    path.write_text(path.read_text().replace(old, new))
+    with pytest.raises(ValueError, match=says):
         flag_causes.main(*run)
