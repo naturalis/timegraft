@@ -417,5 +417,6 @@ The Open Tree files must have the checksums in the manifest of the build, and th
 `summary.tsv` has the counts. Its second row says how many of the names in the list have grafted BINs at all; all other shares are of those genera and their grafted BINs. BINs that were placed on the finished tree are not counted, so none of these is a share of the whole tree, nor of the reads or the PD of a sample. Two rows combine the weaknesses:
 
 - `exposed`: the stem starts at a polytomy, or the genus is not one clade. This is what [#265](https://github.com/naturalis/timegraft/issues/265) asks for.
-- `candidates for Gate 1b`: the same, but of the polytomies only those where taxonomy would group the genus, so where the options of Gate 1b could change something.
- A flag is evidence of the weakness and not proof that an age is wrong, and a genus without one is not thereby right. The numbers that decide what follows from the counts are fixed before the tool is run on a case ([#265](https://github.com/naturalis/timegraft/issues/265)).
+- `candidates for Gate 1b`: the same, but of the polytomies only those where taxonomy would group the genus, so where the options of Gate 1b could change something. This is the share that the limits of the [preview criteria](../science/preview-criteria.md) apply to.
+
+A flag is evidence of the weakness and not proof that an age is wrong, and a genus without one is not thereby right. The numbers that decide what follows from the counts are fixed in those criteria, before the tool is run on a case.

@@ -45,6 +45,7 @@ from pathlib import Path
 
 from timegraft import graftunits, polytomies
 from timegraft.backbone import read_backbone
+from timegraft.deep import deep_trees
 from timegraft.otol_static import SynthTree, Taxonomy, lineage, synthesis_support
 from timegraft.quality import Incomplete, _sha256, read_manifest, rows
 from timegraft.reanchor import lineage_from
@@ -242,6 +243,7 @@ def summarise(table: dict[str, dict], names: list[str]) -> list[dict]:
     return out
 
 
+@deep_trees()
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Known weaknesses of the backbone in a list of genera (#265).")
     parser.add_argument("outdir", type=Path, help="output folder of the build, which is only read")

@@ -62,6 +62,7 @@ from tempfile import TemporaryDirectory
 import dendropy
 
 from timegraft import modes, treeset
+from timegraft.deep import deep_trees
 from timegraft.modes import TIP_COLUMNS, VALUE_COLUMNS, tip_rows, value_rows
 from timegraft.placement import PLACEMENT_COLUMNS, classify, place_all, vsearch_hits
 from timegraft.quality import Incomplete, _sha256, rows
@@ -360,6 +361,7 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
         ways.write_folders()
 
 
+@deep_trees()
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Diversity of samples on a run's trees, with intervals (#65).")
     add_run_arguments(parser)
