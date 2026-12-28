@@ -13,7 +13,7 @@ A dated tree of the animal BINs in BOLD (package `BOLD_Public.30-Oct-2026`), and
 | Where | srv-0002, `<folder of the build>`; read only |
 | Made with | timegraft at commit `bcbb78e`; settings and inputs in `manifest.json` in the same folder |
 | Size | 1,265,106 of the 1,313,767 BINs: 493,712 in the subtrees of 55,072 genera, 767,388 placed afterwards by similarity and 4,006 on the stem of their genus ([#152](https://github.com/naturalis/timegraft/issues/152#issuecomment-8119474308)) |
-| Quality | `<quality report>`, `<checks of whole trees>`, `<check of your genera>` |
+| Quality | `<quality report>`, `<checks of whole trees>`, [check of your genera](../science/preview-criteria.md#outcome-of-step-1-conditional-go) |
 
 ## What you may use, and take with you
 
@@ -100,7 +100,9 @@ A pattern that stays in all modes does not hinge on placements or on relationshi
 - **Some ages belong to another node.** Where TimeTree's tree differs from the Open Tree of Life, its age can be that of an older or younger split than the one it dates here. The build records this (`timetree_node_check` in `backbone/node_ages.tsv`), but uses the age anyway. In an earlier Iberian run this was so for 61 of the 387 backbone nodes dated by TimeTree. The replicates do not cover this error, and crown ages of genera that come from TimeTree are not checked for it.
 - **COI saturates.** Relationships and ages within old genera say little.
 
-`<Which of your genera the fourth and fifth points concern: the result of the check of the genus list.>` The full list is in [assumptions and limitations](../science/limitations.md).
+**Your genera.** Of the 1,834 names in the first list, 1,392 have BINs in genus subtrees. The fourth and fifth points affect 195 of these, with 14.1% of their BINs, in a way that better data could mend. That gives a *conditional GO* by the [criteria](../science/preview-criteria.md) fixed beforehand: show every analysis without these genera as well. `genera.tsv` of the check (`<folder of the check>`) names them. More widely, 73.8% of the BINs of your genera hang from a node that nobody has resolved, or are in a genus that is not one clade. That is why the replicates matter more than the main tree.
+
+ The full list is in [assumptions and limitations](../science/limitations.md).
 
 ## When something looks wrong
 

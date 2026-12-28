@@ -25,6 +25,21 @@ The share is that of BINs in affected genera, among the grafted BINs of the gene
 
 The outcome is provisional, because a list says nothing about patterns between samples. It holds until step 2 has been done, and the outcome of step 2 then replaces it, also where step 1 gave a NO-GO. Until then a NO-GO means that no sample is interpreted. If step 1 was not a GO, every analysis is shown without the affected genera as well, whatever step 2 says.
 
+### Outcome of step 1: conditional GO
+
+Run on 28 December 2026 on the first BOLD build ([#152](https://github.com/naturalis/timegraft/issues/152)), with timegraft at `1fa1320`, after the numbers above had been merged.
+
+| | Genera | Share of genera | BINs | Share of BINs | All genera of the build: share of BINs |
+| --- | --- | --- | --- | --- | --- |
+| **Affected (decides)** | 195 | 14.0% | 2,527 | **14.1%** | 23.0% |
+| - taxonomy would group them (#199) | 142 | 10.2% | 1,467 | 8.2% | 14.6% |
+| - not one clade (#151) | 83 | 6.0% | 1,584 | 8.8% | 11.0% |
+| **Wider exposure (reported)** | 1,002 | 72.0% | 13,229 | **73.8%** | 69.1% |
+
+The shares are of the 1,392 genera of the list that have grafted BINs, with 17,932 BINs. The other 442 of its 1,834 names have none. A genus can have both weaknesses.
+
+So every analysis is also shown without the 195 affected genera. The wider exposure says that almost three quarters of the BINs hang from backbone nodes that nobody has resolved, or are in a genus that is not one clade. For most of these taxonomy offers no better place either. Their stems are too long in the main tree, and in the replicates they differ from one random resolution to the next.
+
 ## Step 2: the samples, once they are in
 
 Four measures are judged, each by itself: MPD, Faith's PD, unweighted UniFrac and weighted UniFrac. MPD is the primary one: the [case-study plan](case-studies.md) expects phylogenetic clustering below the farm, so a lower MPD there. The outcome of one measure says nothing about another.
