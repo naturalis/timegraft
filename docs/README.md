@@ -24,6 +24,7 @@ The documentation has three parts.
 | [How it works](science/how-it-works.md) | The method explained without code, with flowcharts |
 | [Assumptions and limitations](science/limitations.md) | What the method takes for granted, and where it is weak |
 | [Case studies](science/case-studies.md) | The plan for the CBMA and eDentity case studies: input format, design, taxon scope, selection criteria |
+| [Preview criteria](science/preview-criteria.md) | The numbers that decide whether the COI preview is fit for the first case study, fixed before any result (#265) |
 | [First results](science/results/2026-11-iberia.md) | The first run on real data: genera of western Iberia (numbers since superseded) |
 | [Screening reference units](science/results/2026-11-screening.md) | How many units do not fit their genus, what screening does about it, and what it changes |
 | [Crown ages: rates, bounds and penalised likelihood](science/results/2026-11-dating.md) | Why crown ages are handled as a range between bounds, and why penalised likelihood and fitted rates are not used |

@@ -31,19 +31,36 @@ def check(build, *extra, settings=None):
 
 
 def failed(found):
-    return {key for key, row in found.items() if row["status"] != "pass"}
+    return {key for key, row in found.items() if row["status"] not in ("pass", "not verified")}
 
 
 def test_a_sound_build_passes(build):
     code, found = check(build, "--replicates", "all", settings=manifest(build))
     assert code == 0 and not failed(found)
-    assert set(found) == {("point", c) for c in CHECKS - {"subtrees"}} | {("build", "build_unchanged")} | {
+    assert set(found) == {("point", c) for c in CHECKS - {"subtrees"}} | {("build", "build_unchanged"), ("build", "run_identity")} | {
         (f"replicate {r}", c) for r in range(1, 5) for c in CHECKS}
     # 8 units in subtrees, 2 single ones and 6 placed; 3 genera with a subtree on a backbone of 5
     assert [found["replicate 1", c]["compared"] for c in ("tips", "genus_crowns", "backbone_ages", "subtrees")] == [
         "16", "3", "4", str(16 * 15 // 2)]
     code, found = check(build)
     assert code == 0 and {tree for tree, _ in found} == {"point", "build", "replicate 1", "replicate 2", "replicate 4"}
+
+
+def test_whether_the_run_is_known_by_its_manifest(build):
+    given = manifest(build)
+    code, found = check(build)
+    assert code == 0 and found["build", "run_identity"]["status"] == "not verified"
+    code, found = check(build, settings=given)
+    assert code == 0 and found["build", "run_identity"]["status"] == "not verified"
+    assert "no manifest.json" in found["build", "run_identity"]["detail"]
+    own = build / "run/manifest.json"
+    own.write_text((build / "manifest.json").read_text())
+    code, found = check(build, settings=given)
+    assert code == 0 and found["build", "run_identity"]["status"] == "pass"
+    own.write_text("{}")
+    (build / "checks.tsv").unlink()
+    assert main([str(build / "run"), "--out", str(build / "checks.tsv"), *given]) == 2
+    assert not (build / "checks.tsv").exists()
 
 
 def test_a_crown_that_is_not_the_depth_of_its_subtree(build):
