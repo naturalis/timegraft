@@ -1,0 +1,104 @@
+"""What is behind the flags that G2.4 counts, and how many TimeTree answers they are of (#153, #265).
+
+    python flag_causes.py OUTDIR QUALITY OUT
+
+Reads a finished run and the folder that ``timegraft.quality`` wrote for it, and changes nothing. Writes in OUT:
+
+- ``answers.tsv``: per class, how many answers of TimeTree the run has for backbone nodes, how many of them were compared
+  with the intended node and with what outcome (``exact``, ``wider``, ``narrower``, ``overlap``, ``mismatch`` and
+  others), how many are outliers of the fit, how many give their node its age, and how many are flagged, each once. The
+  same for genus crowns: ``crown_demoted`` is an answer too old for the barcodes, ``crown_too_young`` one that was not used.
+- ``causes.tsv``: per class and flag, the counts by cause as the run recorded it.
+- ``flagged.tsv``: every flagged genus, unit and node with its cause. It names nodes that TimeTree was asked about, so
+  it is for looking up and stays out of the repository. No table has an age.
+
+A genus has the class of ``genera/taxonomy.tsv``, a unit that of its genus, and a node that of all genera below it. A
+flag says what the run found, and not that an age or a place is wrong.
+"""
+import csv
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from timegraft.quality import ALL, NO_CLASS, OTHER_NODE, _node_age, clades, rows
+from timegraft.replicates import write_rows
+
+OUTCOMES = ("exact", *OTHER_NODE)
+NODE_COLUMNS = ("answers", "not_compared", *OUTCOMES, "other_outcome", "outlier", "gives_age", "flagged",
+                "flagged_gives_age", "flagged_without_answer")
+CROWN_COLUMNS = ("crown_answers", "crown_demoted", "crown_too_young")
+FLAGGED = ("flag", "class", "name", "cause", "detail")
+
+
+def main(out, quality, target):
+    class_of = {r["genus"]: r["class"] or NO_CLASS for r in rows(out / "genera/taxonomy.tsv", ("genus", "class"))}
+    of = lambda genus: class_of.get(genus, NO_CLASS)
+    count = defaultdict(Counter)
+    found = []
+
+    def flag(kind, name, label, cause, detail=""):
+        found.append(dict(zip(FLAGGED, (kind, name, label, cause, detail))))
+
+    nodes = clades((out / "backbone/backbone.tre").read_text(), class_of)
+    table = list(rows(out / "backbone/node_ages.tsv", ("node", "source", "timetree_age", "timetree_node_check",
+                                                       "calibration_outlier", "example_genera")))
+    if len(table) != len(nodes):
+        raise ValueError("node_ages.tsv has not the nodes of backbone.tre")
+    for r, (*_, name) in zip(table, nodes):
+        answer, check = bool(r["timetree_age"]), r["timetree_node_check"]
+        used = r.get("timetree_check_use", "")
+        causes = [check] if check in OTHER_NODE else []
+        causes += ["outlier"] if r["calibration_outlier"] == "yes" else []
+        causes += [f"use: {used.split(':')[0]}"] if used else []
+        c = count[name]
+        gives = answer and _node_age(r["source"]) == "timetree"
+        if answer:
+            c.update(["answers", check if check in OUTCOMES else "other_outcome" if check else "not_compared"])
+            c["outlier"] += r["calibration_outlier"] == "yes"
+            c["gives_age"] += gives
+        if causes:
+            c["flagged" if answer else "flagged_without_answer"] += 1
+            c["flagged_gives_age"] += gives
+            flag("timetree_flagged", name, r["node"], "+".join(causes), r["example_genera"])
+    for r in rows(out / "provenance.tsv", ("genus", "timetree_crown", "crown_plausibility", "n_units", "crown_basis")):
+        c, detail = count[of(r["genus"])], f"{r['n_units']} units; {r['crown_basis']}"
+        c["crown_answers"] += bool(r["timetree_crown"])
+        if r["crown_plausibility"] == "implausible":
+            c["crown_demoted"] += 1
+            flag("crowns_demoted", of(r["genus"]), r["genus"], "too old for the barcodes", detail)
+        elif r["crown_plausibility"] == "implausible_young":
+            c["crown_too_young"] += 1
+            flag("timetree_flagged", of(r["genus"]), r["genus"], "crown too young for the barcodes", detail)
+    for r in rows(out / "backbone/genera.tsv", ("genus", "concordance_flag", "placement_action")):
+        if r["concordance_flag"] == "flag" or r["placement_action"] == "reanchored":
+            failed = [k for k in ("lineage_flag", "merged_flag", "neighbour_flag") if r.get(k)]
+            flag("genera_flagged", of(r["genus"]), r["genus"], "+".join(failed) or "none recorded",
+                 f"{r.get('flag_rule', '')}; {r['placement_action'] or 'left in place'}")
+    for r in rows(quality / "quality_units.tsv.gz", ("unit_id", "genus", "reason")):
+        if r["genus"] and ": screen_" in r["reason"]:
+            flag("units_set_aside", of(r["genus"]), r["unit_id"], r["reason"].split(": ", 1)[1], r["genus"])
+
+    columns = (*NODE_COLUMNS, *CROWN_COLUMNS)
+    count[ALL] = sum(count.values(), Counter())
+    write_rows(target / "answers.tsv", [{"class": k, **{c: count[k][c] for c in columns}}
+                                        for k in sorted(count, key=lambda k: (k == ALL, k))
+                                        if any(count[k][c] for c in columns)], ("class", *columns))
+    causes = Counter((r["class"], r["flag"], r["cause"]) for r in found)
+    causes.update((ALL, r["flag"], r["cause"]) for r in found)
+    write_rows(target / "causes.tsv", [{"class": k, "flag": f, "cause": c, "count": n} for (k, f, c), n in sorted(
+        causes.items(), key=lambda kv: (kv[0][0] == ALL, kv[0][:2], -kv[1], kv[0][2]))],
+               ("class", "flag", "cause", "count"))
+    write_rows(target / "flagged.tsv", found, FLAGGED)
+    # the same counts as in the quality report: another file, or another reading of a flag, would show here
+    said = {r["class"]: r for r in rows(quality / "quality_classes.tsv", ("class", "timetree_flagged"))}[ALL]
+    here = Counter(r["flag"] for r in found)
+    here["timetree_flagged"] = sum(count[ALL][k] for k in ("flagged", "flagged_without_answer", "crown_too_young"))
+    for kind, n in here.items():
+        if n != int(said[kind]):
+            raise ValueError(f"{n} of {kind} here, and {said[kind]} in the quality report")
+    print(f"{len(found)} flags, as in the quality report")
+
+
+if __name__ == "__main__":
+    csv.field_size_limit(sys.maxsize)
+    main(*map(Path, sys.argv[1:4]))
