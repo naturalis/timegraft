@@ -145,9 +145,9 @@ The plausibility test against the barcodes catches gross cases only. It tests th
 
 ## Open decisions
 
-- The standard of evidence for the same clade (2), and the evidence that demonstrates nesting in the target topology (1).
-- Whether crown ages (4) are brought into line together with the backbone or later.
-- The place in the plan. Gate 1b judges [#199](https://github.com/naturalis/timegraft/issues/199) and [#151](https://github.com/naturalis/timegraft/issues/151) on backbones dated with `report`. If the calibrations change afterwards, its results on ages may have to be checked again before a public release.
+- The standard of evidence for the same clade (2), and the evidence that demonstrates nesting in the target topology (1). Proposed in the draft [calibration gate](../../data/gates/gate-calibration/GATE.md).
+- Whether crown ages (4) are brought into line together with the backbone or later. The same draft proposes to judge them in the same gate, after the backbone.
+- *Decided on 28 December 2026 (Rutger Vos):* the place in the plan. The use of TimeTree ages is settled first, and [Gate 1b](../../data/gates/gate-1b/GATE.md) runs after that, on the adopted calibration.
 - The [manuscript](../manuscript/manuscript.md) describes the pipeline as it is, with every answer used directly. Its methods and limitations should state the principle and how far the released trees follow it.
 
 ## Where the numbers come from

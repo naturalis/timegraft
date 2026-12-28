@@ -11,6 +11,26 @@ Whether these two options become defaults for COI, each on its own:
 
 The first BOLD build ([#152](https://github.com/naturalis/timegraft/issues/152)) finishes on the settings of [Gate 1](../gate-1/GATE.md) and is the reference. Neither it nor the tag `gate-1` changes, whatever this gate decides.
 
+## Amendment of 28 December 2026: calibration first
+
+**Draft for review.** Rutger Vos chose on 28 December 2026 to settle how TimeTree ages are used before this gate is run. **Known then:** no arm had been built, collected or scored, and no cohort drawn. The counts below were known, as were the labels of the node check in the BOLD build.
+
+This gate starts after the [calibration gate](../gate-calibration/GATE.md) has reported. If that gate adopts a new use of TimeTree ages, the following replaces the text below wherever the two differ. If it adopts nothing, and Rutger Vos decides to go on with `report`, this gate runs as first declared.
+
+| Part | With an adopted calibration |
+| --- | --- |
+| Reference arm | A new arm **K0**: the settings of A0 with the adopted calibration. A1 to A3, B and C differ from K0 only in the two options, and "A0" reads as "K0" in rules 2 to 7, in the known-answer tests, in the cohorts and in what is reported |
+| Rule 1 | Unchanged. A0 is still built, and must equal the Gate 1 tree set byte for byte. It shows that the code did not change the frozen method |
+| Rule 2, *centred* | The check of the backbone is on nodes with an exact calibration, as in the calibration gate |
+| Rule 3, release gate | The same 39 metrics. K0 is judged first. For a stability metric (5a to 5f, 6c, 6f) that K0 itself fails, an arm passes if it is not worse than K0 by the margin that the metric allows against legacy. No other metric is relaxed. If K0 fails one of the others, the gate stops until the cause is known |
+| Rule 4, held-out ages | Only ages whose relation to the node is exact by the calibration gate. Bounds are not held-out truths. How often they are broken is reported |
+| Rule 5, known-answer test of #199 | The uncollapsed and the collapsed backbones are both dated with the adopted calibration. Relations are established again for every topology |
+| Rule 6, calibration trees | Rules and thresholds unchanged. Reported as well: the error on clades that the arm recovers and on those that it does not |
+| Rule 8 and *On passing* | The candidate contains the adopted calibration |
+| Outcomes | Where the table says that the settings of `gate-1` stay, read: the settings of `gate-1` with the adopted calibration. This is then the candidate, and has to pass rule 8. If it fails rule 8, the settings of `gate-1` stay |
+
+The starting cache stays the one pinned below. New answers are added to it and none is replaced, as before.
+
 ## Known when declaring
 
 Counts on the archived Iberian reference run (`data/iberia/iberia-reference.tar.gz`, 1,186 genera, 23,150 BINs), made without either option:
