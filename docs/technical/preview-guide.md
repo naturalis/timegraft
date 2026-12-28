@@ -102,7 +102,7 @@ A pattern that stays in all modes does not hinge on placements or on relationshi
 
 **Your genera.** Of the 1,834 names in the first list, 1,392 have BINs in genus subtrees. The fourth and fifth points affect 195 of these, with 14.1% of their BINs, in a way that better data could mend. That gives a *conditional GO* by the [criteria](../science/preview-criteria.md) fixed beforehand: show every analysis without these genera as well. `genera.tsv` of the check (`<folder of the check>`) names them. More widely, 73.8% of the BINs of your genera hang from a node that nobody has resolved, or are in a genus that is not one clade. That is why the replicates matter more than the main tree.
 
- The full list is in [assumptions and limitations](../science/limitations.md).
+The full list is in [assumptions and limitations](../science/limitations.md).
 
 ## When something looks wrong
 

@@ -38,7 +38,7 @@ Run on 28 December 2026 on the first BOLD build ([#152](https://github.com/natur
 
 The shares are of the 1,392 genera of the list that have grafted BINs, with 17,932 BINs. The other 442 of its 1,834 names have none. A genus can have both weaknesses.
 
-So every analysis is also shown without the 195 affected genera. The wider exposure says that almost three quarters of the BINs hang from backbone nodes that nobody has resolved, or are in a genus that is not one clade. For most of these taxonomy offers no better place either. Their stems are too long in the main tree, and in the replicates they differ from one random resolution to the next.
+So every analysis is also shown without the 195 affected genera. The wider exposure says that almost three quarters of the BINs hang from backbone nodes that nobody has resolved, or are in a genus that is not one clade. For most of these taxonomy offers no better place either. Their stems tend to be too long in the main tree, and in the replicates they depend on a random resolution. Judged by this share, step 1 would have been a NO-GO.
 
 ## Step 2: the samples, once they are in
 
