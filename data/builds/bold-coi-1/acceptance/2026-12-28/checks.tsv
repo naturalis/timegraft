@@ -1,0 +1,30 @@
+tree	check	status	compared	detail
+build	run_identity	pass	1	
+point	stored_crowns	pass	35328	
+point	newick	pass	1265106	
+point	tips	pass	1265106	
+point	genus_crowns	pass	35328	
+point	backbone_ages	pass	55071	
+point	backbone_clades	pass	20851	
+replicate 1	stored_crowns	pass	35328	
+replicate 1	newick	pass	1265106	
+replicate 1	tips	pass	1265106	
+replicate 1	genus_crowns	pass	35328	
+replicate 1	backbone_ages	pass	55071	
+replicate 1	backbone_clades	pass	55071	
+replicate 50	stored_crowns	pass	35328	
+replicate 50	newick	pass	1265106	
+replicate 50	tips	pass	1265106	
+replicate 50	genus_crowns	pass	35328	
+replicate 50	backbone_ages	pass	55071	
+replicate 50	backbone_clades	pass	55071	
+replicate 100	stored_crowns	pass	35328	
+replicate 100	newick	pass	1265106	
+replicate 100	tips	pass	1265106	
+replicate 100	genus_crowns	pass	35328	
+replicate 100	backbone_ages	pass	55071	
+replicate 100	backbone_clades	pass	55071	
+replicate 1	subtrees	pass	44850	
+replicate 50	subtrees	pass	44850	
+replicate 100	subtrees	pass	44850	
+build	build_unchanged	pass	1001	

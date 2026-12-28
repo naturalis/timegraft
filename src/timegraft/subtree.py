@@ -48,9 +48,10 @@ import dendropy
 
 from timegraft import treeset
 from timegraft.backbone import read_backbone
+from timegraft.deep import deep_trees
 from timegraft.graftunits import genus_name
 from timegraft.placement import TreeIndex, placement_rate
-from timegraft.quality import IN_TREE, NOT_PLACED, Incomplete, _sha256, read_manifest, rows
+from timegraft.quality import IN_TREE, NOT_PLACED, Incomplete, _sha256, is_own_manifest, read_manifest, rows
 from timegraft.replicates import (GENUS_COLUMNS, Settings, assemble_parts, derive_seed, iter_rows, newick,
                                   partition_genus_tables, rate_factor, read_parts, write_rows)
 from timegraft.rooting_diagnostics import load_config
@@ -87,11 +88,13 @@ def _tokens(newick: str) -> list[str]:
 
 
 class Run:
-    """The finished run in ``out``, built with the merged configuration ``cfg``. ``verified`` says that it is known to
-    be, from the manifest of the build."""
+    """The finished run in ``out``, built with the merged configuration ``cfg``. ``settings_from`` says how far that is
+    known, and goes into the results: ``manifest``, from the manifest that the build left in ``out``;
+    ``manifest_unverified``, from a manifest that fits the seeds, where ``out`` has none to show that it is of this run;
+    or ``unverified``, from configuration files."""
 
-    def __init__(self, out: Path, cfg: dict, verified: bool = False):
-        self.verified = verified
+    def __init__(self, out: Path, cfg: dict, settings_from: str = "unverified"):
+        self.settings_from = settings_from
         marker = cfg["markers"][cfg["marker"]]
         self.out = Path(out)
         self.settings = Settings.from_config(cfg.get("replicates"))
@@ -110,13 +113,14 @@ class Run:
             log.warning("the settings are those of --configfile: only the seeds and rate draws of the replicates show "
                         "whether the run was built with them. The manifest of a build (--manifest) settles it")
             return cls(args.outdir, load_config(args.configfile))
-        _, seeds, records = read_manifest(args.manifest)
+        _, seeds, records = read_manifest(args.manifest, args.outdir)
         path = args.outdir / "replicates/seeds.tsv"
         if not path.is_file() or _sha256(path) != seeds:
             raise ValueError(f"{path} is not the one of {args.manifest}: this is another run")
         if args.records and _sha256(args.records) != records:
             raise ValueError(f"{args.records} is not the record table of {args.manifest}")
-        return cls(args.outdir, json.loads(args.manifest.read_text())["configuration"]["effective"], verified=True)
+        return cls(args.outdir, json.loads(args.manifest.read_text())["configuration"]["effective"],
+                   "manifest" if is_own_manifest(args.manifest, args.outdir) else "manifest_unverified")
 
     def numbers(self, text: str) -> list[int]:
         """The replicates that ``text`` asks for (:func:`numbers_of`)."""
@@ -651,6 +655,7 @@ def nexus(trees: Iterable[tuple[str, str]]) -> str:
     return "#NEXUS\nBEGIN TREES;\n" + "".join(f"  TREE {name} = [&R] {text}\n" for name, text in trees) + "END;\n"
 
 
+@deep_trees()
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="The trees of a run, pruned to a list of taxa (#163).")
     add_run_arguments(parser)
@@ -685,7 +690,7 @@ def main(argv: list[str] | None = None) -> int:
                                  f"{args.out / 'taxa.tsv'}; --allow-missing leaves them out)")
             if not keep:
                 raise ValueError("none of the taxa is in the tree")
-            settings = "manifest" if run.verified else "unverified"
+            settings = run.settings_from
             table = []
 
             def write(name: str, trees: Iterable[tuple[str, dendropy.Tree]]) -> None:

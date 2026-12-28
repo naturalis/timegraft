@@ -128,6 +128,7 @@ PARTS = "grafted.tre holds the tips of its parts, each in one part"
 ABSENT = "no genus of missing_from_backbone.tsv is in the backbone"
 RECORDS = "the records are those of the manifest"
 FILES = "the files of the tree set are those of its replicates and shards"
+OWN = "the manifest is that of the run"
 NUMBER = "the tree set has the replicates it should have"
 REJECTIONS = "every rejection is of a record that was read, once"
 
@@ -258,6 +259,17 @@ def test_the_manifest_of_the_build_gives_the_number_the_seeds_and_the_records(ru
                                                       "seeds": {"seeds_tsv_sha256": seeds_sha}}}))
         return report(run, size=["--manifest", str(path)])
 
+    text = lambda: (run / "quality/quality_report.md").read_text()
+    # a run without a manifest of its own: the one given fits, but that does not show that it is of this run
+    code, checks, _ = manifest()
+    assert code == 0 and checks[OWN]["result"] == "not verified" and "Not a release validation" in text()
+    own = run / "run/manifest.json"
+    own.write_text(path.read_text())
+    code, checks, _ = manifest()
+    assert code == 0 and checks[OWN]["result"] == "pass" and "ot a release validation" not in text()
+    own.write_text(path.read_text().replace('"n": 2', '"n":  2'))
+    assert manifest()[0] == 2                                # another manifest than that of the run
+    own.unlink()
     code, checks, _ = manifest()
     assert code == 0 and checks[NUMBER]["result"] == "pass" and checks[NUMBER]["value"] == "2 of 2"
     assert checks[RECORDS]["result"] == "pass"
