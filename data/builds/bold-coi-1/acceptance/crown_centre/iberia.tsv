@@ -1,0 +1,13 @@
+crowns	stems	crown_ratio_q1	crown_ratio_median	crown_ratio_q3	stem_ratio_q1	stem_ratio_median	stem_ratio_q3	crown_over_sqrt_stem_q1	crown_over_sqrt_stem_median	crown_over_sqrt_stem_q3	crown_below_95	crown_above_95	stem_below_95	stem_above_95
+all	all stems	0.590	0.879	0.992	0.402	0.937	1.036	0.888	0.949	1.011	0.002	0.004	0.005	0.073
+all	stem at resolved node	0.905	0.975	1.036	0.969	1.021	1.098	0.893	0.954	1.019	0.002	0.000	0.007	0.000
+all	stem at unresolved node	0.472	0.560	0.704	0.242	0.356	0.561	0.877	0.943	1.005	0.002	0.009	0.002	0.166
+midpoint	all stems	0.548	0.808	0.976	0.350	0.876	1.037	0.882	0.938	1.001	0.000	0.004	0.000	0.085
+midpoint	stem at resolved node	0.886	0.967	1.057	0.971	1.036	1.123	0.884	0.939	1.016	0.000	0.000	0.000	0.000
+midpoint	stem at unresolved node	0.471	0.549	0.667	0.237	0.350	0.541	0.878	0.936	0.992	0.000	0.008	0.000	0.170
+other	all stems	1.000	1.200	1.554	1.000	1.416	1.830	1.000	1.017	1.148	0.500	0.000	1.000	0.000
+other	stem at resolved node	1.000	1.399	1.605	1.000	1.830	1.830	1.000	1.034	1.187	0.333	0.000	1.000	0.000
+other	stem at unresolved node	1.001	1.001	1.001	1.001	1.001	1.001	1.000	1.000	1.000	1.000	0.000	1.000	0.000
+timetree	all stems	0.879	0.965	1.006	0.781	0.978	1.028	0.909	0.983	1.042	0.000	0.004	0.004	0.039
+timetree	stem at resolved node	0.934	0.977	1.012	0.964	1.005	1.048	0.918	0.974	1.021	0.000	0.000	0.005	0.000
+timetree	stem at unresolved node	0.494	0.795	0.948	0.272	0.371	0.608	0.799	1.118	1.425	0.000	0.014	0.000	0.145

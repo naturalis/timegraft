@@ -1,0 +1,34 @@
+class	units	units_with_genus	units_genus_conflict	genera	genera_flagged	units_set_aside	crowns_demoted	timetree_flagged	genera_flagged_rate	units_set_aside_rate	crowns_demoted_rate	timetree_flagged_rate	genera_flagged_rate_with_genus	units_set_aside_rate_with_genus	crowns_demoted_rate_with_genus	timetree_flagged_rate_with_genus	nodes	nodes_timetree	nodes_reference_tree	nodes_higher_taxa	nodes_configured	nodes_interpolated	crowns	crowns_timetree	crowns_midpoint	crowns_barcode_cap	crowns_other	baseline_rate	flagged	baseline_rate_with_genus	flagged_with_genus
+Anthozoa	34	32	2	8	0	2	1	2	0.000000	58.823529	29.411765	58.823529	0.000000	62.500000	31.250000	62.500000	5	1	0	0	0	4	6	1	4	1	0		not judged: small		not judged: small
+Asteroidea	14	13	0	3	0	1	0	0	0.000000	71.428571	0.000000	0.000000	0.000000	76.923077	0.000000	0.000000	1	0	0	0	0	1	3	0	2	1	0		not judged: small		not judged: small
+Bivalvia	431	424	4	31	0	52	2	3	0.000000	120.649652	4.640371	6.960557	0.000000	122.641509	4.716981	7.075472	20	12	0	0	0	8	29	9	20	0	0		not judged: small		not judged: small
+Branchiopoda	760	750	1	17	0	30	0	0	0.000000	39.473684	0.000000	0.000000	0.000000	40.000000	0.000000	0.000000	10	4	0	1	0	5	17	3	14	0	0		not judged: small		not judged: small
+Cephalopoda	241	235	2	19	0	9	1	3	0.000000	37.344398	4.149378	12.448133	0.000000	38.297872	4.255319	12.765957	16	8	0	1	0	7	15	5	10	0	0		not judged: small		not judged: small
+Clitellata	2661	2625	28	53	0	98	0	2	0.000000	36.828260	0.000000	0.751597	0.000000	37.333333	0.000000	0.761905	20	3	0	1	0	16	48	9	39	0	0		not judged: no baseline		not judged: no baseline
+Copepoda	551	529	4	36	0	57	0	3	0.000000	103.448276	0.000000	5.444646	0.000000	107.750473	0.000000	5.671078	32	3	0	0	0	29	35	1	34	0	0		not judged: small		not judged: small
+Cubozoa	6	6	0	1	0	0	0	0	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0	0	0	0	0	0	1	0	1	0	0		not judged: small		not judged: small
+Demospongiae	312	309	3	28	0	41	9	1	0.000000	131.410256	28.846154	3.205128	0.000000	132.686084	29.126214	3.236246	21	5	0	1	0	15	23	4	19	0	0		not judged: small		not judged: small
+Echinoidea	11	11	0	4	0	0	0	1	0.000000	0.000000	0.000000	90.909091	0.000000	0.000000	0.000000	90.909091	3	2	0	0	0	1	1	1	0	0	0		not judged: small		not judged: small
+Elasmobranchii	283	278	1	29	0	10	1	6	0.000000	35.335689	3.533569	21.201413	0.000000	35.971223	3.597122	21.582734	28	17	0	1	0	10	25	11	13	1	0		not judged: small		not judged: small
+Florideophyceae	1	1	0	0	0	1	0	0	0.000000	1000.000000	0.000000	0.000000	0.000000	1000.000000	0.000000	0.000000	0	0	0	0	0	0	0	0	0	0	0		not judged: small		not judged: small
+Gastropoda	6544	6445	76	326	1	385	1	15	0.152812	58.832518	0.152812	2.292176	0.155159	59.736230	0.155159	2.327386	129	36	0	7	0	86	290	37	247	6	0		not judged: no baseline		not judged: no baseline
+Gymnolaemata	329	321	5	25	0	57	0	0	0.000000	173.252280	0.000000	0.000000	0.000000	177.570093	0.000000	0.000000	23	2	0	1	0	20	20	2	18	0	0		not judged: small		not judged: small
+Hexacorallia	1	1	0	1	0	0	0	0	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0	0	0	0	0	0	0	0	0	0	0		not judged: small		not judged: small
+Holocephali	20	20	0	1	0	0	1	0	0.000000	0.000000	50.000000	0.000000	0.000000	0.000000	50.000000	0.000000	0	0	0	0	0	0	1	0	1	0	0		not judged: small		not judged: small
+Holothuroidea	116	108	0	2	0	5	1	0	0.000000	43.103448	8.620690	0.000000	0.000000	46.296296	9.259259	0.000000	1	0	0	1	0	0	2	0	2	0	0		not judged: small		not judged: small
+Hydrozoa	143	143	0	12	0	4	1	0	0.000000	27.972028	6.993007	0.000000	0.000000	27.972028	6.993007	0.000000	10	1	0	0	0	9	9	1	7	1	0		not judged: small		not judged: small
+Malacostraca	6248	6173	26	211	0	347	1	20	0.000000	55.537772	0.160051	3.201024	0.000000	56.212538	0.161996	3.239916	128	48	0	12	0	68	184	41	139	2	2		not judged: no baseline		not judged: no baseline
+Octocorallia	11	10	1	7	0	0	0	0	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	6	1	0	2	0	3	2	0	2	0	0		not judged: small		not judged: small
+Ophiuroidea	85	85	0	2	0	3	0	0	0.000000	35.294118	0.000000	0.000000	0.000000	35.294118	0.000000	0.000000	1	0	0	0	0	1	1	1	0	0	0		not judged: small		not judged: small
+Ostracoda	112	108	0	4	0	6	0	0	0.000000	53.571429	0.000000	0.000000	0.000000	55.555556	0.000000	0.000000	1	0	0	0	0	1	4	0	4	0	0		not judged: small		not judged: small
+Petromyzonti	16	14	0	2	0	1	0	0	0.000000	62.500000	0.000000	0.000000	0.000000	71.428571	0.000000	0.000000	1	1	0	0	0	0	1	1	0	0	0		not judged: small		not judged: small
+Phaeophyceae	1	1	0	0	0	1	0	0	0.000000	1000.000000	0.000000	0.000000	0.000000	1000.000000	0.000000	0.000000	0	0	0	0	0	0	0	0	0	0	0		not judged: small		not judged: small
+Polychaeta	2930	2849	44	110	0	337	0	0	0.000000	115.017065	0.000000	0.000000	0.000000	118.287118	0.000000	0.000000	54	0	0	0	0	54	103	0	103	0	0		not judged: no baseline		not judged: no baseline
+Polyplacophora	148	147	0	7	0	4	0	0	0.000000	27.027027	0.000000	0.000000	0.000000	27.210884	0.000000	0.000000	6	2	0	2	0	2	7	0	7	0	0		not judged: small		not judged: small
+Scyphozoa	86	86	0	6	0	3	0	1	0.000000	34.883721	0.000000	11.627907	0.000000	34.883721	0.000000	11.627907	5	0	0	1	0	4	6	0	6	0	0		not judged: small		not judged: small
+Sipuncula	32	31	0	1	0	0	0	0	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0	0	0	0	0	0	1	1	0	0	0		not judged: small		not judged: small
+Staurozoa	2	2	0	1	0	0	0	0	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0.000000	0	0	0	0	0	0	1	0	1	0	0		not judged: small		not judged: small
+Teleostei	2867	2836	8	224	0	117	3	58	0.000000	40.809208	1.046390	20.230206	0.000000	41.255289	1.057828	20.451340	214	159	0	0	0	55	189	125	62	0	2		not judged: no baseline		not judged: no baseline
+Thecostraca	170	168	0	15	0	16	0	3	0.000000	94.117647	0.000000	17.647059	0.000000	95.238095	0.000000	17.857143	11	7	0	0	0	4	12	4	8	0	0		not judged: small		not judged: small
+(above class)	0	0	0	0	0	0	0	8									38	23	0	3	0	12	0	0	0	0	0				
+(all)	25166	24761	205	1186	1	1587	22	126	0.039736	63.061273	0.874195	5.006755	0.040386	64.092726	0.888494	5.088647	784	335	0	34	0	415	1036	257	763	12	4				
