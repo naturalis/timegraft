@@ -92,7 +92,7 @@ G2.4 counts flags per unit of a class, so it does not show this. Counted per ans
 
 Flagged answers are more common in BOLD than in Iberia, and in Insecta, which G2.4 does not flag, more common still: 48.5% of the answers and 34.6% of those that give an age.
 
-A flag means that TimeTree dated another group than the one asked about, not that its age is wrong. How far off the age is for the node was not measured. The frozen settings report this and use the age all the same (`node_check.mode: report`), which the [calibration principle](https://github.com/naturalis/timegraft/pull/275) no longer allows for later builds.
+A flag on one of these answers means that TimeTree dated another group than the one asked about, or that the answer is an outlier of the fit (37 answers, 32 of them both). It does not mean that the age is wrong. Whether a crown fits the barcodes is another check, below. The absence of a flag is no proof either: `probed_outside` means that the genera tried gave no sign of another group, not that the group is the same. How far off the age is for the node was not measured. The frozen settings report this and use the age all the same (`node_check.mode: report`), which the [calibration principle](https://github.com/naturalis/timegraft/pull/275) no longer allows for later builds.
 
 Of the 6,025 crown ages that TimeTree gave for genera, 237 (3.9%) were too old for the barcodes and 104 (1.7%) too young; in Iberia 22 and 6 of 323. Whether a crown answer is of the right group is not checked.
 
