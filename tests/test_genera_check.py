@@ -10,7 +10,9 @@ from test_graftunits import GENUS_ID, SPECIES, files  # noqa: F401  (files is a 
 from timegraft import genera_check
 from timegraft.genera_check import OTOL_FILES, main
 from timegraft.replicates import write_rows
+from timegraft.robustness import check_provenance
 from timegraft.seqio import read_tsv
+from timegraft.subtree import record_outputs
 
 # Xa and Va hang from the root, which has four children; OTT has both in one family
 BACKBONE = "((Ya:5,Za:5):5,Xa:10,Va:10,(Wa:4,Ua:4):6);"
@@ -271,3 +273,20 @@ def test_what_does_not_fit_is_refused(build, capsys):
     assert not (build / "b/genera.tsv").exists()
     with pytest.raises(SystemExit):
         run(build, "run/inside")
+
+
+def test_robustness_takes_its_results_for_the_same_build_only(build):
+    """What this writes is what timegraft.robustness checks."""
+    assert run(build)[0] == 0
+    out, pd = build / "run", build / "pd"
+    write_rows(pd / "run.tsv", [{"what": "settings", "value": "manifest"}, {"what": "replicates", "value": "1"},
+                                {"what": "manifest_sha256", "value": sha(out / "manifest.json")}], ("what", "value"))
+    (pd / "replicates.tre").write_text("(a:1,b:1);\n")
+    record_outputs(pd)
+    assert check_provenance(pd, build / "found", out, try_out=True) == [1]
+    with pytest.raises(ValueError, match="of 1 replicates, and the criteria are for 100"):
+        check_provenance(pd, build / "found", out, try_out=False)
+    path = out / "units/filtered.tsv"
+    path.write_text(path.read_text() + "\n")
+    with pytest.raises(ValueError, match="units/filtered.tsv differs"):
+        check_provenance(pd, build / "found", out, try_out=True)

@@ -64,6 +64,8 @@ _COMMENT = re.compile(r"('(?:[^']|'')*')|\[[^\[\]]*\]")   # a bracket in a quote
 STAND_IN = "timegraft stand-in for "   # the tip of a genus that is left out
 
 TAXA_COLUMNS = ("name", "matched_as", "unit_id", "status", "reason")
+OUTPUTS = "outputs.tsv"
+OUTPUT_COLUMNS = ("output", "sha256")
 TREE_COLUMNS = ("tree", "file", "line", "tips", "root_age", "root_edge", "settings")
 
 MOST = 0.25               # above this share of the units of a run, and FEW, a replicate is assembled whole
@@ -545,6 +547,23 @@ def publish(out: Path, products: Iterable[str]) -> Iterator[Path]:
         for name in reversed(products):
             if (Path(folder) / name).exists():
                 (Path(folder) / name).replace(out / name)
+
+
+def record_outputs(folder: Path) -> None:
+    """``OUTPUTS``: the checksum of every file in ``folder``, so that a later step can tell that it reads these."""
+    found = sorted(p for p in folder.rglob("*") if p.is_file())
+    write_rows(folder / OUTPUTS, [{"output": p.relative_to(folder).as_posix(), "sha256": _sha256(p)} for p in found],
+               OUTPUT_COLUMNS)
+
+
+def check_outputs(folder: Path, names: Iterable[str]) -> None:
+    """Refuse the files ``names`` in ``folder`` if they are not those that :func:`record_outputs` recorded there."""
+    if not (folder / OUTPUTS).is_file():
+        raise ValueError(f"{folder} has no {OUTPUTS}: run the step that made it again")
+    said = list(rows(folder / OUTPUTS, OUTPUT_COLUMNS))
+    for name in names:
+        if [r["sha256"] for r in said if r["output"] == name] != [_sha256(folder / name)]:
+            raise ValueError(f"{folder / name} is not the file that was written there, by {OUTPUTS}")
 
 
 def _read(path: Path) -> dendropy.Tree:
