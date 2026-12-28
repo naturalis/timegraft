@@ -61,7 +61,7 @@ The replicates are not thereby closer to the truth than the point tree. They are
 
 **Why the rule flags.** Often because there is little to compare with. 8 of the 9 classes flagged for `genera_flagged` have 1 to 3 genera, and 7 are compared with an Iberian rate of zero. `crowns_demoted` rests on 1 to 6 crowns in each class. This explains the verdicts, not the flags.
 
-**What the flags are**, as the build recorded them (`2026-12-28/causes_bold/causes.tsv`):
+**What the flags are**, as the build recorded them (`2026-12-28/causes_bold/causes.tsv`). The counts agree with the quality report for every flag in every class, zeros included. In the Iberian run two of the 1,587 units set aside are of a genus of one class and have records of another, and are counted under different classes.
 
 | Flag | Classes | Recorded cause |
 | --- | --- | --- |
@@ -75,11 +75,11 @@ The replicates are not thereby closer to the truth than the point tree. They are
 
 ## How many TimeTree answers date another node
 
-G2.4 counts flags per unit of a class, so it does not show this. Counted per answer (`answers.tsv` in both `causes_` folders), for backbone nodes:
+G2.4 counts flags per unit of a class, so it does not show this. Counted per answer (`answers.tsv` in both `causes_` folders), for backbone nodes. An answer here is one that the build recorded, at most one per node: 11,372 of the 20,851 nodes have one, and 437 of the 784 in Iberia. The other nodes were not asked about or gave no usable answer, which the table of nodes does not tell apart. Repeated questions are not counted either. So these are shares of recorded answers, not of all queries.
 
 | | BOLD | Iberia |
 | --- | --- | --- |
-| Answers of TimeTree | 11,372 | 437 |
+| Recorded answers of TimeTree | 11,372 | 437 |
 | Same node, or no sign of another (`match`, `probed_outside`) | 6,445 (56.7%) | 312 (71.4%) |
 | Not decided (`unchecked`) | 135 (1.2%) | 5 (1.1%) |
 | Another node: wider | 3,469 (30.5%) | 97 (22.2%) |

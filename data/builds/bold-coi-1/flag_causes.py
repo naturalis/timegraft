@@ -12,6 +12,10 @@ Reads a finished run and the folder that ``timegraft.quality`` wrote for it, and
 - ``flagged.tsv``: every flagged genus, unit and node with its cause. It names nodes that TimeTree was asked about, so
   it is for looking up and stays out of the repository. No table has an age.
 
+An answer is one that ``node_ages.tsv`` holds: at most one per node, the last that TimeTree gave. Nodes without one,
+because no question could be asked or none was answered, are not told apart and are in no count, nor are repeated
+questions. The counts per class and flag must be those of the quality report, and the nodes those of the tree.
+
 A genus has the class of ``genera/taxonomy.tsv``, a unit that of its genus, and a node that of all genera below it. A
 flag says what the run found, and not that an age or a place is wrong.
 """
@@ -20,7 +24,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from timegraft.quality import ALL, NO_CLASS, OTHER_NODE, _node_age, clades, rows
+from timegraft.quality import ALL, FLAGS, NO_CLASS, OTHER_NODE, _node_age, clades, rows
 from timegraft.replicates import write_rows
 from timegraft.ttcheck import OUTCOMES
 
@@ -28,6 +32,22 @@ NODE_COLUMNS = ("answers", "not_compared", *OUTCOMES, "outlier", "gives_age", "f
                 "flagged_gives_age", "flagged_without_answer")
 CROWN_COLUMNS = ("crown_answers", "crown_demoted", "crown_too_young")
 FLAGGED = ("flag", "class", "name", "cause", "detail")
+
+
+def reconcile(causes, classes):
+    """Hold the counts of ``causes`` ((class, flag, cause) -> number) against the quality report: every flag in every
+    class of either, zeros too. Units may be spread otherwise over the classes, as the report takes the class of a unit
+    from its records; those differences are returned, and their total has to be the same."""
+    here = Counter()
+    for (name, kind, _), n in causes.items():
+        here[name, kind] += n
+    there = Counter({(r["class"], kind): int(r[kind]) for r in classes for kind in FLAGS})
+    differ = [key for key in sorted(here.keys() | there.keys()) if here[key] != there[key]]
+    wrong = [(name, kind) for name, kind in differ if kind != "units_set_aside" or name == ALL]
+    if wrong:
+        raise ValueError("other counts than in the quality report: " + "; ".join(
+            f"{kind} of {name}: {here[name, kind]}, not {there[name, kind]}" for name, kind in wrong[:5]))
+    return [(name, here[name, kind], there[name, kind]) for name, kind in differ]
 
 
 def main(out, quality, target):
@@ -40,10 +60,13 @@ def main(out, quality, target):
         found.append(dict(zip(FLAGGED, (kind, name, label, cause, detail))))
 
     nodes = clades((out / "backbone/backbone.tre").read_text(), class_of)
-    table = list(rows(out / "backbone/node_ages.tsv", ("node", "source", "timetree_age", "timetree_node_check",
-                                                       "calibration_outlier", "example_genera")))
-    if len(table) != len(nodes):
-        raise ValueError("node_ages.tsv has not the nodes of backbone.tre")
+    table = list(rows(out / "backbone/node_ages.tsv", ("node", "n_genera", "age", "source", "timetree_age",
+                                                       "timetree_node_check", "calibration_outlier",
+                                                       "example_genera")))
+    # as in timegraft.quality: the table lists the nodes of the tree in preorder, and names none in the tree
+    if len(table) != len(nodes) or any(int(r["n_genera"]) != n or abs(float(r["age"]) - age) > 0.01
+                                       for r, (_, n, age, _) in zip(table, nodes)):
+        raise ValueError("node_ages.tsv does not list the nodes of backbone.tre")
     for r, (*_, name) in zip(table, nodes):
         answer, check = bool(r["timetree_age"]), r["timetree_node_check"]
         used = r.get("timetree_check_use", "")
@@ -96,14 +119,10 @@ def main(out, quality, target):
         causes.items(), key=lambda kv: (kv[0][0] == ALL, kv[0][:2], -kv[1], kv[0][2]))],
                ("class", "flag", "cause", "count"))
     write_rows(target / "flagged.tsv", found, FLAGGED)
-    # the same counts as in the quality report: another file, or another reading of a flag, would show here
-    said = {r["class"]: r for r in rows(quality / "quality_classes.tsv", ("class", "timetree_flagged"))}[ALL]
-    here = Counter(r["flag"] for r in found)
-    here["timetree_flagged"] = sum(count[ALL][k] for k in ("flagged", "flagged_without_answer", "crown_too_young"))
-    for kind, n in here.items():
-        if n != int(said[kind]):
-            raise ValueError(f"{n} of {kind} here, and {said[kind]} in the quality report")
-    print(f"{len(found)} flags, as in the quality report")
+    moved = reconcile(causes, rows(quality / "quality_classes.tsv", ("class", *FLAGS)))
+    print(f"{len(found)} flags, per class as in the quality report")
+    for name, here, there in moved:
+        print(f"units_set_aside of {name}: {here} by the class of the genus, {there} by that of the unit's own records")
 
 
 if __name__ == "__main__":
