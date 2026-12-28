@@ -423,7 +423,7 @@ def test_trees_without_lengths_give_no_go(monkeypatch):
     for m in MEASURES:
         row = got[m, "highest median share of a position"]
         assert (row["result"], row["value"]) == ("fail", "") and "pd at" in row["detail"]
-        assert got[m, "outcome"]["result"] != "GO"
+        assert got[m, "outcome"]["result"] == ("NO-GO" if m in robustness.OF_PAIRS else "conditional GO")
     assert {r["affected_pd"] for r in found["samples.tsv"]} == {""}
     # a pair of samples without any length between them, among others that are fine
     case = made_up()
@@ -438,8 +438,10 @@ def test_trees_without_lengths_give_no_go(monkeypatch):
     found = judge(case, [tree] * 3, frozenset(["G05"]))
     got = outcome(found)
     for m in ("unifrac_unweighted", "unifrac_weighted"):
-        assert got[m, "rank correlation against random removals"]["result"] == "fail"
-        assert got[m, "outcome"]["result"] != "GO"
+        row = got[m, "pairs without a defined value"]
+        assert (row["value"], row["limit"], row["result"]) == (1, 0, "fail")
+        assert got[m, "rank correlation against random removals"]["result"] == "does not count"
+        assert got[m, "outcome"]["result"] == "NO-GO"
     # nor does a random removal count that leaves such a pair
     every = np.ones(len(TIPS), dtype=bool)
     before = exists(case, every)
@@ -448,3 +450,23 @@ def test_trees_without_lengths_give_no_go(monkeypatch):
     tried = [r for r in table if "G00" not in r["genera"]]
     assert tried and not any(r["counts"] for r in tried)
     assert "the correlation is undefined" in {r["reason"] for r in tried}
+
+
+@pytest.mark.parametrize("affected", [GENERA[:1], GENERA[:5]])
+def test_a_measure_that_is_nowhere_defined_is_a_no_go(affected):
+    """More than half of every sample stays, and still no pair of samples has a UniFrac to interpret."""
+    case = made_up()
+    case.reads[:, :] = 100
+    flat = Tree(f"({','.join(f'{t}:0' for t in TIPS)});", case.tip)
+    found = judge(case, [flat] * 3, frozenset(affected))
+    got = outcome(found)
+    for m in robustness.OF_PAIRS:
+        assert got[m, "positions with enough samples"]["result"] == "pass"
+        row = got[m, "pairs without a defined value"]
+        assert (row["value"], row["result"]) == (math.comb(15, 2), "fail")
+        assert "105 without the affected" in row["detail"]
+        assert got[m, "outcome"]["result"] == "NO-GO"
+    # without an affected genus the outcome is about the genera, and says that there is no value
+    got = outcome(judge(case, [flat] * 3, frozenset()))
+    assert "undefined for 105 pairs" in got["unifrac_weighted", "outcome"]["detail"]
+    assert "undefined" not in got["mpd", "outcome"]["detail"]

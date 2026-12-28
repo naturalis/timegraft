@@ -463,7 +463,7 @@ Compare the two on the same replicate (`replicates.tsv.gz`), not by whether thei
 
 Everything has to be of one build, the one of the `manifest.json` in its output folder. `sample_pd` and `genera_check` must both have been run with that manifest, the files of the build must be those that `genera_check` read, and its Open Tree files those of the manifest. The files in both folders must be those listed in their `outputs.tsv`, so results that either tool wrote before it made that file have to be made again. Anything else is refused.
 
-Tips without any branch length between them and the root have no UniFrac and no share of PD. Such a value is not left out: what rests on it is undefined too, and a test on it is not passed. A tree with a missing, negative or infinite branch length is refused.
+Tips without any branch length between them and the root have no UniFrac and no share of PD. Such a value is not left out: what rests on it is undefined too, and a test on it is not passed. A measure with an undefined value for any eligible sample or pair, on any replicate, is a NO-GO, and `outcome.tsv` counts them. A tree with a missing, negative or infinite branch length is refused.
 
 A case in which no ASV in the tree has a genus cannot be assessed, and both commands say so. If only some have none, they count as not affected, and a warning gives their number. Two samples may not end up with the same name when the libraries of a sample are pooled as `A+B`.
 

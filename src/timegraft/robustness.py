@@ -32,7 +32,9 @@ manifest, and the files of both folders are those that their ``outputs.tsv`` lis
 
 A value can be undefined although a sample has enough tips: tips without any branch length between them and the root
 have no UniFrac and no share of PD. Nothing is left out for that. A share, correlation or contrast that rests on such
-a value is undefined itself, and a test on it is not passed. A tree with a branch length that is missing, negative or
+a value is undefined itself, and a test on it is not passed. A measure that is undefined for any eligible sample, or
+pair of them, on any replicate, with all taxa or without the affected genera, is a NO-GO: there is no result to interpret.
+A tree with a branch length that is missing, negative or
 no finite number is refused. So is a case in which no ASV has a genus: this step can say nothing about it.
 
 Exit status 0 whatever the outcome is, and 2 if something is missing, malformed or of other data. The criteria are for
@@ -274,6 +276,11 @@ def chosen(measure: str, values: np.ndarray, eligible: np.ndarray) -> np.ndarray
     return values[i[both], j[both]]
 
 
+def undefined_in(measure: str, values: np.ndarray, eligible: np.ndarray) -> int:
+    """For how many eligible samples, or pairs of them, ``values`` (replicates first) has no finite number somewhere."""
+    return int((~np.isfinite([chosen(measure, v, eligible) for v in values])).any(axis=0).sum())
+
+
 def contrast(measure: str, values: np.ndarray, eligible: np.ndarray, position: np.ndarray) -> float:
     """Below the farm against upstream, on one replicate; nan if it cannot be computed."""
     up, down = np.flatnonzero(eligible & (position < 0)), np.flatnonzero(eligible & (position > 0))
@@ -416,15 +423,21 @@ def judge(case: Case, trees: list[Tree], affected: frozenset[str]) -> dict[str, 
                  for p, found in at.items()]
     out = {"samples.tsv": samples, "positions.tsv": positions, "contrasts.tsv": [], "draws.tsv": []}
     if not affected:
+        # about the genera only: a measure that is undefined gets no permission from it
         out["outcome.tsv"] = [{"measure": m, "test": "outcome", "result": "GO",
-                               "detail": "no genus of the samples is affected"} for m in MEASURES]
+                               "detail": "no genus of the samples is affected" + (
+                                   f"; the measure itself is undefined for {lacks} "
+                                   f"{'pairs' if m in OF_PAIRS else 'samples'}"
+                                   if (lacks := undefined_in(m, full[m], before[m])) else "")} for m in MEASURES]
         return out
 
     kept = half_kept(case, keep)
     enough = {m: is_enough(case, kept, eligible[m]) for m in MEASURES}
+    lacking = {m: [undefined_in(m, v[m], eligible[m]) for v in (full, less)] for m in MEASURES}
     rho = {m: spearman(*(chosen(m, v[m], eligible[m]) for v in (full_median, less_median))) for m in MEASURES}
     counted, out["draws.tsv"] = draw(case, trees, affected, full_median, before, eligible,
-                                     [m for m in MEASURES if enough[m][0] and not math.isnan(rho[m])])
+                                     [m for m in MEASURES
+                                      if enough[m][0] and not any(lacking[m]) and not math.isnan(rho[m])])
     worst = largest((middle[s][p], s, p) for s in SHARES for p in middle[s]) if in_tree.any() else None
     single = largest((float(shares[s][i]), s, case.samples[i]) for s in SHARES for i in np.flatnonzero(in_tree)
                  ) if in_tree.any() else None
@@ -456,6 +469,10 @@ def judge(case: Case, trees: list[Tree], affected: frozenset[str]) -> dict[str, 
         left, where = enough[m]
         add("enough left: positions with enough samples", left, len(where), POSITIONS_LEFT,
             "at " + ", ".join(f"{p:g}" for p in where) if where else "")
+        add(f"enough left: {'pairs' if m in OF_PAIRS else 'samples'} without a defined value", not any(lacking[m]),
+            max(lacking[m]), 0, f"{lacking[m][0]} with all taxa, {lacking[m][1]} without the affected genera, on any "
+                                f"replicate, of {len(chosen(m, full_median[m], eligible[m]))}")
+        left = left and not any(lacking[m])
         found = sorted(counted.get(m, ()))
         level = found[round(PERCENTILE * DRAWS) - 1] if len(found) == DRAWS else math.nan
         chance = rho[m] >= level - EQUAL           # not so if either is undefined
@@ -477,7 +494,7 @@ def judge(case: Case, trees: list[Tree], affected: frozenset[str]) -> dict[str, 
         n, n_before = int(eligible[m].sum()), int(before[m].sum())
         pairs = f", {math.comb(n, 2)} pairs of {math.comb(n_before, 2)}" if m in OF_PAIRS else ""
         lost = [case.samples[i] for i in np.flatnonzero(~eligible[m])]
-        go = minor or left and chance and agree >= needed
+        go = minor and not lacking[m][0] or left and chance and agree >= needed
         table.append({"measure": m, "test": "outcome", "result": "GO" if go else "conditional GO" if left else "NO-GO",
                       "detail": f"{n} eligible samples of {len(case.samples)}{pairs}"
                                 + (f"; without {', '.join(lost)}" if lost else "")})

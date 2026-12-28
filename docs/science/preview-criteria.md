@@ -100,6 +100,8 @@ For a measure, a draw counts only if its correlation is defined, if enough is le
 - The measures are of the tips of the tree, as in `timegraft.sample_pd`. ASVs that match one BIN are one tip, so a sample with two such ASVs and no others has no MPD. The shares and what is kept count ASVs.
 - Values that differ by less than one part in a billion are equal, for ranks and for the sign of a contrast.
 
+The review added a fourth. A measure can be undefined although a sample keeps enough ASVs, as UniFrac is between samples whose tips have no branch length above them. No sample or pair is left out for that. If the measure is undefined for any eligible sample or pair on any replicate, with all taxa or without the affected genera, too little is left of it: the outcome is NO-GO. A minor share remains a GO as long as the measure is defined with all taxa.
+
 ## What had been seen when these were chosen
 
 - **The archived Iberian run.** It shares 498 genera with the list of 1,834 names. In it, 5.9% of the BINs would be regrouped (#199), 5.4% are in genera that would be split (#151), and at least about 37% hang from unresolved nodes. So step 1 is not blind, and the choice between the narrower and the wider share was made knowing that the wider one would very likely give a NO-GO.
