@@ -1,0 +1,440 @@
+class	flag	cause	count
+(above class)	timetree_flagged	mismatch	27
+(above class)	timetree_flagged	wider	26
+(above class)	timetree_flagged	overlap	24
+(above class)	timetree_flagged	narrower	7
+(above class)	timetree_flagged	mismatch+outlier	1
+(no class)	units_set_aside	screen_other_genus	25
+(no class)	units_set_aside	screen_rate_outlier	5
+(no class)	units_set_aside	screen_isolated	3
+Acoelomorpha	units_set_aside	screen_other_genus	15
+Acoelomorpha	units_set_aside	screen_isolated	11
+Acoelomorpha	units_set_aside	screen_rate_outlier	4
+Allomalorhagida	units_set_aside	screen_other_genus	1
+Amphibia	crowns_demoted	too old for the barcodes	5
+Amphibia	timetree_flagged	wider	109
+Amphibia	timetree_flagged	mismatch	10
+Amphibia	timetree_flagged	narrower	10
+Amphibia	timetree_flagged	overlap	3
+Amphibia	units_set_aside	screen_other_genus	193
+Amphibia	units_set_aside	screen_rate_outlier	80
+Amphibia	units_set_aside	screen_isolated	16
+Anthozoa	crowns_demoted	too old for the barcodes	7
+Anthozoa	timetree_flagged	wider	13
+Anthozoa	timetree_flagged	mismatch	8
+Anthozoa	timetree_flagged	crown too young for the barcodes	1
+Anthozoa	timetree_flagged	overlap	1
+Anthozoa	units_set_aside	screen_other_genus	7
+Anthozoa	units_set_aside	screen_rate_outlier	1
+Arachnida	crowns_demoted	too old for the barcodes	4
+Arachnida	genera_flagged	lineage (class)	3
+Arachnida	genera_flagged	lineage (phylum)	3
+Arachnida	timetree_flagged	wider	38
+Arachnida	timetree_flagged	mismatch	34
+Arachnida	timetree_flagged	narrower	10
+Arachnida	timetree_flagged	overlap	10
+Arachnida	timetree_flagged	crown too young for the barcodes	2
+Arachnida	units_set_aside	screen_other_genus	1532
+Arachnida	units_set_aside	screen_isolated	689
+Arachnida	units_set_aside	screen_rate_outlier	573
+Archiacanthocephala	units_set_aside	screen_rate_outlier	1
+Ascidiacea	units_set_aside	screen_isolated	4
+Ascidiacea	units_set_aside	screen_other_genus	3
+Asteroidea	timetree_flagged	crown too young for the barcodes	1
+Asteroidea	units_set_aside	screen_other_genus	35
+Asteroidea	units_set_aside	screen_rate_outlier	10
+Asteroidea	units_set_aside	screen_isolated	1
+Aves	crowns_demoted	too old for the barcodes	1
+Aves	genera_flagged	lineage (class)	2
+Aves	genera_flagged	lineage (phylum)	1
+Aves	timetree_flagged	wider	356
+Aves	timetree_flagged	mismatch	97
+Aves	timetree_flagged	overlap	19
+Aves	timetree_flagged	narrower	12
+Aves	timetree_flagged	wider+outlier	6
+Aves	timetree_flagged	mismatch+outlier	4
+Aves	timetree_flagged	crown too young for the barcodes	1
+Aves	timetree_flagged	narrower+outlier	1
+Aves	timetree_flagged	overlap+outlier	1
+Aves	units_set_aside	screen_rate_outlier	95
+Aves	units_set_aside	screen_other_genus	73
+Bivalvia	crowns_demoted	too old for the barcodes	6
+Bivalvia	genera_flagged	lineage (class)	2
+Bivalvia	timetree_flagged	wider	14
+Bivalvia	timetree_flagged	overlap	4
+Bivalvia	timetree_flagged	mismatch	2
+Bivalvia	timetree_flagged	narrower	2
+Bivalvia	timetree_flagged	crown too young for the barcodes	1
+Bivalvia	units_set_aside	screen_other_genus	175
+Bivalvia	units_set_aside	screen_isolated	131
+Bivalvia	units_set_aside	screen_rate_outlier	49
+Branchiopoda	crowns_demoted	too old for the barcodes	1
+Branchiopoda	genera_flagged	lineage (class)	1
+Branchiopoda	timetree_flagged	wider	2
+Branchiopoda	units_set_aside	screen_other_genus	60
+Branchiopoda	units_set_aside	screen_rate_outlier	38
+Branchiopoda	units_set_aside	screen_isolated	7
+Calcarea	units_set_aside	screen_other_genus	6
+Calcarea	units_set_aside	screen_isolated	1
+Caudofoveata	crowns_demoted	too old for the barcodes	1
+Caudofoveata	units_set_aside	screen_isolated	5
+Caudofoveata	units_set_aside	screen_other_genus	3
+Cephalopoda	crowns_demoted	too old for the barcodes	3
+Cephalopoda	timetree_flagged	wider	18
+Cephalopoda	timetree_flagged	mismatch	2
+Cephalopoda	timetree_flagged	narrower	2
+Cephalopoda	timetree_flagged	overlap	2
+Cephalopoda	units_set_aside	screen_other_genus	37
+Cephalopoda	units_set_aside	screen_rate_outlier	12
+Cestoda	timetree_flagged	wider	1
+Cestoda	units_set_aside	screen_isolated	12
+Cestoda	units_set_aside	screen_other_genus	11
+Cestoda	units_set_aside	screen_rate_outlier	5
+Chilopoda	crowns_demoted	too old for the barcodes	1
+Chilopoda	timetree_flagged	narrower	1
+Chilopoda	units_set_aside	screen_other_genus	33
+Chilopoda	units_set_aside	screen_rate_outlier	17
+Chilopoda	units_set_aside	screen_isolated	4
+Chondrostei	crowns_demoted	too old for the barcodes	1
+Chondrostei	timetree_flagged	wider	1
+Chondrostei	units_set_aside	screen_other_genus	3
+Chondrostei	units_set_aside	screen_rate_outlier	2
+Chromadorea	crowns_demoted	too old for the barcodes	3
+Chromadorea	timetree_flagged	wider	7
+Chromadorea	timetree_flagged	overlap	3
+Chromadorea	timetree_flagged	crown too young for the barcodes	1
+Chromadorea	timetree_flagged	mismatch	1
+Chromadorea	timetree_flagged	narrower	1
+Chromadorea	units_set_aside	screen_other_genus	55
+Chromadorea	units_set_aside	screen_rate_outlier	29
+Chromadorea	units_set_aside	screen_isolated	11
+Clitellata	genera_flagged	lineage (phylum)	1
+Clitellata	timetree_flagged	wider	1
+Clitellata	units_set_aside	screen_other_genus	347
+Clitellata	units_set_aside	screen_rate_outlier	90
+Clitellata	units_set_aside	screen_isolated	32
+Collembola	crowns_demoted	too old for the barcodes	1
+Collembola	genera_flagged	lineage (class)	1
+Collembola	genera_flagged	lineage (phylum)	1
+Collembola	timetree_flagged	wider	12
+Collembola	timetree_flagged	narrower	2
+Collembola	timetree_flagged	mismatch	1
+Collembola	units_set_aside	screen_other_genus	279
+Collembola	units_set_aside	screen_rate_outlier	50
+Collembola	units_set_aside	screen_isolated	47
+Copepoda	genera_flagged	lineage (class)	1
+Copepoda	timetree_flagged	wider	2
+Copepoda	timetree_flagged	crown too young for the barcodes	1
+Copepoda	timetree_flagged	overlap	1
+Copepoda	units_set_aside	screen_isolated	203
+Copepoda	units_set_aside	screen_other_genus	185
+Copepoda	units_set_aside	screen_rate_outlier	30
+Crinoidea	timetree_flagged	narrower	1
+Crinoidea	units_set_aside	screen_other_genus	19
+Crinoidea	units_set_aside	screen_rate_outlier	6
+Cubozoa	units_set_aside	screen_isolated	1
+Cubozoa	units_set_aside	screen_other_genus	1
+Cubozoa	units_set_aside	screen_rate_outlier	1
+Demospongiae	crowns_demoted	too old for the barcodes	25
+Demospongiae	timetree_flagged	wider	16
+Demospongiae	timetree_flagged	narrower	3
+Demospongiae	timetree_flagged	overlap	2
+Demospongiae	timetree_flagged	mismatch	1
+Demospongiae	units_set_aside	screen_other_genus	95
+Demospongiae	units_set_aside	screen_rate_outlier	20
+Demospongiae	units_set_aside	screen_isolated	12
+Diplopoda	timetree_flagged	wider	3
+Diplopoda	timetree_flagged	mismatch	1
+Diplopoda	timetree_flagged	narrower	1
+Diplopoda	units_set_aside	screen_other_genus	38
+Diplopoda	units_set_aside	screen_rate_outlier	19
+Diplopoda	units_set_aside	screen_isolated	4
+Diplura	units_set_aside	screen_other_genus	5
+Diplura	units_set_aside	screen_rate_outlier	1
+Dipneusti	units_set_aside	screen_other_genus	1
+Echinoidea	genera_flagged	lineage (class)	2
+Echinoidea	genera_flagged	lineage (phylum)	1
+Echinoidea	timetree_flagged	wider	7
+Echinoidea	timetree_flagged	mismatch	3
+Echinoidea	timetree_flagged	narrower	1
+Echinoidea	units_set_aside	screen_other_genus	8
+Echinoidea	units_set_aside	screen_rate_outlier	8
+Elasmobranchii	crowns_demoted	too old for the barcodes	14
+Elasmobranchii	timetree_flagged	wider	34
+Elasmobranchii	timetree_flagged	mismatch	5
+Elasmobranchii	timetree_flagged	narrower	2
+Elasmobranchii	timetree_flagged	overlap	1
+Elasmobranchii	units_set_aside	screen_other_genus	27
+Elasmobranchii	units_set_aside	screen_rate_outlier	21
+Enoplea	timetree_flagged	mismatch	1
+Enoplea	units_set_aside	screen_other_genus	5
+Enoplea	units_set_aside	screen_isolated	3
+Enoplea	units_set_aside	screen_rate_outlier	2
+Enteropneusta	units_set_aside	screen_other_genus	1
+Enteropneusta	units_set_aside	screen_rate_outlier	1
+Entoprocta_class_incertae_sedis	units_set_aside	screen_other_genus	3
+Entoprocta_class_incertae_sedis	units_set_aside	screen_isolated	1
+Entoprocta_class_incertae_sedis	units_set_aside	screen_rate_outlier	1
+Eurotatoria	genera_flagged	lineage (class)	2
+Eurotatoria	units_set_aside	screen_isolated	31
+Eurotatoria	units_set_aside	screen_rate_outlier	28
+Eurotatoria	units_set_aside	screen_other_genus	27
+Eutardigrada	units_set_aside	screen_isolated	45
+Eutardigrada	units_set_aside	screen_other_genus	27
+Eutardigrada	units_set_aside	screen_rate_outlier	3
+Gastropoda	crowns_demoted	too old for the barcodes	6
+Gastropoda	genera_flagged	lineage (phylum)	2
+Gastropoda	genera_flagged	lineage (class)	1
+Gastropoda	genera_flagged	lineage (phylum)+merged (phylum)+neighbour	1
+Gastropoda	timetree_flagged	wider	34
+Gastropoda	timetree_flagged	mismatch	15
+Gastropoda	timetree_flagged	crown too young for the barcodes	10
+Gastropoda	timetree_flagged	narrower	8
+Gastropoda	timetree_flagged	overlap	4
+Gastropoda	units_set_aside	screen_other_genus	1153
+Gastropoda	units_set_aside	screen_rate_outlier	382
+Gastropoda	units_set_aside	screen_isolated	176
+Gastrotricha_class_incertae_sedis	units_set_aside	screen_isolated	18
+Gastrotricha_class_incertae_sedis	units_set_aside	screen_other_genus	8
+Gastrotricha_class_incertae_sedis	units_set_aside	screen_rate_outlier	4
+Gordioida	units_set_aside	screen_isolated	10
+Gordioida	units_set_aside	screen_other_genus	2
+Gymnolaemata	crowns_demoted	too old for the barcodes	1
+Gymnolaemata	timetree_flagged	mismatch	8
+Gymnolaemata	timetree_flagged	narrower	2
+Gymnolaemata	timetree_flagged	wider	2
+Gymnolaemata	units_set_aside	screen_other_genus	137
+Gymnolaemata	units_set_aside	screen_isolated	82
+Gymnolaemata	units_set_aside	screen_rate_outlier	18
+Heterotardigrada	units_set_aside	screen_isolated	14
+Heterotardigrada	units_set_aside	screen_other_genus	6
+Heterotardigrada	units_set_aside	screen_rate_outlier	2
+Hexactinellida	crowns_demoted	too old for the barcodes	3
+Hexactinellida	genera_flagged	lineage (phylum)	1
+Hexactinellida	timetree_flagged	wider	7
+Hexactinellida	timetree_flagged	narrower	1
+Hexactinellida	units_set_aside	screen_other_genus	7
+Holocephali	crowns_demoted	too old for the barcodes	2
+Holocephali	units_set_aside	screen_other_genus	4
+Holothuroidea	crowns_demoted	too old for the barcodes	2
+Holothuroidea	genera_flagged	lineage (class)	2
+Holothuroidea	timetree_flagged	wider	5
+Holothuroidea	timetree_flagged	mismatch	1
+Holothuroidea	units_set_aside	screen_other_genus	40
+Holothuroidea	units_set_aside	screen_rate_outlier	8
+Holothuroidea	units_set_aside	screen_isolated	3
+Homoscleromorpha	crowns_demoted	too old for the barcodes	3
+Homoscleromorpha	units_set_aside	screen_rate_outlier	1
+Hoplonemertea	units_set_aside	screen_other_genus	20
+Hoplonemertea	units_set_aside	screen_rate_outlier	3
+Hoplonemertea	units_set_aside	screen_isolated	1
+Hydrozoa	crowns_demoted	too old for the barcodes	1
+Hydrozoa	timetree_flagged	wider	3
+Hydrozoa	timetree_flagged	narrower	2
+Hydrozoa	timetree_flagged	mismatch	1
+Hydrozoa	units_set_aside	screen_other_genus	56
+Hydrozoa	units_set_aside	screen_rate_outlier	25
+Hydrozoa	units_set_aside	screen_isolated	20
+Ichthyostraca	units_set_aside	screen_isolated	1
+Ichthyostraca	units_set_aside	screen_other_genus	1
+Ichthyostraca	units_set_aside	screen_rate_outlier	1
+Insecta	crowns_demoted	too old for the barcodes	98
+Insecta	genera_flagged	lineage (phylum)	8
+Insecta	genera_flagged	lineage (class)	1
+Insecta	timetree_flagged	wider	1546
+Insecta	timetree_flagged	mismatch	429
+Insecta	timetree_flagged	overlap	125
+Insecta	timetree_flagged	narrower	58
+Insecta	timetree_flagged	crown too young for the barcodes	42
+Insecta	timetree_flagged	wider+outlier	3
+Insecta	timetree_flagged	narrower+outlier	2
+Insecta	timetree_flagged	mismatch+outlier	1
+Insecta	units_set_aside	screen_other_genus	18419
+Insecta	units_set_aside	screen_rate_outlier	5441
+Insecta	units_set_aside	screen_isolated	473
+Leptocardii	genera_flagged	lineage (class)	2
+Leptocardii	units_set_aside	screen_rate_outlier	1
+Lingulata	units_set_aside	screen_isolated	1
+Malacostraca	crowns_demoted	too old for the barcodes	5
+Malacostraca	genera_flagged	lineage (class)+merged (class)	2
+Malacostraca	genera_flagged	lineage (phylum)	1
+Malacostraca	timetree_flagged	wider	71
+Malacostraca	timetree_flagged	mismatch	36
+Malacostraca	timetree_flagged	narrower	13
+Malacostraca	timetree_flagged	overlap	12
+Malacostraca	timetree_flagged	crown too young for the barcodes	2
+Malacostraca	units_set_aside	screen_other_genus	980
+Malacostraca	units_set_aside	screen_isolated	637
+Malacostraca	units_set_aside	screen_rate_outlier	285
+Mammalia	crowns_demoted	too old for the barcodes	1
+Mammalia	timetree_flagged	wider	155
+Mammalia	timetree_flagged	mismatch	11
+Mammalia	timetree_flagged	crown too young for the barcodes	9
+Mammalia	timetree_flagged	narrower	5
+Mammalia	timetree_flagged	mismatch+outlier	1
+Mammalia	timetree_flagged	overlap	1
+Mammalia	units_set_aside	screen_other_genus	91
+Mammalia	units_set_aside	screen_rate_outlier	77
+Monogenea	timetree_flagged	narrower	1
+Monogenea	units_set_aside	screen_isolated	4
+Monoplacophora	units_set_aside	screen_other_genus	1
+Myxini	units_set_aside	screen_other_genus	2
+Myxini	units_set_aside	screen_rate_outlier	2
+Nuda	units_set_aside	screen_isolated	2
+Octocorallia	crowns_demoted	too old for the barcodes	2
+Octocorallia	timetree_flagged	mismatch	7
+Octocorallia	timetree_flagged	wider	7
+Octocorallia	units_set_aside	screen_other_genus	24
+Octocorallia	units_set_aside	screen_isolated	2
+Octocorallia	units_set_aside	screen_rate_outlier	1
+Ophiuroidea	crowns_demoted	too old for the barcodes	3
+Ophiuroidea	timetree_flagged	wider	1
+Ophiuroidea	units_set_aside	screen_other_genus	67
+Ophiuroidea	units_set_aside	screen_rate_outlier	27
+Ophiuroidea	units_set_aside	screen_isolated	8
+Ostracoda	genera_flagged	lineage (phylum)	1
+Ostracoda	timetree_flagged	wider	2
+Ostracoda	timetree_flagged	narrower	1
+Ostracoda	units_set_aside	screen_other_genus	64
+Ostracoda	units_set_aside	screen_isolated	12
+Ostracoda	units_set_aside	screen_rate_outlier	11
+Palaeacanthocephala	units_set_aside	screen_isolated	3
+Palaeonemertea	units_set_aside	screen_other_genus	7
+Palaeonemertea	units_set_aside	screen_rate_outlier	2
+Palaeonemertea	units_set_aside	screen_isolated	1
+Pauropoda	units_set_aside	screen_isolated	15
+Pauropoda	units_set_aside	screen_rate_outlier	2
+Pauropoda	units_set_aside	screen_other_genus	1
+Petromyzonti	units_set_aside	screen_rate_outlier	2
+Petromyzonti	units_set_aside	screen_other_genus	1
+Phoronida_class_incertae_sedis	crowns_demoted	too old for the barcodes	1
+Phoronida_class_incertae_sedis	units_set_aside	screen_other_genus	3
+Phoronida_class_incertae_sedis	units_set_aside	screen_isolated	1
+Phylactolaemata	units_set_aside	screen_rate_outlier	1
+Pilidiophora	timetree_flagged	wider	1
+Pilidiophora	units_set_aside	screen_other_genus	35
+Pilidiophora	units_set_aside	screen_rate_outlier	5
+Pilidiophora	units_set_aside	screen_isolated	1
+Platyhelminthes_incertae_sedis	units_set_aside	screen_isolated	1
+Platyhelminthes_incertae_sedis	units_set_aside	screen_rate_outlier	1
+Polychaeta	crowns_demoted	too old for the barcodes	1
+Polychaeta	genera_flagged	lineage (class)	2
+Polychaeta	timetree_flagged	wider	5
+Polychaeta	timetree_flagged	mismatch	1
+Polychaeta	timetree_flagged	overlap	1
+Polychaeta	units_set_aside	screen_other_genus	555
+Polychaeta	units_set_aside	screen_isolated	347
+Polychaeta	units_set_aside	screen_rate_outlier	95
+Polyplacophora	crowns_demoted	too old for the barcodes	1
+Polyplacophora	timetree_flagged	mismatch	3
+Polyplacophora	timetree_flagged	narrower	3
+Polyplacophora	timetree_flagged	wider	3
+Polyplacophora	timetree_flagged	overlap	1
+Polyplacophora	units_set_aside	screen_other_genus	35
+Polyplacophora	units_set_aside	screen_rate_outlier	11
+Priapulida_class_incertae_sedis	units_set_aside	screen_isolated	1
+Protura	units_set_aside	screen_isolated	16
+Pycnogonida	timetree_flagged	mismatch	1
+Pycnogonida	timetree_flagged	wider	1
+Pycnogonida	units_set_aside	screen_other_genus	45
+Pycnogonida	units_set_aside	screen_rate_outlier	18
+Pycnogonida	units_set_aside	screen_isolated	4
+Remipedia	timetree_flagged	narrower	1
+Remipedia	units_set_aside	screen_other_genus	1
+Reptilia	crowns_demoted	too old for the barcodes	6
+Reptilia	timetree_flagged	wider	117
+Reptilia	timetree_flagged	mismatch	30
+Reptilia	timetree_flagged	narrower	7
+Reptilia	timetree_flagged	overlap	7
+Reptilia	timetree_flagged	crown too young for the barcodes	2
+Reptilia	timetree_flagged	mismatch+outlier	1
+Reptilia	timetree_flagged	wider+outlier	1
+Reptilia	units_set_aside	screen_other_genus	105
+Reptilia	units_set_aside	screen_rate_outlier	97
+Reptilia	units_set_aside	screen_isolated	23
+Rhabditophora	units_set_aside	screen_isolated	2
+Rhabditophora	units_set_aside	screen_other_genus	1
+Rhynchonellata	units_set_aside	screen_other_genus	1
+Sagittoidea	units_set_aside	screen_isolated	20
+Sagittoidea	units_set_aside	screen_other_genus	7
+Sagittoidea	units_set_aside	screen_rate_outlier	2
+Scaphopoda	crowns_demoted	too old for the barcodes	1
+Scaphopoda	timetree_flagged	mismatch	2
+Scaphopoda	timetree_flagged	narrower	1
+Scaphopoda	units_set_aside	screen_isolated	5
+Scaphopoda	units_set_aside	screen_other_genus	3
+Scaphopoda	units_set_aside	screen_rate_outlier	2
+Scyphozoa	timetree_flagged	narrower	1
+Scyphozoa	timetree_flagged	wider	1
+Scyphozoa	units_set_aside	screen_other_genus	6
+Scyphozoa	units_set_aside	screen_rate_outlier	5
+Scyphozoa	units_set_aside	screen_isolated	2
+Sipuncula	crowns_demoted	too old for the barcodes	1
+Sipuncula	units_set_aside	screen_isolated	10
+Sipuncula	units_set_aside	screen_other_genus	9
+Sipuncula	units_set_aside	screen_rate_outlier	1
+Solenogastres	crowns_demoted	too old for the barcodes	1
+Solenogastres	timetree_flagged	narrower	1
+Solenogastres	timetree_flagged	wider	1
+Solenogastres	units_set_aside	screen_other_genus	12
+Solenogastres	units_set_aside	screen_isolated	1
+Solenogastres	units_set_aside	screen_rate_outlier	1
+Staurozoa	units_set_aside	screen_rate_outlier	3
+Staurozoa	units_set_aside	screen_other_genus	1
+Stenolaemata	units_set_aside	screen_other_genus	12
+Stenolaemata	units_set_aside	screen_isolated	11
+Stenolaemata	units_set_aside	screen_rate_outlier	3
+Symphyla	units_set_aside	screen_isolated	7
+Symphyla	units_set_aside	screen_other_genus	3
+Symphyla	units_set_aside	screen_rate_outlier	1
+Teleostei	crowns_demoted	too old for the barcodes	20
+Teleostei	genera_flagged	lineage (class)	8
+Teleostei	genera_flagged	lineage (phylum)+neighbour	1
+Teleostei	timetree_flagged	wider	811
+Teleostei	timetree_flagged	mismatch	100
+Teleostei	timetree_flagged	overlap	48
+Teleostei	timetree_flagged	narrower	37
+Teleostei	timetree_flagged	crown too young for the barcodes	29
+Teleostei	timetree_flagged	wider+outlier	7
+Teleostei	timetree_flagged	outlier	5
+Teleostei	timetree_flagged	overlap+outlier	2
+Teleostei	timetree_flagged	narrower+outlier	1
+Teleostei	units_set_aside	screen_other_genus	971
+Teleostei	units_set_aside	screen_rate_outlier	542
+Teleostei	units_set_aside	screen_isolated	7
+Thecostraca	crowns_demoted	too old for the barcodes	1
+Thecostraca	timetree_flagged	wider	18
+Thecostraca	timetree_flagged	mismatch	2
+Thecostraca	timetree_flagged	crown too young for the barcodes	1
+Thecostraca	timetree_flagged	narrower	1
+Thecostraca	timetree_flagged	overlap	1
+Thecostraca	units_set_aside	screen_other_genus	73
+Thecostraca	units_set_aside	screen_isolated	21
+Thecostraca	units_set_aside	screen_rate_outlier	13
+Trematoda	timetree_flagged	crown too young for the barcodes	1
+Trematoda	timetree_flagged	wider	1
+Trematoda	units_set_aside	screen_other_genus	21
+Trematoda	units_set_aside	screen_rate_outlier	11
+Trematoda	units_set_aside	screen_isolated	3
+Udeonychophora	crowns_demoted	too old for the barcodes	4
+Udeonychophora	units_set_aside	screen_other_genus	10
+Udeonychophora	units_set_aside	screen_rate_outlier	5
+(all)	crowns_demoted	too old for the barcodes	237
+(all)	genera_flagged	lineage (class)	30
+(all)	genera_flagged	lineage (phylum)	20
+(all)	genera_flagged	lineage (class)+merged (class)	2
+(all)	genera_flagged	lineage (phylum)+merged (phylum)+neighbour	1
+(all)	genera_flagged	lineage (phylum)+neighbour	1
+(all)	timetree_flagged	wider	3452
+(all)	timetree_flagged	mismatch	840
+(all)	timetree_flagged	overlap	270
+(all)	timetree_flagged	narrower	198
+(all)	timetree_flagged	crown too young for the barcodes	104
+(all)	timetree_flagged	wider+outlier	17
+(all)	timetree_flagged	mismatch+outlier	8
+(all)	timetree_flagged	outlier	5
+(all)	timetree_flagged	narrower+outlier	4
+(all)	timetree_flagged	overlap+outlier	3
+(all)	units_set_aside	screen_other_genus	26335
+(all)	units_set_aside	screen_rate_outlier	8314
+(all)	units_set_aside	screen_isolated	3240
