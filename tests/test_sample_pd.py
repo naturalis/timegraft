@@ -357,6 +357,19 @@ def test_the_manifest_gives_the_settings_and_earlier_results_are_kept(run, capsy
     (run / "table.tsv").write_text(long())
     command = [str(run / "run"), "--table", str(run / "table.tsv"), "--out", str(run / "manifest"), *given]
     assert main(command) == 0
+    known = lambda out: {r["what"]: r["value"] for r in read_tsv(run / out / "run.tsv")}
+    assert known("config")["settings"] == "unverified" and not known("config")["manifest_sha256"]
+    assert known("manifest")["settings"] == "manifest_unverified"      # the run has no manifest of its own
+    sha = hashlib.sha256((run / "manifest.json").read_bytes()).hexdigest()
+    assert known("manifest")["manifest_sha256"] == sha
+    shutil.copy(run / "manifest.json", run / "run/manifest.json")
+    command[command.index("--out") + 1] = str(run / "own")
+    assert main(command) == 0 and known("own")["settings"] == "manifest"
+    (run / "run/manifest.json").write_text("{}")
+    command[command.index("--out") + 1] = str(run / "other")
+    assert main(command) == 1 and not (run / "other/run.tsv").exists()
+    command[command.index("--out") + 1] = str(run / "manifest")
+    (run / "run/manifest.json").unlink()
     values = [(run / out / "diversity.tsv").read_text() for out in ("config", "manifest")]
     assert values[0] == values[1]
     capsys.readouterr()

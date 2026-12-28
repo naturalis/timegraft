@@ -88,6 +88,18 @@ def flatten(tree: dendropy.Tree, genera: Iterable[list[str]]) -> dendropy.Tree:
     return tree
 
 
+def copied(tree: dendropy.Tree) -> dendropy.Tree:
+    """A copy with the same taxa. DendroPy's own makes several nested calls per level, too many for a deep tree."""
+    root = tree.seed_node
+    new = {root: dendropy.Node(taxon=root.taxon, label=root.label, edge_length=root.edge.length)}
+    for node in tree.preorder_node_iter():
+        if node is not root:
+            new[node] = new[node.parent_node].new_child(taxon=node.taxon, label=node.label, edge_length=node.edge.length)
+    out = dendropy.Tree(taxon_namespace=tree.taxon_namespace, seed_node=new[root])
+    out.is_rooted = tree.is_rooted
+    return out
+
+
 def tip_rows(samples: Samples) -> list[dict]:
     """The table of the abundance of every tip per sample, with every digit."""
     return [{"sample": s, "unit_id": tip, "abundance": repr(a)} for s, units in sorted(samples.items())
@@ -138,13 +150,13 @@ class Modes:
         if replicate is not None:
             self.numbers.append(replicate)
         prune(tree, self.needed)
-        flat = flatten(tree.clone(depth=1), self.genera)
+        flat = flatten(copied(tree), self.genera)
         for taxa, samples in self.samples.items():
             keep = {u for units in samples.values() for u in units}
             for name, source in zip(TREES, (tree, flat)):
                 if not keep:
                     continue
-                subtree = prune(source.clone(depth=1), keep)
+                subtree = prune(copied(source), keep)
                 if (taxa, name) in self.folders:
                     path = self.folders[taxa, name] / ("point.tre" if replicate is None else "replicates.tre")
                     with open(path, "a") as handle:

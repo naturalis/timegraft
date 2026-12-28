@@ -24,7 +24,7 @@ The first full BOLD COI build: the research preview of [milestone 1](https://git
 | `build_state.py` | the state of a build across attempts: its identity, the records' checksum and their checked sort, the starting cache, the attempt log |
 | `genera_report.py` | every genus of the records, built or with the step whose evidence explains it (no unit, screened out, not in the backbone, or its status in `provenance.tsv`); exits 1 if any genus is unaccounted for, 2 if a table it needs is missing or malformed |
 | `manifest.py` | the provenance manifest: commit and tag, input versions and checksums, calibration sources (cache at start and end, with snapshots), the effective configuration and the seeds, every attempt with its run time and memory, the cost of assembling one replicate |
-| `test_build.py` | 18 tests of the three scripts: `python -m pytest -q data/builds/bold-coi-1/test_build.py` (not under `tests/`, so CI does not run them: they are part of the preflight below) |
+| `test_build.py` | 20 tests of the three scripts: `python -m pytest -q data/builds/bold-coi-1/test_build.py` (not under `tests/`, so CI does not run them: they are part of the preflight below) |
 | `test_launcher.sh` | the launcher end to end on the toy data, in fresh worktrees: a complete build, an interrupted one resumed (two attempts in the manifest), resume refused after the package or the records changed or without a first attempt, an interrupted ingest redone, and the refusals of a fresh start |
 
 **The state folder**, `results/bold_coi_1.build/`, next to the output and kept across attempts: `identity.json` (commit, tag commit, package, source cache, OToL files and overlays, each with its SHA-256), `records.json` (the checksums of the complete record table and of `dropped_records.tsv`, with the ingest's `kept` count, the records retained and the records left out, which must add up to it; a resume refuses a missing or changed list as it refuses changed records, and the manifest refuses to list any but the pinned one. The record table, which is cut from the package, checked and sorted as logical records (`build_state.py sort-records`: the converter's header, ten fields per record, exactly as many records as the ingest's `kept` count; then sorted bytewise by their fields and written in the converter's own dialect), written to `records.tsv.partial` and renamed only once both have finished; the ingest alone gives the same records in a different order on each run, which the sort removes), `cache_start.json.gz` (the cache the build started from), `attempts.jsonl` (each attempt's start and end, its `WORK`, the cache entries at each, its exit status, wall time and peak memory) `assemble_001.json` (the time and memory of assembling replicate 001, kept by any later attempt that finds the tree) and, at the end, `cache_end.json.gz`. The three OToL files (synthesis tree, taxonomy, annotations) must be in place and non-empty when the identity is recorded, so that no download changes them between attempts; a starting-cache snapshot broken off by an interruption is recreated from the pinned source cache on the next attempt. A resume recomputes the identity and the records' checksum and refuses any difference.
@@ -67,6 +67,23 @@ RESUME=1 bash data/builds/bold-coi-1/run_build.sh bold ~/data/bold1/work_7 96 \
 ```
 
 Detach with Ctrl-b then d; re-attach with `tmux attach -t bold1`. If the build stops (an outage, say), start it again with `RESUME=1` and a new `WORK` (`~/data/bold1/work_8`, and so on); Snakemake carries on where it stopped. If it was killed or the node restarted, Snakemake's lock is left behind and the resume stops with "Directory cannot be locked": check that no Snakemake of the build still runs (`pgrep -af snakemake`), then in the worktree `snakemake --unlock --cores 1 --configfile config/config.yaml config/iberia.yaml data/builds/bold-coi-1/bold.yaml`, then resume. The backbone step keeps the TimeTree answers it gathers in memory and writes them to the cache only when it ends, so do not stop the build or restart the node during that step. The outputs are in `~/data/bold1/repo7/results/bold_coi_1/`, its state in `~/data/bold1/repo7/results/bold_coi_1.build/`.
+
+## The build of 26 and 27 December 2026
+
+Run on srv-0002 from commit `bcbb78e` (PR 264), worktree `~/data/bold1/repo7`, in two attempts; the outputs and the measured cost are on #152.
+
+- **Attempt 1** (`work_7`, 26 Dec 21:51 UTC) stopped at the graft (27 Dec 04:29 UTC), after all 96 shards: the genus tree of *Megaselia* (3,345 BINs) is a 184,296-character field, over the default field limit of Python's csv module (131,072), which `timegraft.seqio.read_tsv` kept (fixed on main in PR 273, after the build).
+- **Attempt 2** (`work_8`, from 08:15 UTC) resumed at the same commit with the limit raised from outside the code, by Rutger's choice: `PYTHONPATH=~/data/bold1/graftprobe/csvlimit`, a folder holding only `sitecustomize.py` (181 bytes, sha256 `9292d2232fe9b582720d04f85fa415db03b57b779b65f5084a367dfe61cf79b3`), which every Python process of the build imports at start:
+
+  ```python
+  # Raise Python's CSV field limit: a genus tree of >131,072 characters (Megaselia) does not fit the default (srv-0002, 27 Dec 2026)
+  import csv, sys
+  csv.field_size_limit(sys.maxsize)
+  ```
+
+  It changes no code and no result, only the size of field the csv module accepts; the manifest does not see it, so it is recorded here and on #152. The build ended at 11:36 UTC with exit status 0.
+
+A rebuild from this folder at this commit needs the same `PYTHONPATH`.
 
 ## Expected cost
 
