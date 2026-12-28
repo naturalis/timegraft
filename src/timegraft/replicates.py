@@ -36,6 +36,8 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import TYPE_CHECKING, Callable, Iterable
 
+from timegraft.deep import deep_trees
+
 if TYPE_CHECKING:  # imported where used, so that the Snakefile can read the settings without DendroPy
     import dendropy
 
@@ -925,6 +927,7 @@ def newick(tree: dendropy.Tree) -> str:
     return tree.as_string(schema="newick", suppress_rooting=True, preserve_spaces=True)
 
 
+@deep_trees()
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Assemble a replicate tree from its parts (#142).")
     parser.add_argument("outdir", type=Path, help="the output folder of a run with replicates.n > 0")

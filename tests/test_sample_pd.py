@@ -1,5 +1,7 @@
 """Diversity of samples by unit abundance on a finished run (#65)."""
 
+import hashlib
+import re
 import shutil
 import subprocess
 
@@ -8,9 +10,9 @@ import yaml
 
 from test_subtree import REPO, manifest, run  # noqa: F401  (run is a fixture)
 from timegraft import treeset
-from timegraft.replicates import iter_rows
+from timegraft.replicates import iter_rows, write_rows
 from timegraft.rooting_diagnostics import load_config
-from timegraft.sample_pd import main, map_asvs, read_asvs, read_table
+from timegraft.sample_pd import WHERE, main, map_asvs, read_asvs, read_table, where_they_sit
 from timegraft.seqio import read_fasta, read_tsv
 from timegraft.subtree import Run
 
@@ -71,6 +73,40 @@ def test_what_is_not_in_the_tree_is_reported(run):  # noqa: F811
     assert missing == {("s1", "N5"): (0.2, "unplaced: no_genus"), ("s4", "N5"): (1.0, "unplaced: no_genus"),
                        ("s2", "Z9"): (0.5, "no unit or genus of the run; species need --records")}
     assert "s4" not in {r["sample"] for r in table(run / "pd/diversity.tsv")}   # nothing to measure
+
+
+def where(path):
+    """sample -> kind of place -> units and abundance, after checking that shares are right and add up."""
+    found = {}
+    for r in table(path):
+        found.setdefault(r["sample"], {})[r["where"]] = (int(r["units"]), float(r["abundance"]))
+        assert r["where"] in WHERE
+    for r in table(path):
+        for i, column in enumerate(("units", "abundance")):
+            total = sum(v[i] for v in found[r["sample"]].values())
+            assert float(r[f"{column}_share"]) == pytest.approx(found[r["sample"]][r["where"]][i] / total, abs=1e-6)
+    assert all(tuple(kinds) == WHERE for kinds in found.values())
+    return {s: {k: v for k, v in kinds.items() if v[0]} for s, kinds in found.items()}
+
+
+def test_where_the_units_of_a_sample_sit(run):  # noqa: F811
+    """A9 and D9 are on the stem of their genus, N3 is placed by similarity, N5 is in no tree and Z9 is unknown."""
+    assert measure(run, long()) == 0
+    assert where(run / "pd/where.tsv") == {
+        "s1": {"grafted_unit": (1, 5), "placed_unit": (1, 3), "not_in_tree": (1, 2)},
+        "s2": {"grafted_unit": (1, 1), "placed_unit": (2, 7), "not_in_tree": (1, 8)},
+        "s3": {"grafted_unit": (2, 2)}, "s4": {"not_in_tree": (1, 1)}}
+
+
+def test_where_the_asvs_of_a_sample_sit():
+    placements = [{"asv_id": a, "status": s} for a, s in (
+        ("a", "matched"), ("b", "matched"), ("c", "matched_ambiguous"), ("d", "placed"), ("e", "unplaced"))]
+    tip_of = {"a": "A1", "b": "N1", "c": "c", "d": "d"}
+    got = where_they_sit({"s": dict(zip("abcde", (1.0, 2.0, 3.0, 4.0, 10.0))), "none": {}}, tip_of, {"N1"}, placements)
+    assert {r["where"]: (r["units"], r["abundance"], r["abundance_share"]) for r in got if r["sample"] == "s"} == dict(
+        zip(WHERE, ((1, 1, 0.05), (1, 2, 0.1), (1, 3, 0.15), (1, 4, 0.2), (1, 10, 0.5))))
+    assert [(r["where"], r["units"], r["units_share"]) for r in got if r["sample"] == "none"] == [
+        (k, 0, "") for k in WHERE]
 
 
 @pytest.mark.parametrize("extra", [(), ("--whole",)])
@@ -321,6 +357,19 @@ def test_the_manifest_gives_the_settings_and_earlier_results_are_kept(run, capsy
     (run / "table.tsv").write_text(long())
     command = [str(run / "run"), "--table", str(run / "table.tsv"), "--out", str(run / "manifest"), *given]
     assert main(command) == 0
+    known = lambda out: {r["what"]: r["value"] for r in read_tsv(run / out / "run.tsv")}
+    assert known("config")["settings"] == "unverified" and not known("config")["manifest_sha256"]
+    assert known("manifest")["settings"] == "manifest_unverified"      # the run has no manifest of its own
+    sha = hashlib.sha256((run / "manifest.json").read_bytes()).hexdigest()
+    assert known("manifest")["manifest_sha256"] == sha
+    shutil.copy(run / "manifest.json", run / "run/manifest.json")
+    command[command.index("--out") + 1] = str(run / "own")
+    assert main(command) == 0 and known("own")["settings"] == "manifest"
+    (run / "run/manifest.json").write_text("{}")
+    command[command.index("--out") + 1] = str(run / "other")
+    assert main(command) == 1 and not (run / "other/run.tsv").exists()
+    command[command.index("--out") + 1] = str(run / "manifest")
+    (run / "run/manifest.json").unlink()
     values = [(run / out / "diversity.tsv").read_text() for out in ("config", "manifest")]
     assert values[0] == values[1]
     capsys.readouterr()
@@ -332,3 +381,23 @@ def test_nothing_is_left_of_a_call_that_fails(run, capsys):  # noqa: F811
     path.write_text(path.read_text().replace("C1;C2", "C8;C9"))
     assert measure(run, long(), "--whole") == 1
     assert "lacks 1 " in capsys.readouterr().err and not list((run / "pd").iterdir())
+
+
+def test_what_counts_as_a_unit(run):  # noqa: F811
+    """A genus that is kept as a tip without units is no unit, and one that was not attempted is not in the tree."""
+    for path in (run / "backbone.tre", run / "run/timegraft.tre", *(run / "run/replicates/backbone").iterdir()):
+        path.write_text(re.sub(r"\b(Eus|E1):([\d.]+)", r"(\1:\2,Gus:\2):0", path.read_text()))
+    config = run / "config.yaml"
+    config.write_text(config.read_text().replace("prune_empty: true", "prune_empty: false"))
+    path = run / "run/units_placed.tsv"
+    placed = list(iter_rows(path))
+    write_rows(path, [*placed, placed[-1] | {"unit_id": "N6", "status": "not_attempted"}], tuple(placed[0]))
+    samples = long([("s1", "Gus", 1), ("s1", "N6", 1), ("s1", "A9", 1), ("s1", "E1", 1)])
+    assert measure(run, samples) == 0
+    assert where(run / "pd/where.tsv") == {"s1": {"grafted_unit": (1, 1), "placed_unit": (1, 1), "not_in_tree": (2, 2)}}
+    assert {r["unit_id"]: r["reason"] for r in table(run / "pd/missing.tsv")} == {
+        "Gus": "a genus without units", "N6": "not_attempted: no_genus"}
+    given, = table(run / "pd/inputs.tsv")
+    assert given == {"input": "table", "sha256": hashlib.sha256((run / "table.tsv").read_bytes()).hexdigest()}
+    write_rows(path, [*placed, placed[-1] | {"unit_id": "N6", "status": "lost"}], tuple(placed[0]))
+    assert measure(run, samples, out="none") == 1

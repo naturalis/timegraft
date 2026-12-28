@@ -231,13 +231,13 @@ PYTHONPATH=src python -m timegraft.subtree results/bold_coi_1 --taxa taxa.txt --
 
 `taxa.txt` holds one unit, genus or species per line; species need `--records`, the record table the run read. `--replicates` takes `all` (the default), `none` or numbers such as `1,2,5-10`. The output folder of the run is only read.
 
-Placed units get their ages from the run's settings. `--manifest`, the `manifest.json` of a build ([#152](https://github.com/naturalis/timegraft/issues/152)), gives those the build was made with, and the tree set and the record table must have the checksums in it. For a run without a manifest, `--configfile config/config.yaml config/iberia.yaml` takes the files the run was built with, in the same order. A `replicates` block that does not fit the run's seeds and rate draws is then refused, but another difference, such as in `placement` or in `placement_stems`, cannot be seen: it would give the placed units other ages. The command warns of that, and `trees.tsv` says `unverified` under `settings`.
+Placed units get their ages from the run's settings. `--manifest`, the `manifest.json` of a build ([#152](https://github.com/naturalis/timegraft/issues/152)), gives those the build was made with, and the tree set and the record table must have the checksums in it. For a run without a manifest, `--configfile config/config.yaml config/iberia.yaml` takes the files the run was built with, in the same order. A `replicates` block that does not fit the run's seeds and rate draws is then refused, but another difference, such as in `placement` or in `placement_stems`, cannot be seen: it would give the placed units other ages. The command warns of that, and `trees.tsv` says `unverified` under `settings`. If the output folder has no `manifest.json` of its own, nothing shows that the one given is of this run, since other runs can have the same seeds: `trees.tsv` then says `manifest_unverified`.
 
 | File | Content |
 | --- | --- |
 | `point.tre` | The pruned point tree (`timegraft.tre`) |
 | `replicates.tre` | The pruned replicates, one per line; with `--nexus` both files are written as `.nex` too |
-| `trees.tsv` | Per tree: its line, the number of tips, the age of its root, the length of its root edge, and whether the settings were those of a `manifest` or `unverified` |
+| `trees.tsv` | Per tree: its line, the number of tips, the age of its root, the length of its root edge, and where the settings are from: `manifest`, `manifest_unverified` or `unverified` |
 | `taxa.tsv` | One row per name and unit: what the name matched (`unit`, `genus`, `species`), whether the unit is in the tree, and if not, why |
 
 A name or unit that is not in the tree is an error; `--allow-missing` leaves it out instead, and `taxa.tsv` lists it either way. A single unit gives a tree of one tip on the path to the root. The files appear together once all are complete, and nothing but `taxa.tsv` is left of a call that failed. A folder that already holds the trees of an earlier call is refused. A placed unit that is in the point tree and cannot be placed on a replicate is always an error.
@@ -285,12 +285,38 @@ They are matched to units or placed on the point tree and every replicate as the
 | `pd_ranks.tsv` | Per pair of samples, the share of replicates in which each has more PD than the other |
 | `coverage.tsv` | Per sample, how many of its units and how much of its abundance is in the tree |
 | `missing.tsv` | Every unit of every sample that is not in the tree, its share of the abundance, and why it is not |
+| `where.tsv` | Per sample and kind of place (`where`), the number and share of its units or ASVs and of its abundance: `grafted_unit` (a unit of a genus subtree, or an ASV that matches one), `placed_unit` (a unit that was itself placed after grafting, or an ASV that matches one), `ambiguous` (an ASV equally near to several units), `placed_asv` (an ASV placed below the matching identity) and `not_in_tree`. The five add up to the sample |
+| `inputs.tsv` | The SHA-256 checksums of the tables and sequences that were given, by the name of their option |
+| `run.tsv` | The output folder of the run, where its settings are from (`settings`, as in `trees.tsv` of a [subtree](#subtrees-for-a-list-of-taxa)) and the checksum of the manifest |
 | `replicates.tsv.gz` | Every value on every replicate |
 | `sample_tips.tsv` | The abundance per sample and tip of the tree that the measures are of: `sample`, `unit_id`, `abundance` |
 
+**With and without the weaker parts.** `--modes` adds `modes.tsv` ([#265](https://github.com/naturalis/timegraft/issues/265)): the same samples measured in several ways, on every replicate, to see whether a pattern rests on the tree and on which part of it. It has the columns of `diversity.tsv` and two more, which are crossed so that ways can be compared on the same taxa:
+
+| Column | Values |
+| --- | --- |
+| `taxa` | `all`: everything of the samples that is in the tree. `grafted`: only units of the genus subtrees, and ASVs that match one, without anything placed by similarity |
+| `tree` | `full`: the trees as they are. `polytomy`: every genus of two units or more is a polytomy at its own crown age, with what was placed inside it, and the tree above is unchanged. `none`: no tree, with `richness`, `bray_curtis` (of the shares of the abundance) and `jaccard` (of presence), which have a `point` value only. They are of the tips that the samples have in the tree, not of the ASV table: ASVs that match one unit are one tip, and what is not in the tree is left out |
+
+`modes_replicates.tsv.gz` has every value on every replicate in the four ways with a tree. Compare two ways by the difference between their values on the same replicate, and take the median and the interval of those differences. Whether the intervals in `modes.tsv` overlap says little, as both ways move with the same trees.
+
+With `--trees` as well, `mode_trees` has a folder for each of these ways (`all_full`, `all_polytomy`, `grafted_full`, `grafted_polytomy`), with its own trees, tips and values, so that the R script below gives VPD, Rao's quadratic entropy and Dnn for each:
+
+```bash
+for way in results/my_samples/mode_trees/*; do Rscript examples/sample_diversity.R "$way"; done
+```
+
+A sample without any grafted unit has no rows for `grafted`: its measures are not defined, which is not the same as zero. `where.tsv` shows it, with 0 for `grafted_unit`. The trees then have to hold every grafted unit of the genera concerned, so this takes longer.
+
 The measures count only units that are in the tree, so read them next to `coverage.tsv`. A sample with a single unit in the tree has a PD (the path from that unit to the root) but no MPD. A sample without any unit in the tree has no result. Its coverage and its missing units are reported in any case. The intervals express the uncertainty of the tree set, not that of sampling or of missing units.
 
-VPD, Rao's quadratic entropy and Dnn are not computed here: established R packages have them, and `timegraft.subtree` writes the trees those packages read.
+VPD, Rao's quadratic entropy (within samples and between them) and Dnn come from an R script that reads the results of `sample_pd` made with `--trees`, and needs only the package `ape`:
+
+```bash
+Rscript examples/sample_diversity.R results/my_samples
+```
+
+It computes them on the point tree and on every replicate, and writes `diversity_r.tsv` with the columns of `diversity.tsv`, so with a median and a 95% interval, and `diversity_r_replicates.tsv.gz` with the value on every replicate. The top of the script says what each measure is; Rao's takes the age of the common ancestor as the distance, and the others the path between two tips, which is twice that. It also computes MPD, and stops if that differs from timegraft's on the point tree or any replicate, as then trees and tables do not belong together. That is a sanity check and no proof: other trees can have the same MPD. The distances between all tips of the samples are held in memory at once, which grows with the square of their number: about 0.8 GB per copy for 10,000 tips, with a few copies. The values are those of `picante` (`raoD`, `comdistnt`) and of Lambda+ in `vegan`, which a test checks. For another measure, `point.tre`, `replicates.tre` and `sample_tips.tsv` are what other packages need.
 
 ## Quality report
 
@@ -304,23 +330,23 @@ The first argument is the record table the run read. `--backbone` names the back
 
 | Option | Use |
 | --- | --- |
-| `--manifest manifest.json` | A release: the number of replicates is the one the build was configured for, and `replicates/seeds.tsv` and the record table must have the checksums in the manifest |
+| `--manifest manifest.json` | A release: the number of replicates is the one the build was configured for, and `replicates/seeds.tsv` and the record table must have the checksums in the manifest. If the output folder has a `manifest.json`, as a build by the launcher does, it must be the same file. If it has none, the report says that the manifest is `not verified` and that this is no release validation |
 | `--replicates R` | A run without a manifest: replicates 1 to R must be there, and no others |
 | `--exploratory` | The number is taken from the run itself. The report says that it is not a release validation |
 | `--point-only` | A run without a tree set. The report says that no replicate was checked; a run that does have a tree set is refused |
 
-The exit status is 0 if every check passes, 1 if one fails, and 2 if a file is missing or malformed; in that last case nothing is written.
+The exit status is 0 if no check fails, 1 if one fails, and 2 if a file is missing or malformed; in that last case nothing is written. A check that is `not verified` does not change it: whoever automates a release must read the results in `quality_report.tsv` too.
 
 | File | Content |
 | --- | --- |
 | `quality_report.md` | The checks, the number of units per status and the reasons, for reading |
-| `quality_report.tsv` | One row per check: `check`, `result` (`pass`, `fail` or, with `--exploratory`, `not verified`), `value`, `detail` (examples of what failed) |
+| `quality_report.tsv` | One row per check: `check`, `result` (`pass`, `fail` or `not verified`), `value`, `detail` (examples of what failed) |
 | `quality_classes.tsv` | One row per class, with rows for backbone nodes that span classes and for the whole run: units, where the ages of backbone nodes and genus crowns come from, the counts and rates of the flags, and `flagged` |
 | `quality_units.tsv.gz` | One row per unit of the records: `unit_id`, `genus`, `status`, `reason` |
 
 `grafted.tre` and `timegraft.tre` hold different tips, and the report counts them apart. A unit is `grafted` (a tip of `grafted.tre`, and so of every replicate), `placed` (a tip of `timegraft.tre` only, put there after grafting; no replicate stores it), `not_placed` (the placement step found no place for it), `not_in_backbone` (its genus is listed as missing from the backbone, and is), `rejected` (every one of its records was, by its identifier) or `unaccounted`. An `unaccounted` unit fails the report. The replicates are checked from their stored parts: no unit may be in the parts of two genera, and each must hold every genus of the backbone, and every genus subtree with the same tips as in the point tree. Each replicate backbone must also hold every clade of the point backbone, with all tips equally far from the root, and the median over the backbone's nodes of the median replicate age over the point age must lie between 0.95 and 1.05, as in metric 2c (iii) of [Gate 1](../../data/gates/gate-1/GATE.md). The same ratio for genus crowns is reported and not judged.
 
-The files in `replicates/` must be exactly those of the replicates and shards, since assembling a replicate reads any genus table it finds there; replicate numbers must be written as assembling compares them (`1`, not `01`); every tree must be well-formed Newick with branch lengths; and every crown age must be a number. Whether a stored crown age equals the depth of its subtree is not checked.
+The files in `replicates/` must be exactly those of the replicates and shards, since assembling a replicate reads any genus table it finds there; replicate numbers must be written as assembling compares them (`1`, not `01`); every tree must be well-formed Newick with branch lengths; and every crown age must be a number. Whether a stored crown age equals the depth of its subtree is not checked here, but on [whole trees](#checks-of-whole-trees).
 
 The flag rates are those of metric G2.4 of Gate 2, fixed in the same file, counted per 1,000 units of a class:
 
@@ -332,6 +358,31 @@ The flag rates are those of metric G2.4 of Gate 2, fixed in the same file, count
 | `timetree_flagged` | TimeTree answers for backbone nodes that date another node (`timetree_node_check` `wider`, `narrower`, `overlap` or `mismatch`), that the node check did not use as they were, or that are outliers of the fit; and crowns not used because they are too young (`implausible_young`) |
 
 As G2.4 is written, the rates (`_rate`) are per 1,000 units of the class, and classes with at least 1,000 units are judged (`flagged`), from the counts and not from the rounded rates in the table. Only units with a genus can be flagged, and more than half of the BINs of BOLD have none, which lowers these rates against those of the Iberian run. The report therefore also gives the rates per 1,000 units with a genus (`_rate_with_genus`) and what the same rule would flag by them (`flagged_with_genus`). These are for information and decide nothing. Units whose records name conflicting genera were set aside by no screen; they are counted in `units_genus_conflict` and in no rate. A flagged class does not fail the report: G2.4 asks for its cause to be recorded.
+
+## Checks of whole trees
+
+`timegraft.acceptance` ([#265](https://github.com/naturalis/timegraft/issues/265)) assembles some replicates whole, one at a time and with the placed units on them, and checks those trees and the point tree. The quality report reads only the parts they are stored in. It is part of accepting a build before it is handed over:
+
+```bash
+PYTHONPATH=src python -m timegraft.acceptance results/bold_coi_1 --manifest manifest.json \
+    --replicates 1,50,100 --out results/checks_bold_coi_1.tsv
+```
+
+Without `--replicates` it takes the first, the middle and the last. For a run without a manifest, `--configfile` gives the settings, as for `timegraft.subtree`. The output has one row per tree and check, with `status` (`pass`, `fail`, `empty` or `not verified`), the number of things `compared` and examples of what is wrong:
+
+| Check | What it compares |
+| --- | --- |
+| `newick` | The tree, written out and read again: well-formed, no negative or infinite branch length (the root edge included), all tips equally far from the root. If this fails the checks below are not made for that tree |
+| `tips` | No tip twice, and exactly the units of the genus subtrees, the genera of one unit and the placed units |
+| `stored_crowns` | The crown age stored with each genus subtree, with the depth of that subtree |
+| `genus_crowns` | The age of the common ancestor of a genus's units in the tree, with the stored crown age, or with the age it is scaled down to where the stem of the genus is too short in that replicate |
+| `backbone_ages` | The age of every backbone node in the tree, and of the start of the root edge, with its age in the backbone |
+| `backbone_clades` | How the genera are grouped in the tree, with the clades of the backbone: none is missing and none is added, for instance within a polytomy. Edges shorter than the tolerance do not count |
+| `subtrees` | The subtree `timegraft.subtree` gives for a random set of units, with the whole tree pruned to them: the age of the common ancestor of every pair, and the distance to the root. Both are first checked for branch lengths and tips, as above. `--taxa` (100) units are drawn of each kind: from genus subtrees, placed by similarity, and placed on the stem of their genus |
+| `run_identity` | The manifest given, with the `manifest.json` in the output folder. Without one there, or with `--configfile`, the status is `not verified`, and the checks validate no release |
+| `build_unchanged` | The names, sizes and modification times of all files of the run, before and after |
+
+The exit status is 0 if no check fails, 1 if one fails, and 2 if a file cannot be read or a check had nothing to compare. A `run_identity` that is `not verified` does not change it: whoever automates a release must read `status` too. These checks say that the trees are what the parts say, not that a placement or an age is right.
 
 ## Run times
 
@@ -346,3 +397,28 @@ python -m timegraft.rooting_diagnostics --run results/iberia --threads 8
 ```
 
 Settings come from `config/config.yaml` unless other files are given with `--configfile`. If the run's sequences are unaligned and the marker says `align: none`, they are aligned with MAFFT, as the run must have done. The output goes to `diagnostics/rooting/per_genus.tsv` and `report.md` in the run folder. Use `--no-variants` to skip re-running the failed genera with other outgroups and a gamma-corrected distance, `--genera` to look at a few genera only, and `--random-pairs 20` to also test 20 random outgroup pairs from the sister genus per genus (this roughly doubles the run time).
+
+## Known weaknesses in a list of genera
+
+`timegraft.genera_check` ([#265](https://github.com/naturalis/timegraft/issues/265)) says which genera of a list are affected by two known weaknesses of the backbone, and puts the counts next to those for all genera of the build. It only reads a build that made its own backbone, and the Open Tree files that build used:
+
+```bash
+PYTHONPATH=src python -m timegraft.genera_check results/bold_coi_1 --genera genera.txt --otol resources/otol \
+    --manifest manifest.json --out results/genera_check
+```
+
+The Open Tree files must have the checksums in the manifest of the build, and the manifest must be the `manifest.json` in the output folder of the build, or a copy of it: with files of another release the flags would differ, or vanish, without any sign of it. A build that already used `polytomies.taxonomy` or `graft_units` is refused. For a run without a manifest in its output folder, `--pins` takes the checksums of the three files as `sha256sum` writes them, together with `--context`. `inputs.tsv` and `settings.tsv` then say that these were given by hand.
+
+| Flag in `genera.tsv` | Meaning |
+| --- | --- |
+| `on_polytomy` | The stem of the genus starts at a backbone node with more than two children, which the synthesis leaves unresolved, so it can be far too old ([#199](https://github.com/naturalis/timegraft/issues/199)). `siblings` counts the others at that node, and `would_group` names the taxon that `polytomies.taxonomy: all_ranks` would join the genus in, if any |
+| `not_one_clade` | A published phylogeny in the synthesis puts the sampled species of the genus in different clades with other genera, and the build grafted it as one ([#151](https://github.com/naturalis/timegraft/issues/151)). `parts` says how many, by all sampled species. The next columns are of its grafted BINs only: `grafted_parts` over how many parts they are spread, `bins_elsewhere` how many are outside the part that has most of them, and `bins_unknown_part` how many have no species that the synthesis holds, so that their part is unknown |
+
+`status` says what became of a genus that is not in the tree: `not_in_build`, `screened_out`, `not_in_backbone`, or the status in `provenance.tsv`. `inputs.tsv` has the checksums of everything that was read.
+
+`summary.tsv` has the counts. Its second row says how many of the names in the list have grafted BINs at all; all other shares are of those genera and their grafted BINs. BINs that were placed on the finished tree are not counted, so none of these is a share of the whole tree, nor of the reads or the PD of a sample. Two rows combine the weaknesses:
+
+- `exposed`: the stem starts at a polytomy, or the genus is not one clade. This is what [#265](https://github.com/naturalis/timegraft/issues/265) asks for.
+- `candidates for Gate 1b`: the same, but of the polytomies only those where taxonomy would group the genus, so where the options of Gate 1b could change something. This is the share that the limits of the [preview criteria](../science/preview-criteria.md) apply to.
+
+A flag is evidence of the weakness and not proof that an age is wrong, and a genus without one is not thereby right. The numbers that decide what follows from the counts are fixed in those criteria, before the tool is run on a case.

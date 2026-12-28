@@ -3,7 +3,7 @@
     python -m timegraft.sample_pd OUTDIR --out FOLDER
         (--manifest manifest.json | --configfile config/config.yaml ...)
         (--table samples.tsv [--format long|wide] | --asvs asvs.fasta --asv-table asv_table.tsv)
-        [--replicates all|1,2,5-10] [--records records.tsv] [--trees] [--threads N] [--whole]
+        [--replicates all|1,2,5-10] [--records records.tsv] [--trees] [--modes] [--threads N] [--whole]
 
 For samples that were not part of the run: the workflow measures its own in ``treeset_diversity``. The measures, the
 intervals and the rank stability are those of that step (``timegraft.treeset``, #146), on the subtrees of the samples'
@@ -26,11 +26,24 @@ on every replicate as ``treeset_diversity`` does. The tables then speak of ASVs 
 ``placements.tsv`` says where each went. A name may not differ from another, or from a unit or genus of the run, only
 in upper and lower case.
 
+``where.tsv`` says for every sample what it consists of: how many of its units or ASVs, and how much of its abundance,
+are a unit of a genus subtree (``grafted_unit``), a unit that was itself only placed by similarity or on the stem of its
+genus (``placed_unit``), an ASV equally near to several units (``ambiguous``), an ASV placed below the matching
+identity (``placed_asv``), or not in the tree (``not_in_tree``). The five add up to the sample. A genus without units
+that a run keeps as a tip under its own name is no unit, and counts as not in the tree. ``inputs.tsv`` has the checksums
+of the tables and sequences given, so that a later step can tell whether results are of the same samples.
+
 Writes ``diversity.tsv`` (per measure and sample or pair of samples: the value on the point tree, the median and the
-95% interval), ``pd_ranks.tsv``, ``coverage.tsv``, ``missing.tsv``, ``replicates.tsv.gz`` (every value) and
-``sample_tips.tsv`` (the abundance of every tip per sample, as measured). With ``--trees`` also ``point.tre`` and
+95% interval), ``pd_ranks.tsv``, ``coverage.tsv``, ``missing.tsv``, ``where.tsv``, ``replicates.tsv.gz`` (every value)
+and ``sample_tips.tsv`` (the abundance of every tip per sample, as measured). With ``--trees`` also ``point.tre`` and
 ``replicates.tre`` (one per line), the trees of those tips. The length of a tree's root edge is the path to the root of
 the whole tree, which counts in PD, UniFrac and PhyloSor here and is not read by every other program.
+
+With ``--modes`` also ``modes.tsv``: the samples measured with and without what was placed by similarity, on the trees
+as they are, with every genus as a polytomy, and without a tree (``timegraft.modes``, #265); and
+``modes_replicates.tsv.gz``, every value on every replicate in the ways with a tree, as two ways are to be compared on the
+same replicates. With ``--modes`` and ``--trees`` the folder ``mode_trees`` holds a folder for each of these ways, such as
+``grafted_polytomy``, with its trees, tips and values, for ``examples/sample_diversity.R``.
 """
 
 from __future__ import annotations
@@ -42,14 +55,17 @@ import logging
 import math
 import sys
 from collections import Counter, defaultdict
+from contextlib import nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import dendropy
 
-from timegraft import treeset
+from timegraft import modes, treeset
+from timegraft.deep import deep_trees
+from timegraft.modes import TIP_COLUMNS, VALUE_COLUMNS, tip_rows, value_rows
 from timegraft.placement import PLACEMENT_COLUMNS, classify, place_all, vsearch_hits
-from timegraft.quality import Incomplete, rows
+from timegraft.quality import Incomplete, _sha256, rows
 from timegraft.replicates import RowWriter, newick, rate_factor, write_rows
 from timegraft.seqio import read_fasta, read_tsv
 from timegraft.subtree import Run, add_run_arguments, prune, publish, resolve, tips
@@ -59,10 +75,13 @@ log = logging.getLogger(__name__)
 COVERAGE_COLUMNS = ("sample", "units", "units_in_tree", "units_share", "abundance", "abundance_in_tree",
                     "abundance_share")
 MISSING_COLUMNS = ("sample", "unit_id", "abundance", "abundance_share", "reason")
-TIP_COLUMNS = ("sample", "unit_id", "abundance")
-VALUE_COLUMNS = ("metric", "sample", "sample_b", "replicate", "value")
-PRODUCTS = ("diversity.tsv", "pd_ranks.tsv", "replicates.tsv.gz", "coverage.tsv", "missing.tsv",
-            "placements.tsv", "sample_tips.tsv", "point.tre", "replicates.tre")
+INPUT_COLUMNS = ("input", "sha256")
+RUN_COLUMNS = ("what", "value")
+WHERE = ("grafted_unit", "placed_unit", "ambiguous", "placed_asv", "not_in_tree")
+WHERE_COLUMNS = ("sample", "where", "units", "units_share", "abundance", "abundance_share")
+PRODUCTS = ("diversity.tsv", "pd_ranks.tsv", "replicates.tsv.gz", "coverage.tsv", "missing.tsv", "where.tsv",
+            "inputs.tsv", "run.tsv", "placements.tsv", "sample_tips.tsv", "point.tre", "replicates.tre", "modes.tsv",
+            "modes_replicates.tsv.gz", "mode_trees")
 
 
 def read_table(path: Path, form: str | None = None) -> dict[str, dict[str, float]]:
@@ -196,30 +215,66 @@ def coverage(samples: dict[str, dict[str, float]], reasons: dict[str, str]) -> t
     return covered, missing
 
 
+def where_they_sit(samples: dict[str, dict[str, float]], tip_of: dict[str, str], placed_units: set[str],
+                   placements: list[dict]) -> list[dict]:
+    """Per sample and kind of place (``WHERE``), its units or ASVs and their abundance; every kind has a row."""
+    status = {p["asv_id"]: p["status"] for p in placements}
+
+    def kind(name: str) -> str:
+        if name not in tip_of:
+            return "not_in_tree"
+        if status.get(name, "matched") != "matched":
+            return {"matched_ambiguous": "ambiguous", "placed": "placed_asv"}[status[name]]
+        return "placed_unit" if tip_of[name] in placed_units else "grafted_unit"
+
+    table = []
+    for sample, units in sorted(samples.items()):
+        amounts: dict[str, list[float]] = {k: [] for k in WHERE}
+        for name, amount in units.items():
+            amounts[kind(name)].append(amount)
+        total = sum(units.values())
+        table += [{"sample": sample, "where": k, "units": len(found),
+                   "units_share": len(found) / len(units) if units else "", "abundance": sum(found),
+                   "abundance_share": sum(found) / total if total else ""} for k, found in amounts.items()]
+    return table
+
+
 def measure_samples(args: argparse.Namespace, out: Path) -> None:
     """What the command line ``args`` asks for, written in ``out``."""
     asvs, samples = (read_asvs(args.asvs, args.asv_table) if args.asvs
                      else ([], read_table(args.table, args.format)))
+    given = {name: getattr(args, name) for name in ("table", "asvs", "asv_table")}
+    write_rows(out / "inputs.tsv", [{"input": name, "sha256": _sha256(path)} for name, path in given.items() if path],
+               INPUT_COLUMNS)
     run = Run.of(args)
+    write_rows(out / "run.tsv", [{"what": "outdir", "value": args.outdir},
+                                 {"what": "settings", "value": run.settings_from},
+                                 {"what": "manifest_sha256", "value": _sha256(args.manifest) if args.manifest else ""}],
+               RUN_COLUMNS)
     numbers = run.numbers(args.replicates)
     if not numbers:
         raise ValueError("no replicates: an interval needs a run with a tree set")
     point_tree = run.point()
+    placed_units = run.placed_units()
     placements = []
     if args.asvs:
         placements = map_asvs(run, point_tree, asvs, args.threads)
         tip_of = {p["asv_id"]: p["tip"] for p in placements if p["tip"]}
         reasons = {p["asv_id"]: "no unit near enough" for p in placements if not p["tip"]}
     else:
-        in_tree = tips(point_tree)
+        # the genera without units that a run can keep are tips too, but no units
+        every = tips(point_tree)
+        in_tree = every & (placed_units | {
+            r["unit_id"] for r in read_tsv(run.out / "units/screened_representatives.tsv")})
         asked = {u for units in samples.values() for u in units}
         tip_of = {u: u for u in asked & in_tree}
         found = {r["name"]: r["reason"] or r["status"] for r in resolve(sorted(asked), run, in_tree, args.records)
                  if r["name"] not in in_tree and r["matched_as"] in ("unit", "")}
-        reasons = {u: found.get(u, "not a unit id") for u in asked - in_tree}
+        reasons = {u: "a genus without units" if u in every else found.get(u, "not a unit id") for u in asked - in_tree}
     covered, missing = coverage(samples, reasons)
     write_rows(out / "coverage.tsv", covered, COVERAGE_COLUMNS)
     write_rows(out / "missing.tsv", missing, MISSING_COLUMNS)
+    write_rows(out / "where.tsv", where_they_sit(samples, tip_of, placed_units, placements), WHERE_COLUMNS)
     if args.asvs:
         write_rows(out / "placements.tsv", placements, PLACEMENT_COLUMNS)
     empty = [r["sample"] for r in covered if not r["units_in_tree"]]
@@ -232,9 +287,7 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
                 found_in = on_tips.setdefault(sample, {})
                 found_in[tip_of[unit]] = found_in.get(tip_of[unit], 0.0) + amount
     samples = on_tips
-    write_rows(out / "sample_tips.tsv", [{"sample": s, "unit_id": tip, "abundance": a}
-                                         for s, found_in in sorted(samples.items())
-                                         for tip, a in sorted(found_in.items())], TIP_COLUMNS)
+    write_rows(out / "sample_tips.tsv", tip_rows(samples), TIP_COLUMNS)
     keep = {u for units in samples.values() for u in units}
     trees = {name: out / f"{name}.tre" for name in ("point", "replicates")} if args.trees else {}
     for path in trees.values():
@@ -242,6 +295,9 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
     if not keep:
         write_rows(out / "diversity.tsv", [], treeset.INTERVAL_COLUMNS)
         write_rows(out / "pd_ranks.tsv", [], treeset.RANK_COLUMNS)
+        if args.modes:
+            write_rows(out / "modes.tsv", [], modes.MODE_COLUMNS)
+            write_rows(out / "modes_replicates.tsv.gz", [], modes.MODE_VALUE_COLUMNS)
         with RowWriter(out / "replicates.tsv.gz", VALUE_COLUMNS):
             return
     placements = [p for p in placements if p["status"] not in ("matched", "unplaced")]
@@ -255,19 +311,32 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
     log.info("%d samples, %d tips in the tree, %d of them placed ASVs; %d units or ASVs not in it", len(samples),
              len(keep), len(placed), len(reasons))
 
+    def values_on(tree: dendropy.Tree, samples: dict[str, dict[str, float]]) -> dict[str, dict[tuple, float]]:
+        a, b, _ = treeset.metrics(rooted(tree), samples)
+        return {**{m: {(r["sample"],): r[m] for r in a} for m in treeset.ALPHA_METRICS},
+                **{m: {(r["sample_a"], r["sample_b"]): r[m] for r in b} for m in treeset.BETA_METRICS}}
+
+    ways = None
+    if args.modes:
+        ways = modes.for_samples(samples, tips(point_tree) - placed, run.placements, placements,
+                                 read_tsv(run.out / "units/screened_representatives.tsv"), values_on,
+                                 out / "mode_trees" if args.trees else None)
+        wanted |= ways.needed - placed
+
     def measure(tree: dendropy.Tree, name: str) -> dict[str, dict[tuple, float]]:
         tree = prune(tree, keep)
         if trees:
             with open(trees[name], "a") as handle:
                 handle.write(newick(tree).strip() + "\n")
-        a, b, _ = treeset.metrics(rooted(tree), samples)
-        return {**{m: {(r["sample"],): r[m] for r in a} for m in treeset.ALPHA_METRICS},
-                **{m: {(r["sample_a"], r["sample_b"]): r[m] for r in b} for m in treeset.BETA_METRICS}}
+        return values_on(tree, samples)
 
+    if ways:
+        ways.add(point_tree)
     point = measure(point_tree, "point")
     values = {m: defaultdict(list) for m in point}
     pd_by_sample: dict[str, dict[int, float]] = defaultdict(dict)
-    with TemporaryDirectory() as folder, RowWriter(out / "replicates.tsv.gz", VALUE_COLUMNS) as writer:
+    with (TemporaryDirectory() as folder, RowWriter(out / "replicates.tsv.gz", VALUE_COLUMNS) as writer,
+          RowWriter(out / "modes_replicates.tsv.gz", modes.MODE_VALUE_COLUMNS) if ways else nullcontext() as by_mode):
         for r, tree in run.replicates(numbers, Path(folder), None if args.whole else wanted):
             if placements:
                 treeset.place_replicate(tree, placements, {}, run.settings, r, rate=run.rate,
@@ -278,11 +347,13 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
             if lost:
                 raise ValueError(f"replicate {r} lacks {len(lost)} tips of the point tree: "
                                  f"{', '.join(sorted(lost)[:5])}")
+            for row in ways.add(tree, r) if ways else ():
+                by_mode.write(row)
             for metric, by_key in measure(tree, "replicates").items():
+                for row in value_rows(metric, by_key, r):
+                    writer.write(row)
                 for key, value in by_key.items():
                     values[metric][key].append(value)
-                    writer.write({"metric": metric, "sample": key[0], "sample_b": "".join(key[1:]),
-                                  "replicate": r, "value": value})
                     if metric == "faith_pd":
                         pd_by_sample[key[0]][r] = value
     table = []
@@ -290,8 +361,12 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
         table += treeset.summarise(metric, by_key, {k: v for k, v in point[metric].items() if not math.isnan(v)})
     write_rows(out / "diversity.tsv", table, treeset.INTERVAL_COLUMNS)
     write_rows(out / "pd_ranks.tsv", treeset.rank_stability(pd_by_sample), treeset.RANK_COLUMNS)
+    if ways:
+        write_rows(out / "modes.tsv", ways.rows(), modes.MODE_COLUMNS)
+        ways.write_folders()
 
 
+@deep_trees()
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Diversity of samples on a run's trees, with intervals (#65).")
     add_run_arguments(parser)
@@ -304,6 +379,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--records", type=Path, help="the record table the run read, to tell units it rejected from "
                                                      "units it never had")
     parser.add_argument("--trees", action="store_true", help="write the trees of the samples' tips too")
+    parser.add_argument("--modes", action="store_true", help="measure without placed units, on polytomies and without "
+                                                             "a tree as well (timegraft.modes); with --trees also the "
+                                                             "trees of these ways")
     parser.add_argument("--threads", type=int, default=1, help="for the search of --asvs")
     parser.add_argument("--whole", action="store_true", help="assemble every replicate whole (see timegraft.subtree)")
     args = parser.parse_args(argv)

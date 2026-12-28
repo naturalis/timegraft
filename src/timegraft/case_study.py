@@ -4,6 +4,7 @@
         [--sequence-column COLUMN] [--drop COLUMN ...] [--blank-is-zero]
     python -m timegraft.case_study check FOLDER [--design cbma|edentity] [--genera genera.txt]
     python -m timegraft.case_study share FOLDER PLACEMENTS [--out FOLDER]
+    python -m timegraft.case_study positions FOLDER DIVERSITY [--out FOLDER]
 
 The plan (``docs/science/case-studies.md``) fixes three files per case, in one folder: ``asvs.fasta``,
 ``asv_table.tsv`` (``sample``, ``asv_id``, ``reads``) and ``samples.tsv``.
@@ -24,6 +25,16 @@ again on another date is one replicate of its position. Positions and replicates
 ``share`` measures criterion 2 of the plan from where the ASVs went: ``PLACEMENTS`` is a ``placements.tsv``, the folder
 that ``timegraft.sample_pd --asvs`` wrote, or the output folder of a run that was given the ASVs. It writes
 ``share.tsv`` in ``FOLDER`` or ``--out``, never in the folder it reads from.
+
+``positions`` compares the positions by what their libraries consist of (#265), from the ``where.tsv`` in the folder that
+``timegraft.sample_pd --asvs`` wrote for the same ``asvs.fasta`` and ``asv_table.tsv``. It makes sure of that by their
+checksums, and by the ASVs and reads of every library. It gives the median, lowest and highest share over the libraries of a
+position of ASVs that are units of a genus subtree, are units that were only placed, and so on. Where these differ
+between positions, so may PD, whatever lives there. It writes ``positions.tsv`` where ``share`` writes, and judges
+nothing. The shares describe libraries, which are not all replicates, so they are not to be tested as such:
+``libraries`` counts those in ``samples.tsv``, and ``sampled`` what was sampled, with technical replicates counted once,
+as ``check`` does (blank if ``samples.tsv`` does not say). A library without reads has no shares. ``with_reads`` and
+``sampled_with_reads`` count the others, and a position without any has a row with blank shares.
 """
 
 from __future__ import annotations
@@ -39,10 +50,14 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from timegraft.quality import _sha256
 from timegraft.replicates import write_rows
+from timegraft.sample_pd import INPUT_COLUMNS, WHERE, WHERE_COLUMNS
 from timegraft.seqio import read_tsv, write_fasta
 
 TABLE_COLUMNS = ("sample", "asv_id", "reads")
+POSITION_COLUMNS = ("share_of", "where", "position", "libraries", "with_reads", "sampled", "sampled_with_reads",
+                    "median", "lowest", "highest")
 SAMPLE_COLUMNS = ("sample", "site", "position", "replicate", "date", "marker", "primers", "batch")
 # the minimum of the plan; for a contrast of two levels eDentity needs 10 replicates of each
 DESIGNS = {"cbma": {"levels": 4, "replicates": 3, "samples": 15, "marker": "COI"},
@@ -453,6 +468,16 @@ def find_placements(source: Path) -> tuple[Path, Path]:
     return found[0], source
 
 
+def reads_per_sample(folder: Path) -> dict[str, dict[str, int]]:
+    """sample -> ASV -> reads of the case, without the ASVs of 0 reads; a sample of nothing else is empty."""
+    reads: dict[str, dict[str, int]] = defaultdict(dict)
+    for i, r in enumerate(_columns(folder / "asv_table.tsv", TABLE_COLUMNS), 2):
+        if r["asv_id"] in reads[r["sample"]]:
+            raise ValueError(f"asv_table.tsv, row {i}: {r['asv_id']} again for {r['sample']}")
+        reads[r["sample"]][r["asv_id"]] = _reads(r["reads"], f"asv_table.tsv, row {i}")
+    return {s: {a: n for a, n in table.items() if n} for s, table in reads.items()}
+
+
 def share(folder: Path, placements: Path) -> list[dict]:
     """Criterion 2: the share of ASVs that, in some sample, either belong to a genus with at least two units or matched
     ASVs in that sample, or match no genus and are placed.
@@ -470,12 +495,7 @@ def share(folder: Path, placements: Path) -> list[dict]:
     known = {"matched", "matched_ambiguous", "placed", "unplaced"}
     if odd := {r["status"] for r in rows} - known:
         raise ValueError(f"{placements}: status {_some(sorted(odd))}")
-    reads: dict[str, dict[str, int]] = defaultdict(dict)
-    for i, r in enumerate(_columns(folder / "asv_table.tsv", TABLE_COLUMNS), 2):
-        if r["asv_id"] in reads[r["sample"]]:
-            raise ValueError(f"asv_table.tsv, row {i}: {r['asv_id']} again for {r['sample']}")
-        reads[r["sample"]][r["asv_id"]] = _reads(r["reads"], f"asv_table.tsv, row {i}")
-    reads = {s: {a: n for a, n in table.items() if n} for s, table in reads.items()}
+    reads = reads_per_sample(folder)
     asvs = {a for table in reads.values() for a in table}
     if not asvs:
         raise ValueError("asv_table.tsv: no reads in it")
@@ -512,6 +532,91 @@ def share(folder: Path, placements: Path) -> list[dict]:
                          "not in the tree")]
 
 
+def _amount(text: str, where: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        value = math.nan
+    if not (math.isfinite(value) and value >= 0):
+        raise ValueError(f"{where}: {text!r} is not a number of at least 0")
+    return value
+
+
+def shares_of(where: Path, reads: dict[str, dict[str, int]]) -> dict[str, dict[str, tuple[float, float]]]:
+    """sample -> kind of place -> share of its ASVs and of its reads, computed from the numbers in ``where``, which have to
+    add up to the samples of ``reads`` and agree with the shares there. A sample without reads has none."""
+    amounts: dict[str, dict[str, tuple[float, float]]] = defaultdict(dict)
+    said: dict[tuple[str, str], tuple[str, str]] = {}
+    for i, r in enumerate(_columns(where, WHERE_COLUMNS), 2):
+        row = f"{where}, row {i}"
+        if r["where"] not in WHERE:
+            raise ValueError(f"{row}: {r['where']!r} is not one of {', '.join(WHERE)}")
+        if r["sample"] not in reads:
+            raise ValueError(f"{row}: {r['sample']} is not in asv_table.tsv")
+        if r["where"] in amounts[r["sample"]]:
+            raise ValueError(f"{row}: {r['where']} again for {r['sample']}")
+        asvs, amount = _amount(r["units"], row), _amount(r["abundance"], row)
+        if asvs != int(asvs) or amount != int(amount) or amount < asvs or amount and not asvs:
+            raise ValueError(f"{row}: {r['units']} ASVs with {r['abundance']} reads")
+        amounts[r["sample"]][r["where"]] = asvs, amount
+        said[r["sample"], r["where"]] = r["units_share"], r["abundance_share"]
+    shares: dict[str, dict[str, tuple[float, float]]] = {}
+    for sample, table in reads.items():
+        found = amounts.get(sample, {})
+        if found.keys() != set(WHERE):
+            raise ValueError(f"{where}: not one row of {sample} for every kind of place")
+        total = len(table), sum(table.values())
+        if any(abs(sum(a[i] for a in found.values()) - total[i]) > 1e-3 for i in (0, 1)):
+            raise ValueError(f"{where}: the ASVs and reads of {sample} do not add up to the {total[0]} and {total[1]} of "
+                             "asv_table.tsv: these are results of other data")
+        shares[sample] = {k: (a[0] / total[0], a[1] / total[1]) for k, a in found.items()} if total[0] else {}
+        for kind in WHERE:
+            for i, text in enumerate(said[sample, kind]):
+                right = shares[sample][kind][i] if total[0] else None
+                if text if right is None else not text or _amount(text, str(where)) > 1 or (
+                        abs(float(text) - right) > 2e-6):
+                    raise ValueError(f"{where}: share {text!r} of {kind} for {sample} is not that of its numbers")
+    return shares
+
+
+def positions(folder: Path, diversity: Path) -> list[dict]:
+    """Per kind of place, by share of ASVs and of reads, the libraries of each position: every position has a row."""
+    rows = _columns(folder / "samples.tsv", ("sample", "position"))
+    if len({r["sample"] for r in rows}) != len(rows):
+        raise ValueError("samples.tsv: a sample is on more than one row")
+    if nowhere := [r["sample"] for r in rows if not r["position"]]:
+        raise ValueError(f"samples.tsv: no position for {_some(nowhere)}")
+    reads = reads_per_sample(folder)
+    if unknown := sorted(reads.keys() - {r["sample"] for r in rows}):
+        raise ValueError(f"samples.tsv lacks samples of asv_table.tsv: {_some(unknown)}")
+    given = _columns(diversity / "inputs.tsv", INPUT_COLUMNS)
+    for name, file in (("asv_table", "asv_table.tsv"), ("asvs", "asvs.fasta")):
+        if [r["sha256"] for r in given if r["input"] == name] != [_sha256(folder / file)]:
+            raise ValueError(f"{diversity} was not made from {file} as it is now: run timegraft.sample_pd again")
+    shares = shares_of(diversity / "where.tsv", reads)
+    at: dict[float | str, list[dict[str, str]]] = defaultdict(list)
+    for r in rows:
+        at[_key(r["position"])].append(r)
+    unit = ("site", "position", "date", "replicate")
+
+    def sampled(libraries: list[dict[str, str]]) -> int | str:
+        return len({_sampled(r) for r in libraries}) if all(r.get(c) for r in libraries for c in unit) else ""
+
+    out = []
+    for i, share_of in enumerate(("asvs", "reads")):
+        for kind in WHERE:
+            for p in sorted(at, key=lambda p: (isinstance(p, str), p)):
+                # a library without any row in asv_table.tsv has no reads either: ``convert`` leaves zeros out
+                filled = [r for r in at[p] if shares.get(r["sample"])]
+                values = [shares[r["sample"]][kind][i] for r in filled]
+                out.append({"share_of": share_of, "where": kind, "position": at[p][-1]["position"],
+                            "libraries": len(at[p]), "with_reads": len(filled), "sampled": sampled(at[p]),
+                            "sampled_with_reads": sampled(filled) if sampled(at[p]) else "",
+                            "median": statistics.median(values) if values else "",
+                            "lowest": min(values, default=""), "highest": max(values, default="")})
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="The data of a case study (#185).")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -532,6 +637,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("placements", type=Path, help="placements.tsv, the folder sample_pd --asvs wrote, or the output "
                    "folder of a run that was given the ASVs; only read")
     p.add_argument("--out", type=Path, help="folder for share.tsv (default: the folder of the case)")
+    p = sub.add_parser("positions", help="what the samples of each position consist of")
+    p.add_argument("folder", type=Path)
+    p.add_argument("diversity", type=Path, help="the folder sample_pd --asvs wrote; only read")
+    p.add_argument("--out", type=Path, help="folder for positions.tsv (default: the folder of the case)")
     args = parser.parse_args(argv)
     try:
         if args.command == "convert":
@@ -550,6 +659,20 @@ def main(argv: list[str] | None = None) -> int:
             for level, text in sorted(found.rows, key=lambda r: ("error", "warning", "note").index(r[0])):
                 print(f"{level}\t{text}")
             return 1 if any(level == "error" for level, _ in found.rows) else 0
+        if args.command == "positions":
+            out = args.out or args.folder
+            if args.diversity.resolve() in (out.resolve(), *out.resolve().parents):
+                raise ValueError(f"{out} is in {args.diversity}, which is only read: give another folder with --out")
+            if (out / "positions.tsv").exists():
+                raise ValueError(f"{out} already has positions.tsv")
+            rows = positions(args.folder, args.diversity)
+            write_rows(out / "positions.tsv", rows, POSITION_COLUMNS)
+            print("share of\twhere\tposition: median")
+            for share_of, kind in dict.fromkeys((r["share_of"], r["where"]) for r in rows):
+                print(f"{share_of}\t{kind}\t" + ", ".join(
+                    f"{r['position']}: " + (f"{r['median']:.1%}" if r["with_reads"] else "no reads") for r in rows
+                    if (r["share_of"], r["where"]) == (share_of, kind)))
+            return 0
         placements, source = find_placements(args.placements)
         out = args.out or args.folder
         if source.resolve() in (out.resolve(), *out.resolve().parents):
