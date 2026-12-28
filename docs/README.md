@@ -22,6 +22,7 @@ The documentation has three parts.
 | [Background](science/background.md) | The problem, the users, and the earlier attempts at Naturalis |
 | [Prior art](science/prior-art.md) | Related work elsewhere and how timegraft relates to it |
 | [How it works](science/how-it-works.md) | The method explained without code, with flowcharts |
+| [Which node a divergence time may calibrate](science/calibration-principle.md) | The methodological principle for TimeTree ages where topologies differ (PI decision, 27 December 2026), where the pipeline does not follow it yet, and what still needs testing |
 | [Assumptions and limitations](science/limitations.md) | What the method takes for granted, and where it is weak |
 | [Case studies](science/case-studies.md) | The plan for the CBMA and eDentity case studies: input format, design, taxon scope, selection criteria |
 | [Preview criteria](science/preview-criteria.md) | The numbers that decide whether the COI preview is fit for the first case study, fixed before any result (#265) |
