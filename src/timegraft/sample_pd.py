@@ -68,7 +68,7 @@ from timegraft.placement import PLACEMENT_COLUMNS, classify, place_all, vsearch_
 from timegraft.quality import Incomplete, _sha256, rows
 from timegraft.replicates import RowWriter, newick, rate_factor, write_rows
 from timegraft.seqio import read_fasta, read_tsv
-from timegraft.subtree import Run, add_run_arguments, prune, publish, resolve, tips
+from timegraft.subtree import OUTPUTS, Run, add_run_arguments, prune, publish, record_outputs, resolve, tips
 
 log = logging.getLogger(__name__)
 
@@ -79,9 +79,9 @@ INPUT_COLUMNS = ("input", "sha256")
 RUN_COLUMNS = ("what", "value")
 WHERE = ("grafted_unit", "placed_unit", "ambiguous", "placed_asv", "not_in_tree")
 WHERE_COLUMNS = ("sample", "where", "units", "units_share", "abundance", "abundance_share")
-PRODUCTS = ("diversity.tsv", "pd_ranks.tsv", "replicates.tsv.gz", "coverage.tsv", "missing.tsv", "where.tsv",
-            "inputs.tsv", "run.tsv", "placements.tsv", "sample_tips.tsv", "point.tre", "replicates.tre", "modes.tsv",
-            "modes_replicates.tsv.gz", "mode_trees")
+PRODUCTS = (OUTPUTS, "diversity.tsv", "pd_ranks.tsv", "replicates.tsv.gz", "coverage.tsv", "missing.tsv",
+            "where.tsv", "inputs.tsv", "run.tsv", "placements.tsv", "sample_tips.tsv", "point.tre", "replicates.tre",
+            "modes.tsv", "modes_replicates.tsv.gz", "mode_trees")
 
 
 def read_table(path: Path, form: str | None = None) -> dict[str, dict[str, float]]:
@@ -247,11 +247,12 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
     write_rows(out / "inputs.tsv", [{"input": name, "sha256": _sha256(path)} for name, path in given.items() if path],
                INPUT_COLUMNS)
     run = Run.of(args)
+    numbers = run.numbers(args.replicates)
     write_rows(out / "run.tsv", [{"what": "outdir", "value": args.outdir},
                                  {"what": "settings", "value": run.settings_from},
-                                 {"what": "manifest_sha256", "value": _sha256(args.manifest) if args.manifest else ""}],
+                                 {"what": "manifest_sha256", "value": _sha256(args.manifest) if args.manifest else ""},
+                                 {"what": "replicates", "value": ",".join(map(str, numbers))}],
                RUN_COLUMNS)
-    numbers = run.numbers(args.replicates)
     if not numbers:
         raise ValueError("no replicates: an interval needs a run with a tree set")
     point_tree = run.point()
@@ -395,6 +396,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with publish(args.out, PRODUCTS) as out:
             measure_samples(args, out)
+            record_outputs(out)
     except (Incomplete, ValueError, OSError) as err:
         print(f"ERROR: {err}", file=sys.stderr)
         return 1

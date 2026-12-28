@@ -27,8 +27,9 @@ one does not say that they are right.
 
 Writes ``genera.tsv``, with a row per genus of the list (and what became of those that are not in the tree);
 ``summary.tsv``, the counts for the list next to those for all genera of the build; ``inputs.tsv``, the checksums of
-all files read; and ``settings.tsv``, the settings of the build that the result depends on. The shares in ``summary.tsv`` are of the genera with grafted BINs and of those BINs, but for the row
-that says how many of the names in the list have any. BINs that were placed on the finished tree, by similarity or on a
+all files read; ``settings.tsv``, the settings of the build that the result depends on; and ``outputs.tsv``, the
+checksums of these files. The shares in ``summary.tsv`` are of the genera with grafted BINs and of those BINs, but
+for the row that says how many of the names in the list have any. BINs that were placed on the finished tree, by similarity or on a
 stem, are in none of the counts. The share of the reads or the PD of a sample is another matter. Exit status 0, or 2 if
 something is missing, malformed or not that of the build.
 """
@@ -50,7 +51,7 @@ from timegraft.otol_static import SynthTree, Taxonomy, lineage, synthesis_suppor
 from timegraft.quality import Incomplete, _sha256, read_manifest, rows
 from timegraft.reanchor import lineage_from
 from timegraft.replicates import write_rows
-from timegraft.subtree import publish
+from timegraft.subtree import OUTPUTS, publish, record_outputs
 
 log = logging.getLogger(__name__)
 
@@ -66,6 +67,7 @@ BUILD_FILES = ("units/representatives.tsv", "units/screened_representatives.tsv"
                "units_placed.tsv")               # all that ``check`` reads of the build
 SEEDS = "replicates/seeds.tsv"
 MANIFEST = "manifest.json"                       # in the output folder, by the launcher of the build
+OF_MANIFEST = "manifest of the build"            # what the Open Tree files and the settings were checked against
 SETTING_COLUMNS = ("setting", "value", "from")
 INPUT_COLUMNS = ("path", "sha256", "checked_against")
 
@@ -264,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
         names, otol = read_genera(args.genera), find_otol(args.otol)
         if args.pins and (args.outdir / MANIFEST).exists():
             raise ValueError(f"{args.outdir} has a {MANIFEST}: give that with --manifest, and no --pins")
-        with publish(args.out, ("summary.tsv", "genera.tsv", "inputs.tsv", "settings.tsv")) as folder:
+        with publish(args.out, (OUTPUTS, "summary.tsv", "genera.tsv", "inputs.tsv", "settings.tsv")) as folder:
             pinned, context = (pins_of_manifest(args.manifest, args.outdir) if args.manifest
                                else (read_pins(args.pins), args.context))
             source = args.manifest or args.pins
@@ -274,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
             write_rows(folder / "genera.tsv", [table.get(n, {"genus": n, **absent}) for n in names], GENUS_COLUMNS)
             found = summarise(table, names)
             write_rows(folder / "summary.tsv", found, SUMMARY_COLUMNS)
-            against = "manifest of the build" if args.manifest else "checksums given by hand"
+            against = OF_MANIFEST if args.manifest else "checksums given by hand"
             write_rows(folder / "inputs.tsv", [
                 *({"path": p, "sha256": digest, "checked_against": against} for p, digest in digests.items()),
                 *({"path": p, "sha256": _sha256(p)} for p in (
@@ -285,6 +287,7 @@ def main(argv: list[str] | None = None) -> int:
                 ("context", context, against if args.manifest else "given by hand"),
                 *((name, "off" if args.manifest else "unknown", against if args.manifest else "not checked")
                   for name in ("polytomies.taxonomy", "graft_units.mode")))], SETTING_COLUMNS)
+            record_outputs(folder)
     except (Incomplete, ValueError, KeyError, TypeError, AttributeError, OSError) as err:
         print(f"ERROR: {type(err).__name__}: {err}", file=sys.stderr)
         return 2

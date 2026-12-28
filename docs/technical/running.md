@@ -287,7 +287,8 @@ They are matched to units or placed on the point tree and every replicate as the
 | `missing.tsv` | Every unit of every sample that is not in the tree, its share of the abundance, and why it is not |
 | `where.tsv` | Per sample and kind of place (`where`), the number and share of its units or ASVs and of its abundance: `grafted_unit` (a unit of a genus subtree, or an ASV that matches one), `placed_unit` (a unit that was itself placed after grafting, or an ASV that matches one), `ambiguous` (an ASV equally near to several units), `placed_asv` (an ASV placed below the matching identity) and `not_in_tree`. The five add up to the sample |
 | `inputs.tsv` | The SHA-256 checksums of the tables and sequences that were given, by the name of their option |
-| `run.tsv` | The output folder of the run, where its settings are from (`settings`, as in `trees.tsv` of a [subtree](#subtrees-for-a-list-of-taxa)) and the checksum of the manifest |
+| `run.tsv` | The output folder of the run, where its settings are from (`settings`, as in `trees.tsv` of a [subtree](#subtrees-for-a-list-of-taxa)) the checksum of the manifest, and the numbers of the replicates |
+| `outputs.tsv` | The checksums of all files here, by which `timegraft.robustness` tells that it reads these |
 | `replicates.tsv.gz` | Every value on every replicate |
 | `sample_tips.tsv` | The abundance per sample and tip of the tree that the measures are of: `sample`, `unit_id`, `abundance` |
 
@@ -460,4 +461,10 @@ done
 
 Compare the two on the same replicate (`replicates.tsv.gz`), not by whether their intervals overlap. This is not what `--modes` does: that leaves out what was placed by similarity, or flattens every genus, and keeps the affected genera.
 
-Files that do not belong together are refused: another table than the one that was measured, a genus list or a flag table of other data, or results that no manifest ties to the build. The exit status is 0 whatever the outcome is, and 2 if something is missing or does not fit. `--try-out` accepts any number of replicates and a run without a manifest, for made-up data, and the outcomes then say that they are none. With 3,000 ASVs in 36 samples a random removal takes about 2.5 seconds on 100 replicates, so the 200 take roughly ten minutes.
+Everything has to be of one build, the one of the `manifest.json` in its output folder. `sample_pd` and `genera_check` must both have been run with that manifest, the files of the build must be those that `genera_check` read, and its Open Tree files those of the manifest. The files in both folders must be those listed in their `outputs.tsv`, so results that either tool wrote before it made that file have to be made again. Anything else is refused.
+
+Tips without any branch length between them and the root have no UniFrac and no share of PD. Such a value is not left out: what rests on it is undefined too, and a test on it is not passed. A tree with a missing, negative or infinite branch length is refused.
+
+A case in which no ASV in the tree has a genus cannot be assessed, and both commands say so. If only some have none, they count as not affected, and a warning gives their number. Two samples may not end up with the same name when the libraries of a sample are pooled as `A+B`.
+
+The exit status is 0 whatever the outcome is, and 2 if something is missing or does not fit. `--try-out` accepts any replicates and a run without a manifest, for made-up data, and the outcomes then say that they are none. With 3,000 ASVs in 36 samples a random removal takes about 2.5 seconds on 100 replicates, so the 200 take roughly ten minutes.

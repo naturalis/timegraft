@@ -14,7 +14,7 @@ from timegraft.replicates import iter_rows, write_rows
 from timegraft.rooting_diagnostics import load_config
 from timegraft.sample_pd import WHERE, main, map_asvs, read_asvs, read_table, where_they_sit
 from timegraft.seqio import read_fasta, read_tsv
-from timegraft.subtree import Run
+from timegraft.subtree import Run, check_outputs
 
 TABLE = [("s1", "A1", 5), ("s1", "A9", 3), ("s1", "N5", 2), ("s2", "N3", 1), ("s2", "E1", 1), ("s2", "D9", 6),
          ("s2", "Z9", 8), ("s3", "A1", 1), ("s3", "A2", 1), ("s4", "N5", 1)]
@@ -362,6 +362,9 @@ def test_the_manifest_gives_the_settings_and_earlier_results_are_kept(run, capsy
     assert known("manifest")["settings"] == "manifest_unverified"      # the run has no manifest of its own
     sha = hashlib.sha256((run / "manifest.json").read_bytes()).hexdigest()
     assert known("manifest")["manifest_sha256"] == sha
+    written = {p.name for p in (run / "manifest").iterdir()} - {"outputs.tsv"}
+    assert {r["output"] for r in read_tsv(run / "manifest/outputs.tsv")} == written
+    check_outputs(run / "manifest", written)
     shutil.copy(run / "manifest.json", run / "run/manifest.json")
     command[command.index("--out") + 1] = str(run / "own")
     assert main(command) == 0 and known("own")["settings"] == "manifest"

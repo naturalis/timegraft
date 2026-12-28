@@ -1,6 +1,7 @@
 """Step 2 of the preview criteria (#265), on made-up samples only."""
 
 import hashlib
+import json
 import math
 import random
 import statistics
@@ -10,13 +11,14 @@ import numpy as np
 import pytest
 
 from timegraft import robustness, treeset
-from timegraft.genera_check import GENUS_COLUMNS
+from timegraft.genera_check import BUILD_FILES, GENUS_COLUMNS, OF_MANIFEST, OTOL_FILES, SETTING_COLUMNS
 from timegraft.genera_check import INPUT_COLUMNS as CHECKED_COLUMNS
 from timegraft.placement import PLACEMENT_COLUMNS
 from timegraft.replicates import write_rows
 from timegraft.robustness import MEASURES, Case, Tree, contrast, exists, is_enough, judge, main, random_sets, spearman
 from timegraft.sample_pd import INPUT_COLUMNS, RUN_COLUMNS, rooted
 from timegraft.seqio import read_tsv
+from timegraft.subtree import record_outputs
 
 GENERA = [f"G{i:02d}" for i in range(20)]
 POSITIONS = (-500, 0, 100, 500, 2000)
@@ -183,6 +185,21 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def seal(files):
+    """As the two tools end: the checksums of what is in their folders now."""
+    for folder in ("pd", "checked"):
+        (files / folder / "outputs.tsv").unlink(missing_ok=True)
+        record_outputs(files / folder)
+
+
+def hundred(files):
+    """100 replicates, which is what a real outcome needs."""
+    path, about = files / "pd/replicates.tre", files / "pd/run.tsv"
+    path.write_text("".join((path.read_text().splitlines(keepends=True) * 34)[:100]))
+    about.write_text(about.read_text().replace("1,2,3", ",".join(map(str, range(1, 101)))))
+    seal(files)
+
+
 @pytest.fixture
 def files(tmp_path):
     """A case with two libraries of one sample, the results of sample_pd for it, a build, and genera_check on it."""
@@ -206,7 +223,16 @@ def files(tmp_path):
     write_rows(out / "units_placed.tsv", [{"unit_id": "G01_0", "genus": "G02"}], ("unit_id", "genus"))
     write_rows(out / "backbone/genera.tsv", [{"genus": g} for g in GENERA], ("genus",))
     (out / "backbone/backbone.tre").write_text("(A,B);")
-    (out / "manifest.json").write_text("{}")
+    for n in BUILD_FILES:
+        if not (out / n).exists():
+            write_rows(out / n, [{"unit_id": "x"}], ("unit_id",))
+    write_rows(out / "replicates/seeds.tsv", [{"replicate": 1, "seed": 7}], ("replicate", "seed"))
+    pins = {f"otol/{n}": str(i) * 64 for i, n in enumerate(OTOL_FILES)}
+    (out / "manifest.json").write_text(json.dumps({
+        "inputs": {"records": {"sha256": "r"}, "backbone": {"otol": {"files": pins}}},
+        "configuration": {"effective": {"replicates": {"n": 100}, "backbone_build": {
+            "enabled": True, "context": "Metazoa"}},
+            "seeds": {"seeds_tsv_sha256": sha(out / "replicates/seeds.tsv")}}}))
     placed = [{"asv_id": f"asv_{t}", "status": "matched", "tip": t, "unit_id": t,
                "genus": "" if t == "G01_0" else t[:3]} for t in TIPS]
     placed[TIPS.index("G03_0")] |= {"status": "matched_ambiguous", "genus": "G03;G04"}
@@ -214,14 +240,21 @@ def files(tmp_path):
     write_rows(pd / "inputs.tsv", [{"input": "asvs", "sha256": sha(case / "asvs.fasta")},
                                    {"input": "asv_table", "sha256": sha(case / "asv_table.tsv")}], INPUT_COLUMNS)
     write_rows(pd / "run.tsv", [{"what": "settings", "value": "manifest"},
-                                {"what": "manifest_sha256", "value": sha(out / "manifest.json")}], RUN_COLUMNS)
+                                {"what": "manifest_sha256", "value": sha(out / "manifest.json")},
+                                {"what": "replicates", "value": "1,2,3"}], RUN_COLUMNS)
     rng = random.Random(5)
     (pd / "replicates.tre").write_text("".join(newick(rng, TIPS) + "\n" for _ in range(3)))
     write_rows(checked / "genera.tsv",
                [{"genus": g, "status": "subtree", "on_polytomy": g in ("G04", "G05"), "not_one_clade": g == "G02",
                  "would_group": "family X" if g == "G04" else ""} for g in GENERA], GENUS_COLUMNS)
-    write_rows(checked / "inputs.tsv", [{"path": out / n, "sha256": sha(out / n)} for n in (
-        "units_placed.tsv", "backbone/backbone.tre", "backbone/genera.tsv")], CHECKED_COLUMNS)
+    write_rows(checked / "inputs.tsv", [
+        *({"path": n, "sha256": digest, "checked_against": OF_MANIFEST} for n, digest in pins.items()),
+        *({"path": out / n, "sha256": sha(out / n)} for n in (*BUILD_FILES, "replicates/seeds.tsv", "manifest.json"))],
+        CHECKED_COLUMNS)
+    settings = {"context": "Metazoa", "polytomies.taxonomy": "off", "graft_units.mode": "off"}
+    write_rows(checked / "settings.tsv", [{"setting": f"backbone_build.{n}", "value": v, "from": OF_MANIFEST}
+                                          for n, v in settings.items()], SETTING_COLUMNS)
+    seal(tmp_path)
     return tmp_path
 
 
@@ -258,16 +291,25 @@ def test_from_the_files_of_a_case(files, monkeypatch, capsys):
     assert sum(int(n) for *_, n in every) == sum(int(r["reads"]) for r in given)
     first = sum(int(r["reads"]) for r in given if r["asv_id"] == "asv_G00_0" and r["sample"] in ("p100_1", "again"))
     assert ("p100_1+again", "asv_G00_0", str(first)) in every
-    with_100 = (files / "pd/replicates.tre").read_text().splitlines(keepends=True) * 34
-    (files / "pd/replicates.tre").write_text("".join(with_100[:100]))
+    hundred(files)
     assert call(files, out="hundred") == 0
     assert statistics.mode(r["limit"] for r in read_tsv(files / "hundred/outcome.tsv") if "sign" in r["test"]) == "95"
+    read = {r["input"]: r["sha256"] for r in read_tsv(files / "hundred/inputs.tsv")}
+    assert {str(files / "run" / n) for n in (*BUILD_FILES, "manifest.json", "replicates/seeds.tsv")} <= read.keys()
+    assert all(sha(files / n) == digest for n, digest in read.items())
 
 
 @pytest.mark.parametrize("file, old, new, says", [
     ("case/asv_table.tsv", "asv_away\t7", "asv_away\t8", "as it is now"),
     ("run/units_placed.tsv", "G02", "G03", "is not of the build"),
-    ("run/manifest.json", "{}", "{ }", "was not made with the manifest"),
+    ("run/units/filtered.tsv", "x", "y", "units/filtered.tsv differs"),
+    ("run/provenance.tsv", "x", "y", "provenance.tsv differs"),
+    ("run/replicates/seeds.tsv", "7", "8", "is not the run of"),
+    ("run/manifest.json", "Metazoa", "Animalia", "pd was not made with the manifest"),
+    ("checked/inputs.tsv", "0" * 64, "9" * 64, "other Open Tree files"),
+    ("checked/settings.tsv", "Metazoa", "Animalia", "other settings"),
+    ("pd/run.tsv", "1,2,3", "1,2", "has 3 trees, and run.tsv names 2"),
+    ("case/samples.tsv", "p0_1", "p100_1+again", "lacks samples"),
     ("pd/run.tsv", "settings\tmanifest", "settings\tmanifest_unverified", "is not known to be of"),
     ("checked/genera.tsv", "G07\tsubtree", "G07\tnot_in_build", "lacks 1 genera of the samples"),
     ("checked/genera.tsv", "False", "no", "not True or False"),
@@ -278,5 +320,131 @@ def test_data_that_do_not_belong_together_are_refused(files, capsys, file, old, 
     text = (files / file).read_text()
     assert old in text
     (files / file).write_text(text.replace(old, new))
+    seal(files)
     assert call(files, *(() if "known" in says else ("--try-out",))) == 2
     assert says in capsys.readouterr().err and not (files / "found/outcome.tsv").exists()
+
+
+@pytest.mark.parametrize("file", ["pd/placements.tsv", "pd/run.tsv", "pd/inputs.tsv", "pd/replicates.tre",
+                                  "checked/genera.tsv", "checked/inputs.tsv", "checked/settings.tsv"])
+def test_a_file_that_its_tool_did_not_write_is_refused(files, capsys, file):
+    with open(files / file, "a") as handle:
+        handle.write("\n")
+    assert call(files, "--try-out") == 2 and "is not the file that was written there" in capsys.readouterr().err
+
+
+def test_other_trees_of_the_same_tips_are_refused(files, capsys):
+    hundred(files)
+    path, rng = files / "pd/replicates.tre", random.Random(6)
+    path.write_text("".join(newick(rng, TIPS) + "\n" for _ in range(100)))
+    assert call(files) == 2 and "is not the file that was written there" in capsys.readouterr().err
+    (files / "pd/outputs.tsv").unlink()
+    assert call(files) == 2 and "has no outputs.tsv" in capsys.readouterr().err
+
+
+def test_a_real_outcome_needs_the_manifest_of_the_build(files, capsys):
+    hundred(files)
+    (files / "run/manifest.json").unlink()
+    assert call(files) == 2 and "no manifest.json in" in capsys.readouterr().err
+    assert not (files / "found/outcome.tsv").exists()
+
+
+def test_a_genera_check_with_another_manifest_is_refused(files, capsys):
+    """The build files and the seeds are the same, as in a run that differs in its settings only."""
+    hundred(files)
+    path = files / "checked/inputs.tsv"
+    path.write_text(path.read_text().replace(sha(files / "run/manifest.json"), "f" * 64))
+    seal(files)
+    assert call(files) == 2 and "checked was not made with the manifest" in capsys.readouterr().err
+
+
+def test_a_hundred_replicates_are_those_numbered_1_to_100(files, capsys):
+    hundred(files)
+    path = files / "pd/run.tsv"
+    path.write_text(path.read_text().replace("99,100", "99,101"))
+    seal(files)
+    assert call(files) == 2 and "numbered from 1" in capsys.readouterr().err
+
+
+def test_a_case_without_any_known_genus_cannot_be_assessed(files, capsys):
+    for name in ("run/units/representatives.tsv", "run/units_placed.tsv", "pd/placements.tsv"):
+        rows = read_tsv(files / name)
+        write_rows(files / name, [{**r, "genus": ""} for r in rows], tuple(rows[0]))
+    seal(files)
+    assert call(files, command="genera", out="genera.txt") == 2 and "cannot be assessed" in capsys.readouterr().err
+    assert not (files / "genera.txt").exists()
+
+
+def test_pooled_samples_keep_names_of_their_own(files, capsys):
+    """The libraries p100_1 and again are one sample, and here another sample is already called that."""
+    for name in ("case/samples.tsv", "case/asv_table.tsv"):
+        path = files / name
+        path.write_text(path.read_text().replace("p0_1\t", "p100_1+again\t"))
+    table = read_tsv(files / "pd/inputs.tsv")
+    table[1]["sha256"] = sha(files / "case/asv_table.tsv")
+    write_rows(files / "pd/inputs.tsv", table, INPUT_COLUMNS)
+    seal(files)
+    assert call(files, "--try-out") == 2 and "would be called p100_1+again" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("length", ["nan", "inf", "-1", None])
+def test_a_tree_with_a_bad_length_is_refused(length):
+    tip = ":1" if length is None else f":{length}"
+    text = f"((a{tip},b{'' if length is None else ':1'}):1,c:2);"
+    with pytest.raises(ValueError, match="branch of length"):
+        Tree(text, ["a", "b", "c"])
+    Tree("((a:0,b:0):0,c:0);", ["a", "b", "c"])
+
+
+def test_what_is_undefined_agrees_with_nothing():
+    nan = math.nan
+    assert math.isnan(spearman(np.array([1, nan, 2]), np.array([1, nan, 2])))
+    assert math.isnan(spearman(np.array([1, 2, 3.0]), np.array([1, math.inf, 2])))
+    position, every = np.array([-2.0, -1, 1, 2]), np.ones(4, dtype=bool)
+    for bad in (nan, math.inf):
+        assert math.isnan(contrast("mpd", np.array([1, bad, 2, bad]), every, position))
+        pairs = np.ones((4, 4))
+        pairs[0, 2] = pairs[2, 0] = bad
+        assert math.isnan(contrast("unifrac_weighted", pairs, every, position))
+        assert not robustness.same_sign(bad, 1)
+    assert math.isnan(robustness.largest([(0.1, "a"), (nan, "b"), (0.3, "c")])[0])
+
+
+def test_trees_without_lengths_give_no_go(monkeypatch):
+    """On one replicate no branch has a length: UniFrac, and the share of PD, are undefined there."""
+    monkeypatch.setattr(robustness, "DRAWS", 5)
+    monkeypatch.setattr(robustness, "ATTEMPTS", 50)
+    case = made_up()
+    case.reads[:, :] = 100
+    case.reads[1:3] = 0                                                  # G00 is one ASV of 58: minor, but for the PD
+    flat = Tree(f"({','.join(f'{t}:0' for t in TIPS)});", case.tip)
+    found = judge(case, [*trees(2, case), flat], frozenset(["G00"]))
+    got = outcome(found)
+    for m in MEASURES:
+        row = got[m, "highest median share of a position"]
+        assert (row["result"], row["value"]) == ("fail", "") and "pd at" in row["detail"]
+        assert got[m, "outcome"]["result"] != "GO"
+    assert {r["affected_pd"] for r in found["samples.tsv"]} == {""}
+    # a pair of samples without any length between them, among others that are fine
+    case = made_up()
+    case.reads[:, :2] = 0
+    case.reads[:2, 0] = case.reads[:2, 1] = 10
+    text = newick(random.Random(4), TIPS)
+    tree = Tree(text, case.tip)
+    at = [tree.row[0], tree.row[1]]
+    tree.length[[i for i, (a, b) in enumerate(zip(tree.start, tree.end)) if any(a <= x < b for x in at)]] = 0
+    values = tree.measure(case.reads, np.ones(len(TIPS), dtype=bool))
+    assert values["faith_pd"][0] == 0 and np.isnan(values["unifrac_unweighted"][0, 1])
+    found = judge(case, [tree] * 3, frozenset(["G05"]))
+    got = outcome(found)
+    for m in ("unifrac_unweighted", "unifrac_weighted"):
+        assert got[m, "rank correlation against random removals"]["result"] == "fail"
+        assert got[m, "outcome"]["result"] != "GO"
+    # nor does a random removal count that leaves such a pair
+    every = np.ones(len(TIPS), dtype=bool)
+    before = exists(case, every)
+    full = robustness.medians([tree] * 3, case, every)[1]
+    _, table = robustness.draw(case, [tree] * 3, frozenset(["G05"]), full, before, before, ["unifrac_unweighted"])
+    tried = [r for r in table if "G00" not in r["genera"]]
+    assert tried and not any(r["counts"] for r in tried)
+    assert "the correlation is undefined" in {r["reason"] for r in tried}

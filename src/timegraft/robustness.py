@@ -25,8 +25,19 @@ replicate), ``draws.tsv`` (every random set per measure, also those that did not
 ``asv_table_all.tsv`` and ``asv_table_without.tsv`` are the ASV table with the libraries of a sample pooled, with all
 ASVs and without those of the affected genera, for ``timegraft.sample_pd --asv-table``: the same analysis on both is what
 the criteria ask for. A sample that is left with nothing is not in the second.
+
+Everything has to be of one build, the one of the ``manifest.json`` in OUTDIR: DIVERSITY and the genera check were made
+with that manifest, the files of the build are those that the check read, its Open Tree files are those of the
+manifest, and the files of both folders are those that their ``outputs.tsv`` lists. ``inputs.tsv`` lists all of them.
+
+A value can be undefined although a sample has enough tips: tips without any branch length between them and the root
+have no UniFrac and no share of PD. Nothing is left out for that. A share, correlation or contrast that rests on such
+a value is undefined itself, and a test on it is not passed. A tree with a branch length that is missing, negative or
+no finite number is refused. So is a case in which no ASV has a genus: this step can say nothing about it.
+
 Exit status 0 whatever the outcome is, and 2 if something is missing, malformed or of other data. The criteria are for
-100 replicates. ``--try-out`` accepts another number, for made-up data, and every outcome then says that it is none.
+replicates 1 to 100. ``--try-out`` accepts others, and a build without a manifest, for made-up data, and every outcome
+then says that it is none.
 """
 
 from __future__ import annotations
@@ -47,13 +58,14 @@ import numpy as np
 
 from timegraft.case_study import SAMPLE_COLUMNS, TABLE_COLUMNS, _columns, _sampled, _some, reads_per_sample
 from timegraft.deep import deep_trees
-from timegraft.genera_check import GENUS_COLUMNS
+from timegraft.genera_check import BUILD_FILES, GENUS_COLUMNS, MANIFEST, OF_MANIFEST, SEEDS, SETTING_COLUMNS
 from timegraft.genera_check import INPUT_COLUMNS as CHECKED_COLUMNS
+from timegraft.genera_check import pins_of_manifest
 from timegraft.placement import PLACEMENT_COLUMNS
 from timegraft.quality import Incomplete, _sha256, rows
 from timegraft.replicates import write_rows
 from timegraft.sample_pd import INPUT_COLUMNS, RUN_COLUMNS
-from timegraft.subtree import publish
+from timegraft.subtree import OUTPUTS, check_outputs, publish
 
 log = logging.getLogger(__name__)
 
@@ -102,6 +114,7 @@ class Case:
 
 
 def read_case(folder: Path, diversity: Path, out: Path) -> Case:
+    check_outputs(diversity, ("inputs.tsv", "placements.tsv"))
     given = _columns(diversity / "inputs.tsv", INPUT_COLUMNS)
     for name, file in (("asv_table", "asv_table.tsv"), ("asvs", "asvs.fasta")):
         if [r["sha256"] for r in given if r["input"] == name] != [_sha256(folder / file)]:
@@ -136,6 +149,10 @@ def read_case(folder: Path, diversity: Path, out: Path) -> Case:
         found = own[r["unit_id"]] if r["status"] == "matched" else r["genus"]
         tip[r["asv_id"]], genera[r["asv_id"]] = r["tip"], frozenset(filter(None, (found or "").split(";")))
     libraries = [[r["sample"] for r in group] for group in pooled.values()]
+    joined = ["+".join(g) for g in libraries]
+    if twice := sorted({n for n in joined if joined.count(n) > 1}):
+        raise ValueError(f"samples.tsv: two samples would be called {_some(twice)} once libraries of one sample are "
+                         "pooled: rename a library, in asv_table.tsv too")
     asvs = sorted({a for table in reads.values() for a in table} & tip.keys())
     row = {a: i for i, a in enumerate(asvs)}
     table = np.zeros((len(asvs), len(libraries)))
@@ -144,9 +161,10 @@ def read_case(folder: Path, diversity: Path, out: Path) -> Case:
             for a, n in reads.get(library, {}).items():
                 if a in row:
                     table[row[a], s] += n
-    return Case(["+".join(g) for g in libraries], libraries,
-                np.array([float(group[0]["position"]) for group in pooled.values()]), asvs, [tip[a] for a in asvs],
-                [genera[a] for a in asvs], table)
+    if not any(genera[a] for a in asvs):
+        raise ValueError("no ASV in the tree has a genus, so step 2 of the criteria cannot be assessed for this case")
+    return Case(joined, libraries, np.array([float(group[0]["position"]) for group in pooled.values()]), asvs,
+                [tip[a] for a in asvs], [genera[a] for a in asvs], table)
 
 
 class Tree:
@@ -166,7 +184,12 @@ class Tree:
                 if node.taxon.label in order:
                     raise ValueError(f"{node.taxon.label} is in a replicate twice")
                 order[node.taxon.label] = len(order)
-            spans.append((first[node], len(order), node.edge.length or 0.0))
+            length = node.edge.length
+            if length is None and node.parent_node is None:
+                length = 0.0
+            if length is None or not math.isfinite(length) or length < 0:
+                raise ValueError(f"a replicate has a branch of length {length}")
+            spans.append((first[node], len(order), length))
         if order.keys() != set(tip_of):
             other = _some(sorted(order.keys() ^ set(tip_of)))
             raise ValueError(f"replicates.tre has other tips than the samples: {other}")
@@ -182,7 +205,8 @@ class Tree:
         return total[self.end] - total[self.start]
 
     def measure(self, reads: np.ndarray, keep: np.ndarray) -> dict[str, np.ndarray]:
-        """Every measure of the ASVs in ``keep``: per sample, or samples x samples; nan where it does not exist."""
+        """Every measure of the ASVs in ``keep``: per sample, or samples x samples; nan where it does not exist or is
+        undefined, as UniFrac is where no tip of either sample has any length above it."""
         table = np.zeros((self.tips, reads.shape[1]))
         np.add.at(table, self.row[keep], reads[keep])
         count = self.below((table > 0).astype(float))
@@ -208,7 +232,8 @@ class Tree:
 
 
 def exists(case: Case, keep: np.ndarray) -> dict[str, np.ndarray]:
-    """Per measure, for which samples it exists. That does not depend on the replicate."""
+    """Per measure, which samples have enough tips for it. That does not depend on the replicate. A value can still be
+    undefined on a tree without lengths: it is not left out, and what is computed from it is undefined."""
     names = {t: i for i, t in enumerate(sorted(set(case.tip)))}
     table = np.zeros((len(names), len(case.samples)))
     np.add.at(table, np.array([names[t] for t in case.tip], dtype=int)[keep], case.reads[keep])
@@ -231,7 +256,8 @@ def ranks(values: np.ndarray) -> np.ndarray:
 
 
 def spearman(a: np.ndarray, b: np.ndarray) -> float:
-    if len(a) < 2:
+    """The rank correlation; nan if it is undefined, as with any value that is no finite number."""
+    if len(a) < 2 or not (np.isfinite(a).all() and np.isfinite(b).all()):
         return math.nan
     x, y = ranks(a), ranks(b)
     x, y = x - x.mean(), y - y.mean()
@@ -260,12 +286,14 @@ def contrast(measure: str, values: np.ndarray, eligible: np.ndarray, position: n
         if not same:
             return math.nan
         a, b = float(values[np.ix_(up, down)].mean()), float(np.mean(same))
+    if not (math.isfinite(a) and math.isfinite(b)):
+        return math.nan
     return 0.0 if abs(a - b) <= EQUAL * max(abs(a), abs(b)) else a - b
 
 
 def same_sign(a: float, b: float) -> bool:
     """Zero, or no number, agrees with nothing."""
-    return a > 0 and b > 0 or a < 0 and b < 0
+    return math.isfinite(a) and math.isfinite(b) and (a > 0 and b > 0 or a < 0 and b < 0)
 
 
 def is_enough(case: Case, kept: np.ndarray, eligible: np.ndarray) -> tuple[bool, list[float]]:
@@ -335,7 +363,7 @@ def draw(case: Case, trees: list[Tree], affected: frozenset[str], full: dict[str
                 if values is None:
                     values = medians(trees, case, keep)[1]
                 rho = spearman(chosen(m, full[m], both), chosen(m, values[m], both))
-                if math.isnan(rho):
+                if not math.isfinite(rho):
                     row["reason"] = "the correlation is undefined"
                 else:
                     row |= {"correlation": rho, "counts": True}
@@ -345,6 +373,17 @@ def draw(case: Case, trees: list[Tree], affected: frozenset[str], full: dict[str
         if all(len(found) == DRAWS for found in counted.values()):
             break
     return counted, table
+
+
+def largest(found: Iterable[tuple]) -> tuple:
+    """The tuple with the highest number in front, or the first whose number is undefined: ``max`` can miss those."""
+    found = list(found)
+    return next((f for f in found if not math.isfinite(f[0])), None) or max(found)
+
+
+def shown(value: float) -> float | str:
+    """How a table has a number: empty if it is undefined."""
+    return value if math.isfinite(value) else ""
 
 
 def judge(case: Case, trees: list[Tree], affected: frozenset[str]) -> dict[str, list[dict]]:
@@ -366,12 +405,12 @@ def judge(case: Case, trees: list[Tree], affected: frozenset[str]) -> dict[str, 
 
     samples = [{"sample": name, "libraries": len(case.libraries[i]), "position": case.position[i],
                 "asvs": int(n_asvs[i]), "reads": int(n_reads[i]),
-                **{f"affected_{s}": shares[s][i] if in_tree[i] else "" for s in SHARES},
+                **{f"affected_{s}": shown(shares[s][i]) if in_tree[i] else "" for s in SHARES},
                 **{f"{m}_{when}": bool(found[m][i]) for m in MEASURES for when, found in (("before", before),
                                                                                          ("after", after))}}
                for i, name in enumerate(case.samples)]
     positions = [{"position": p, "samples": int((case.position == p).sum()), "in_tree": int(found.sum()),
-                  **{f"median_{s}": middle[s].get(p, "") for s in SHARES},
+                  **{f"median_{s}": shown(middle[s].get(p, math.nan)) for s in SHARES},
                   **{f"{m}_{when}": int((w[m] & (case.position == p)).sum()) for m in MEASURES
                      for when, w in (("before", before), ("after", after), ("eligible", eligible))}}
                  for p, found in at.items()]
@@ -386,13 +425,16 @@ def judge(case: Case, trees: list[Tree], affected: frozenset[str]) -> dict[str, 
     rho = {m: spearman(*(chosen(m, v[m], eligible[m]) for v in (full_median, less_median))) for m in MEASURES}
     counted, out["draws.tsv"] = draw(case, trees, affected, full_median, before, eligible,
                                      [m for m in MEASURES if enough[m][0] and not math.isnan(rho[m])])
-    worst = max((middle[s][p], s, p) for s in SHARES for p in middle[s]) if in_tree.any() else None
-    single = max((float(shares[s][i]), s, case.samples[i]) for s in SHARES for i in np.flatnonzero(in_tree)
+    worst = largest((middle[s][p], s, p) for s in SHARES for p in middle[s]) if in_tree.any() else None
+    single = largest((float(shares[s][i]), s, case.samples[i]) for s in SHARES for i in np.flatnonzero(in_tree)
                  ) if in_tree.any() else None
-    apart = max((max(v.values()) - min(v.values()), s) for s, v in middle.items()) if in_tree.any() else None
+    apart = largest((float(np.ptp(list(v.values()))), s) for s, v in middle.items()) if in_tree.any() else None
 
     def within(value: float, limit: float) -> bool:
-        return value <= limit + EQUAL
+        return math.isfinite(value) and value <= limit + EQUAL
+
+    def undefined(found: tuple) -> str:
+        return "" if math.isfinite(found[0]) else ", which is undefined"
 
     minor = bool(in_tree.any()) and within(worst[0], POSITION_LIMIT) and within(single[0], SAMPLE_LIMIT) and within(
         apart[0], DIFFERENCE_LIMIT)
@@ -403,12 +445,12 @@ def judge(case: Case, trees: list[Tree], affected: frozenset[str]) -> dict[str, 
                           "result": {True: "pass", False: "fail", None: "does not count"}[passed]})
 
         if in_tree.any():
-            add("minor: highest median share of a position", within(worst[0], POSITION_LIMIT), worst[0], POSITION_LIMIT,
-                f"{worst[1]} at {worst[2]:g}")
-            add("minor: highest share of a sample", within(single[0], SAMPLE_LIMIT), single[0], SAMPLE_LIMIT,
-                f"{single[1]} of {single[2]}")
-            add("minor: largest difference between positions", within(apart[0], DIFFERENCE_LIMIT), apart[0],
-                DIFFERENCE_LIMIT, apart[1])
+            add("minor: highest median share of a position", within(worst[0], POSITION_LIMIT), shown(worst[0]),
+                POSITION_LIMIT, f"{worst[1]} at {worst[2]:g}{undefined(worst)}")
+            add("minor: highest share of a sample", within(single[0], SAMPLE_LIMIT), shown(single[0]), SAMPLE_LIMIT,
+                f"{single[1]} of {single[2]}{undefined(single)}")
+            add("minor: largest difference between positions", within(apart[0], DIFFERENCE_LIMIT),
+                shown(apart[0]), DIFFERENCE_LIMIT, f"{apart[1]}{undefined(apart)}")
         else:
             add("minor", False, detail="no sample has an ASV in the tree")
         left, where = enough[m]
@@ -457,12 +499,50 @@ def pooled_tables(case: Case, folder: Path, affected: frozenset[str]) -> list[li
     return [every, [r for r in every if r["asv_id"] not in gone]]
 
 
-def read_affected(folder: Path, out: Path, genera: list[str]) -> frozenset[str]:
-    """The affected ones of ``genera``, from the results of ``timegraft.genera_check`` on the build in ``out``."""
-    for name in ("units_placed.tsv", "backbone/backbone.tre", "backbone/genera.tsv"):
-        said = [r["sha256"] for r in rows(folder / "inputs.tsv", CHECKED_COLUMNS) if r["path"].endswith(f"/{name}")]
-        if said != [_sha256(out / name)]:
-            raise ValueError(f"{folder} is not of the build in {out}: {name} differs")
+def _digests(folder: Path, name: str) -> list[str]:
+    """What the inputs of ``timegraft.genera_check`` in ``folder`` have for the file ``name`` of the build."""
+    parts = Path(name).parts
+    return [r["sha256"] for r in rows(folder / "inputs.tsv", CHECKED_COLUMNS)
+            if Path(r["path"]).parts[-len(parts):] == parts]
+
+
+def check_provenance(diversity: Path, checked: Path, out: Path, try_out: bool) -> list[int]:
+    """Refuse results of ``sample_pd`` and ``genera_check`` that are not of the build in ``out``, as the manifest there
+    has it. Returns the numbers of the replicates in ``replicates.tre``, in the order of its lines."""
+    check_outputs(diversity, ("run.tsv", "replicates.tre"))
+    check_outputs(checked, ("genera.tsv", "inputs.tsv", "settings.tsv"))
+    about = {r["what"]: r["value"] for r in rows(diversity / "run.tsv", RUN_COLUMNS)}
+    if about.get("settings") != "manifest" and not try_out:
+        raise ValueError(f"{diversity} is not known to be of {out} by a manifest (run.tsv says "
+                         f"{about.get('settings')}): only --try-out takes that")
+    for name in BUILD_FILES:
+        if _digests(checked, name) != [_sha256(out / name)]:
+            raise ValueError(f"{checked} is not of the build in {out}: {name} differs")
+    if (out / MANIFEST).is_file() or not try_out:
+        # the checksums of the Open Tree files, once the manifest and the seeds are known to be of one run
+        pinned, context = pins_of_manifest(out / MANIFEST, out)
+        own = _sha256(out / MANIFEST)
+        if about.get("manifest_sha256") != own:
+            raise ValueError(f"{diversity} was not made with the manifest in {out}")
+        if set(_digests(checked, MANIFEST)) != {own} or _digests(checked, SEEDS) != [_sha256(out / SEEDS)]:
+            raise ValueError(f"{checked} was not made with the manifest in {out}")
+        used = [(Path(r["path"]).name, r["sha256"]) for r in rows(checked / "inputs.tsv", CHECKED_COLUMNS)
+                if r["checked_against"] == OF_MANIFEST]
+        if sorted(used) != sorted(pinned.items()):
+            raise ValueError(f"{checked} was made with other Open Tree files than the build in {out}")
+        settings = [(r["setting"], r["value"], r["from"]) for r in rows(checked / "settings.tsv", SETTING_COLUMNS)]
+        if sorted(settings) != sorted((f"backbone_build.{name}", value, OF_MANIFEST) for name, value in (
+                ("context", str(context)), ("polytomies.taxonomy", "off"), ("graft_units.mode", "off"))):
+            raise ValueError(f"{checked} was made with other settings than the build in {out}")
+    numbers = [int(n) for n in about.get("replicates", "").split(",") if n]
+    if not numbers or numbers != list(range(1, REPLICATES + 1)) and not try_out:
+        raise ValueError(f"{diversity} is of {len(numbers)} replicates, and the criteria are for {REPLICATES}, "
+                         f"numbered from 1")
+    return numbers
+
+
+def read_affected(folder: Path, genera: list[str]) -> frozenset[str]:
+    """The affected ones of ``genera``, from the results of ``timegraft.genera_check``."""
     table = {r["genus"]: r for r in rows(folder / "genera.tsv", GENUS_COLUMNS)}
     if lacking := [g for g in genera if table.get(g, {"status": "not_in_build"})["status"] == "not_in_build"]:
         raise ValueError(f"{folder} lacks {len(lacking)} genera of the samples: {_some(lacking)}. Run "
@@ -475,22 +555,20 @@ def read_affected(folder: Path, out: Path, genera: list[str]) -> frozenset[str]:
 
 
 def run_test(args: argparse.Namespace, folder: Path) -> list[dict]:
+    numbers = check_provenance(args.diversity, args.genera_check, args.outdir, args.try_out)
     case = read_case(args.case, args.diversity, args.outdir)
-    about = {r["what"]: r["value"] for r in rows(args.diversity / "run.tsv", RUN_COLUMNS)}
-    own = args.outdir / "manifest.json"
-    if own.is_file() and about.get("manifest_sha256") != _sha256(own):
-        raise ValueError(f"{args.diversity} was not made with the manifest in {args.outdir}")
-    if about.get("settings") != "manifest" and not args.try_out:
-        raise ValueError(f"{args.diversity} is not known to be of {args.outdir} by a manifest (run.tsv says "
-                         f"{about.get('settings')}): only --try-out takes that")
-    affected = read_affected(args.genera_check, args.outdir, case.all_genera())
+    affected = read_affected(args.genera_check, case.all_genera())
     with open(args.diversity / "replicates.tre") as handle:
         trees = [Tree(line, case.tip) for line in handle if line.strip()]
-    if not trees or len(trees) != REPLICATES and not args.try_out:
-        raise ValueError(f"replicates.tre has {len(trees)} trees, and the criteria are for {REPLICATES}")
+    if len(trees) != len(numbers):
+        raise ValueError(f"replicates.tre has {len(trees)} trees, and run.tsv names {len(numbers)}")
     log.info("%d samples, %d ASVs in the tree, %d of %d genera affected", len(case.samples), len(case.asvs),
              len(affected), len(case.all_genera()))
+    if unknown := sum(not g for g in case.genera):
+        log.warning("%d of %d ASVs in the tree have no genus: they count as not affected", unknown, len(case.asvs))
     found = judge(case, trees, affected)
+    for r in found["contrasts.tsv"]:
+        r["replicate"] = numbers[r["replicate"] - 1]
     if args.try_out:
         for r in found["outcome.tsv"]:
             if r["test"] == "outcome":
@@ -502,9 +580,9 @@ def run_test(args: argparse.Namespace, folder: Path) -> list[dict]:
     for name, table in zip(TABLES, pooled_tables(case, args.case, affected)):
         write_rows(folder / name, table, TABLE_COLUMNS)
     read = [*(args.case / n for n in ("asvs.fasta", "asv_table.tsv", "samples.tsv")),
-            *(args.diversity / n for n in ("placements.tsv", "run.tsv", "replicates.tre")),
-            *(args.outdir / n for n in ("units/representatives.tsv", "units_placed.tsv")),
-            *(args.genera_check / n for n in ("genera.tsv", "inputs.tsv"))]
+            *(args.diversity / n for n in ("inputs.tsv", "placements.tsv", "run.tsv", "replicates.tre", OUTPUTS)),
+            *(p for n in (MANIFEST, SEEDS, *BUILD_FILES) if (p := args.outdir / n).is_file()),
+            *(args.genera_check / n for n in ("genera.tsv", "inputs.tsv", "settings.tsv", OUTPUTS))]
     write_rows(folder / "inputs.tsv", [{"input": p, "sha256": _sha256(p)} for p in read], INPUT_COLUMNS)
     return found["outcome.tsv"]
 
