@@ -1,0 +1,10 @@
+what	share_of	genera	genera_share	bins	bins_share	all_genera	all_genera_share	all_bins	all_bins_share
+names in the list		1834				58791			
+with grafted BINs	names in the list	1392	0.758997	17932		55072	0.936742	493712	
+stem starts at a polytomy (#199)	with grafted BINs	968	0.695402	12500	0.697078	37686	0.684304	313322	0.634625
+of these, taxonomy would group them (#199)	with grafted BINs	142	0.102011	1467	0.081809	11321	0.205567	71938	0.145708
+not one clade in a published phylogeny (#151)	with grafted BINs	83	0.059626	1584	0.088334	1785	0.032412	54293	0.109969
+of these, BINs outside the part with most of them (#151)	with grafted BINs	70	0.050287	384	0.021414	1607	0.029180	11692	0.023682
+of these, BINs of an unknown part (#151)	with grafted BINs	69	0.049569	528	0.029445	1168	0.021209	21115	0.042768
+exposed: stem at a polytomy, or not one clade	with grafted BINs	1002	0.719828	13229	0.737731	38759	0.703788	341324	0.691342
+candidates for Gate 1b: would be grouped, or not one clade	with grafted BINs	195	0.140086	2527	0.140921	12825	0.232877	113720	0.230337

@@ -16,6 +16,7 @@ Checks of the first full BOLD COI build (#152, #153, #265) on srv-0002. They onl
 | --- | --- | --- |
 | `2026-12-28/` | the merged tools (`main` at `ade58a6`, with #273, #274 and #277), from this branch at `d60a0b7`; causes at `7b015d4` | **The evidence for the handover.** Acceptance, quality with the Iberian baseline, and the causes of the flags |
 | `2026-12-27/` | `fc8807d`, before #274 and #277 were merged | The first run, kept as it was: acceptance, quality without a baseline, the Iberian baseline and `run_files.json` |
+| `genera_check/` | `1fa1320`, run on 28 December | Step 1 of the [preview criteria](../../../../docs/science/preview-criteria.md#outcome-of-step-1-conditional-go): the counts for the first list of genera, and the checksums of what was read |
 | `crown_centre/` | `d78dbca`, run on 27 December | The replicate crowns and stems against the point tree |
 
 On 28 December `quality_iberia/` came out the same as on 27 December and is not repeated. All runs ended with exit code 0. Acceptance took 15 minutes and 4.6 GB, quality 6 minutes and 1.2 GB. The commands, in the environment `timegraft`, from the root of the worktree:
@@ -67,32 +68,32 @@ The replicates are not thereby closer to the truth than the point tree. They are
 | --- | --- | --- |
 | `genera_flagged` | Aves (3), Bivalvia (2), Branchiopoda (1), Clitellata (1), Copepoda (1), Eurotatoria (2), Malacostraca (3), Polychaeta (2), Teleostei (9) | The place of the genus in the Open Tree disagrees with the reference classification, at class or phylum level. For 21 of the 24 that was the only check that failed; in 2 Malacostraca and 1 of the Teleostei a second failed too. The build moved all 24 to another place |
 | `crowns_demoted` | Amphibia (5), Branchiopoda (1), Chilopoda (1), Chromadorea (3), Gymnolaemata (1), Ophiuroidea (3), Polychaeta (1), Reptilia (6) | TimeTree's crown age is older than the barcodes allow, also with a slow rate and saturation. It was used as an upper bound only |
-| `timetree_flagged` | Amphibia (132), Aves (497), Mammalia (182), Reptilia (165) | TimeTree dated another node than the one asked about. Most often a wider one, with groups outside the node: 109, 362, 155 and 118 |
+| `timetree_flagged` | Amphibia (132), Aves (497), Mammalia (182), Reptilia (165) | The node check labels TimeTree's answer as that of another node than the one asked about. Most often as a wider one, with groups outside the node: 109, 362, 155 and 118 |
 | `timetree_flagged` | Branchiopoda (2), Chromadorea (13), Gymnolaemata (12), Hydrozoa (6), Ophiuroidea (1), Polychaeta (7) | The same, mostly wider; in Gymnolaemata 8 of 12 in an unknown direction |
 | `units_set_aside` | Hydrozoa (101), Ophiuroidea (102) | The barcode is closest to another genus (56 and 67), is an outlier in rate (25 and 27), or stands alone (20 and 8) |
 
 **What was not looked into.** Why TimeTree's group is wider in a given case, and whether a barcode close to another genus is a wrong name, contamination or a genus that is no clade. No flagged genus, crown or node was checked by hand against the literature. So these are the causes in the terms of the build, and **G2.4 stays open**: whether they are enough for "a cause recorded" is for the principal investigator to decide, under #153.
 
-## How many TimeTree answers date another node
+## How many TimeTree answers are flagged as dating another node
 
 G2.4 counts flags per unit of a class, so it does not show this. Counted per answer (`answers.tsv` in both `causes_` folders), for backbone nodes. An answer here is one that the build recorded, at most one per node: 11,372 of the 20,851 nodes have one, and 437 of the 784 in Iberia. The other nodes were not asked about or gave no usable answer, which the table of nodes does not tell apart. Repeated questions are not counted either. So these are shares of recorded answers, not of all queries.
 
 | | BOLD | Iberia |
 | --- | --- | --- |
 | Recorded answers of TimeTree | 11,372 | 437 |
-| Same node, or no sign of another (`match`, `probed_outside`) | 6,445 (56.7%) | 312 (71.4%) |
+| No sign of another node (`match` 1,831 and 222, `probed_outside` 4,614 and 90) | 6,445 (56.7%) | 312 (71.4%) |
 | Not decided (`unchecked`) | 135 (1.2%) | 5 (1.1%) |
-| Another node: wider | 3,469 (30.5%) | 97 (22.2%) |
-| Another node: narrower | 202 (1.8%) | 12 (2.7%) |
-| Another node: overlapping | 273 (2.4%) | 2 (0.5%) |
-| Another node, direction unknown (`mismatch`) | 848 (7.5%) | 9 (2.1%) |
-| **Flagged** (another node, or an outlier of the fit) | **4,797 (42.2%)** | **120 (27.5%)** |
+| Labelled wider | 3,469 (30.5%) | 97 (22.2%) |
+| Labelled narrower | 202 (1.8%) | 12 (2.7%) |
+| Labelled overlapping | 273 (2.4%) | 2 (0.5%) |
+| Labelled another node, direction unknown (`mismatch`) | 848 (7.5%) | 9 (2.1%) |
+| **Flagged** (labelled another node, or an outlier of the fit) | **4,797 (42.2%)** | **120 (27.5%)** |
 | Answers that give their node its age | 9,012 | 335 |
 | **Flagged among these** | **2,559 (28.4%)** | **48 (14.3%)** |
 
 Flagged answers are more common in BOLD than in Iberia, and in Insecta, which G2.4 does not flag, more common still: 48.5% of the answers and 34.6% of those that give an age.
 
-A flag on one of these answers means that TimeTree dated another group than the one asked about, or that the answer is an outlier of the fit (37 answers, 32 of them both). It does not mean that the age is wrong. Whether a crown fits the barcodes is another check, below. The absence of a flag is no proof either: `probed_outside` means that the genera tried gave no sign of another group, not that the group is the same. How far off the age is for the node was not measured. The frozen settings report this and use the age all the same (`node_check.mode: report`), which the [calibration principle](https://github.com/naturalis/timegraft/pull/275) no longer allows for later builds.
+A flag on one of these answers means that the node check found signs that TimeTree dated another group than the one asked about, or that the answer is an outlier of the fit (37 answers, 32 of them both). The outcomes are labels of a heuristic check, which compares lists of genera and tries a few, and not established relations between nodes. A flag does not mean that the age is wrong. Whether a crown fits the barcodes is another check, below. The absence of a flag is no proof either: `probed_outside` means that the genera tried gave no sign of another group, not that the group is the same. How far off the age is for the node was not measured. The frozen settings report this and use the age all the same (`node_check.mode: report`), which does not follow the [calibration principle](../../../../docs/science/calibration-principle.md).
 
 Of the 6,025 crown ages that TimeTree gave for genera, 237 (3.9%) were too old for the barcodes and 104 (1.7%) too young; in Iberia 22 and 6 of 323. Whether a crown answer is of the right group is not checked.
 

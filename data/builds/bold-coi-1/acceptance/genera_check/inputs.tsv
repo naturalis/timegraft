@@ -1,0 +1,16 @@
+path	sha256	checked_against
+~/data/bold1/repo7/resources/otol/opentree16.1/labelled_supertree.tre	81f424eb42a0c78e98d2f9f2c61bdabf25e7946a5e2fd104772cb7ee3e18629b	manifest of the build
+~/data/bold1/repo7/resources/otol/opentree16.1/annotations.json	d3cbcc4c902d4b3e0e5a614141b5e48e6a3dcc3377cb59c476d78c806741f602	manifest of the build
+~/data/bold1/repo7/resources/otol/ott3.7.3/taxonomy.tsv	b852611c131ebe678f8b2e9d5fe6b7fae073bb0f563230ef684e03ee9e151389	manifest of the build
+~/data/bold1/repo7/results/bold_coi_1/manifest.json	1d5486173a20e39a69981bc19994049da88f4e80b110a15b43900f088fbe5b39	
+data/iberia/allgenus_nocf_13nov26.txt	9c6f5c2c779e346fac35a404604ccab961b40c7eea9f794cf48bcceab7c6b4de	
+~/data/bold1/repo7/results/bold_coi_1/units/representatives.tsv	e836af66a26a0d3b83851452b60b7d29c381b7ad27b4a234f718abc4d4d086e9	
+~/data/bold1/repo7/results/bold_coi_1/units/screened_representatives.tsv	e2ad7b985329b70d211ea905226e97f988bd6f636f862d8dfa6674c2f6ad3621	
+~/data/bold1/repo7/results/bold_coi_1/units/filtered.tsv	6000dceabe762eec8291d02f07487b1ff26462703b7ff3e8a82f99f8bc5a663e	
+~/data/bold1/repo7/results/bold_coi_1/genera/missing_from_backbone.tsv	882643ccac9741ceaa35d06af5a3c02be6ec5726fd5f258ea7304f664225fc3e	
+~/data/bold1/repo7/results/bold_coi_1/provenance.tsv	adba1b0e6099fc1d279d13d9872998a428e09af1c7c6aeb4f9b926f7211826f8	
+~/data/bold1/repo7/results/bold_coi_1/backbone/backbone.tre	4db9bf72fcef06cdb3185e29fe6390c2a803a3badf77239693ff99e264226b76	
+~/data/bold1/repo7/results/bold_coi_1/backbone/genera.tsv	3d8ec6ae5d6ed8ea2ca74b4815b8c2a078f8b7b1104ad3785bc51d5b37681941	
+~/data/bold1/repo7/results/bold_coi_1/units_placed.tsv	2ebc6f19a131c377b43da56d4a9db7545310f95b7008c8b9c0079d081bf4016b	
+~/data/bold1/repo7/results/bold_coi_1/replicates/seeds.tsv	b688feb4a7e5687289cc19bb564281313315028f81047a6ea9838fea7240631a	
+~/data/bold1/repo7/results/bold_coi_1/manifest.json	1d5486173a20e39a69981bc19994049da88f4e80b110a15b43900f088fbe5b39	

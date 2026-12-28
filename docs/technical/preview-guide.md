@@ -14,12 +14,13 @@ A dated tree of the animal BINs in BOLD (package `BOLD_Public.30-Oct-2026`), and
 | --- | --- |
 | Where | srv-0002, `<folder of the build>`; read only |
 | Made with | timegraft at commit `bcbb78e`; settings and inputs in `manifest.json` in the same folder |
+| Analyse with | timegraft at commit `<commit fixed at the handover>`, **not** the commit of the build, whose tools stop on a tree this deep. It has to include the program for step 2 ([#280](https://github.com/naturalis/timegraft/pull/280), under review) |
 | Size | 1,265,106 of the 1,313,767 BINs: 493,712 in the subtrees of 55,072 genera, 767,388 placed afterwards by similarity and 4,006 on the stem of their genus ([#152](https://github.com/naturalis/timegraft/issues/152#issuecomment-8119474308)) |
 | Quality | [checks of the build](../../data/builds/bold-coi-1/acceptance/README.md): all pass, which says that the trees are what their parts say, not that they are accurate; [check of your genera](../science/preview-criteria.md#outcome-of-step-1-conditional-go) |
 
 ## What you may use, and take with you
 
-**Not settled yet.** The ages in the trees derive from TimeTree, whose terms do not allow redistribution, and its permission has been asked for ([licences](licences.md), [#140](https://github.com/naturalis/timegraft/issues/140)). `<What visitors may do with the trees on the server, and which results they may take home and publish, as decided in #140.>` Until this is filled in, leave trees, ages and anything computed from them on the server.
+**Not settled yet: neither the use by visitors nor what they may take home.** Do not start on the trees before the text below has been filled in. The ages in the trees derive from TimeTree, whose terms do not allow redistribution, and its permission has been asked for ([licences](licences.md), [#140](https://github.com/naturalis/timegraft/issues/140)). `<What visitors may do with the trees on the server, and which results they may take home and publish, as decided in #140.>` Until this is filled in, no visitor uses the trees, and trees, ages and anything computed from them stay on the server.
 
 ## Getting started
 
@@ -30,6 +31,7 @@ ssh <your account>@<server>
 tmux new -s preview          # later: tmux attach -t preview; leave it running with Ctrl-b, then d
 conda activate timegraft
 cd <your checkout of timegraft>
+git checkout <commit fixed at the handover>
 export PYTHONPATH=src
 BUILD=<folder of the build>
 MANIFEST=<manifest.json of the build>
@@ -79,7 +81,35 @@ python -m timegraft.subtree $BUILD --manifest $MANIFEST --taxa taxa.txt --out re
 
 This gives `point.tre`, `replicates.tre` and `taxa.tsv`, which says what was found. In R, `ape::read.tree("results/mytree/replicates.tre")` reads all replicates. The trees have a root edge, the path to the root of the whole tree, which Faith's PD and UniFrac here include and many programs leave out.
 
-Take a subtree rather than the whole tree where you can. The whole tree is 2,931 levels deep, and programs that read trees by recursion may stop on it. In DendroPy, call `sys.setrecursionlimit(100000)` first; the tools of timegraft do that themselves.
+Take a subtree rather than the whole tree where you can. The whole tree is 2,931 levels deep, and programs that read trees by recursion may stop on it. The tools of timegraft are made for this depth and tested on Python 3.10 and 3.12. For other programs, cut out a subtree with the command above, and do not raise Python's recursion limit by hand: too high a limit makes Python crash instead of stopping with an error.
+
+## Before you interpret samples
+
+The genus list gave a *conditional GO* (see below). It says nothing about your samples, so for these step 2 of the [criteria](../science/preview-criteria.md#step-2-the-samples-once-they-are-in) comes first. **Interpret no pattern between samples before it is done.** It judges four measures, each by itself: MPD, Faith's PD, unweighted and weighted UniFrac. An outcome for one says nothing about another.
+
+[`timegraft.robustness`](https://github.com/naturalis/timegraft/pull/280) does this. It is not merged yet, and until it is, step 2 cannot be done. It has run on made-up data only. It needs all 100 replicates and a complete `samples.tsv`:
+
+```bash
+# the genera of all samples, not only those of the first list, and which of them are affected
+python -m timegraft.robustness genera mydata results/mydata $BUILD --out results/genera_of_samples.txt
+python -m timegraft.genera_check $BUILD --genera results/genera_of_samples.txt --otol <Open Tree files of the build> \
+    --manifest $MANIFEST --out results/genera_check
+# the tests and the outcome per measure
+python -m timegraft.robustness test mydata results/mydata $BUILD --genera-check results/genera_check \
+    --out results/robustness
+# the same analysis with all taxa and without the affected genera
+for t in all without; do
+  python -m timegraft.sample_pd $BUILD --manifest $MANIFEST --asvs mydata/asvs.fasta \
+      --asv-table results/robustness/asv_table_$t.tsv --out results/mydata_$t --threads 4 --trees --modes
+done
+```
+
+- **Technical replicates are pooled first.** Libraries with the same site, position, date and `replicate` in `samples.tsv` are one sample. The program does that, also in the two tables it writes. The first run of `sample_pd` above still has a row per library: use it to look at the data, not to compare places.
+- **`outcome.tsv` has the outcome per measure.** With a GO you may use all taxa, and state the limits. With a conditional GO, interpret only the results without the affected genera. With a NO-GO, do not interpret that measure: Gate 1b ([#257](https://github.com/naturalis/timegraft/issues/257)) comes first.
+- **Show both results in any case**, with all taxa and without the affected genera, because the genus list was no full GO. Compare them on the same replicate, in the two `replicates.tsv.gz`.
+- **`--modes` is no substitute.** It leaves out what was placed by similarity, or flattens every genus, and keeps the affected genera.
+
+What stays manual: filling in `samples.tsv`, judging whether the libraries it calls replicates are, and the comparison of the two results beyond the tests of the criteria.
 
 ## Reading the results
 
@@ -97,12 +127,12 @@ A pattern that stays in all modes does not hinge on placements or on relationshi
 - **Accuracy is unknown.** No independent tree has been compared yet. That is Gate 2 ([#161](https://github.com/naturalis/timegraft/issues/161)).
 - **The 95% intervals are of the model.** They cover the sources of uncertainty that the replicates vary, not errors in the topology of the backbone, wrong names or missing taxa. Against TimeTree ages that were held out they covered 95.4% on the Iberian data and 91.3% over the calibration groups, but only 82.1%, over 14 nodes, when the one very large group is left out. Do not count on 95% for every animal group.
 - **Placed sequences are dated too shallow** ([#21](https://github.com/naturalis/timegraft/issues/21)), so they add too little to PD. Compare `all` with `grafted` in `modes.tsv`.
-- **Some stems are far too old**, where the Open Tree of Life leaves a node unresolved ([#199](https://github.com/naturalis/timegraft/issues/199)). A sample with such a genus gets too much PD on the main tree. The replicates resolve these nodes at random, and there the stems are shorter: in this build the median replicate stem at such a node is 0.29 of the one in the main tree, and the median genus crown 0.51 (at resolved nodes 1.05 and 1.01). So report PD and ages from the replicates, with their interval, since the main tree shows none of this uncertainty. That does not make the ages of the replicates right: a random resolution is not the true one, and neither set of ages has been validated.
-- **Every genus is one clade in the tree**, also where published phylogenies say otherwise ([#151](https://github.com/naturalis/timegraft/issues/151)).
-- **Some ages belong to another node.** Where TimeTree's tree differs from the Open Tree of Life, its age can be that of an older or younger split than the one it dates here. The build records this (`timetree_node_check` in `backbone/node_ages.tsv`), but uses the age anyway. In this build that is so for about 28% of the 9,012 backbone nodes dated by TimeTree, mostly with the age of a wider group ([counts](../../data/builds/bold-coi-1/acceptance/README.md#how-many-timetree-answers-date-another-node)). The replicates do not cover this error, and crown ages of genera that come from TimeTree are not checked for it.
+- **Some stems are far too old**, where the Open Tree of Life leaves a node unresolved ([#199](https://github.com/naturalis/timegraft/issues/199)). A sample with such a genus gets too much PD on the main tree. The replicates resolve these nodes at random, and there the stems are shorter: in this build the median replicate stem at such a node is 0.29 of the one in the main tree, and the median genus crown 0.51 (at resolved nodes 1.05 and 1.01). So report PD and ages from the replicates, with their interval, since the main tree shows none of this uncertainty. That does not make the ages of the replicates right: a random resolution is not the true one, and neither set of ages has been validated. Nor does it touch the next two points, which hold in every replicate.
+- **Every genus is one clade in the tree**, also where published phylogenies say otherwise ([#151](https://github.com/naturalis/timegraft/issues/151)). All replicates share this.
+- **Some ages may belong to another node.** Where TimeTree's tree differs from the Open Tree of Life, its age can be that of an older or younger split than the one it dates here. The build checks for this (`timetree_node_check` in `backbone/node_ages.tsv`), but uses the age anyway. In this build about 28% of the 9,012 TimeTree answers that date a backbone node are flagged, mostly as the age of a wider group ([counts](../../data/builds/bold-coi-1/acceptance/README.md#how-many-timetree-answers-are-flagged-as-dating-another-node)). The flag is a label of a heuristic check: a sign that the age may be of another node, not proof of it, and it does not say how far off the age is. An answer without a flag is no proven match either. Which ages may calibrate which node is set out in the [calibration principle](../science/calibration-principle.md), which this build does not follow yet. The replicates do not cover this error, and crown ages of genera that come from TimeTree are not checked for it.
 - **COI saturates.** Relationships and ages within old genera say little.
 
-**Your genera.** Of the 1,834 names in the first list, 1,392 have BINs in genus subtrees. The fourth and fifth points affect 195 of these, with 14.1% of their BINs, in a way that better data could mend. That gives a *conditional GO* by the [criteria](../science/preview-criteria.md) fixed beforehand: show every analysis without these genera as well. `genera.tsv` of the check (`<folder of the check>`) names them. More widely, 73.8% of the BINs of your genera hang from a node that nobody has resolved, or are in a genus that is not one clade. That is why the replicates matter more than the main tree.
+**Your genera.** Of the 1,834 names in the first list, 1,392 have BINs in genus subtrees. The fourth and fifth points affect 195 of these, with 14.1% of their BINs, in a way that better data could mend. That gives a *conditional GO* by the [criteria](../science/preview-criteria.md) fixed beforehand: show every analysis without these genera as well. `genera.tsv` of the check (`<folder of the check>`) names them. More widely, 73.8% of the BINs of your genera hang from a node that nobody has resolved, or are in a genus that is not one clade. The replicates show how uncertain those stems are, which the main tree does not. They do not correct them.
 
 The full list is in [assumptions and limitations](../science/limitations.md).
 

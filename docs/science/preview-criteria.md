@@ -27,7 +27,16 @@ The outcome is provisional, because a list says nothing about patterns between s
 
 ### Outcome of step 1: conditional GO
 
-Run on 28 December 2026 on the first BOLD build ([#152](https://github.com/naturalis/timegraft/issues/152)), with timegraft at `1fa1320`, after the numbers above had been merged.
+Run on 28 December 2026 on the first BOLD build ([#152](https://github.com/naturalis/timegraft/issues/152)), with timegraft at `1fa1320`, after the numbers above had been merged. On srv-0002, from the root of the checkout:
+
+```bash
+export PYTHONPATH=src
+B=~/data/bold1/repo7/results/bold_coi_1
+python -m timegraft.genera_check $B --genera data/iberia/allgenus_nocf_13nov26.txt \
+    --otol ~/data/bold1/repo7/resources/otol --manifest $B/manifest.json --out ~/data/accept265/genera_check
+```
+
+[`summary.tsv`](../../data/builds/bold-coi-1/acceptance/genera_check/summary.tsv) has the counts, and [`inputs.tsv`](../../data/builds/bold-coi-1/acceptance/genera_check/inputs.tsv) the checksums of the list (sha256 `9c6f5c2c…c6b4de`), of the manifest of the build (`1d548617…5b39`) and of the other files read. The table of single genera, `genera.tsv`, stays in that folder on the node.
 
 | | Genera | Share of genera | BINs | Share of BINs | All genera of the build: share of BINs |
 | --- | --- | --- | --- | --- | --- |
@@ -36,7 +45,7 @@ Run on 28 December 2026 on the first BOLD build ([#152](https://github.com/natur
 | - not one clade (#151) | 83 | 6.0% | 1,584 | 8.8% | 11.0% |
 | **Wider exposure (reported)** | 1,002 | 72.0% | 13,229 | **73.8%** | 69.1% |
 
-The shares are of the 1,392 genera of the list that have grafted BINs, with 17,932 BINs. The other 442 of its 1,834 names have none. A genus can have both weaknesses.
+The shares are of the 1,392 genera of the list that have grafted BINs, with 17,932 BINs. The other 442 of its 1,834 names have none. A genus can have both weaknesses. BINs that were placed after the grafting are in neither number, also those placed in one of these genera. So 14.1% is no share of the tips of the tree, and says nothing about how much of a sample is affected: that is step 2.
 
 So every analysis is also shown without the 195 affected genera. The wider exposure says that almost three quarters of the BINs hang from backbone nodes that nobody has resolved, or are in a genus that is not one clade. For most of these taxonomy offers no better place either. Their stems tend to be too long in the main tree, and in the replicates they depend on a random resolution. Judged by this share, step 1 would have been a NO-GO.
 
