@@ -4,9 +4,10 @@
 
 Reads a finished run and the folder that ``timegraft.quality`` wrote for it, and changes nothing. Writes in OUT:
 
-- ``answers.tsv``: per class, how many answers of TimeTree the run has for backbone nodes, how many of them have
-  which outcome of the comparison with the intended node (``timegraft.ttcheck``), how many are outliers of the fit, how many give their node its age, and how many are flagged, each once. The
-  same for genus crowns: ``crown_demoted`` is an answer too old for the barcodes, ``crown_too_young`` one that was not used.
+- ``answers.tsv``: per class, how many answers of TimeTree the run has for backbone nodes, how many of them have which
+  outcome of the comparison with the intended node (``timegraft.ttcheck``), how many are outliers of the fit, how many
+  give their node its age, and how many are flagged, each once. The same for genus crowns: ``crown_demoted`` is an
+  answer too old for the barcodes, ``crown_too_young`` one that was not used.
 - ``causes.tsv``: per class and flag, the counts by cause as the run recorded it.
 - ``flagged.tsv``: every flagged genus, unit and node with its cause. It names nodes that TimeTree was asked about, so
   it is for looking up and stays out of the repository. No table has an age.
