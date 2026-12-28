@@ -36,7 +36,7 @@ Which genera were built, and why others were not, is the genus report of the bui
 with ``--genera-report``, not worked out again here.
 
 Writes ``quality_report.md``, ``quality_report.tsv`` (one row per check), ``quality_classes.tsv`` (one row per class)
-and ``quality_units.tsv.gz`` (one row per unit). Exits 0 if every check passes, 1 if one fails, 2 if the
+and ``quality_units.tsv.gz`` (one row per unit). Exits 0 if no check fails, 1 if one fails, 2 if the
 evidence is missing or malformed.
 """
 
@@ -47,6 +47,7 @@ import csv
 import gzip
 import hashlib
 import json
+import logging
 import math
 import re
 import statistics
@@ -61,6 +62,8 @@ from timegraft.replicates import label as replicate_label
 
 CHECK_COLUMNS = ("check", "result", "value", "detail")
 UNIT_COLUMNS = ("unit_id", "genus", "status", "reason")
+log = logging.getLogger(__name__)
+
 IN_TREE = ("placed", "genus_stem")             # statuses of units_placed.tsv that put a unit in timegraft.tre
 NOT_PLACED = ("unplaced", "not_attempted")
 CENTRE = (0.95, 1.05)                          # Gate 1, metric 2c (iii)
@@ -308,9 +311,17 @@ def records_sha256(manifest: dict) -> str:
     return pinned.get("sha256") or ""
 
 
-def read_manifest(path: Path) -> tuple[int, str, str]:
+def read_manifest(path: Path, out: Path | None = None) -> tuple[int, str, str]:
     """The number of replicates a build was configured for, and the checksums of its ``replicates/seeds.tsv`` and of
-    the record table it read."""
+    the record table it read. ``out`` is the output folder that the manifest is taken for. The seeds are the same in
+    every run with that seed and number of replicates, so if the build left its manifest there, as the launcher of the
+    BOLD build does, it has to be this one; without ``out`` that is for the caller to see to."""
+    own = out / "manifest.json" if out else None
+    if own and not own.is_file():
+        log.warning("%s has no manifest.json of its own: that %s is of this run shows only in its seeds and in what else "
+                    "is compared", out, path)
+    elif own and path.is_file() and _sha256(own) != _sha256(path):
+        raise Incomplete(f"{path} is not the manifest of {out}, which has its own: this is another run")
     try:
         found = json.loads(path.read_text())
         n = found["configuration"]["effective"]["replicates"]["n"]
@@ -320,6 +331,13 @@ def read_manifest(path: Path) -> tuple[int, str, str]:
     if not isinstance(n, int) or n < 1 or not seeds or not records:
         raise Incomplete(f"{path}: {n!r} replicates, seeds {seeds!r}, records {records!r}")
     return n, seeds, records
+
+
+def is_own_manifest(path: Path, out: Path) -> bool:
+    """Whether ``path`` is the ``manifest.json`` that the build left in ``out``. Without one there, nothing shows that a
+    manifest is of the run: the seeds, which ``read_manifest`` leaves to compare, are shared by other runs."""
+    own = out / "manifest.json"
+    return own.is_file() and _sha256(own) == _sha256(path)
 
 
 def _sha256(path: Path) -> str:
@@ -711,14 +729,21 @@ def main(argv: list[str] | None = None) -> int:
     built = args.outdir / "backbone/backbone.tre"
     backbone = args.backbone or built
     try:
-        expected, seeds, checksum = read_manifest(args.manifest) if args.manifest else (args.replicates, None, None)
+        expected, seeds, checksum = (read_manifest(args.manifest, args.outdir) if args.manifest
+                                     else (args.replicates, None, None))
         if not args.backbone and not built.is_file():
             raise Incomplete(f"{built}: missing (use --backbone for a run that was given its backbone)")
         units, checks = account(args.records, args.outdir, backbone)
         if checksum:
+            identity = _check("the manifest is that of the run", False, "the manifest.json of the output folder")
+            if not is_own_manifest(args.manifest, args.outdir):
+                identity.update(result="not verified", value="", detail="the output folder has no manifest.json")
+                notes.append("**Not a release validation.** The run has no manifest of its own, and seeds and records "
+                             "that fit the one given do not show that it is of this run: another run can share them.")
             other = _sha256(args.records) != checksum
             checks.insert(0, _check("the records are those of the manifest", other, "",
                                     f"{args.records} has another checksum" if other else ""))
+            checks.insert(0, identity)
         tree_set = args.outdir / "replicates"
         if args.point_only:
             if tree_set.exists():

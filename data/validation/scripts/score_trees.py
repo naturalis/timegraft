@@ -583,7 +583,7 @@ def about_scoring(args: argparse.Namespace, run: Run, numbers: list[int], chosen
         not_official.append("BINs of mostly another species were not left out")
     if args.placed:
         not_official.append("with placed units")
-    if not run.verified:
+    if not args.manifest:            # that it is of this run is for --run-files to show, below
         not_official.append("the run is not known by its manifest")
     if not (code := commit()) or code.endswith("-dirty"):
         not_official.append("the scripts are not those of a commit")
