@@ -22,6 +22,9 @@ differ by less than one part in 10^9 count as equal, for ranks and for the sign 
 ``samples.tsv`` (per sample the shares of affected taxa, what is kept, and whether each measure exists before and
 after), ``positions.tsv`` (the median shares and the numbers of samples per position), ``contrasts.tsv`` (per
 replicate), ``draws.tsv`` (every random set per measure, also those that did not count, and why) and ``inputs.tsv``.
+``asv_table_all.tsv`` and ``asv_table_without.tsv`` are the ASV table with the libraries of a sample pooled, with all
+ASVs and without those of the affected genera, for ``timegraft.sample_pd --asv-table``: the same analysis on both is what
+the criteria ask for. A sample that is left with nothing is not in the second.
 Exit status 0 whatever the outcome is, and 2 if something is missing, malformed or of other data. The criteria are for
 100 replicates. ``--try-out`` accepts another number, for made-up data, and every outcome then says that it is none.
 """
@@ -42,7 +45,7 @@ from pathlib import Path
 import dendropy
 import numpy as np
 
-from timegraft.case_study import SAMPLE_COLUMNS, _columns, _sampled, _some, reads_per_sample
+from timegraft.case_study import SAMPLE_COLUMNS, TABLE_COLUMNS, _columns, _sampled, _some, reads_per_sample
 from timegraft.deep import deep_trees
 from timegraft.genera_check import GENUS_COLUMNS
 from timegraft.genera_check import INPUT_COLUMNS as CHECKED_COLUMNS
@@ -73,7 +76,9 @@ POSITION_COLUMNS = ("position", "samples", "in_tree", *(f"median_{s}" for s in S
                     *(f"{m}_{when}" for m in MEASURES for when in ("before", "after", "eligible")))
 CONTRAST_COLUMNS = ("measure", "replicate", "all_taxa", "without_affected", "same_sign")
 DRAW_COLUMNS = ("measure", "draw", "asvs_removed", "eligible_samples", "correlation", "counts", "reason", "genera")
-PRODUCTS = ("outcome.tsv", "samples.tsv", "positions.tsv", "contrasts.tsv", "draws.tsv", "inputs.tsv")
+TABLES = ("asv_table_all.tsv", "asv_table_without.tsv")
+PRODUCTS = ("outcome.tsv", "samples.tsv", "positions.tsv", "contrasts.tsv", "draws.tsv", "inputs.tsv",
+            *TABLES)
 
 
 @dataclass
@@ -438,6 +443,20 @@ def judge(case: Case, trees: list[Tree], affected: frozenset[str]) -> dict[str, 
     return out
 
 
+def pooled_tables(case: Case, folder: Path, affected: frozenset[str]) -> list[list[dict]]:
+    """The rows of ``TABLES``: the reads in ``folder`` per sample, those of ASVs that are not in the tree too."""
+    reads = reads_per_sample(folder)
+    gone = {a for a, stays in zip(case.asvs, case.without(affected)) if not stays}
+    every = []
+    for name, libraries in zip(case.samples, case.libraries):
+        total: dict[str, int] = defaultdict(int)
+        for library in libraries:
+            for asv, n in reads.get(library, {}).items():
+                total[asv] += n
+        every += [{"sample": name, "asv_id": asv, "reads": n} for asv, n in sorted(total.items())]
+    return [every, [r for r in every if r["asv_id"] not in gone]]
+
+
 def read_affected(folder: Path, out: Path, genera: list[str]) -> frozenset[str]:
     """The affected ones of ``genera``, from the results of ``timegraft.genera_check`` on the build in ``out``."""
     for name in ("units_placed.tsv", "backbone/backbone.tre", "backbone/genera.tsv"):
@@ -480,6 +499,8 @@ def run_test(args: argparse.Namespace, folder: Path) -> list[dict]:
                           ("positions.tsv", POSITION_COLUMNS), ("contrasts.tsv", CONTRAST_COLUMNS),
                           ("draws.tsv", DRAW_COLUMNS)):
         write_rows(folder / name, found[name], columns)
+    for name, table in zip(TABLES, pooled_tables(case, args.case, affected)):
+        write_rows(folder / name, table, TABLE_COLUMNS)
     read = [*(args.case / n for n in ("asvs.fasta", "asv_table.tsv", "samples.tsv")),
             *(args.diversity / n for n in ("placements.tsv", "run.tsv", "replicates.tre")),
             *(args.outdir / n for n in ("units/representatives.tsv", "units_placed.tsv")),

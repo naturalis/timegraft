@@ -446,6 +446,18 @@ python -m timegraft.robustness test CASE DIVERSITY results/bold_coi_1 --genera-c
 | `positions.tsv` | Per position the median shares, and the number of samples for each measure |
 | `contrasts.tsv` | Per measure and replicate the contrast between below the farm and upstream, with all taxa and without the affected genera |
 | `draws.tsv` | Every random removal per measure, with its correlation, or the reason why it did not count |
+| `asv_table_all.tsv`, `asv_table_without.tsv` | The ASV table with the libraries of each sample pooled, with all ASVs and without those of the affected genera |
 | `inputs.tsv` | The checksums of all files read |
+
+Where the criteria ask for the results without the affected genera, measure both tables and compare them:
+
+```bash
+for t in all without; do
+  python -m timegraft.sample_pd results/bold_coi_1 --manifest results/bold_coi_1/manifest.json \
+      --asvs CASE/asvs.fasta --asv-table ROBUSTNESS/asv_table_$t.tsv --trees --modes --threads 8 --out DIVERSITY_$t
+done
+```
+
+Compare the two on the same replicate (`replicates.tsv.gz`), not by whether their intervals overlap. This is not what `--modes` does: that leaves out what was placed by similarity, or flattens every genus, and keeps the affected genera.
 
 Files that do not belong together are refused: another table than the one that was measured, a genus list or a flag table of other data, or results that no manifest ties to the build. The exit status is 0 whatever the outcome is, and 2 if something is missing or does not fit. `--try-out` accepts any number of replicates and a run without a manifest, for made-up data, and the outcomes then say that they are none. With 3,000 ASVs in 36 samples a random removal takes about 2.5 seconds on 100 replicates, so the 200 take roughly ten minutes.

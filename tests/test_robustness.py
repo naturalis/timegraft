@@ -251,6 +251,13 @@ def test_from_the_files_of_a_case(files, monkeypatch, capsys):
     assert float(row["affected_asvs"]) == pytest.approx(len(gone & reads.keys()) / len(reads), abs=1e-5)
     assert float(row["affected_reads"]) == pytest.approx(
         sum(n for a, n in reads.items() if a in gone) / sum(reads.values()), abs=1e-5)
+    every, less = ([(r["sample"], r["asv_id"], r["reads"]) for r in read_tsv(files / "found" / name)]
+                   for name in robustness.TABLES)
+    assert set(less) == {r for r in every if r[1] not in gone} and ("p0_1", "asv_away", "7") in less
+    given = read_tsv(files / "case/asv_table.tsv")
+    assert sum(int(n) for *_, n in every) == sum(int(r["reads"]) for r in given)
+    first = sum(int(r["reads"]) for r in given if r["asv_id"] == "asv_G00_0" and r["sample"] in ("p100_1", "again"))
+    assert ("p100_1+again", "asv_G00_0", str(first)) in every
     with_100 = (files / "pd/replicates.tre").read_text().splitlines(keepends=True) * 34
     (files / "pd/replicates.tre").write_text("".join(with_100[:100]))
     assert call(files, out="hundred") == 0
