@@ -263,7 +263,7 @@ def test_the_manifest_of_the_build_gives_the_settings(run, capsys, build_1):
     # the manifest has the run's own settings
     assert call(run, ["Aus"], out="manifest", settings=given) == 0
     assert (run / "manifest/replicates.tre").read_text() == (run / "config/replicates.tre").read_text()
-    assert {r["settings"] for r in iter_rows(run / "manifest/trees.tsv")} == {"manifest"}
+    assert {r["settings"] for r in iter_rows(run / "manifest/trees.tsv")} == {"manifest_unverified"}
     assert call(run, ["Aus bus", "B1"], "--records", str(records), out="named", settings=given) == 0
     # a manifest with the same seeds and other settings is refused if the run has its own
     path = run / "manifest.json"
@@ -275,6 +275,7 @@ def test_the_manifest_of_the_build_gives_the_settings(run, capsys, build_1):
     assert "is not the manifest of" in capsys.readouterr().err and not (run / "other/trees.tsv").exists()
     path.write_text(text)
     assert call(run, ["Aus"], out="own", settings=given) == 0
+    assert {r["settings"] for r in iter_rows(run / "own/trees.tsv")} == {"manifest"}
     # and is refused with the records or the tree set of another run
     records.write_text(records.read_text().replace("Bus bus", "Bus aus"))
     capsys.readouterr()

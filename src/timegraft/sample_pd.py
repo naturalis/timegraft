@@ -76,10 +76,11 @@ COVERAGE_COLUMNS = ("sample", "units", "units_in_tree", "units_share", "abundanc
                     "abundance_share")
 MISSING_COLUMNS = ("sample", "unit_id", "abundance", "abundance_share", "reason")
 INPUT_COLUMNS = ("input", "sha256")
+RUN_COLUMNS = ("what", "value")
 WHERE = ("grafted_unit", "placed_unit", "ambiguous", "placed_asv", "not_in_tree")
 WHERE_COLUMNS = ("sample", "where", "units", "units_share", "abundance", "abundance_share")
 PRODUCTS = ("diversity.tsv", "pd_ranks.tsv", "replicates.tsv.gz", "coverage.tsv", "missing.tsv", "where.tsv",
-            "inputs.tsv", "placements.tsv", "sample_tips.tsv", "point.tre", "replicates.tre", "modes.tsv",
+            "inputs.tsv", "run.tsv", "placements.tsv", "sample_tips.tsv", "point.tre", "replicates.tre", "modes.tsv",
             "modes_replicates.tsv.gz", "mode_trees")
 
 
@@ -246,6 +247,10 @@ def measure_samples(args: argparse.Namespace, out: Path) -> None:
     write_rows(out / "inputs.tsv", [{"input": name, "sha256": _sha256(path)} for name, path in given.items() if path],
                INPUT_COLUMNS)
     run = Run.of(args)
+    write_rows(out / "run.tsv", [{"what": "outdir", "value": args.outdir},
+                                 {"what": "settings", "value": run.settings_from},
+                                 {"what": "manifest_sha256", "value": _sha256(args.manifest) if args.manifest else ""}],
+               RUN_COLUMNS)
     numbers = run.numbers(args.replicates)
     if not numbers:
         raise ValueError("no replicates: an interval needs a run with a tree set")

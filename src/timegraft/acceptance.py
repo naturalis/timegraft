@@ -18,6 +18,8 @@ replicates whole, one at a time, with the placed units on them, and checks the t
 - ``subtrees``: ``timegraft.subtree`` gives the same tree for a random set of units, up to ``--taxa`` each of the genus
   subtrees, of those placed by similarity and of those placed on the stem of their genus, as pruning the whole one.
   Both are first checked as under ``newick`` and ``tips``;
+- ``run_identity``: the settings are those of the ``manifest.json`` in OUTDIR. If not, the status is ``not verified``:
+  the other checks still say whether the trees fit their parts, but this is then no validation of a release;
 - ``build_unchanged``: nothing in OUTDIR was written, by name, size and time of modification.
 
 Ages are compared within ``TOLERANCE`` of the height of the tree. Where a placed unit belongs is not checked, only that
@@ -259,6 +261,10 @@ def state(folder: Path) -> dict[str, tuple[int, int]]:
 def accept(run: Run, numbers: list[int], taxa: int, seed: int) -> list[dict]:
     """The checks on the point tree and the replicates ``numbers`` of ``run``."""
     report = Report()
+    own = run.settings_from == "manifest"
+    report.rows.append(dict(zip(COLUMNS, ("build", "run_identity", "pass" if own else "not verified", int(own), {
+        "manifest": "", "unverified": "settings from configuration files",
+        "manifest_unverified": "the output folder has no manifest.json to compare the one given with"}[run.settings_from]))))
     before = state(run.out)
     singles = {r["genus"]: r["unit_id"] for r in read_tsv(run.out / "genera/singles.tsv")}
     if strange := {r["status"] for r in run.placements} - {*IN_TREE, *NOT_PLACED}:
@@ -336,9 +342,12 @@ def main(argv: list[str] | None = None) -> int:
     write_rows(args.out, found, COLUMNS)
     bad = [r for r in found if r["status"] == "fail"]
     empty = [f"{r['tree']}, {r['check']}" for r in found if r["status"] == "empty"]
+    if open_ := [r["detail"] for r in found if r["status"] == "not verified"]:
+        log.warning("not a validation of a release: %s", "; ".join(open_))
     if empty:
         log.warning("nothing to compare in: %s", "; ".join(empty))
-    print(f"{len(found)} checks, {len(bad)} failed, {len(empty)} with nothing to compare: {args.out}")
+    print(f"{len(found)} checks, {len(bad)} failed, {len(empty)} with nothing to compare, {len(open_)} not verified: "
+          f"{args.out}")
     return 1 if bad else 2 if empty else 0
 
 

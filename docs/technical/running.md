@@ -231,13 +231,13 @@ PYTHONPATH=src python -m timegraft.subtree results/bold_coi_1 --taxa taxa.txt --
 
 `taxa.txt` holds one unit, genus or species per line; species need `--records`, the record table the run read. `--replicates` takes `all` (the default), `none` or numbers such as `1,2,5-10`. The output folder of the run is only read.
 
-Placed units get their ages from the run's settings. `--manifest`, the `manifest.json` of a build ([#152](https://github.com/naturalis/timegraft/issues/152)), gives those the build was made with, and the tree set and the record table must have the checksums in it. For a run without a manifest, `--configfile config/config.yaml config/iberia.yaml` takes the files the run was built with, in the same order. A `replicates` block that does not fit the run's seeds and rate draws is then refused, but another difference, such as in `placement` or in `placement_stems`, cannot be seen: it would give the placed units other ages. The command warns of that, and `trees.tsv` says `unverified` under `settings`.
+Placed units get their ages from the run's settings. `--manifest`, the `manifest.json` of a build ([#152](https://github.com/naturalis/timegraft/issues/152)), gives those the build was made with, and the tree set and the record table must have the checksums in it. For a run without a manifest, `--configfile config/config.yaml config/iberia.yaml` takes the files the run was built with, in the same order. A `replicates` block that does not fit the run's seeds and rate draws is then refused, but another difference, such as in `placement` or in `placement_stems`, cannot be seen: it would give the placed units other ages. The command warns of that, and `trees.tsv` says `unverified` under `settings`. If the output folder has no `manifest.json` of its own, nothing shows that the one given is of this run, since other runs can have the same seeds: `trees.tsv` then says `manifest_unverified`.
 
 | File | Content |
 | --- | --- |
 | `point.tre` | The pruned point tree (`timegraft.tre`) |
 | `replicates.tre` | The pruned replicates, one per line; with `--nexus` both files are written as `.nex` too |
-| `trees.tsv` | Per tree: its line, the number of tips, the age of its root, the length of its root edge, and whether the settings were those of a `manifest` or `unverified` |
+| `trees.tsv` | Per tree: its line, the number of tips, the age of its root, the length of its root edge, and where the settings are from: `manifest`, `manifest_unverified` or `unverified` |
 | `taxa.tsv` | One row per name and unit: what the name matched (`unit`, `genus`, `species`), whether the unit is in the tree, and if not, why |
 
 A name or unit that is not in the tree is an error; `--allow-missing` leaves it out instead, and `taxa.tsv` lists it either way. A single unit gives a tree of one tip on the path to the root. The files appear together once all are complete, and nothing but `taxa.tsv` is left of a call that failed. A folder that already holds the trees of an earlier call is refused. A placed unit that is in the point tree and cannot be placed on a replicate is always an error.
@@ -287,6 +287,7 @@ They are matched to units or placed on the point tree and every replicate as the
 | `missing.tsv` | Every unit of every sample that is not in the tree, its share of the abundance, and why it is not |
 | `where.tsv` | Per sample and kind of place (`where`), the number and share of its units or ASVs and of its abundance: `grafted_unit` (a unit of a genus subtree, or an ASV that matches one), `placed_unit` (a unit that was itself placed after grafting, or an ASV that matches one), `ambiguous` (an ASV equally near to several units), `placed_asv` (an ASV placed below the matching identity) and `not_in_tree`. The five add up to the sample |
 | `inputs.tsv` | The SHA-256 checksums of the tables and sequences that were given, by the name of their option |
+| `run.tsv` | The output folder of the run, where its settings are from (`settings`, as in `trees.tsv` of a [subtree](#subtrees-for-a-list-of-taxa)) and the checksum of the manifest |
 | `replicates.tsv.gz` | Every value on every replicate |
 | `sample_tips.tsv` | The abundance per sample and tip of the tree that the measures are of: `sample`, `unit_id`, `abundance` |
 
@@ -329,7 +330,7 @@ The first argument is the record table the run read. `--backbone` names the back
 
 | Option | Use |
 | --- | --- |
-| `--manifest manifest.json` | A release: the number of replicates is the one the build was configured for, and `replicates/seeds.tsv` and the record table must have the checksums in the manifest. If the output folder has a `manifest.json`, as a build by the launcher does, it must be the same file |
+| `--manifest manifest.json` | A release: the number of replicates is the one the build was configured for, and `replicates/seeds.tsv` and the record table must have the checksums in the manifest. If the output folder has a `manifest.json`, as a build by the launcher does, it must be the same file. If it has none, the report says that the manifest is `not verified` and that this is no release validation |
 | `--replicates R` | A run without a manifest: replicates 1 to R must be there, and no others |
 | `--exploratory` | The number is taken from the run itself. The report says that it is not a release validation |
 | `--point-only` | A run without a tree set. The report says that no replicate was checked; a run that does have a tree set is refused |
@@ -339,7 +340,7 @@ The exit status is 0 if every check passes, 1 if one fails, and 2 if a file is m
 | File | Content |
 | --- | --- |
 | `quality_report.md` | The checks, the number of units per status and the reasons, for reading |
-| `quality_report.tsv` | One row per check: `check`, `result` (`pass`, `fail` or, with `--exploratory`, `not verified`), `value`, `detail` (examples of what failed) |
+| `quality_report.tsv` | One row per check: `check`, `result` (`pass`, `fail` or `not verified`), `value`, `detail` (examples of what failed) |
 | `quality_classes.tsv` | One row per class, with rows for backbone nodes that span classes and for the whole run: units, where the ages of backbone nodes and genus crowns come from, the counts and rates of the flags, and `flagged` |
 | `quality_units.tsv.gz` | One row per unit of the records: `unit_id`, `genus`, `status`, `reason` |
 
@@ -367,7 +368,7 @@ PYTHONPATH=src python -m timegraft.acceptance results/bold_coi_1 --manifest mani
     --replicates 1,50,100 --out results/checks_bold_coi_1.tsv
 ```
 
-Without `--replicates` it takes the first, the middle and the last. For a run without a manifest, `--configfile` gives the settings, as for `timegraft.subtree`. The output has one row per tree and check, with `status` (`pass`, `fail` or `empty`), the number of things `compared` and examples of what is wrong:
+Without `--replicates` it takes the first, the middle and the last. For a run without a manifest, `--configfile` gives the settings, as for `timegraft.subtree`. The output has one row per tree and check, with `status` (`pass`, `fail`, `empty` or `not verified`), the number of things `compared` and examples of what is wrong:
 
 | Check | What it compares |
 | --- | --- |
@@ -378,6 +379,7 @@ Without `--replicates` it takes the first, the middle and the last. For a run wi
 | `backbone_ages` | The age of every backbone node in the tree, and of the start of the root edge, with its age in the backbone |
 | `backbone_clades` | How the genera are grouped in the tree, with the clades of the backbone: none is missing and none is added, for instance within a polytomy. Edges shorter than the tolerance do not count |
 | `subtrees` | The subtree `timegraft.subtree` gives for a random set of units, with the whole tree pruned to them: the age of the common ancestor of every pair, and the distance to the root. Both are first checked for branch lengths and tips, as above. `--taxa` (100) units are drawn of each kind: from genus subtrees, placed by similarity, and placed on the stem of their genus |
+| `run_identity` | The manifest given, with the `manifest.json` in the output folder. Without one there, or with `--configfile`, the status is `not verified`, and the checks validate no release |
 | `build_unchanged` | The names, sizes and modification times of all files of the run, before and after |
 
 The exit status is 0 if every check passes, 1 if one fails, and 2 if a file cannot be read or a check had nothing to compare. These checks say that the trees are what the parts say, not that a placement or an age is right.

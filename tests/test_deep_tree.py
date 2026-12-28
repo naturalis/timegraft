@@ -46,7 +46,7 @@ def tool(name, *args):
 def test_the_whole_trees_can_be_checked(build):  # noqa: F811
     tool("acceptance", build / "run", "--replicates", "1,4", "--out", build / "checks.tsv", *manifest(build))
     with open(build / "checks.tsv") as handle:
-        assert {r["status"] for r in csv.DictReader(handle, delimiter="\t")} == {"pass"}
+        assert {r["status"] for r in csv.DictReader(handle, delimiter="\t")} == {"pass", "not verified"}
 
 
 def test_a_subtree(run):  # noqa: F811

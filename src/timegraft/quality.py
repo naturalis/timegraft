@@ -333,6 +333,13 @@ def read_manifest(path: Path, out: Path | None = None) -> tuple[int, str, str]:
     return n, seeds, records
 
 
+def is_own_manifest(path: Path, out: Path) -> bool:
+    """Whether ``path`` is the ``manifest.json`` that the build left in ``out``. Without one there, nothing shows that a
+    manifest is of the run: the seeds, which ``read_manifest`` leaves to compare, are shared by other runs."""
+    own = out / "manifest.json"
+    return own.is_file() and _sha256(own) == _sha256(path)
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -728,9 +735,15 @@ def main(argv: list[str] | None = None) -> int:
             raise Incomplete(f"{built}: missing (use --backbone for a run that was given its backbone)")
         units, checks = account(args.records, args.outdir, backbone)
         if checksum:
+            identity = _check("the manifest is that of the run", False, "the manifest.json of the output folder")
+            if not is_own_manifest(args.manifest, args.outdir):
+                identity.update(result="not verified", value="", detail="the output folder has no manifest.json")
+                notes.append("**Not a release validation.** The run has no manifest of its own, and seeds and records "
+                             "that fit the one given do not show that it is of this run: another run can share them.")
             other = _sha256(args.records) != checksum
             checks.insert(0, _check("the records are those of the manifest", other, "",
                                     f"{args.records} has another checksum" if other else ""))
+            checks.insert(0, identity)
         tree_set = args.outdir / "replicates"
         if args.point_only:
             if tree_set.exists():
