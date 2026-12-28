@@ -32,7 +32,7 @@ Stability under taxon subsampling is desirable, but it is not sufficient evidenc
 
 ## Where the pipeline stands
 
-The settings frozen at [Gate 1](../../data/gates/gate-1/GATE.md) do not follow the principle. The node check ([#108](https://github.com/naturalis/timegraft/issues/108)) records whether each TimeTree answer dates the intended node, but with `ages.node_check.mode: report` every answer is a direct calibration whatever the outcome.
+The settings frozen at [Gate 1](../../data/gates/gate-1/GATE.md) do not follow the principle. The node check ([#108](https://github.com/naturalis/timegraft/issues/108)) records whether each TimeTree answer dates the intended node, but with `ages.node_check.mode: report` every answer that is otherwise eligible is a direct calibration, whatever the outcome.
 
 This was once different. `reject` was the default until the release gate of #108 failed on metric 6f, a stability metric, and the default became `report` ([record](../../data/iberia/consistency/benchmark/results_108/README.md)). [#204](https://github.com/naturalis/timegraft/pull/204) then compared ten treatments on stability, none met the criterion, and `report` stayed ([record](../../data/iberia/consistency/benchmark/results_204/README.md)). Those results stand as measurements of stability. Under the principle they are not a reason to prefer `report`.
 
@@ -137,7 +137,7 @@ The plausibility test against the barcodes catches gross cases only. It tests th
 
 **7. One answer is one piece of evidence.** Nested backbone nodes can get the same TimeTree node as their answer. An upper bound on a node already bounds all its descendants, and a lower bound all its ancestors, so repeating it adds nothing and should add no weight. The most informative use of a wider or narrower answer is as a direct calibration of the node it does date, where the backbone has that node.
 
-**8. Following the principle makes some ages less certain, and may shift them.** Bounds say less than point ages, so more of the backbone will rest on the pure-birth model, and intervals should widen. In which direction is not known. `wider` answers far outnumber `narrower` ones, but that does not show a net bias in the ages: the joint fit weighs each answer against its neighbours, and an age labelled `wider` can still be close to that of the target. In #204 the median node age hardly changed between the modes (106 to 109 Ma), but single clades can move far.
+**8. Following the principle will probably make some ages less certain, and may shift them.** Bounds say less than point ages, so more of the backbone will rest on the pure-birth model, and intervals can be expected to widen. A joint fit does not guarantee that for each node. In which direction ages would shift is not known. `wider` answers far outnumber `narrower` ones, but that does not show a net bias in the ages: the joint fit weighs each answer against its neighbours, and an age labelled `wider` can still be close to that of the target. In #204 the median node age hardly changed between the modes (106 to 109 Ma), but single clades can move far.
 
 **9. Constants fitted to TimeTree ages inherit the problem.** The spread of the calibrations (`interval_sigma_factor`), the shape of the crown draws and the support for the midpoint were set on TimeTree ages without regard to correspondence. They need another look once it is settled.
 
