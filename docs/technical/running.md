@@ -335,7 +335,7 @@ The first argument is the record table the run read. `--backbone` names the back
 | `--exploratory` | The number is taken from the run itself. The report says that it is not a release validation |
 | `--point-only` | A run without a tree set. The report says that no replicate was checked; a run that does have a tree set is refused |
 
-The exit status is 0 if every check passes, 1 if one fails, and 2 if a file is missing or malformed; in that last case nothing is written.
+The exit status is 0 if no check fails, 1 if one fails, and 2 if a file is missing or malformed; in that last case nothing is written. A check that is `not verified` does not change it: whoever automates a release must read the results in `quality_report.tsv` too.
 
 | File | Content |
 | --- | --- |
@@ -382,7 +382,7 @@ Without `--replicates` it takes the first, the middle and the last. For a run wi
 | `run_identity` | The manifest given, with the `manifest.json` in the output folder. Without one there, or with `--configfile`, the status is `not verified`, and the checks validate no release |
 | `build_unchanged` | The names, sizes and modification times of all files of the run, before and after |
 
-The exit status is 0 if every check passes, 1 if one fails, and 2 if a file cannot be read or a check had nothing to compare. These checks say that the trees are what the parts say, not that a placement or an age is right.
+The exit status is 0 if no check fails, 1 if one fails, and 2 if a file cannot be read or a check had nothing to compare. A `run_identity` that is `not verified` does not change it: whoever automates a release must read `status` too. These checks say that the trees are what the parts say, not that a placement or an age is right.
 
 ## Run times
 

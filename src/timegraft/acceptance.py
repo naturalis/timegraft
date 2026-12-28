@@ -24,7 +24,7 @@ replicates whole, one at a time, with the placed units on them, and checks the t
 
 Ages are compared within ``TOLERANCE`` of the height of the tree. Where a placed unit belongs is not checked, only that
 the whole tree and the subtree agree on it. The trees are measured by the code here and in ``timegraft.quality``, not by
-the code that assembles them. Exit status 0 if all pass, 1 if a check fails, 2 if something
+the code that assembles them. Exit status 0 if none fails, 1 if a check fails, 2 if something
 cannot be read or a check had nothing to compare.
 """
 

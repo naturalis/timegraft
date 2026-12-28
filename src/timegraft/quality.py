@@ -36,7 +36,7 @@ Which genera were built, and why others were not, is the genus report of the bui
 with ``--genera-report``, not worked out again here.
 
 Writes ``quality_report.md``, ``quality_report.tsv`` (one row per check), ``quality_classes.tsv`` (one row per class)
-and ``quality_units.tsv.gz`` (one row per unit). Exits 0 if every check passes, 1 if one fails, 2 if the
+and ``quality_units.tsv.gz`` (one row per unit). Exits 0 if no check fails, 1 if one fails, 2 if the
 evidence is missing or malformed.
 """
 
