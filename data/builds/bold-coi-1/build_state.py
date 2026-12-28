@@ -7,9 +7,13 @@ and the log of its attempts. Called by run_build.sh; every command exits 2 with 
                                                                the identity of the build: write it to
                                                                STATE/identity.json if it is not there, else
                                                                compare and exit 2 on any difference
-    python build_state.py records STATE RECORDS                write the records' checksum (after a complete
-                                                               ingest), or check it on a resume
-    python build_state.py sort-records UNSORTED SORTED KEPT [DROPPED.tsv]
+    python build_state.py records STATE RECORDS DROPPED.tsv [KEPT]
+                                                               with KEPT (after a complete ingest): pin the
+                                                               checksums of the records and of the list of
+                                                               records left out, and the counts, which must add
+                                                               up to KEPT; without it (a resume): check both
+                                                               files and exit 2 on any difference
+    python build_state.py sort-records UNSORTED SORTED KEPT DROPPED.tsv
                                                                the record table sorted, as logical records (a
                                                                quoted field may hold a tab or a newline):
                                                                the header must be the converter's, every
@@ -17,7 +21,8 @@ and the log of its attempts. Called by run_build.sh; every command exits 2 with 
                                                                be exactly KEPT records (the ingest's count);
                                                                records whose sequence holds a letter that is
                                                                not a nucleotide code (IUPAC, or a gap) are left
-                                                               out and listed in DROPPED.tsv; SORTED is written
+                                                               out and listed in DROPPED.tsv (always written,
+                                                               only its header if none); SORTED is written
                                                                only if all of that holds
     python build_state.py attempt STATE WORK start|end [EXIT]  append to STATE/attempts.jsonl: when, WORK, the
                                                                cache at that moment, and at the end the exit
