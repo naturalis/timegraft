@@ -422,3 +422,30 @@ The Open Tree files must have the checksums in the manifest of the build, and th
 - `candidates for Gate 1b`: the same, but of the polytomies only those where taxonomy would group the genus, so where the options of Gate 1b could change something. This is the share that the limits of the [preview criteria](../science/preview-criteria.md) apply to.
 
 A flag is evidence of the weakness and not proof that an age is wrong, and a genus without one is not thereby right. The numbers that decide what follows from the counts are fixed in those criteria, before the tool is run on a case.
+
+## Do patterns survive without the affected genera?
+
+`timegraft.robustness` ([#265](https://github.com/naturalis/timegraft/issues/265)) carries out step 2 of the [preview criteria](../science/preview-criteria.md), which has the tests, limits and definitions. It needs the three files of a case (`CASE`), and what `sample_pd` made of them on all 100 replicates, with `--trees`:
+
+```bash
+export PYTHONPATH=src
+python -m timegraft.sample_pd results/bold_coi_1 --manifest results/bold_coi_1/manifest.json \
+    --asvs CASE/asvs.fasta --asv-table CASE/asv_table.tsv --trees --threads 8 --out DIVERSITY
+# the genera of the samples, and which of them are affected
+python -m timegraft.robustness genera CASE DIVERSITY results/bold_coi_1 --out genera_of_samples.txt
+python -m timegraft.genera_check results/bold_coi_1 --genera genera_of_samples.txt --otol resources/otol \
+    --manifest results/bold_coi_1/manifest.json --out CHECKED
+# the tests
+python -m timegraft.robustness test CASE DIVERSITY results/bold_coi_1 --genera-check CHECKED --out ROBUSTNESS
+```
+
+| File | Content |
+| --- | --- |
+| `outcome.tsv` | Per measure (MPD, Faith's PD, both UniFracs) every test with its `value`, `limit` and `result`, and a row `outcome`: `GO`, `conditional GO` or `NO-GO`. A robust test `does not count` if too little is left |
+| `samples.tsv` | Per sample its ASVs and reads in the tree, the shares of affected ASVs, reads and PD, and whether each measure exists with all taxa (`before`) and without the affected genera (`after`) |
+| `positions.tsv` | Per position the median shares, and the number of samples for each measure |
+| `contrasts.tsv` | Per measure and replicate the contrast between below the farm and upstream, with all taxa and without the affected genera |
+| `draws.tsv` | Every random removal per measure, with its correlation, or the reason why it did not count |
+| `inputs.tsv` | The checksums of all files read |
+
+Files that do not belong together are refused: another table than the one that was measured, a genus list or a flag table of other data, or results that no manifest ties to the build. The exit status is 0 whatever the outcome is, and 2 if something is missing or does not fit. `--try-out` accepts any number of replicates and a run without a manifest, for made-up data, and the outcomes then say that they are none. With 3,000 ASVs in 36 samples a random removal takes about 2.5 seconds on 100 replicates, so the 200 take roughly ten minutes.

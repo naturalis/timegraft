@@ -70,6 +70,12 @@ The sign on a replicate with all taxa is compared with the sign on the same repl
 
 For a measure, a draw counts only if its correlation is defined, if enough is left after it by the test above, and if its number of eligible samples is within 10% of that after removing the affected genera. A draw that does not count is replaced, for that measure only, by the next set in the same random sequence. The number replaced, and the lowest, median and highest number of eligible samples over the 200, are reported. The 5th percentile is the 10th lowest of the 200. If a million attempts do not give 200 draws, the test is not passed, and the number found is reported.
 
+**Readings added with the program.** [`timegraft.robustness`](../technical/running.md#do-patterns-survive-without-the-affected-genera) carries out step 2. Writing it, on 28 December and on made-up data only, showed three cases that the text above leaves open:
+
+- An ASV whose nearest BINs are equally near and of several genera has all of them in its row. It belongs to each: it is affected if one of them is, and goes if one of them is removed.
+- The measures are of the tips of the tree, as in `timegraft.sample_pd`. ASVs that match one BIN are one tip, so a sample with two such ASVs and no others has no MPD. The shares and what is kept count ASVs.
+- Values that differ by less than one part in a billion are equal, for ranks and for the sign of a contrast.
+
 ## What had been seen when these were chosen
 
 - **The archived Iberian run.** It shares 498 genera with the list of 1,834 names. In it, 5.9% of the BINs would be regrouped (#199), 5.4% are in genera that would be split (#151), and at least about 37% hang from unresolved nodes. So step 1 is not blind, and the choice between the narrower and the wider share was made knowing that the wider one would very likely give a NO-GO.

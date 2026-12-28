@@ -28,6 +28,8 @@ python -m timegraft.case_study share CASE DIVERSITY
 python -m timegraft.case_study positions CASE DIVERSITY
 ```
 
+Whether a pattern survives without the genera that the backbone may have wrong is the next step: see [Do patterns survive without the affected genera?](../../docs/technical/running.md#do-patterns-survive-without-the-affected-genera), which needs `--trees` in step 3 as well.
+
 A tree that is built for the case can take the ASVs itself: `asvs` and `asv_table` in the configuration of the workflow. `share` then takes its output folder.
 
 **Raw reads.** `convert` refuses fractions, empty cells (unless `--blank-is-zero`) and, for Darwin Core, any `organismQuantityType` but reads. Whole numbers can still be rarefied or rescaled counts, which cannot always be seen: whoever made the table confirms that they are raw.
