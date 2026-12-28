@@ -43,6 +43,7 @@ import dendropy
 from dendropy.utility.error import DataParseError
 
 from timegraft.backbone import read_backbone
+from timegraft.deep import deep_trees
 from timegraft.quality import IN_TREE, NOT_PLACED, Incomplete, clades, rows, tip_labels
 from timegraft.replicates import newick, write_rows
 from timegraft.seqio import read_tsv
@@ -307,6 +308,7 @@ def accept(run: Run, numbers: list[int], taxa: int, seed: int) -> list[dict]:
     return report.rows
 
 
+@deep_trees()
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Checks of whole trees of a finished build (#265).")
     add_run_arguments(parser)

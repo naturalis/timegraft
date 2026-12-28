@@ -48,6 +48,7 @@ import dendropy
 
 from timegraft import treeset
 from timegraft.backbone import read_backbone
+from timegraft.deep import deep_trees
 from timegraft.graftunits import genus_name
 from timegraft.placement import TreeIndex, placement_rate
 from timegraft.quality import IN_TREE, NOT_PLACED, Incomplete, _sha256, read_manifest, rows
@@ -651,6 +652,7 @@ def nexus(trees: Iterable[tuple[str, str]]) -> str:
     return "#NEXUS\nBEGIN TREES;\n" + "".join(f"  TREE {name} = [&R] {text}\n" for name, text in trees) + "END;\n"
 
 
+@deep_trees()
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="The trees of a run, pruned to a list of taxa (#163).")
     add_run_arguments(parser)
