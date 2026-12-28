@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterable, Iterator
 
@@ -11,11 +12,26 @@ from typing import Iterable, Iterator
 RECORD_COLUMNS = ("record_id", "unit_id", "genus", "sequence")
 
 
+@contextmanager
+def wide_csv_fields():
+    """Lift csv's field size limit for the duration of a read, and put the earlier limit back afterwards, also
+    when the read fails. sys.maxsize overflows the C long csv takes on some platforms (64-bit Windows), where
+    the largest 32-bit value is used instead."""
+    before = csv.field_size_limit()
+    try:
+        csv.field_size_limit(sys.maxsize)
+    except OverflowError:
+        csv.field_size_limit(2**31 - 1)
+    try:
+        yield
+    finally:
+        csv.field_size_limit(before)
+
+
 def read_tsv(path: str | Path) -> list[dict[str, str]]:
     # a genus tree in Newick is one field and can be far longer than csv's default limit of 131,072
     # characters (Megaselia in the BOLD build of #152: 3,345 tips, 184,296 characters)
-    csv.field_size_limit(sys.maxsize)
-    with open(path, newline="") as handle:
+    with wide_csv_fields(), open(path, newline="") as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
