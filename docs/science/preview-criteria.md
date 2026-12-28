@@ -35,15 +35,15 @@ Four measures are judged, each by itself: MPD, Faith's PD, unweighted UniFrac an
 | Minor: difference between positions | for each of the three shares, the highest and the lowest position median are at most 5 percentage points apart |
 | Robust: against chance | the rank correlation with the full result, without the affected genera, is at least the 5th percentile of that of 200 random removals |
 | Robust: comparison of positions | the contrast of the measure has the same sign with and without the affected genera in at least 95 of the 100 tree replicates |
-| Enough left | at least 3 samples at each of at least 4 positions, among them one upstream of the farm and one below it, keep at least 50% of their ASVs and 50% of their reads |
+| Enough left | at least 3 samples at each of at least 4 positions, among them one upstream of the farm and one below it, keep at least 50% of their ASVs and 50% of their reads, and the measure exists for them after the removal |
 
 | Outcome per measure | When | What follows |
 | --- | --- | --- |
-| GO | both minor tests pass, or both robust tests pass for this measure | use all taxa, and state the limits |
-| Conditional GO | neither pair passes, but enough is left | interpret only the results without the affected genera |
-| NO-GO | neither pair passes, and too little is left | Gate 1b comes first |
+| GO | both minor tests pass, or enough is left and both robust tests pass for this measure | use all taxa, and state the limits |
+| Conditional GO | no GO, but enough is left | interpret only the results without the affected genera |
+| NO-GO | no GO, and too little is left | Gate 1b comes first |
 
-The minor tests do not depend on the measure. If no genus in the samples is affected, every measure is a GO and no test is needed.
+The robust tests cannot give a GO on a depleted data set: without enough left they do not count. The minor tests do not depend on the measure. If no genus in the samples is affected, every measure is a GO and no test is needed.
 
 ### Definitions
 
@@ -55,6 +55,8 @@ The minor tests do not depend on the measure. If no genus in the samples is affe
 
 **Order.** First the median over the replicates for each sample, then the median over the samples of a position.
 
+**Eligible samples.** A sample is eligible for a measure if the measure exists for it both with all taxa and after the removal: MPD needs two ASVs, PD and UniFrac one. With and without the removed genera, a contrast or a correlation uses the same eligible samples, or the pairs of them, and no others. The number of samples per position and of pairs, before and after, is reported with every result, and the samples lost are named.
+
 **Contrast of a measure**, on each replicate. Upstream samples have a negative `position` and those below the farm a positive one; samples at the farm (0) are not in it.
 
 - MPD and Faith's PD: the median of the samples below minus the median of the samples upstream.
@@ -62,9 +64,11 @@ The minor tests do not depend on the measure. If no genus in the samples is affe
 
 The sign on a replicate with all taxa is compared with the sign on the same replicate without the affected genera. A contrast that is zero, or cannot be computed, on either side counts as a disagreement. The test asks whether a direction survives, not whether it is significant.
 
-**Rank correlation.** Spearman's, with average ranks for ties, between the medians over the replicates with all taxa and those after the removal. For MPD and PD the values are those of the samples; for UniFrac those of all unordered pairs of samples. Only samples for which the measure exists on both sides are used (MPD needs two ASVs), and the others are named. If the correlation without the affected genera is undefined, the test is not passed.
+**Rank correlation.** Spearman's, with average ranks for ties, between the medians over the replicates with all taxa and those after the removal. For MPD and PD the values are those of the samples; for UniFrac those of all unordered pairs of samples. Only eligible samples are used. If the correlation without the affected genera is undefined, the test is not passed.
 
-**Random removals.** One draw takes as many genera as are affected, without replacement, from all genera with an ASV in the tree in any sample, affected ones included. The number of distinct ASVs it removes over the whole data set must be within 20% of that of the affected genera, or it is drawn again. The 200 draws are different sets, none of them the affected set itself, and the same for every measure. The random seed is 265. A draw with an undefined correlation for a measure is replaced by the next one, for that measure. The 5th percentile is the 10th lowest of the 200. If a million attempts do not give 200 draws, the test is not passed, and the number found is reported.
+**Random removals.** One draw takes as many genera as are affected, without replacement, from all genera with an ASV in the tree in any sample, affected ones included. The number of distinct ASVs it removes over the whole data set must be within 20% of that of the affected genera, or it is drawn again. The first 200 different sets, none of them the affected set itself, are the draws for every measure. The random seed is 265.
+
+For a measure, a draw counts only if its correlation is defined, if enough is left after it by the test above, and if its number of eligible samples is within 10% of that after removing the affected genera. A draw that does not count is replaced, for that measure only, by the next set in the same random sequence. The number replaced, and the lowest, median and highest number of eligible samples over the 200, are reported. The 5th percentile is the 10th lowest of the 200. If a million attempts do not give 200 draws, the test is not passed, and the number found is reported.
 
 ## What had been seen when these were chosen
 
