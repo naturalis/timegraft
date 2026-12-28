@@ -36,31 +36,40 @@ The settings frozen at [Gate 1](../../data/gates/gate-1/GATE.md) do not follow t
 
 This was once different. `reject` was the default until the release gate of #108 failed on metric 6f, a stability metric, and the default became `report` ([record](../../data/iberia/consistency/benchmark/results_108/README.md)). [#204](https://github.com/naturalis/timegraft/pull/204) then compared ten treatments on stability, none met the criterion, and `report` stayed ([record](../../data/iberia/consistency/benchmark/results_204/README.md)). Those results stand as measurements of stability. Under the principle they are not a reason to prefer `report`.
 
-How many answers it concerns, on the Iberian data:
+How many answers it concerns, by the outcome of the node check:
 
-| | Direct calibrations of the archived reference run | All answers after the new queries of [#210](https://github.com/naturalis/timegraft/issues/210) (`results_204`, clean build) |
-| --- | --- | --- |
-| Total | 387 | 437 |
-| `match` | 222 | 222 |
-| `probed_outside` (passed a few probes) | 87 | 90 |
-| `wider` | 42 | 97 |
-| `narrower` | 19 | 12 |
-| `overlap`, `mismatch` (no direction) | not told apart then | 11 |
-| `unchecked` | 17 | 5 |
+| | Direct calibrations of the archived Iberian reference run | Recorded answers, Iberia, after the new queries of [#210](https://github.com/naturalis/timegraft/issues/210) | Recorded answers, first BOLD build ([#152](https://github.com/naturalis/timegraft/issues/152)) |
+| --- | --- | --- | --- |
+| Total | 387 | 437 | 11,372 |
+| `match` | 222 | 222 | 1,831 |
+| `probed_outside` | 87 | 90 | 4,614 |
+| `wider` | 42 | 97 | 3,469 |
+| `narrower` | 19 | 12 | 202 |
+| `overlap`, `mismatch` (no direction) | not told apart then | 11 | 1,121 |
+| `unchecked` | 17 | 5 | 135 |
 
-The columns count different things: an answer equal to that of an ancestor is no calibration of its own. In the reference run, 61 of 387 calibrations (16%) carry the age of a wider or narrower node. They are the stem node of 61 of 1,186 genera, with 820 of 23,150 BINs. Interpolated nodes next to them are affected as well, which is not counted here.
+**These outcomes are labels of a heuristic check, not established relations.**
 
-**The BOLD build** ([#152](https://github.com/naturalis/timegraft/issues/152)) probably has a larger share, but the exact figure is not known yet. Its quality report counts 4,901 flags on TimeTree answers, next to 9,165 backbone nodes and 4,335 genus crowns that TimeTree dates: 36 per 100, against 20 per 100 for the Gate 1 Iberian run counted in the same way (126 over 369 and 257). These counts cannot be compared with the 16% above: they also hold outliers of the fit, crowns that are too young, and flagged answers that no node was dated with. Its `node_ages.tsv` gives the split per outcome without a new run.
+- `wider` and `narrower` compare lists of genera, by NCBI lineages and at most three probes each way. That is evidence of nesting, not a demonstration of it (implication 1).
+- `probed_outside` is not established equivalence. It says that TimeTree's answer has no name, that the NCBI taxon around it holds genera outside the target, and that the few of those tried were not in TimeTree's node. Others may be.
+- `match` rests on the genera of the run, so it too can miss a difference.
+
+**How many are in use.** In the archived Iberian run, 61 of 387 calibrations (16%) are labelled `wider` or `narrower`. They are the stem node of 61 of 1,186 genera, with 820 of 23,150 BINs. In the BOLD build 4,797 of the 11,372 recorded answers (42.2%) are flagged, and 2,559 of the 9,012 that give their node its age (28.4%). In the Gate 1 Iberian run, counted in the same way, that is 27.5% and 14.3% ([acceptance results](../../data/builds/bold-coi-1/acceptance/README.md)). A flag there is any outcome that says another node, or an outlier of the fit. It does not say that the age is wrong, and how far off it is was not measured. Interpolated nodes next to flagged ones are not counted.
 
 What each mode does, against the principle:
 
-| Outcome | Principle | `report` (frozen) | `downweight` | `bound` | `reject` |
+| Outcome | Principle, if the outcome is right | `report` (frozen) and `off` | `downweight` | `bound` | `reject` |
 | --- | --- | --- | --- | --- | --- |
 | `wider`, `narrower` | one-sided constraint | direct | direct, weaker | one-sided | not used |
 | `overlap`, `mismatch` | not used | direct | direct, weaker | **direct, weaker** | not used |
+| `probed_outside` | direct only once equivalence is established | direct | direct | **direct** | **direct** |
 | `unchecked` | not used | direct | direct | **direct** | **direct** |
 
-**No existing mode follows the principle completely.** `bound` comes closest, but still calibrates with answers that have no established correspondence. `reject` breaks it only for `unchecked` answers, and leaves the information in the bounds unused. A larger sigma is no remedy: it says that an age is less certain, not that it belongs to another event.
+- `off` makes no check, so nothing is recorded either. The ages are those of `report`.
+- `attach` moves a named answer with one of the flagged outcomes to the backbone node that holds exactly the run's genera of the taxon TimeTree reports, if that node keeps no answer of its own. It becomes a direct calibration there. The other flagged answers are treated as in `reject`. `attach_bound` does the same, and treats the others as in `bound`. Moving an answer to the node it does date is in the spirit of the principle, but the match is again on the genera of the run only.
+- **The root is an exception in every mode:** it keeps its answer as a direct calibration whatever the check says, also with `reject`, because nothing else would date it.
+
+**No existing mode follows the principle completely.** All of them calibrate directly with `unchecked` and `probed_outside` answers, and with any answer at the root. `bound` and `attach_bound` also keep `overlap` and `mismatch` answers, with less weight. `reject` and `attach` leave the information in the bounds unused. A larger sigma is no remedy: it says that an age is less certain, not that it belongs to another event.
 
 ## The gate criteria, reassessed
 
@@ -68,7 +77,7 @@ No gate file changes with this page, and no verdict already given. "Corresponden
 
 | Criterion | What it can still decide | What it cannot decide |
 | --- | --- | --- |
-| Release gate 5a to 5f, 6c, 6f; the criterion of #204 (stability under dropped genera or noisy ages) | Whether the implementation is consistent. 5c and 5d compare the same common ancestor in both trees. The event does not change when genera are dropped, so neither should its correspondence: a switch is a fault worth finding | Whether non-equivalent ages may be used directly. A failure calls for an investigation, not a return to `report` |
+| Release gate 5a to 5f, 6c, 6f; the criterion of #204 (stability under dropped genera or noisy ages) | Whether the implementation is consistent. 5c and 5d compare the common ancestor of the same genera in both trees. Stability can be expected only where both runs identify the same event with enough evidence. A switch between two established outcomes then points to a fault. A change to `unresolved` because the dropped genera were the evidence is legitimate, and the age may move with it | Whether non-equivalent ages may be used directly. A failure calls for an investigation, not a return to `report` |
 | Release gate 2a, 2b (residuals of the calibrations) | Internal conflict, within one set of calibrations | A comparison of treatments that use different calibrations |
 | Release gate 4a, 4b; Gate 1 metric 3; Gate 1b rule 4 (held-out TimeTree ages) | Prediction and coverage at nodes with established correspondence | Accuracy at the others: there the "truth" is the age of another event. As computed, they include such nodes. Held-out bounds need another score: how often, and by how much, they are broken |
 | Gate 1 metrics 2a, 2b, 4 to 8 (produced, reproducible, method rule, cost, no test trees used, register, tests) | Unaffected | |
@@ -80,7 +89,7 @@ No gate file changes with this page, and no verdict already given. "Corresponden
 ## What still needs empirical validation
 
 1. **Establishing correspondence.** How often are `match`, `wider` and `narrower` right? This needs cases with a known answer, such as a dated reference tree whose nodes are known, with taxa removed and moved on purpose. The three probes per answer and the `tolerance` of 0.1 are conventions, not measured error rates.
-2. **Independence of the sample.** The same two nodes should get the same outcome whatever genera a run holds. Comparing whole clades (`basis: clade`) comes close, but leaves most answers undecided.
+2. **Dependence on the sample.** Given enough evidence, the same two nodes should not go from one established relation to another because other genera are sampled. Losing the evidence may turn the outcome into unresolved. The two should be counted apart. Comparing whole clades (`basis: clade`) comes close, but leaves most answers undecided.
 3. **The form of the constraint.** How soft a bound is, and what the age does away from the bound.
 4. **Uncertainty.** Whether intervals cover independent ages once constraints are one-sided and correspondence itself is uncertain.
 5. **Conflicts.** What happens when an upper bound falls below a lower bound of a descendant. In #204 one bound in use was still broken by a factor of 3.4, in a build with noisy ages.
@@ -92,33 +101,43 @@ No gate file changes with this page, and no verdict already given. "Corresponden
 
 In order of how much depends on them.
 
-**1. Defining the event by its clade settles most `wider` answers, and leaves two points.** We ask TimeTree for the common ancestor of genera A and B on either side of a node. Its answer can be read as the age of the split between A and B, whatever else TimeTree puts inside that clade. The definition above rules that reading out: if TimeTree's node holds the whole target clade and also genus C, which the Open Tree puts outside, its age is an upper bound.
+**1. The clade definition rules out one reading, but a label is not yet a bound.** We ask TimeTree for the common ancestor of genera A and B on either side of a node. Its answer can be read as the age of the split between A and B, whatever else TimeTree puts inside that clade. The definition above rules that reading out as a reason for a direct calibration. In the clean Iberian build after #210, at least 61 of the 97 `wider` answers were asked only with taxa from within the target node, so there the extra genera come from TimeTree's topology and not from our query.
 
-- *How often it matters.* At least 61 of the 97 `wider` answers above were asked only with taxa from within the target node, so the extra genera come from TimeTree's topology and not from our query. On the other reading these could have stayed direct calibrations.
-- *Why it is also the safer reading.* TimeTree [collects the estimates](https://timetree.org/faqs) that compare any member of one side of its node with any member of the other, so the age can rest partly or wholly on the split between A and C. And a clade that holds all taxa of another is at least as old in any one tree, possibly equally old, so an upper bound still holds where the two events turn out to be the same. A direct calibration has no such protection.
-- *Still to be set.* Clades can only be compared on the taxa both sources hold, since a difference in sampling alone is not another event. How doubt between "exact" and "directional" is treated is open; the proposal is to use the bound, for the reason just given.
+Such an answer is an upper bound only if its event is demonstrably an ancestor of the target event. That takes more than the label:
 
-One condition remains: all of this takes the backbone as true. Where the Open Tree is wrong and TimeTree right, the target event never took place, and no treatment of the age repairs that.
+- *Nesting is conditional on the target topology.* The bound holds for the backbone as it is: the event TimeTree dated has to be placed in that topology, above the target for an upper bound and below it for a lower one. Where the two topologies contradict each other, that place may not exist, and the relation is then unresolved.
+- *Set inclusion on incomplete taxa does not show nesting.* The two sources share only part of their taxa. One list of shared genera can contain another while the full clades overlap, or are the same.
+- *TimeTree's age is a summary.* It [collects the estimates](https://timetree.org/faqs) that compare any member of one side of its node with any member of the other, so it can rest on several splits at once.
 
-**2. The burden of proof decides more than the choice of mode.** The principle asks for correspondence that is established. On the 437 answers above, 103 are a `match` when whole clades are compared and 270 are `unchecked`. Compared on the genera of the run, 222 are a `match` and another 90 passed a few probes. So between about a quarter and 70% of the answers qualify as direct calibrations, depending on the evidence asked for. This standard should be set, with reasons, before its effect on ages is seen.
+An established bound includes equality: it still holds if the two events turn out to be the same. That is a reason to prefer a bound over a direct calibration where nesting *or* equality is established and only the choice between them is in doubt. It is no reason to use a bound where the relation itself is in doubt.
 
-**3. TimeTree's adjusted times can break the principle at a node that corresponds exactly.** Where TimeTree's ancestor is younger than its descendant, smoothing gives both one shared time, so that time is no longer an estimate of one event. With `timetree_time.use: replace` the backbone uses the adjusted time where it differs from the summary by more than a factor 1.5: 17 of 387 calibrations in the reference run, 10 of them a `match`. The summary is not free of trouble there either, since it conflicts with its neighbours.
+**2. The burden of proof decides more than the choice of mode.** The principle asks for correspondence that is established. On the 437 answers above, 103 are a `match` when whole clades are compared and 270 are `unchecked`. Compared on the genera of the run, 222 are a `match`, and another 90 are `probed_outside`. So the share that would be used directly runs from about a quarter to 70%, depending on the evidence asked for; the upper end counts `probed_outside`, which is not established equivalence. In the BOLD build the choice weighs more: 1,831 answers (16%) are a `match` and 4,614 (41%) are `probed_outside`. This standard should be set, with reasons, before its effect on ages is seen.
 
-**4. Crown ages of genera have the same problem, and no check at all.** In the reference run, 262 genera take a TimeTree crown age directly. The code calls that age a lower bound in one place (`otol_static`: the species asked about need not span the crown) and an upper bound in another (`dating`). Both can be true, for different genera:
+**3. TimeTree's adjusted times carry dependence and smoothing bias.** Where TimeTree's ancestor is younger than its descendant, smoothing gives both the same time. That does not make it the age of another event: a constrained estimator may assign equal values to two events and still estimate each of them. The concerns are others:
 
-- For 167 of the 245 crowns based on sampled species, the answer rests on fewer species than the run holds (we ask about at most twelve, and TimeTree does not know all of them). Unless those span the crown, the age is a lower bound.
-- For 17 genera the crown is that of the whole genus instead of the species sampled, which points to an upper bound.
+- *Dependence.* The adjusted time of one node also rests on the evidence for its neighbours, while our fit treats every calibration as independent.
+- *Smoothing bias.* The time is pulled towards that of the neighbours, by an amount we do not know.
+- *Uncertainty.* The interval that sets a calibration's weight is that of the summary, not of the adjusted time.
+
+With `timetree_time.use: replace` the backbone uses the adjusted time where it differs from the summary by more than a factor 1.5: 17 of 387 calibrations in the archived reference run. This is a matter of the statistical model, not of correspondence.
+
+**4. Crown ages of genera can have the same problem, and are not checked for it.** In the reference run, 262 genera take a TimeTree crown age directly. The code calls that age a lower bound in one place (`otol_static`: the species asked about need not span the crown) and an upper bound in another (`dating`). Either can be true, or neither, depending on the genus:
+
+- For 167 of the 245 crowns based on sampled species, the answer rests on fewer species than the run holds (we ask about at most twelve, and TimeTree does not know all of them). That number does not settle the relation: a few species can span the same crown as all of them. The age is a lower bound only if they are shown not to.
+- For 17 genera the crown is that of the whole genus instead of the species sampled. It is an upper bound only if the crown of the sampled species is shown to be nested in it, and may be the same event.
 - For a genus that is not a natural group, the common ancestor can be far older than any group within it.
+
+So these counts say how many crowns need a check, not how many are wrong. In the BOLD build TimeTree gave 6,025 crown answers, and whether they are of the right group is not checked either.
 
 The plausibility test against the barcodes catches gross cases only. It tests the age, not the correspondence.
 
 **5. Unresolved nodes of the Open Tree are the same problem in another form.** A genus on such a node takes the node's age as its stem, although it may have split off later. That age is an upper bound on the stem, used as an estimate. [#199](https://github.com/naturalis/timegraft/issues/199) is thus partly a calibration question.
 
-**6. Tree sets need a one-sided model of their own.** Replicates now draw every calibration on both sides of its age, so where the age belongs to another event the interval is centred on the wrong value, and more replicates do not help. Switching `mode` to `bound` would not solve this: a bound in use becomes an ordinary calibration that is drawn on both sides, and a bound not in use is not passed on to the replicates. Doubt about correspondence is a source of uncertainty that no replicate draws at present.
+**6. Tree sets need a one-sided model of their own.** Replicates now draw every calibration on both sides of its age, so where the age belongs to another event the interval is centred on the age of that event, and more replicates do not help. Switching `mode` to `bound` would not solve this: a bound in use becomes an ordinary calibration that is drawn on both sides, and a bound not in use is not passed on to the replicates. Doubt about correspondence is a source of uncertainty that no replicate draws at present.
 
 **7. One answer is one piece of evidence.** Nested backbone nodes can get the same TimeTree node as their answer. An upper bound on a node already bounds all its descendants, and a lower bound all its ancestors, so repeating it adds nothing and should add no weight. The most informative use of a wider or narrower answer is as a direct calibration of the node it does date, where the backbone has that node.
 
-**8. Following the principle makes some ages less certain, and may shift them.** Bounds say less than point ages, so more of the backbone will rest on the pure-birth model, and intervals should widen. Wider answers outnumber narrower ones (97 against 12), so at present more nodes are likely to be too old than too young. In #204 the median node age hardly changed between the modes (106 to 109 Ma), but single clades can move far.
+**8. Following the principle makes some ages less certain, and may shift them.** Bounds say less than point ages, so more of the backbone will rest on the pure-birth model, and intervals should widen. In which direction is not known. `wider` answers far outnumber `narrower` ones, but that does not show a net bias in the ages: the joint fit weighs each answer against its neighbours, and an age labelled `wider` can still be close to that of the target. In #204 the median node age hardly changed between the modes (106 to 109 Ma), but single clades can move far.
 
 **9. Constants fitted to TimeTree ages inherit the problem.** The spread of the calibrations (`interval_sigma_factor`), the shape of the crown draws and the support for the midpoint were set on TimeTree ages without regard to correspondence. They need another look once it is settled.
 
@@ -126,7 +145,7 @@ The plausibility test against the barcodes catches gross cases only. It tests th
 
 ## Open decisions
 
-- The standard of evidence for the same clade (2), and whether doubt between exact and directional is treated as a bound (1).
+- The standard of evidence for the same clade (2), and the evidence that demonstrates nesting in the target topology (1).
 - Whether crown ages (4) are brought into line together with the backbone or later.
 - The place in the plan. Gate 1b judges [#199](https://github.com/naturalis/timegraft/issues/199) and [#151](https://github.com/naturalis/timegraft/issues/151) on backbones dated with `report`. If the calibrations change afterwards, its results on ages may have to be checked again before a public release.
 - The [manuscript](../manuscript/manuscript.md) describes the pipeline as it is, with every answer used directly. Its methods and limitations should state the principle and how far the released trees follow it.
@@ -134,5 +153,6 @@ The plausibility test against the barcodes catches gross cases only. It tests th
 ## Where the numbers come from
 
 - **Reference run:** `data/iberia/iberia-reference.tar.gz`. `backbone/node_ages.tsv` (`calibration_age`, `timetree_node_check`), `backbone/crown_ages.tsv` and `provenance.tsv`. This archive predates the outcomes `overlap` and `mismatch`, and the queries of #210.
+- **BOLD build and Gate 1 Iberian run:** `data/builds/bold-coi-1/acceptance/README.md` and `2026-12-28/causes_*/answers.tsv` next to it ([#279](https://github.com/naturalis/timegraft/pull/279)). An answer is one that the build recorded, at most one per node.
 - **After #210:** `data/iberia/consistency/benchmark/results_204/modes.tsv`. The "at least 61" is the 97 `wider` answers minus all 36 answers of that build that were asked with an enclosing taxon.
 - **Code:** `backbone_build._other_node_use` (what each mode does), `replicates` (draws), `otol_static.crown_ages` and `dating.crown_age` (crowns).
