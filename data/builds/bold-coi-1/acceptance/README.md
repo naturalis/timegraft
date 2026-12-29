@@ -60,7 +60,14 @@ The replicates are not thereby closer to the truth than the point tree. They are
 
 On 28 and 29 December 2026 every command of the [guide](../../../../docs/technical/preview-guide.md) ran on this build, with [`guide_trial.py`](../guide_trial.py) at `ffa9fb3` (`main` at `5fa5cd8` plus that script). The samples were made up: 1,114 ASVs from random BINs of the build, in 16 libraries of 15 samples. No data of the case study were used, and the outcomes mean nothing, so they are not given here.
 
-Every step ended as it should, and all 16 checks passed. The runs with and without the affected genera gave every ASV the same place and had the samples that the tests have. The 400 contrasts that `timegraft.robustness` tested are those of the two runs, computed again from their values (largest relative difference 0.0006). The 1,001 files of the build kept their size and time.
+Every step ended as it should, and all 16 checks of that day passed ([`checks.tsv`](guide_trial/checks.tsv)). Some of them would also have passed on incomplete results. Stricter ones were run on the same saved results on 29 December, with the script at `376a552`, and all 14 passed ([`checks_again.tsv`](guide_trial/checks_again.tsv)):
+
+- Each of the three runs has one row for each of the 1,114 sequences, and the rows are the same in all three.
+- `timegraft.robustness` has one contrast for each of the four measures on each of the 100 replicates. They are those of the two runs with and without the affected genera, computed again from their values (largest relative difference 0.0006), and the runs have the samples that the tests have.
+- The subtree has the 300 BINs asked for, and no others, in the main tree and in all 100 replicates. The 5 genera and 20 species asked for were found.
+- The call that should not overwrite the subtree was refused, and no file of it is newer than the step before that call. That is by time: checksums were not taken before it.
+
+The 1,001 files of the build kept their names, sizes and times, which is no checksum of their content.
 
 | Step | Time | Largest process |
 | --- | --- | --- |
@@ -71,7 +78,7 @@ Every step ended as it should, and all 16 checks passed. The runs with and witho
 | The genera, the genus check and the tests of the criteria | 2 min 10 s | |
 | `sample_pd` twice more, with and without the affected genera | 4 h | 10.4 GB |
 
-`sample_pd` ran with `--threads 4` and used about one core. The tables and logs are on the node, in `~/data/accept265/guide_trial`. What this does not show is how the path behaves with real samples.
+`sample_pd` ran with `--threads 4` and used about one core. The times are in [`times.tsv`](guide_trial/times.tsv). These three tables were copied from the output on the node, where all results and logs are, in `~/data/accept265/guide_trial`. What this does not show is how the path behaves with real samples.
 
 ## Flagged classes (G2.4)
 
