@@ -13,21 +13,55 @@ The first BOLD build ([#152](https://github.com/naturalis/timegraft/issues/152))
 
 ## Amendment of 28 December 2026: calibration first
 
-**Draft for review.** Rutger Vos chose on 28 December 2026 to settle how TimeTree ages are used before this gate is run. **Known then:** no arm had been built, collected or scored, and no cohort drawn. The counts below were known, as were the labels of the node check in the BOLD build.
+**Draft for review, revised on 29 December 2026.** Rutger Vos chose on 28 December 2026 to settle how TimeTree ages are used before this gate is run. **Known then:** no arm had been built, collected or scored, and no cohort drawn. The counts below were known, as were the labels of the node check in the BOLD build.
 
-This gate starts after the [calibration gate](../gate-calibration/GATE.md) has reported. If that gate adopts a new use of TimeTree ages, the following replaces the text below wherever the two differ. If it adopts nothing, and Rutger Vos decides to go on with `report`, this gate runs as first declared.
+This gate starts after the [calibration gate](../gate-calibration/GATE.md) has reported. If that gate adopts a new use of TimeTree ages, the following replaces the text below wherever the two differ. If it adopts nothing, this gate waits. Should Rutger Vos decide to run it on `report` all the same, it runs as first declared, and its result is a limited baseline for research. It is then no evidence that the calibration is valid.
 
 | Part | With an adopted calibration |
 | --- | --- |
 | Reference arm | A new arm **K0**: the settings of A0 with the adopted calibration. A1 to A3, B and C differ from K0 only in the two options, and "A0" reads as "K0" in rules 2 to 7, in the known-answer tests, in the cohorts and in what is reported |
 | Rule 1 | Unchanged. A0 is still built, and must equal the Gate 1 tree set byte for byte. It shows that the code did not change the frozen method |
 | Rule 2, *centred* | The check of the backbone is on nodes with an exact calibration, as in the calibration gate |
-| Rule 3, release gate | The same 39 metrics. K0 is judged first. For a stability metric (5a to 5f, 6c, 6f) that K0 itself fails, an arm passes if it is not worse than K0 by the margin that the metric allows against legacy. No other metric is relaxed. If K0 fails one of the others, the gate stops until the cause is known |
-| Rule 4, held-out ages | Only ages whose relation to the node is exact by the calibration gate. Bounds are not held-out truths. How often they are broken is reported |
+| Rule 3, release gate | The metrics as redefined under "Release gate" below. The thresholds of the first version are still scored in full against `legacy`, for A0 as a check and for the other arms as a diagnostic |
+| Rule 4, held-out ages | Only source events whose relation to the node is exact by the calibration gate. The event is withheld from every node, bound and crown that uses it. Bounds are not held-out truths. How often they are broken is reported |
 | Rule 5, known-answer test of #199 | The uncollapsed and the collapsed backbones are both dated with the adopted calibration. Relations are established again for every topology |
-| Rule 6, calibration trees | Rules and thresholds unchanged. Reported as well: the error on clades that the arm recovers and on those that it does not |
+| Rule 6, calibration trees | Clade recovery and age error are judged apart, as under "Calibration trees" below |
 | Rule 8 and *On passing* | The candidate contains the adopted calibration |
 | Outcomes | Where the table says that the settings of `gate-1` stay, read: the settings of `gate-1` with the adopted calibration. This is then the candidate, and has to pass rule 8. If it fails rule 8, the settings of `gate-1` stay |
+
+**Least numbers.** A cohort of held-out ages or of residuals needs 30 source events, and a cohort of targets 20. An empty or smaller cohort is inconclusive. That is not a pass, and it is not pooled with another cohort to reach the number. Rutger Vos then decides, with the reasons and a date in `REPORT.md`, before anything is scored on the test trees.
+
+### Release gate (rule 3, amended)
+
+Several metrics compare with `legacy` in ways that the [calibration principle](../../../docs/science/calibration-principle.md) rules out, since `legacy` calibrates nodes with ages of other events. For the arms with the adopted calibration they are replaced as follows.
+
+| Metric | Compared with | Pass |
+| --- | --- | --- |
+| 2a | K0, on events used in the same relation in both | *Direct:* the share of exact events more than a factor 1.5 from the fitted age is at most 1 percentage point above K0. *Bounds:* the share broken by more than their uncertainty, counted on the forbidden side only, is at most 1 percentage point above K0 |
+| 2b | K0, on the same events | The root mean square of the residuals over their uncertainty is at most 1.05 times that of K0, for exact events and for bounds each. A bound on its allowed side has residual zero |
+| 4a, 4b | K0, on events that are exact in both | The median and the 90% quantile of the error factor are within 2% of K0. The same 50 random halves are drawn, by source event, and an event is withheld everywhere |
+| 5a, 5c, 5d, 5e, 5f | K0 | The 90% quantile of the factor by which ages move is at most 1.05 times that of K0 |
+| 5b | K0 | The share of ages that move by more than a factor 1.5 is at most 1 percentage point above K0 |
+| 6c, 6e, 6f | K0 | The rank correlation is at most 0.01 below K0, in every design |
+| 1g, 1o | K0 | 1g: the share of genera whose stem age moves by more than 10% because of the injected errors is at most 1 percentage point above K0. 1o: at most 0.01 below K0, in every design |
+| 3a, 3b, 3c | K0 for 3b | Counted over crowns without an exact relation, since an exact age is not an error because the barcodes disagree. 3a and 3c stay at 0, and 3b is not above K0. Crowns with an exact relation that would have counted are listed |
+| 6a | K0 | At least 0.90 in each design, as before |
+| 6b | K0 | At least 0.95 traced to a cause, as before. A relation that changed with the topology is a cause, if it is recorded |
+| 1a to 1f, 1h to 1l, 1n, 2c, 7b to 7e, 8a, 8b | as declared | Unchanged. They test known errors, structure, operations and rooting, and use no age of another event as truth |
+
+- Metrics 0 and 7a are reports since the amendment of Gate 1, and stay so.
+- K0 passes a comparison with itself by definition, so that is no evidence for the calibration. That evidence comes from the calibration gate. K0 does have to meet every absolute threshold in this table. If it does not, the gate stops until the cause is known.
+- Stability relative to K0 is kept as a guard here, 6e included. All arms use the same standard of evidence, so a loss of stability comes from the option that is tested. It is no measure of accuracy.
+- Relations are established again for each arm and each topology. An event with another relation in the arm than in K0 is outside the common cohort of 2a, 2b, 4a and 4b. The number of these is reported with the cohort.
+
+### Calibration trees (rule 6, amended)
+
+The targets are drawn as declared below, from K0. A target is *recovered* in an arm when the common ancestor of its BINs holds none of the other shared BINs of that tree. The age of a common ancestor that is another clade is not an age of the target, so it does not decide.
+
+- **Pass, clades:** the arm recovers at least as many targets as K0, over all trees together. Of the targets that K0 recovers, at least 95% are still recovered. A target therefore cannot drop out of the age test unseen.
+- **Pass, ages:** over the targets that both recover, compared target by target, the median error factor is at most 1.05 times that of K0.
+- **Pass, changed ages:** the same over those of them whose age differs from that in K0. With fewer than 20 this part is inconclusive, as declared below.
+- **Reported:** the error over all targets as first declared, recovered or not, and the targets gained and lost, per tree.
 
 The starting cache stays the one pinned below. New answers are added to it and none is replaced, as before.
 
