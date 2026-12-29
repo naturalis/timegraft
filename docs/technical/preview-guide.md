@@ -20,7 +20,9 @@ A dated tree of the animal BINs in BOLD (package `BOLD_Public.30-Oct-2026`), and
 
 ## What you may use, and take with you
 
-**Not settled yet: neither the use by visitors nor what they may take home.** Do not start on the trees before the text below has been filled in. The ages in the trees derive from TimeTree, whose terms do not allow redistribution, and its permission has been asked for ([licences](licences.md), [#140](https://github.com/naturalis/timegraft/issues/140)). `<What visitors may do with the trees on the server, and which results they may take home and publish, as decided in #140.>` Until this is filled in, no visitor uses the trees, and trees, ages and anything computed from them stay on the server.
+You may use the trees on srv-0002 for the research you came for, and write about it: the diversity values, statistics and figures you compute from your samples are yours to take home and publish, in a thesis chapter for instance (decided by Rutger Vos, 29 December 2026). Cite timegraft and TimeTree.
+
+The tree files themselves, and tables of their ages, are not for passing on or publishing. The ages derive from TimeTree, whose terms do not allow redistribution, and the release of the trees is a separate question that is still open ([licences](licences.md), [#140](https://github.com/naturalis/timegraft/issues/140)).
 
 ## Getting started
 
@@ -116,7 +118,7 @@ done
 - **Technical replicates are pooled first.** Libraries with the same site, position, date and `replicate` in `samples.tsv` are one sample. The program does that, also in the two tables it writes. The first run of `sample_pd` above still has a row per library: use it to look at the data, not to compare places.
 - **`outcome.tsv` has the outcome per measure.** With a GO you may use all taxa, and state the limits. With a conditional GO, interpret only the results without the affected genera. With a NO-GO, do not interpret that measure: Gate 1b ([#257](https://github.com/naturalis/timegraft/issues/257)) comes first.
 - **Show both results in any case**, with all taxa and without the affected genera, because the genus list was no full GO. Compare them on the same replicate, in the two `replicates.tsv.gz`.
-- **ASVs without a genus count as not affected.** Those nearest to a BIN without a genus are among them. The program warns how many there are: if they are many, the shares of affected taxa are too low.
+- **ASVs without a genus count as not affected.** Those nearest to a BIN without a genus are among them. The program warns how many there are: if they are many, the shares of affected taxa may be underestimated.
 - **`--modes` is no substitute.** It leaves out what was placed by similarity, or flattens every genus, and keeps the affected genera.
 
 The last step runs `sample_pd` twice more, so it takes about four hours for samples of the size above. The tests before it take a few minutes.
@@ -132,7 +134,7 @@ Look at the files in this order:
 3. **`diversity.tsv`: the measures.** Report `median`, `lower` and `upper`, which are over the replicates. `point` is the value on the main tree, and can lie above that interval, because the main tree has many stems that are too long (the fourth limit below). `pd_ranks.tsv` says in which share of the replicates one sample has more PD than another.
 4. **`modes.tsv`: does the pattern need the weak parts?** The same samples without anything placed by similarity (`grafted`), with every genus as a polytomy, and without a tree. To see how much two of these ways differ, subtract their values on the same replicate, in `modes_replicates.tsv.gz`, and look at the spread of the differences. Whether their intervals overlap does not answer that.
 
-A pattern that stays in all modes is also there without the placed sequences, and without relationships within genera. That does not prove that it is right, or that placement has no part in it: all modes share the backbone and its ages, and `grafted` leaves out other taxa than it keeps. One that appears only with everything included may come from placed sequences. One that Bray-Curtis shows just as well does not need the tree. Bray-Curtis is here of BINs and ASVs in the tree, not of the ASV table.
+A pattern that stays in all modes is also there without the placed sequences, and without relationships within genera. That does not prove that it is right, or that placement has no part in it: the modes with a tree share the backbone and its ages, and `grafted` leaves out other taxa than it keeps. One that appears only with everything included may come from placed sequences. One that Bray-Curtis shows just as well does not need the tree. Bray-Curtis is here of BINs and ASVs in the tree, not of the ASV table.
 
 ## Limits to keep in mind
 
