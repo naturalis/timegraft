@@ -142,7 +142,22 @@ Done: the epic closed on 25 December 2026, after Gate 1 passed for COI ([report]
 
 [#83](https://github.com/naturalis/timegraft/issues/83), [#118](https://github.com/naturalis/timegraft/issues/118) and [#123](https://github.com/naturalis/timegraft/issues/123) change how trees are built and are settled before Gate 1.
 
-On 27 December 2026 Rutger Vos set the [principle for calibrating with TimeTree ages](../science/calibration-principle.md): the age of a demonstrably different node is a one-sided constraint at most. The settings frozen at Gate 1 do not follow it. Bringing them into line is not scheduled yet, and does not change the BOLD build, Gate 1 or the January milestone.
+On 27 December 2026 Rutger Vos set the [principle for calibrating with TimeTree ages](../science/calibration-principle.md): the age of a demonstrably different node is a one-sided constraint at most. The settings frozen at Gate 1 do not follow it. Bringing them into line comes before Gate 1b (decision of 28 December 2026) and is judged by a gate of its own ([draft](../../data/gates/gate-calibration/GATE.md)). It does not change the BOLD build, Gate 1 or the January milestone.
+
+**This needs TimeTree's topology** (decision of 29 December 2026). Two nodes are the same only if their complete memberships agree on all taxa that both trees hold. A few questions to the API cannot show that. Obtaining the topology behind the ages is therefore part of the plan. The dates below are a proposal, and assume that the topology arrives by 29 January 2027. Every week later moves the steps marked * by a week.
+
+| Step | Delivers | Depends on | Proposed |
+| --- | --- | --- | --- |
+| Request to TimeTree | what can be had, in which form, and what may be stored and published ([#140](https://github.com/naturalis/timegraft/issues/140)) | | sent by 5 January |
+| Correspondence layer, building on the matching code of [#118](https://github.com/naturalis/timegraft/issues/118) | complete comparison of memberships, checked by a second program on simulated trees | the calibration gate approved | 22 January |
+| Fit with one age per TimeTree node | one-sided constraints in point tree and replicates, tested on simulated trees | the calibration gate approved | 29 January |
+| Topology in hand | versioned topology with memberships, node ids and ages | TimeTree | 29 January; if not, back to Rutger Vos |
+| Pinned topology * | mapping to the Open Tree, roots, and how many nodes can be compared | the two above | 5 February |
+| Calibration gate judged * | report on Iberia, the calibration groups and the BOLD backbone | all above | 19 February |
+| Gate 1b judged * | [#199](https://github.com/naturalis/timegraft/issues/199) and [#151](https://github.com/naturalis/timegraft/issues/151) on the adopted calibration | the calibration gate | 12 March |
+| Freeze and second BOLD build * | one candidate, built for all of BOLD | Gate 1b | from 19 March |
+
+If access or terms take longer, the standard stays as it is and the dates move.
 
 [#199](https://github.com/naturalis/timegraft/issues/199) and then [#151](https://github.com/naturalis/timegraft/issues/151) are settled in Gate 1b ([#257](https://github.com/naturalis/timegraft/issues/257)), which has [its own milestone](https://github.com/naturalis/timegraft/milestone/2): the [BOLD COI research preview](https://github.com/naturalis/timegraft/milestone/1) does not wait for it, but what both mean for the genera of its first user is checked before it is handed over ([#265](https://github.com/naturalis/timegraft/issues/265); decision of 26 December 2026). Neither is specific to ITS. [#199](https://github.com/naturalis/timegraft/issues/199) deals with backbone nodes the synthesis leaves unresolved, which give the genera attached there artefactually old stems. [#151](https://github.com/naturalis/timegraft/issues/151) stops forcing every genus to be one clade, so that genera are partitions for the computation and not a biological constraint.
 
