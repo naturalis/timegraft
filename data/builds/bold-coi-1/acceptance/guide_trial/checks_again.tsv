@@ -1,0 +1,15 @@
+check	result	detail
+every BIN asked for is found, and the made-up name is not	pass	300 of 300 BINs in the tree
+the subtree has those tips in the main tree and 100 replicates	pass	300 tips, 101 of 101 trees
+the genera and species asked for are found	pass	5 genera and 20 species of 25 names
+mydata has one place for every sequence	pass	1114 rows for 1114 sequences
+mydata_all has one place for every sequence	pass	1114 rows for 1114 sequences
+mydata_without has one place for every sequence	pass	1114 rows for 1114 sequences
+the three runs give every sequence the same place	pass	0 differ
+mydata_all has the samples that the tests have	pass	15 of 15
+mydata_without has the samples that the tests have	pass	15 of 15
+one contrast for every measure and replicate, in the tests and in both runs	pass	400 rows, 400, 400 and 400 of 400
+the contrasts are those of the two runs	pass	largest relative difference 0.00057
+the samples have ASVs of every kind	pass	grafted_unit 2382, placed_unit 1155, ambiguous 10, placed_asv 1764, not_in_tree 201
+some genera are affected, so that the tests were needed	pass	77
+no file of the subtree is newer than the step before the refused call	pass	[]
