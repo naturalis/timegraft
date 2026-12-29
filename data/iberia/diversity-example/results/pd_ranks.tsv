@@ -1,0 +1,16 @@
+sample_a	sample_b	share_a_greater	share_b_greater	replicates
+France	Italy	0.0000	1.0000	100
+France	Norway	0.8900	0.1100	100
+France	Portugal	0.8100	0.1900	100
+France	Slovenia	1.0000	0.0000	100
+France	Spain	0.4500	0.5500	100
+Italy	Norway	0.9700	0.0300	100
+Italy	Portugal	0.9200	0.0800	100
+Italy	Slovenia	1.0000	0.0000	100
+Italy	Spain	0.8300	0.1700	100
+Norway	Portugal	0.2000	0.8000	100
+Norway	Slovenia	0.9000	0.1000	100
+Norway	Spain	0.0400	0.9600	100
+Portugal	Slovenia	0.9400	0.0600	100
+Portugal	Spain	0.0700	0.9300	100
+Slovenia	Spain	0.0100	0.9900	100

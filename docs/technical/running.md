@@ -319,6 +319,8 @@ Rscript examples/sample_diversity.R results/my_samples
 
 It computes them on the point tree and on every replicate, and writes `diversity_r.tsv` with the columns of `diversity.tsv`, so with a median and a 95% interval, and `diversity_r_replicates.tsv.gz` with the value on every replicate. The top of the script says what each measure is; Rao's takes the age of the common ancestor as the distance, and the others the path between two tips, which is twice that. It also computes MPD, and stops if that differs from timegraft's on the point tree or any replicate, as then trees and tables do not belong together. That is a sanity check and no proof: other trees can have the same MPD. The distances between all tips of the samples are held in memory at once, which grows with the square of their number: about 0.8 GB per copy for 10,000 tips, with a few copies. The values are those of `picante` (`raoD`, `comdistnt`) and of Lambda+ in `vegan`, which a test checks. For another measure, `point.tre`, `replicates.tre` and `sample_tips.tsv` are what other packages need.
 
+There is a [worked example](../../data/iberia/diversity-example/README.md) of all these measures on a tree set of the Iberian run, with the results and how to read them.
+
 ## Quality report
 
 `timegraft.quality` ([#153](https://github.com/naturalis/timegraft/issues/153)) checks a finished run from its output folder. It only reads that folder, asks no web service and does not start the workflow, so it can be run on the outputs of a frozen build:
