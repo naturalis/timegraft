@@ -3,12 +3,12 @@
     python data/builds/bold-coi-1/guide_trial.py BUILD --otol FOLDER --records records.tsv --work FOLDER
 
 From the root of a checkout. The commands are not copied here: they are the ``bash`` blocks of
-``docs/technical/preview-guide.md`` itself, all but the first (logging in), with the open places filled in. They run in
-WORK, a new folder, as a user would run them. BUILD is only read.
+``docs/technical/preview-guide.md`` itself, all but the first two (logging in, and installing R). They run in WORK,
+a new folder, as a user would run them, with the variables that the first block sets. BUILD is only read.
 
 The samples are made up, from the seed: random BINs of the build, never those of the case study, whose barcodes are cut
-to 313 bases and get no, few or many changes, and sequences that are of nothing. So all outcomes are meaningless, and are
-no result about the tree. ``case/`` has five positions with three replicates, one of them sequenced twice.
+to 313 bases and get no, few or many changes, and sequences that are of nothing. So all outcomes are meaningless, and
+are no result about the tree. ``case/`` has five positions with three replicates, one of them sequenced twice.
 
 Next to the guide it runs what the guide says in passing (five replicates first, a table of BINs, species names, that
 earlier results are not overwritten) and checks
@@ -54,7 +54,8 @@ def write(path, columns, rows):
 
 
 def make_samples(build, work, rng, size):
-    """The case, the taxa for a subtree and a table of BINs. ``size`` BINs of genus subtrees, and half as many placed."""
+    """The case, the taxa for a subtree and a table of BINs, from ``size`` BINs of genus subtrees and half as
+    many placed ones."""
     placed = {r["unit_id"] for r in read(build / "units_placed.tsv") if r["status"] in ("placed", "genus_stem")}
     grafted = defaultdict(list)
     for r in read(build / "units/screened_representatives.tsv"):
@@ -103,20 +104,14 @@ def make_samples(build, work, rng, size):
     return {"asvs": len(asvs), "genera": len(used), "libraries": len(samples), "rows": len(reads)}
 
 
-def blocks(build, otol):
-    """The commands of the guide, filled in."""
+def blocks():
+    """The commands of the guide."""
     found = re.findall(r"^```bash\n(.*?)^```", GUIDE.read_text(), flags=re.S | re.M)
-    if not found or "ssh" not in found[0]:
-        raise SystemExit(f"{GUIDE}: the first block is not the one about logging in")
-    fill = {"<Open Tree files of the build>": str(otol)}
-    out = []
-    for text in found[1:]:
-        for place, value in fill.items():
-            text = text.replace(place, f"'{value}'")
-        if left := re.findall(r"<[^>\n]+>", text):
-            raise SystemExit(f"{GUIDE}: not filled in: {left}")
-        out.append(text)
-    return out
+    if len(found) < 3 or "ssh" not in found[0] or "conda create" not in found[1]:
+        raise SystemExit(f"{GUIDE}: the first two blocks are not those about logging in and installing R")
+    if left := re.findall(r"<[^>\n]+>", "".join(found[2:])):
+        raise SystemExit(f"{GUIDE}: not filled in: {left}")
+    return found[2:]
 
 
 def state(build):
@@ -157,7 +152,8 @@ def contrasts(folder, eligible, position):
             values[r["metric"], int(r["replicate"])][key] = float(r["value"] or "nan")
     out = {}
     for (m, replicate), found in values.items():
-        up, down = ([s for s in sorted(eligible[m]) if wanted(position[s])] for wanted in (lambda p: p < 0, lambda p: p > 0))
+        up = [s for s in sorted(eligible[m]) if position[s] < 0]
+        down = [s for s in sorted(eligible[m]) if position[s] > 0]
         if MEASURES[m] == 1:
             a, b = (statistics.median(found[frozenset([s])] for s in side) for side in (down, up))
         else:
@@ -171,9 +167,9 @@ def contrasts(folder, eligible, position):
 def compare(trial):
     """The two runs of the last step of the guide, with each other and with the tests."""
     results = trial.work / "results"
-    placed = {t: {r["asv_id"]: {k: v for k, v in r.items() if k != "asv_id"} for r in read(
-        results / f"mydata_{t}/placements.tsv")} for t in ("all", "without")}
-    first = {r["asv_id"]: {k: v for k, v in r.items() if k != "asv_id"} for r in read(results / "mydata/placements.tsv")}
+    first, *both = ({r["asv_id"]: r for r in read(results / name / "placements.tsv")}
+                    for name in ("mydata", "mydata_all", "mydata_without"))
+    placed = dict(zip(("all", "without"), both))
     differ = [a for t in placed for a, row in placed[t].items() if row != first.get(a)]
     trial.check("every ASV has the same place in all runs", not differ and placed["all"] and placed["without"],
                 f"{len(placed['all'])} and {len(placed['without'])} ASVs, {len(differ)} differ {differ[:3]}")
@@ -215,7 +211,7 @@ def main():
     build, otol, records, work = (p.expanduser().resolve() for p in (args.build, args.otol, args.records, args.work))
     if build == work or build in work.parents:
         parser.error("--work must be outside the build")
-    commands = blocks(build, otol)
+    commands = blocks()
     for tool in ("vsearch", "Rscript"):
         if subprocess.run(["bash", "-c", f"command -v {tool}"], capture_output=True).returncode:
             raise SystemExit(f"{tool} is not on the path")
@@ -224,7 +220,8 @@ def main():
     work.mkdir(parents=True)
     (work / "examples").symlink_to(REPO / "examples")
     trial = Trial(work, os.environ | {"PYTHONPATH": str(REPO / "src"), "BUILD": str(build),
-                                      "MANIFEST": str(build / "manifest.json"), "RECORDS": str(records)})
+                                      "MANIFEST": str(build / "manifest.json"), "RECORDS": str(records),
+                                      "OTOL": str(otol)})
     before = state(build)
     print(make_samples(build, work, random.Random(SEED), args.size), flush=True)
     given = '"$BUILD" --manifest "$MANIFEST"'
