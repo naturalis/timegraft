@@ -1,0 +1,17 @@
+check	result	detail
+small_first: exit status	pass	0
+table_of_bins: exit status	pass	0
+species: exit status	pass	0
+guide_1: exit status	pass	0
+guide_2: exit status	pass	0
+guide_3: exit status	pass	0
+guide_4: exit status	pass	0
+not_overwritten: exit status	pass	1
+the subtree has 100 replicates	pass	100, statuses ['in_tree', 'unknown_name']
+every ASV has the same place in all runs	pass	1114 and 1114 ASVs, 0 differ []
+mydata_all has the samples that the tests have	pass	15 of 15
+mydata_without has the samples that the tests have	pass	15 of 15
+the contrasts are those of the two runs	pass	400 contrasts, largest relative difference 0.00057
+the samples have ASVs of every kind	pass	{'grafted_unit': 2382.0, 'placed_unit': 1155.0, 'ambiguous': 10.0, 'placed_asv': 1764.0, 'not_in_tree': 201.0}
+some genera are affected, so that the tests were needed	pass	77
+the build is as it was	pass	1001 files
