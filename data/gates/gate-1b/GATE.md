@@ -24,7 +24,7 @@ This gate starts after the [calibration gate](../gate-calibration/GATE.md) has r
 | Rule 2, *centred* | The check of the backbone is on nodes with an exact calibration, as in the calibration gate |
 | Rule 3, release gate | The metrics as redefined under "Release gate" below. The thresholds of the first version are still scored in full against `legacy`, for A0 as a check and for the other arms as a diagnostic |
 | Rule 4, held-out ages | Only source events whose relation to the node is exact by the calibration gate. The event is withheld from every node, bound and crown that uses it. Bounds are not held-out truths. How often they are broken is reported |
-| Rule 5, known-answer test of #199 | The uncollapsed and the collapsed backbones are both dated with the adopted calibration. Relations are established again for every topology |
+| Rule 5, known-answer test of #199 | The uncollapsed and the collapsed backbones are both dated with the adopted calibration. Relations are computed again for every topology |
 | Rule 6, calibration trees | Clade recovery and age error are judged apart, as under "Calibration trees" below |
 | Rule 8 and *On passing* | The candidate contains the adopted calibration |
 | Outcomes | Where the table says that the settings of `gate-1` stay, read: the settings of `gate-1` with the adopted calibration. This is then the candidate, and has to pass rule 8. If it fails rule 8, the settings of `gate-1` stay |
@@ -51,8 +51,8 @@ Several metrics compare with `legacy` in ways that the [calibration principle](.
 
 - Metrics 0 and 7a are reports since the amendment of Gate 1, and stay so.
 - K0 passes a comparison with itself by definition, so that is no evidence for the calibration. That evidence comes from the calibration gate. K0 does have to meet every absolute threshold in this table. If it does not, the gate stops until the cause is known.
-- Stability relative to K0 is kept as a guard here, 6e included. All arms use the same standard of evidence, so a loss of stability comes from the option that is tested. It is no measure of accuracy.
-- Relations are established again for each arm and each topology. An event with another relation in the arm than in K0 is outside the common cohort of 2a, 2b, 4a and 4b. The number of these is reported with the cohort.
+- Stability relative to K0 is kept as a guard here, 6e included. All arms use the same definition of correspondence, so a loss of stability comes from the option that is tested. It is no measure of accuracy.
+- Relations are computed again for each arm and each topology, by the complete comparison of the calibration gate. An event with another relation in the arm than in K0 is outside the common cohort of 2a, 2b, 4a and 4b. The number of these is reported with the cohort.
 
 ### Calibration trees (rule 6, amended)
 
@@ -63,7 +63,7 @@ The targets are drawn as declared below, from K0. A target is *recovered* in an 
 - **Pass, changed ages:** the same over those of them whose age differs from that in K0. With fewer than 20 this part is inconclusive, as declared below.
 - **Reported:** the error over all targets as first declared, recovered or not, and the targets gained and lost, per tree.
 
-The starting cache stays the one pinned below. New answers are added to it and none is replaced, as before.
+The starting cache stays the one pinned below, next to the topology pinned by the calibration gate. New answers are added to it and none is replaced, as before.
 
 ## Known when declaring
 
